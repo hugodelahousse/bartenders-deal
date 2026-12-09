@@ -103,18 +103,8 @@ struct IngredientQuantity: Equatable {
 enum RecipeDetailText {
   /// "Stirred · Rocks · Large cube" style eyebrow.
   static func eyebrow(_ recipe: Recipe) -> String {
-    [technique(recipe.technique), glass(recipe.glass), ice(recipe.ice)].joined(separator: " · ")
-  }
-
-  static func technique(_ technique: Technique) -> String {
-    switch technique {
-    case .shake: "Shaken"
-    case .stir: "Stirred"
-    case .build: "Built"
-    case .blend: "Blended"
-    case .swizzle: "Swizzled"
-    case .muddle: "Muddled"
-    }
+    [RecipeFormatting.participle(recipe.technique), glass(recipe.glass), ice(recipe.ice)].joined(
+      separator: " · ")
   }
 
   static func glass(_ glass: Glass) -> String {
@@ -167,21 +157,5 @@ enum RecipeDetailText {
     }
     lines += [""] + recipe.steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
     return lines.joined(separator: "\n")
-  }
-}
-
-extension Artwork {
-  /// The recipe's image, or a placeholder drawn for its glass until art lands (#13).
-  static func recipe(_ recipe: Recipe) -> Artwork {
-    if case .asset(let name)? = recipe.image { return .asset(name) }
-    var art = PlaceholderArt(seed: recipe.id)
-    art.glass =
-      switch recipe.glass {
-      case .rocks, .doubleRocks: .rocks
-      case .cocktail, .flute, .wine, .goblet, .copo: .coupe
-      case .highball, .hurricane, .tiki: .highball
-      case .julepCup, .copperMug, .irishCoffee, .clayCup: .mug
-      }
-    return .placeholder(art)
   }
 }
