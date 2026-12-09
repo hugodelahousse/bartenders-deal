@@ -79,7 +79,7 @@ public enum UserRecipes {
 
 /// Every recipe in the container: seeded ones (seed store) and the user's (user store).
 public enum StoredRecipes {
-  /// All readable recipes, by name. Rows that can't be decoded are passed to `skipped`.
+  /// All readable recipes, by name (`localizedStandardCompare`). Rows that can't be decoded are passed to `skipped`.
   public static func all(
     in context: ModelContext, skipped: (RecipeID, any Error) -> Void = { _, _ in }
   ) throws -> [Recipe] {
@@ -99,7 +99,14 @@ public enum StoredRecipes {
     for record in try context.fetch(FetchDescriptor<RecipeRecord>()) {
       add(record.id, record.recipe)
     }
-    return recipes.sorted { ($0.name, $0.id) < ($1.name, $1.id) }
+    // The order SwiftData's name sort gave before the stores were split.
+    return recipes.sorted {
+      switch $0.name.localizedStandardCompare($1.name) {
+      case .orderedAscending: true
+      case .orderedDescending: false
+      case .orderedSame: $0.id < $1.id
+      }
+    }
   }
 }
 
