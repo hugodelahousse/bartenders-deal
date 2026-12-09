@@ -21,6 +21,7 @@ public struct AppRoot: View {
         )
       }
     }
+    .lowLightTheme()
     .automationHarness(options)
   }
 }
