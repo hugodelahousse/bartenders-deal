@@ -36,6 +36,30 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.bitters.amargo",
+      "name": "Amargo bitters",
+      "category": "bitters",
+      "source": "cat.bitters.amargo.jpg",
+      "sha256": "c7f16a3ba96d210f",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.bitters.orange",
+      "name": "Orange bitters",
+      "category": "bitters",
+      "source": "cat.bitters.orange.jpg",
+      "sha256": "daea871fc2bdef4e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.bitters.peychauds",
+      "name": "Peychaud's bitters",
+      "category": "bitters",
+      "source": "cat.bitters.peychauds.jpg",
+      "sha256": "4c80a49d6167a0d2",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.campari",
       "name": "Campari",
       "category": "amaro",
@@ -50,6 +74,30 @@
       "source": "cat.aperol.jpg",
       "sha256": "9678c5fdafe37347",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.fernet",
+      "name": "Fernet-Branca",
+      "category": "amaro",
+      "source": "cat.fernet.jpg",
+      "sha256": "cf88446a04638944",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.amaro-nonino",
+      "name": "Amaro Nonino",
+      "category": "amaro",
+      "source": "cat.amaro-nonino.jpg",
+      "sha256": "ef7ce0aa1bf68025",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cynar",
+      "name": "Cynar",
+      "category": "amaro",
+      "source": "cat.cynar.jpg",
+      "sha256": "0cc0d1f18538e60d",
+      "added": "2026-12-08"
     },
     {
       "id": "cat.vermouth.sweet",
