@@ -1,0 +1,14 @@
+/* B · Menu Book: oxblood leather, gilt tooling, ivory pages set in ink, tipped-in plates, ribbon. */
+.leather { position: absolute; inset: 0; background: url(assets/b1-leather-cover.png) center/cover; }
+.leather { filter: brightness(.62) saturate(.8); }
+.leather::after { content:""; position:absolute; inset:0; background: radial-gradient(130% 75% at 15% 5%, transparent 20%, rgba(0,0,0,.75) 85%), linear-gradient(180deg, transparent 60%, #000); }
+.gilt { background: linear-gradient(170deg, #F6D79A 0%, #C9974A 45%, #8E6428 70%, #E8C47E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0,0,0,.6)); }
+.page { position: relative; border-style: solid; border-width: 18px; border-image: url(assets/b2-ivory-page.png) 60 fill / 18px stretch; color: #2A1A10; }
+.tab { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 2px; border-style: solid; border-width: 8px 20px;
+  border-image: url(assets/b3-leather-tab.png) 120 230 fill / 8px 20px stretch; font: 600 15px "SF"; color: #EBD3A4; white-space: nowrap; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.6)); }
+.tab.on { border-image-source: url(assets/b3-leather-tab-ember.png); color: var(--char); }
+.plate { position: relative; background: #000; box-shadow: 3px 6px 8px rgba(60,30,10,.45); }
+.plate::after { content:""; position:absolute; inset:-6px; border-style: solid; border-width: 18px; border-image: url(assets/b4-plate-mount.png) 100 / 18px stretch; pointer-events:none; }
+.plate .art { position: absolute; inset: 0; background-repeat: no-repeat; }
+.stud { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #F0D9A8;
+  background: radial-gradient(circle at 35% 30%, #8A3A33, #4A1715 60%, #2A0B0A); box-shadow: inset 0 0 0 1.5px #B88A44, inset 1px 1px 0 2.5px rgba(246,215,154,.35), 2px 4px 6px rgba(0,0,0,.6); }

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="a.css"><script src="chrome.js"></script>
+<style>
+.wrap { position: absolute; inset: 0; padding: 66px 16px 0; }
+h1 { font: 400 40px/1 "NY"; letter-spacing: -.01em; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+h1 i { color: var(--tungsten); }
+.sub { color: rgba(245,239,230,.72); font-size: 17px; margin: 8px 0 16px; text-shadow: 0 1px 4px #000; }
+.chips { display: flex; gap: 6px; margin: 0 -16px; padding: 0 12px; overflow: hidden; }
+.hero { margin-top: 18px; height: 330px; }
+.hero .art { background-image: url(../../illustration-style/moodboard/hits/negroni.jpg); background-size: 108% auto; background-position: 55% 62%; }
+.hero .txt { text-shadow: 0 1px 8px rgba(0,0,0,.8); position: absolute; left: 10px; right: 10px; bottom: 6px; display: flex; align-items: flex-end; }
+.hero h2 { font: 400 34px/1 "NY"; }
+.meta { color: rgba(245,239,230,.66); font-size: 14px; margin-top: 6px; }
+.row { display: flex; gap: 10px; margin-top: 12px; }
+.row .slate { flex: 1; height: 170px; }
+.row .art { background-size: 120% auto; background-position: 50% 70%; }
+.row .t { position: absolute; left: 4px; bottom: 0; }
+.row h3 { font: 400 21px/1.05 "NY"; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 104px; background: linear-gradient(180deg, transparent, #000 45%); }
+.tabbar .rail { top: 18px; }
+.tabs { position: absolute; left: 14px; right: 14px; top: 40px; display: flex; justify-content: space-between; align-items: center; }
+.tab { width: 84px; text-align: center; font: 500 11px "SF"; color: rgba(245,239,230,.62); display: grid; gap: 3px; justify-items: center; }
+.tab svg { width: 22px; height: 22px; }
+.tab.on .key { height: 44px; width: 96px; border-width: 8px 20px; }
+</style></head><body>
+<div class="counter"></div>
+<div class="wrap">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between"><h1>Good <i>evening</i></h1>
+  <div class="knob"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c1-5 5-7 9-7s8 2 9 7z"/></svg></div></div>
+  <div class="sub">What's the mood tonight?</div>
+  <div class="chips"><span class="key">Spirit-forward</span><span class="key dim">Bright &amp; sour</span><span class="key dim">Bitter</span><span class="key dim">After dinner</span></div>
+  <div class="slate hero"><div class="art"></div>
+    <div class="txt"><div style="flex:1"><div class="eyebrow" style="color:var(--tungsten)">Stirred · Unforgettable</div><h2 style="margin-top:6px">Negroni</h2><div class="meta">3 ingredients · 3 min</div></div>
+    <div class="knob"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div></div></div>
+  <div class="row">
+    <div class="slate"><div class="art" style="background-image:url(../../illustration-style/moodboard/hits/daiquiri.jpg)"></div><div class="t"><div class="eyebrow" style="color:var(--tungsten);font-size:11px">Shaken</div><h3 style="margin-top:4px">Daiquiri</h3></div></div>
+    <div class="slate"><div class="art" style="background-image:url(../../illustration-style/moodboard/hits/espresso.jpg)"></div><div class="t"><div class="eyebrow" style="color:var(--tungsten);font-size:11px">Shaken</div><h3 style="margin-top:4px">Espresso<br>Martini</h3></div></div>
+  </div>
+</div>
+<div class="tabbar"><div class="rail"></div><div class="tabs">
+  <div class="tab on"><span class="key ember"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M5 3h14l-1 6a6 6 0 0 1-5 5v5h4v2H7v-2h4v-5a6 6 0 0 1-5-5z"/></svg>Tonight</span></div>
+  <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Library</div>
+  <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M10 12h.01M14 12h.01"/></svg>My Bar</div>
+  <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Search</div>
+</div></div>
+</body></html>

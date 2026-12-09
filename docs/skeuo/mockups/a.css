@@ -1,0 +1,15 @@
+/* A · Bar Top: walnut counter, brass rail, slate tiles, cream enamel keys, paper chits. */
+.counter { position: absolute; inset: 0; background: url(assets/a1-walnut-counter.png) center/cover; }
+.counter::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(120% 70% at 18% 8%, transparent 30%, rgba(0,0,0,.55) 75%),
+  linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,0) 30%, rgba(0,0,0,.8) 100%); }
+.key { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 4px;
+  border-style: solid; border-width: 8px 18px; border-image: url(assets/a3-enamel-key.png) 110 250 fill / 8px 18px stretch;
+  color: #2A1808; font: 600 15px "SF"; white-space: nowrap; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.55)); }
+.key.dim { filter: brightness(.45) saturate(.8) drop-shadow(2px 3px 3px rgba(0,0,0,.55)); color: #1a0f05; }
+.key.ember { border-image-source: url(assets/a3-enamel-key-ember.png); color: var(--char); filter: drop-shadow(0 0 14px rgba(255,122,26,.35)) drop-shadow(2px 3px 3px rgba(0,0,0,.55)); }
+.knob { width: 46px; height: 46px; background: url(assets/a6-enamel-round.png) center/contain no-repeat; display: grid; place-items: center; color: #2A1808; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.5)); }
+.slate { position: relative; border-style: solid; border-width: 14px; border-image: url(assets/a2-slate-tile.png) 70 fill / 14px stretch; filter: drop-shadow(4px 8px 10px rgba(0,0,0,.6)); }
+.slate .art { position: absolute; inset: -6px; background-repeat: no-repeat; mix-blend-mode: lighten; opacity: .96; }
+.rail { position: absolute; left: -24px; right: -24px; height: 34px; background: url(assets/a4-brass-rail.png) center/100% 100% no-repeat; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+.chit { position: relative; border-style: solid; border-width: 62px 22px 30px; border-image: url(assets/a5-paper-chit.png) 300 90 120 fill / 62px 22px 30px stretch; color: #2A1A10; filter: drop-shadow(5px 9px 10px rgba(0,0,0,.6)); }

@@ -1,0 +1,11 @@
+@font-face { font-family: "NY"; src: url("file:///System/Library/Fonts/NewYork.ttf"); font-style: normal; font-weight: 100 900; }
+@font-face { font-family: "NY"; src: url("file:///System/Library/Fonts/NewYorkItalic.ttf"); font-style: italic; font-weight: 100 900; }
+@font-face { font-family: "SF"; src: url("file:///System/Library/Fonts/SFNS.ttf"); font-weight: 100 900; }
+:root { --ember:#FF7A1A; --tungsten:#FFB46B; --text:#F5EFE6; --char:#1A0B00; --ink:#2A1A10; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 402px; height: 874px; overflow: hidden; background: #000; color: var(--text); font-family: "SF", -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+.ny { font-family: "NY", ui-serif, serif; }
+.status { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 14px 34px 0 48px; font: 600 17px "SF"; z-index: 50; }
+.status .icons { display: flex; gap: 6px; align-items: center; }
+.home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 139px; height: 5px; border-radius: 3px; background: rgba(245,239,230,.85); z-index: 50; }
+.eyebrow { font: 600 12px "SF"; letter-spacing: .12em; text-transform: uppercase; }

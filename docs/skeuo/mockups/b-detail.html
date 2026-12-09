@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="b.css"><script src="chrome.js"></script>
+<style>
+.status { color: #F0D9A8; }
+.book { position: absolute; left: 8px; right: 8px; top: 50px; bottom: 0; border-style: solid; border-width: 22px 20px 0; border-image: url(assets/b2-ivory-page.png) 70 60 0 fill / 22px 20px 0 stretch; color: #2A1A10; padding: 0 6px; }
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+.nav .stud { width: 40px; height: 40px; }
+.cap { font: 600 11px "SF"; letter-spacing: .14em; text-transform: uppercase; color: #7A2A22; }
+.top { display: flex; gap: 14px; margin-top: 12px; }
+.plate { width: 140px; height: 186px; flex: none; }
+.plate .art { background: url(../../illustration-style/moodboard/hits/negroni.jpg) 50% 66%/150% auto no-repeat; }
+h1 { font: 400 42px/1 "NY"; letter-spacing: -.01em; margin-top: 6px; }
+.desc { font: italic 400 15px/1.35 "NY"; color: rgba(42,26,16,.78); margin-top: 8px; }
+.orn { text-align: center; color: #9A6A2A; margin: 16px 0 6px; font: 400 14px "NY"; letter-spacing: .6em; }
+.controls { display: flex; justify-content: space-between; align-items: center; }
+.tab { height: 36px; font-size: 14px; }
+.stp { display: flex; align-items: center; gap: 10px; font: 600 15px "SF"; }
+.stp .stud { width: 34px; height: 34px; font: 600 18px/1 "SF"; }
+.ing { display: flex; align-items: baseline; gap: 6px; padding: 8px 0; font: 400 19px "NY"; }
+.ing .lead { flex: 1; border-bottom: 1.5px dotted rgba(42,26,16,.45); transform: translateY(-5px); min-width: 20px; }
+.ing .q { font: 600 19px "NY"; color: #8A2E12; font-variant-numeric: tabular-nums; }
+.ing .u { font: 500 12px "SF"; color: rgba(42,26,16,.6); }
+.ing .n { font: italic 400 14px "NY"; color: rgba(42,26,16,.6); }
+.method { font: 400 15px/1.45 "NY"; color: rgba(42,26,16,.85); margin-top: 4px; }
+.method b { font: 600 13px "SF"; color: #7A2A22; margin-right: 6px; }
+.cta { position: absolute; left: 16px; right: 16px; bottom: 28px; height: 58px; display: flex; align-items: center; justify-content: center;
+  border-style: solid; border-width: 10px 30px; border-image: url(assets/b3-leather-tab-ember.png) 120 230 fill / 10px 30px stretch; font: 600 17px "SF"; color: var(--char); filter: drop-shadow(0 0 16px rgba(255,122,26,.3)) drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+.fade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(180deg, transparent, rgba(30,14,6,.8) 70%); }
+.ribbon { position: absolute; right: 26px; top: 40px; width: 30px; height: 96px; background: url(assets/b5-ribbon.png) center/100% 100% no-repeat; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.4)); }
+</style></head><body>
+<div class="leather"></div>
+<div class="book">
+  <div class="nav"><div class="stud"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 4l-8 8 8 8"/></svg></div><span class="cap" style="color:#9A6A2A">Unforgettables · p. 14</span><span style="width:40px"></span></div>
+  <div class="top">
+    <div class="plate"><div class="art"></div></div>
+    <div style="padding-top:8px"><div class="cap">Stirred · Rocks</div><h1>Negroni</h1><div class="desc">Equal parts gin, Campari and sweet vermouth. Bitter, sweet and strong, the Florentine classic.</div></div>
+  </div>
+  <div class="orn">✦ ✦ ✦</div>
+  <div class="controls"><div class="stp"><div class="stud">−</div>2 drinks<div class="stud">+</div></div><div style="display:flex;gap:4px"><span class="tab on">ml</span><span class="tab">oz</span></div></div>
+  <div style="margin-top:8px">
+  <div class="ing">Gin <span class="n">London dry</span><span class="lead"></span><span class="q">60</span><span class="u">ml</span></div>
+  <div class="ing">Campari<span class="lead"></span><span class="q">60</span><span class="u">ml</span></div>
+  <div class="ing">Sweet vermouth<span class="lead"></span><span class="q">60</span><span class="u">ml</span></div>
+  <div class="ing">Orange slice <span class="n">garnish</span><span class="lead"></span><span class="q">½</span></div>
+  </div>
+  <div class="orn">✦</div>
+  <div class="method"><b>I.</b>Fill a chilled old fashioned glass with ice.</div>
+  <div class="method"><b>II.</b>Pour in the gin, Campari and vermouth.</div>
+</div>
+<div class="ribbon"></div>
+<div class="fade"></div>
+<div class="cta">Start mixing</div>
+</body></html>
