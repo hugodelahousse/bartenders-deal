@@ -15,6 +15,9 @@ struct RecipeEditorView: View {
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var voice: RecipeVoiceSession
+  @State private var showsTranscript = true
   @State private var picking: PickerTarget?
   @State private var confirmsDiscard = false
   @State private var saveError: String?
@@ -40,11 +43,16 @@ struct RecipeEditorView: View {
   }
 
   init(
-    draft: RecipeDraft, startsAtIngredients: Bool = false,
+    draft: RecipeDraft, startsAtIngredients: Bool = false, voice: RecipeVoiceSession? = nil,
     onSave: @escaping (Recipe) -> Void = { _ in }
   ) {
     self.startsAtIngredients = startsAtIngredients
     _draft = State(initialValue: draft)
+    _voice = State(
+      initialValue: voice
+        ?? RecipeVoiceSession(
+          mode: draft.mode, preference: StoredRecipeVoicePreference(),
+          permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture()))
     initial = draft
     self.onSave = onSave
   }
@@ -54,6 +62,7 @@ struct RecipeEditorView: View {
       ScrollViewReader { proxy in
         Form {
           preview
+          if voice.allowsVoice { voiceSection }
           reviewNotice
           Section {
             TextField("Name", text: $draft.name)
@@ -119,7 +128,18 @@ struct RecipeEditorView: View {
         }
       }
     }
-    .interactiveDismissDisabled(draft != initial || draft.sourceText != nil)
+    .disabled(voice.phase != .form)
+    .accessibilityHidden(voice.phase != .form)
+    .overlay {
+      if voice.phase != .form {
+        RecipeVoiceOverlay(voice: voice)
+      }
+    }
+    .interactiveDismissDisabled(draft != initial || draft.sourceText != nil || voice.phase != .form)
+    .onDisappear { voice.stop() }
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .background { voice.stop() }
+    }
     .onChange(of: draft.name) { draft.uncertain.remove(.name) }
     .onChange(of: draft.technique) { draft.uncertain.remove(.technique) }
     .onChange(of: draft.glass) { draft.uncertain.remove(.glass) }
@@ -182,6 +202,29 @@ struct RecipeEditorView: View {
   }
 
   // MARK: Sections
+
+  private var voiceSection: some View {
+    Section {
+      if let transcript = voice.transcript {
+        DisclosureGroup("Transcript reference", isExpanded: $showsTranscript) {
+          Text(transcript)
+            .foregroundStyle(.textPrimary)
+            .textSelection(.enabled)
+          Text("Only available while editing this recipe.")
+            .textStyle(.meta)
+            .foregroundStyle(.textSecondary)
+        }
+      }
+      Button {
+        focus = nil
+        voice.offerAgain()
+      } label: {
+        Label("Read recipe aloud", systemImage: "mic")
+      }
+      .accessibilityIdentifier("editor.voice.offer")
+      .accessibilityHint("Opens voice capture and enables voice offers for new recipes")
+    }
+  }
 
   private var preview: some View {
     Section {
@@ -383,16 +426,53 @@ private struct IngredientLineRow: View {
 struct EditorRoute: View {
   let draft: RecipeDraft
   var startsAtIngredients = false
+  var offersVoice: Bool
+  var transcript: String?
 
-  init(_ draft: RecipeDraft, startsAtIngredients: Bool = false) {
+  init(_ draft: RecipeDraft, startsAtIngredients: Bool = false, offersVoice: Bool = false, transcript: String? = nil) {
     self.draft = draft
     self.startsAtIngredients = startsAtIngredients
+    self.offersVoice = offersVoice
+    self.transcript = transcript
   }
 
   var body: some View {
-    RecipeEditorView(draft: draft, startsAtIngredients: startsAtIngredients)
-      .environment(Fixtures.myLibrary)
+    RecipeEditorView(
+      draft: draft, startsAtIngredients: startsAtIngredients,
+      voice: RecipeVoiceSession(
+        mode: draft.mode, preference: Preference(offersVoice), permissions: Permissions(),
+        capture: Capture(), transcript: transcript)
+    )
+    .environment(Fixtures.myLibrary)
   }
+
+  private final class Preference: RecipeVoicePreference {
+    var automaticallyOffersVoice: Bool
+    init(_ offersVoice: Bool) { automaticallyOffersVoice = offersVoice }
+  }
+
+  private struct Permissions: RecipeVoicePermissions {
+    let microphone: VoiceAuthorization = .granted
+    let speech: VoiceAuthorization = .granted
+    func requestMicrophone() async -> VoiceAuthorization { .granted }
+    func requestSpeech() async -> VoiceAuthorization { .granted }
+  }
+
+  private final class Capture: RecipeVoiceCapture {
+    private var receive: (@MainActor (RecipeVoiceEvent) -> Void)?
+    func start(_ receive: @escaping @MainActor (RecipeVoiceEvent) -> Void) throws {
+      self.receive = receive
+      receive(.partial(Self.transcript))
+    }
+    func finish() { receive?(.finished(Self.transcript)) }
+    func cancel() { receive = nil }
+
+    static let transcript =
+      "Stir 30 milliliters each of gin, Campari, and sweet vermouth with ice. "
+      + "Strain over fresh ice and garnish with an orange twist."
+  }
+
+  static var sampleTranscript: String { Capture.transcript }
 }
 
 extension View {
