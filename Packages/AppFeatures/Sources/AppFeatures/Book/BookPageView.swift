@@ -7,6 +7,8 @@ public struct BookPageView: View {
   private let animatesGlow: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var typeSize
+  private static let headingStyle = TextStyle(
+    .newYork, 13, .semibold, relativeTo: .footnote, tracking: 0.12, uppercase: true)
 
   public init(recipe: Recipe, animatesGlow: Bool = true) {
     self.recipe = recipe
@@ -16,10 +18,10 @@ public struct BookPageView: View {
 
   public var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: Theme.Space.xxl) {
+      VStack(alignment: .leading, spacing: Theme.Space.l) {
         Text(recipe.name)
           .textStyle(.display)
-          .foregroundStyle(.textPrimary)
+          .foregroundStyle(BookMaterials.paperInk.color)
           .multilineTextAlignment(.center)
           .accessibilityAddTraits(.isHeader)
           .frame(maxWidth: .infinity)
@@ -27,10 +29,11 @@ public struct BookPageView: View {
         ArtworkView(.recipe(recipe))
           .frame(maxWidth: 272)
           .frame(height: typeSize.isAccessibilitySize ? 148 : 228)
+          .colorEffect(ShaderLibrary.bundle(.module).bookArtworkInk())
           .mask {
-            RadialGradient(
-              stops: [.init(color: .black, location: 0.66), .init(color: .clear, location: 1)],
-              center: .center, startRadius: 0, endRadius: typeSize.isAccessibilitySize ? 74 : 114)
+            EllipticalGradient(stops: [
+              .init(color: .black, location: 0.60), .init(color: .clear, location: 1),
+            ])
           }
           .frame(maxWidth: .infinity)
           .accessibilityHidden(true)
@@ -39,8 +42,8 @@ public struct BookPageView: View {
           VStack(alignment: .leading, spacing: Theme.Space.s) {
             heading("Ingredients")
             Text(page.ingredients.joined(separator: " · "))
-              .textStyle(.meta)
-              .foregroundStyle(.textPrimary)
+              .font(.system(.callout, design: .serif))
+              .foregroundStyle(BookMaterials.paperInk.color)
               .accessibilityLabel(Text(page.ingredients.joined(separator: ", ")))
           }
         }
@@ -65,13 +68,13 @@ public struct BookPageView: View {
       .padding(.vertical, Theme.Space.xxxl)
       .frame(maxWidth: .infinity)
     }
-    .background { BookMaterials.paper.ignoresSafeArea() }
+    .background { BookMaterials.surface(.pagePaper).ignoresSafeArea() }
   }
 
   private func heading(_ title: LocalizedStringKey) -> some View {
     Text(title)
-      .textStyle(.eyebrow)
-      .foregroundStyle(.textSecondary)
+      .textStyle(Self.headingStyle)
+      .foregroundStyle(BookMaterials.paperMutedInk.color)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -86,8 +89,8 @@ public struct BookPageView: View {
             ? word.foregroundStyle(.accent).customAttribute(IngredientGlow()) : word
           return Text("\(text)\(styled)")
         }
-        .textStyle(.body)
-        .foregroundStyle(.textPrimary)
+        .font(.system(.body, design: .serif))
+        .foregroundStyle(BookMaterials.paperInk.color)
         .textRenderer(IngredientGlowRenderer(shimmer: shimmer))
         .accessibilityLabel(Text(verbatim: step.map(\.text).joined()))
       }

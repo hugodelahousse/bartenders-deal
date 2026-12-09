@@ -62,8 +62,10 @@ struct BookView: View {
 
   private var header: some View {
     Text("My Book")
-      .textStyle(.eyebrow)
-      .foregroundStyle(.accent)
+      .font(.system(.footnote, design: .serif))
+      .tracking(2)
+      .textCase(.uppercase)
+      .foregroundStyle(BookMaterials.paperMutedInk.color)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -100,14 +102,14 @@ struct BookView: View {
           .textStyle(.title)
           .accessibilityAddTraits(.isHeader)
         Text("Add drinks from their recipe details to start your book.")
-          .textStyle(.body)
+          .font(.system(.body, design: .serif))
           .foregroundStyle(.textSecondary)
           .multilineTextAlignment(.center)
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: 280)
       } else {
         Text("Open book")
-          .textStyle(.meta)
+          .font(.system(.footnote, design: .serif).italic())
           .foregroundStyle(.textSecondary)
           .accessibilityHidden(true)
       }
@@ -170,43 +172,27 @@ struct BookView: View {
 
   private func page(_ recipe: Recipe, glow: Bool) -> some View {
     BookPageView(recipe: recipe, animatesGlow: glow)
-      .clipShape(.rect(cornerRadius: 10))
+      .clipShape(.rect(cornerRadius: 3))
       .overlay(alignment: .leading) {
         LinearGradient(
-          colors: [.black.opacity(0.72), .accent.opacity(0.22), .clear],
+          colors: [.black.opacity(0.75), .clear],
           startPoint: .leading, endPoint: .trailing
         )
-        .frame(width: 15)
+        .frame(width: 20)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-      }
-      .overlay {
-        RoundedRectangle(cornerRadius: 10)
-          .strokeBorder(
-            LinearGradient(
-              colors: [.accent.opacity(0.43), .hairline],
-              startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-          )
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
       }
   }
 
   private var pageEdges: some View {
-    RoundedRectangle(cornerRadius: 10)
-      .fill(
-        LinearGradient(
-          colors: [.accent.opacity(0.5), .dsSurface, .accent.opacity(0.3)],
-          startPoint: .topLeading, endPoint: .bottomTrailing
-        )
-      )
+    BookMaterials.surface(.foreEdge)
       .overlay(alignment: .bottom) {
         VStack(spacing: 1) {
           ForEach(0..<3) { _ in Rectangle().fill(.black.opacity(0.5)).frame(height: 1) }
         }
         .padding(.horizontal, Theme.Space.s)
       }
+      .clipShape(.rect(cornerRadius: 4))
       .allowsHitTesting(false)
       .accessibilityHidden(true)
   }
@@ -216,7 +202,7 @@ struct BookView: View {
       pageButton(.previous, label: "Previous page", symbol: "chevron.left", id: "book.previous")
       Spacer()
       Text("\(pages.index + 1) / \(pages.recipeIDs.count)")
-        .textStyle(.meta)
+        .font(.system(.footnote, design: .serif))
         .monospacedDigit()
         .foregroundStyle(.textSecondary)
         .accessibilityLabel("Page \(pages.index + 1) of \(pages.recipeIDs.count)")
@@ -313,39 +299,33 @@ struct BookView: View {
 private struct BookCover: View {
   var body: some View {
     VStack(spacing: Theme.Space.l) {
-      Image(systemName: "sparkles")
-        .font(.title)
       Text("MY COCKTAILS")
-        .textStyle(.eyebrow)
+        .font(.system(.caption, design: .serif))
+        .tracking(3)
       Text("My Book")
         .textStyle(.display)
-        .foregroundStyle(.textPrimary)
+        .foregroundStyle(BookMaterials.paperInk.color)
         .minimumScaleFactor(0.55)
         .lineLimit(2)
-      Image(systemName: "diamond")
-        .font(.footnote)
+      Capsule()
+        .fill(
+          LinearGradient(
+            colors: [.clear, BookMaterials.paperMutedInk.color, .clear],
+            startPoint: .leading, endPoint: .trailing
+          )
+        )
+        .frame(width: 46, height: 1)
     }
-    .foregroundStyle(.accent)
+    .foregroundStyle(BookMaterials.paperMutedInk.color)
     .multilineTextAlignment(.center)
     .padding(Theme.Space.xxl)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background { BookMaterials.cover }
+    .background { BookMaterials.surface(.coverFront) }
     .overlay(alignment: .leading) {
-      LinearGradient(
-        colors: [.black.opacity(0.68), .accent.opacity(0.25), .clear],
-        startPoint: .leading, endPoint: .trailing
-      )
-      .frame(width: 24)
-      .allowsHitTesting(false)
+      BookMaterials.surface(.coverSpine)
+        .frame(width: 24)
+        .allowsHitTesting(false)
     }
-    .overlay {
-      RoundedRectangle(cornerRadius: 10)
-        .strokeBorder(.accent.opacity(0.5))
-      RoundedRectangle(cornerRadius: 5)
-        .strokeBorder(.accent.opacity(0.3))
-        .padding(Theme.Space.m)
-        .padding(.leading, Theme.Space.xs)
-    }
-    .clipShape(.rect(cornerRadius: 10))
+    .clipShape(.rect(cornerRadius: 4))
   }
 }
