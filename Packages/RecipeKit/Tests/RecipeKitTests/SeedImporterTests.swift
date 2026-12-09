@@ -126,16 +126,16 @@ struct SeedImporterTests {
     remix.ibaCategory = nil
     remix.remixedFrom = "iba.negroni"
     remix.ingredients[0].name = "Mezcal"
-    context.insert(try RecipeRecord(remix))
+    context.insert(try UserRecipeRecord(remix))
     try context.save()
 
     let result = try SeedImporter.importSeed(seed, into: context)
     #expect(result.orphaned.isEmpty)
-    #expect(try count() == 103)
+    #expect(try count() == 102)
 
     let parent = "iba.negroni"
     let remixes = try context.fetch(
-      FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.remixedFrom == parent }))
+      FetchDescriptor<UserRecipeRecord>(predicate: #Predicate { $0.remixedFrom == parent }))
     #expect(remixes.map(\.name) == ["Mezcal Negroni"])
   }
 

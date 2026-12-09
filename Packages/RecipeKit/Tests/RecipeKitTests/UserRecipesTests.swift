@@ -18,8 +18,7 @@ struct UserRecipesTests {
   }
 
   func stored(_ id: RecipeID) throws -> Recipe? {
-    try context.fetch(FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.id == id }))
-      .first?.recipe()
+    try StoredRecipes.all(in: context).first { $0.id == id }
   }
 
   func negroni() throws -> Recipe { try #require(try stored("iba.negroni")) }
@@ -190,22 +189,20 @@ struct UserRecipesTests {
 
   @Test func userDataSurvivesReopeningTheStore() throws {
     let url = FileManager.default.temporaryDirectory
-      .appending(path: "user-recipes-\(UUID().uuidString).store")
+      .appending(path: "user-recipes-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: url) }
     let id: RecipeID
     do {
-      let container = try RecipeStore.makeContainer(url: url)
+      let container = try RecipeStore.makeContainer(directory: url)
       let context = ModelContext(container)
       try SeedImporter.importBundledSeed(into: context)
       id = try UserRecipes.save(sample(), in: context).id
       try RecipeNotes.add("Note", to: id, in: context)
     }
-    let reopened = ModelContext(try RecipeStore.makeContainer(url: url))
+    let reopened = ModelContext(try RecipeStore.makeContainer(directory: url))
     try SeedImporter.importBundledSeed(into: reopened)
-    let record = try reopened.fetch(
-      FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.id == id })
-    ).first
-    #expect(try record?.recipe().name == "Lime Fizz")
+    let recipe = try StoredRecipes.all(in: reopened).first { $0.id == id }
+    #expect(recipe?.name == "Lime Fizz")
     #expect(try RecipeNotes.notes(for: id, in: reopened).map(\.text) == ["Note"])
   }
 }
