@@ -37,7 +37,8 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 - Snapshots are pinned to iPhone 17 Pro / iOS 27.2 (`scripts/lib.sh`). A new route fails once and
   records its reference; run again to pass. To accept an intended change: `scripts/test --record`,
   look at the PNGs in `__Snapshots__/`, rerun, commit them. Failure diffs: `artifacts/snapshot-failures/`.
-- Put components' own snapshot tests next to the route tests (`assertSnapshot(of: view, as: .image(layout: .sizeThatFits))`).
+- Component snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
+  so the image doesn't depend on the simulator's appearance.
 
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.

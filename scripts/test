@@ -34,6 +34,7 @@ fi
 
 if [ -n "$sim" ]; then
   ensure_sim; lap sim
+  xcrun simctl ui "$SIM_UDID" appearance light  # scripts/shot --dark may have left it dark
   generate_project
   rm -rf "$ARTIFACTS/TestResults.xcresult" "$ARTIFACTS/snapshot-failures"
   export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${record:+failed}"
