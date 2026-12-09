@@ -68,11 +68,11 @@ struct Vessel {
       // Cut-crystal old-fashioned: octagonal, a slight flare, a thick faceted base.
       Vessel(
         profile: [(0, 0.5), (0.12, 0.488), (0.7, 0.468), (0.77, 0.478), (0.92, 0.478), (1, 0.462)],
-        aspect: 0.96, scale: 0.47, bowlBottom: 0.76, fill: 0.24...0.42, capacity: 200,
+        aspect: 0.8, scale: 0.42, bowlBottom: 0.76, fill: 0.2...0.4, capacity: 200,
         finish: .cutGlass, rimAngle: -0.3, facets: 8)
     case .doubleRocks:
       Vessel(
-        profile: [(0, 0.5), (0.5, 0.475), (0.86, 0.478), (1, 0.46)], aspect: 0.82, scale: 0.47,
+        profile: [(0, 0.5), (0.5, 0.475), (0.86, 0.478), (1, 0.46)], aspect: 0.74, scale: 0.44,
         bowlBottom: 0.84, fill: 0.22...0.45, capacity: 260, finish: .cutGlass, rimAngle: -0.3)
     case .highball:
       Vessel(
