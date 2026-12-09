@@ -6,7 +6,7 @@ import RecipeKit
 /// recipe's unit, volumes converted to `volumeUnit`, names matched to the catalog, and the method,
 /// glass and ice the text states in words preferred over the sketch's. Anything guessed is marked
 /// uncertain; anything left over goes to notes.
-struct RecipeAssembler {
+struct RecipeAssembler: Sendable {
   var matcher: IngredientMatcher
   /// Volumes are converted to this (ml or oz). Spoons and counts are kept as written.
   var volumeUnit: MeasureUnit = .ml
