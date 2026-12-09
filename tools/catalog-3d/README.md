@@ -59,8 +59,11 @@ Example: `cat.rum.white`. Do steps 1–3 by hand; the rest are commands.
    `unzip -l Assets/catalog-3d/<id>.usdz` should list one `.usdc` and only `.jpg` textures, plus one
    `.png` for the glass.
    Blender's preview is only a proxy. RealityKit adds `emissiveColor` at full strength regardless of opacity,
-   which is why `build.py` premultiplies see-through parts. If you change materials or the bake, re-check
-   in RealityKit on macOS.
+   which is why `build.py` premultiplies see-through parts. Clear glass uses a smooth highlight opacity
+   curve instead of the stepped shading used on opaque parts. Tinted glass (any RGB channel below 0.6)
+   retains its tint in shadow, uses higher opacity, and filters the baked liquid color through the glass
+   tint twice (entering and leaving the bottle). These rules apply only to the USDZ bake. If you change
+   materials or the bake, re-check in RealityKit on macOS.
 6. **Painted 2D pass.** Run the image model with the render as the input image. The prompt is
    `docs/illustration-style/prompts/master-short.txt` (change "No text, no logos" to "No new text or
    logos beyond the label") followed by `prompts/paint.txt`, with `{WORDS}` set to the label words in
