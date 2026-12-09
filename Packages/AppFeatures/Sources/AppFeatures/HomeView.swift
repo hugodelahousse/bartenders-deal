@@ -16,5 +16,7 @@ struct HomeView: View {
       Tab("My Bar", systemImage: "wineglass") { MyBarView(model: myBar) }
     }
     .environment(\.bars, myBar.bars)
+    .environment(library)
+    .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
   }
 }

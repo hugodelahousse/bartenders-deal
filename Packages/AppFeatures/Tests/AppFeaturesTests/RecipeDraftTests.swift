@@ -1,0 +1,132 @@
+import Foundation
+import RecipeKit
+import Testing
+
+@testable import AppFeatures
+
+@MainActor
+struct RecipeDraftTests {
+  @Test(
+    arguments: [
+      ("30", 30.0, nil), ("22.5", 22.5, nil), ("22,5", 22.5, nil), ("1/2", 0.5, nil),
+      ("½", 0.5, nil), ("1 1/2", 1.5, nil), ("1½", 1.5, nil), ("6-8", 6, 8), ("6 – 8", 6, 8),
+    ] as [(String, Double, Double?)])
+  func parsesQuantities(_ text: String, value: Double, upTo: Double?) throws {
+    let parsed = try #require(QuantityText.parse(text))
+    #expect(parsed.value == value)
+    #expect(parsed.upTo == upTo)
+  }
+
+  @Test(arguments: ["", "abc", "0", "8-6", "1/0", "1-2-3"])
+  func rejectsBadQuantities(_ text: String) {
+    #expect(QuantityText.parse(text) == nil)
+  }
+
+  @Test func remixDraftRoundTripsTheRecipe() {
+    let negroni = Fixtures.recipe("iba.negroni")
+    let draft = RecipeDraft.remix(of: negroni, id: "user.remix")
+    let recipe = draft.recipe()
+    #expect(recipe.id == "user.remix")
+    #expect(recipe.remixedFrom == "iba.negroni")
+    #expect(recipe.ingredients == negroni.ingredients)
+    #expect(recipe.steps == negroni.plainTextSteps)
+    #expect(recipe.tags == negroni.tags)
+    #expect(draft.canSave)
+  }
+
+  @Test func everySeedRecipeRoundTripsThroughTheEditor() {
+    for recipe in Fixtures.library.recipes {
+      let edited = RecipeDraft.remix(of: recipe, id: "user.x").recipe()
+      #expect(edited.ingredients == recipe.ingredients, "\(recipe.id)")
+    }
+  }
+
+  @Test func newDraftBuildsAUserRecipe() {
+    var draft = RecipeDraft.new(id: "user.new")
+    #expect(!draft.canSave)
+    draft.name = "  Gin Basil Smash "
+    #expect(!draft.canSave)  // no ingredient yet
+    draft.ingredients[0].name = "Gin"
+    draft.ingredients[0].quantity = "60"
+    draft.ingredients.append(.init(name: "Lemon juice", quantity: "¾", unit: .measure(.oz)))
+    draft.ingredients.append(.init(name: "Soda water", unit: .approximate(.topUp, nil)))
+    draft.ingredients.append(.init(name: "  "))  // blank lines are dropped
+    draft.garnishes = [.init(name: "Basil leaf", unit: .none)]
+    draft.steps = [.init(text: "Muddle basil."), .init(text: " ")]
+    #expect(draft.canSave)
+
+    let recipe = draft.recipe()
+    #expect(recipe.name == "Gin Basil Smash")
+    #expect(recipe.source == .user)
+    #expect(recipe.remixedFrom == nil)
+    #expect(
+      recipe.ingredients == [
+        RecipeIngredient(name: "Gin", amount: .ml(60)),
+        RecipeIngredient(name: "Lemon juice", amount: .measured(Measure(0.75, .oz))),
+        RecipeIngredient(name: "Soda water", amount: .approximate(.topUp)),
+        RecipeIngredient(name: "Basil leaf", isGarnish: true),
+      ])
+    #expect(recipe.steps == ["Muddle basil."])
+    #expect(recipe.tags.baseSpirits == [.gin])
+  }
+
+  @Test func detectsBaseSpirits() {
+    #expect(BaseSpirit.detect(in: ["Ginger beer", "Vodka"]) == [.vodka])
+    #expect(
+      BaseSpirit.detect(in: ["Mezcal", "Campari", "Sweet vermouth"]) == [.mezcal, .bitterOrLiqueur])
+    #expect(BaseSpirit.detect(in: ["Rye whiskey", "Bourbon"]) == [.whiskey])
+    #expect(BaseSpirit.detect(in: ["Aged rum", "Rhum agricole"]) == [.rum, .rhumAgricole])
+    #expect(BaseSpirit.detect(in: ["London dry gin"]) == [.gin])
+  }
+
+  @Test func remixSwapsSpiritsWhenIngredientsChange() {
+    var draft = RecipeDraft.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix")
+    draft.ingredients[0].name = "Mezcal"
+    #expect(draft.recipe().tags.baseSpirits.first == .mezcal)
+  }
+
+  @Test func ingredientPickerOffersMyBarShelves() {
+    let shelves = IngredientPicker.shelves(recipes: Fixtures.library.recipes, search: "")
+    #expect(shelves.first?.title == "Spirits")
+    #expect(shelves.flatMap(\.names).contains("Campari"))
+    let lime = IngredientPicker.shelves(recipes: Fixtures.library.recipes, search: "lim")
+    #expect(lime.flatMap(\.names).allSatisfy { $0.lowercased().contains("lim") })
+    #expect(!lime.isEmpty)
+    let lines = IngredientPicker.recipeLines(
+      recipes: Fixtures.library.recipes, search: "lime", excluding: lime)
+    #expect(lines.contains("Fresh lime juice"))
+    #expect(!lines.contains("Limes"))
+    #expect(IngredientPicker.recipeLines(recipes: Fixtures.library.recipes, search: "").isEmpty)
+  }
+}
+
+@MainActor
+struct BrowseMineTests {
+  @Test func mineFilterShowsOnlyUserRecipes() {
+    let model = BrowseModel(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
+    #expect(model.hasMine)
+    #expect(model.results.map(\.id) == ["user.garden-collins", "user.sample"])
+    model.query.clearFilters()
+    #expect(model.results.count == Fixtures.myLibrary.recipes.count)
+  }
+
+  @Test func searchCoversUserRecipes() {
+    let model = BrowseModel(recipes: Fixtures.myLibrary.recipes, query: .init(text: "mezcal"))
+    #expect(model.results.first?.id == "user.sample")
+  }
+
+  @Test func browseUpdatesWhenTheLibraryChanges() throws {
+    let library = RecipeLibrary.inMemory()
+    let model = BrowseModel(recipes: library.recipes)
+    #expect(!model.hasMine)
+    var recipe = Recipe.newUserRecipe()
+    recipe.name = "Zzz Nightcap"
+    recipe.ingredients = [RecipeIngredient(name: "Cognac", amount: .ml(50))]
+    try library.save(recipe)
+    model.update(recipes: library.recipes)
+    #expect(model.hasMine)
+    #expect(model.items.count == 103)
+    model.query.text = "nightcap"
+    #expect(model.results.map(\.recipe.name) == ["Zzz Nightcap"])
+  }
+}

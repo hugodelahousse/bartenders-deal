@@ -236,6 +236,27 @@ struct BarStoreTests {
     #expect(model.canMakeCount(store.bars[1].ingredients) > model.results.canMake.count)
   }
 
+  @Test func userRecipesCountInEveryBar() throws {
+    var recipe = Recipe.newUserRecipe()
+    recipe.name = "Gin Rickey-ish"
+    recipe.ingredients = [
+      RecipeIngredient(name: "Gin", amount: .ml(50)),
+      RecipeIngredient(name: "Fresh lime juice", amount: .ml(20)),
+    ]
+    let store = BarStore.threeBars()
+    let model = MyBarModel(recipes: Fixtures.library.recipes, bars: store)
+    #expect(!model.results.canMake.contains { $0.recipe.name == "Gin Rickey-ish" })
+    let homeCount = model.canMakeCount(store.bars[0].ingredients)
+
+    model.update(recipes: Fixtures.library.recipes + [recipe])
+    #expect(model.results.canMake.contains { $0.recipe.name == "Gin Rickey-ish" })
+    #expect(model.canMakeCount(store.bars[0].ingredients) == homeCount + 1)
+    #expect(store.bars(thatCanMake: recipe).map(\.name) == ["Home", "Steven's"])
+
+    store.select(store.bars[2].id)  // Cabin has lime but no gin: one short.
+    #expect(model.results.missingOne.contains { $0.recipe.name == "Gin Rickey-ish" })
+  }
+
   @Test func storageRoundTripsBarsAndCurrent() throws {
     let defaults = try makeDefaults()
     let store = BarStore(BarStorage.load(from: defaults)) { BarStorage.save($0, to: defaults) }

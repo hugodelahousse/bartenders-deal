@@ -39,6 +39,10 @@ public enum Routes {
     Route("browse/empty") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
+    Route("browse/mine") {
+      BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
+        .environment(Fixtures.myLibrary)
+    },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
@@ -59,6 +63,17 @@ public enum Routes {
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
     Route("detail/iba.zombie/method") {
       DetailRoute("iba.zombie", startingAt: .method)
+    },
+    Route("detail/iba.negroni/notes") {
+      DetailRoute("iba.negroni", library: Fixtures.myLibrary, startingAt: .notes)
+    },
+    Route("detail/user.sample") { DetailRoute("user.sample", library: Fixtures.myLibrary) },
+    Route("editor/new") { EditorRoute(.new(id: "user.new")) },
+    Route("editor/remix/iba.negroni") {
+      EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
+    },
+    Route("editor/user.sample") {
+      EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
     },
     Route("procedural") { ProceduralContactSheet() },
     Route("book-page/iba.negroni") {
