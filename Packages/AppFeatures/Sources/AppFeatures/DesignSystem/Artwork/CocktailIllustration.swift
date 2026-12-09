@@ -46,7 +46,9 @@ struct CocktailIllustration: View {
   static let cardCropTop: CGFloat = 0.22
 
   /// Whether bundled art exists for a recipe ID.
-  static func hasArt(for id: String) -> Bool { NSDataAsset(name: id, bundle: .module) != nil }
+  static func hasArt(for id: String) -> Bool {
+    UIImage(named: id, in: .module, compatibleWith: nil) != nil
+  }
 
   /// Where to draw the image (size and origin, in the frame's coordinates) so it fills `frame`.
   static func layout(imageSize: CGSize, in frame: CGSize) -> CGRect {
