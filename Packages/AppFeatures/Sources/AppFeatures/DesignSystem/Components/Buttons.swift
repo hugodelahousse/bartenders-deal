@@ -75,6 +75,24 @@ public struct SecondaryActionStyle: ButtonStyle {
   }
 }
 
+/// Inline text action ("Clear filters", "See all"): tungsten label, no chrome.
+public struct TextActionStyle: ButtonStyle {
+  public init() {}
+
+  public func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .textStyle(.label)
+      .foregroundStyle(.accent)
+      .frame(minHeight: Theme.Space.xxl)
+      .contentShape(Rectangle())
+      .opacity(configuration.isPressed ? 0.6 : 1)
+  }
+}
+
+extension ButtonStyle where Self == TextActionStyle {
+  public static var textAction: TextActionStyle { .init() }
+}
+
 extension ButtonStyle where Self == PrimaryActionStyle {
   public static var primaryAction: PrimaryActionStyle { .init() }
 }

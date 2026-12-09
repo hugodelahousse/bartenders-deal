@@ -301,6 +301,15 @@ struct ControlsPage: View {
           IngredientRow("Orange peel", quantity: "1", unit: nil, showsDivider: false)
         }
       }
+      VStack(alignment: .leading, spacing: Theme.Space.m) {
+        GalleryLabel("Method steps")
+        VStack(spacing: 0) {
+          MethodStepRow(number: 1, text: "Stir with ice for 30 seconds.")
+          MethodStepRow(
+            number: 2, text: "Strain over a large cube and express an orange peel.",
+            showsDivider: false)
+        }
+      }
     }
   }
 }

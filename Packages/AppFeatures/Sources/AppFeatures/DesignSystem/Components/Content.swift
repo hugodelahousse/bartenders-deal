@@ -60,6 +60,42 @@ public struct IngredientRow: View {
   }
 }
 
+/// One method step: tungsten NY numeral, then the instruction in large SF, sized to be read from
+/// a phone propped on the back bar.
+public struct MethodStepRow: View {
+  let number: Int
+  let text: String
+  var showsDivider = true
+
+  public init(number: Int, text: String, showsDivider: Bool = true) {
+    self.number = number
+    self.text = text
+    self.showsDivider = showsDivider
+  }
+
+  public var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.l) {
+      Text("\(number)")
+        .textStyle(.stepNumber)
+        .foregroundStyle(.accent)
+        .frame(minWidth: 28, alignment: .leading)
+      Text(text)
+        .textStyle(.step)
+        .foregroundStyle(.textPrimary)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .padding(.vertical, Theme.Space.l)
+    .overlay(alignment: .bottom) {
+      if showsDivider {
+        Rectangle().fill(Color.hairline).frame(height: 0.5)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Step \(number). \(text)")
+  }
+}
+
 /// Section title: optional tungsten eyebrow, NY title, optional trailing text button.
 public struct SectionHeader: View {
   let title: String
