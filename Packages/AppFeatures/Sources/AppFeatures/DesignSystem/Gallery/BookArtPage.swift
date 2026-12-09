@@ -21,6 +21,7 @@ struct BookArtPage: View {
     let height = width / pageAspect
     return [
       .init(material: .pagePaper, width: width, height: height),
+      .init(material: .pageBorder, width: max(1, width - 16), height: max(1, height - 16)),
       .init(material: .coverSpine, width: bindingWidth, height: height),
       .init(material: .foreEdge, width: height, height: stackWidth),
       .init(material: .coverFront, width: boardWidth, height: height),
@@ -73,6 +74,7 @@ struct BookArtPage: View {
         GeometryReader { stack in
           textures.material(.foreEdge)
             .frame(width: stack.size.height, height: Self.stackWidth)
+            .brightness(-0.06)
             .rotationEffect(.degrees(90))
             .position(x: Self.stackWidth / 2, y: stack.size.height / 2)
         }
@@ -92,6 +94,7 @@ struct BookArtPage: View {
           .rotationEffect(.degrees(-5), anchor: .top)
           .offset(x: Self.facingWidth - 13, y: -12)
       }
+      .compositingGroup()
       .overlay {
         RadialGradient(
           stops: [
@@ -123,8 +126,10 @@ struct BookArtPage: View {
     textures.material(.pagePaper)
       .background(Color.dsSurface)
       .overlay {
-        PrintedPageBorder().stroke(Theme.Colors.accent.color.opacity(0.48), lineWidth: 0.75)
-          .padding(12)
+        textures.material(.pageBorder)
+          .opacity(0.68)
+          .blendMode(.screen)
+          .padding(8)
       }
       .accessibilityHidden(true)
   }
@@ -145,22 +150,4 @@ struct BookArtPage: View {
     .accessibilityHidden(true)
   }
 
-}
-
-private struct PrintedPageBorder: Shape {
-  func path(in rect: CGRect) -> Path {
-    var path = Path()
-    path.addRect(rect.insetBy(dx: 0.5, dy: 0.5))
-    path.addRect(rect.insetBy(dx: 3.5, dy: 3.5))
-    for x in [rect.minX + 9, rect.maxX - 9] {
-      for y in [rect.minY + 9, rect.maxY - 9] {
-        path.move(to: CGPoint(x: x, y: y - 3))
-        path.addLine(to: CGPoint(x: x + 3, y: y))
-        path.addLine(to: CGPoint(x: x, y: y + 3))
-        path.addLine(to: CGPoint(x: x - 3, y: y))
-        path.closeSubpath()
-      }
-    }
-    return path
-  }
 }

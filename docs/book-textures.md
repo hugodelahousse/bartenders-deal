@@ -1,16 +1,18 @@
 # Book material catalog
 
 `Packages/AppFeatures/Sources/AppFeatures/Resources/Book.xcassets` holds the approved
-Oxblood & Gilt materials, sized for iPhone @3x. The five opaque maps are JPEGs; the ribbon
-is a PNG so its frayed silhouette can sit over the page and the book edge. The maps are
-edge-to-edge material crops with no baked black frame. Scene lighting belongs in the view.
-The illustration edge checker is for art that fades into the UI, not these material maps.
+Oxblood & Gilt materials, sized for iPhone @3x: weathered leather, cracked spine bands,
+dark smoky paper, aged page edges, faded endpaper and silk, and a painted gilt frame.
+The material maps are edge-to-edge crops without baked black borders. The painted
+frame has a black matte that drops out with screen blending. SwiftUI masks the silk
+into a V-cut ribbon. The illustration edge checker does not apply to these materials.
 
 | Asset | @3x pixels | Decoded RGBA8 | Slicing |
 | --- | ---: | ---: | --- |
 | `cover-front` | 1152 × 1536 | 7,077,888 B | None; preserve the cover artwork's proportions |
 | `cover-spine` | 144 × 1536 | 884,736 B | None |
 | `page-paper` | 1080 × 1440 | 6,220,800 B | 9-slice stretch, 48 px (16 pt) on all sides |
+| `page-border` | 480 × 720 | 1,382,400 B | 9-slice stretch, 60 px (20 pt) on all sides |
 | `fore-edge` | 1080 × 96 | 414,720 B | 9-slice stretch, 48 px (16 pt) left/right, 12 px (4 pt) top/bottom |
 | `endpaper` | 768 × 1024 | 3,145,728 B | None |
 | `ribbon` | 96 × 480 | 184,320 B | None |
@@ -21,16 +23,17 @@ the decoder scales them to the thumbnail.
 
 Decoded estimate: width × height × 4 bytes per texture (no mipmaps or GPU copies).
 Front cover plus two paper surfaces is 19,519,488 B (18.62 MiB); with three it is
-25,740,288 B (24.55 MiB). Including the spine, fore-edge, endpaper and ribbon raises
-those totals to 24,148,992 B (23.03 MiB) and 30,369,792 B (28.96 MiB), respectively.
-If all pages share one decoded paper texture, the six unique maps total 17,928,192 B
-(17.10 MiB). Repeated page counts above deliberately assume separate buffers.
+25,740,288 B (24.55 MiB). Including the spine, fore-edge, endpaper, ribbon and one
+shared frame raises those totals to 25,531,392 B (24.35 MiB) and 31,752,192 B
+(30.28 MiB), respectively. If all pages share one decoded paper texture, the seven
+unique maps total 19,310,592 B (18.42 MiB).
 
-The `book-art` route shows the six source swatches. The full-screen `book-art/page`
+The `book-art` route shows the six materials and the painted frame. The full-screen `book-art/page`
 route frames the app's `BookPageView` with painted materials, using the Negroni
-fixture and static tungsten ingredient glow. The dark umber-charcoal paper keeps
-the Low Light text palette, while the rotated fore-edge, cover board and tucked-in
-binding touch the pages. The facing leaf shares the right leaf's decoded paper.
+fixture and static tungsten ingredient glow. The existing cocktail illustration
+and the painted frame are screen-blended into the dark stock. The rotated
+fore-edge, cover board and tucked-in binding touch the pages. The facing leaf
+shares the right leaf's decoded paper and frame.
 
 The catalog uses data sets so ImageIO receives the compressed source. Each route
 loads its display-sized textures on a cancellable background task only when shown;
@@ -41,10 +44,10 @@ At iPhone 17 Pro @3x, decoded RGBA8 estimates (not peak process memory):
 
 | Route | Before: native buffers | After: display-sized buffers |
 | --- | ---: | ---: |
-| Swatch gallery | 17,928,192 B (17.10 MiB) | 1,217,376 B (1.16 MiB) |
-| Open-book preview | 13,897,728 B (13.25 MiB) | 6,241,944 B (5.95 MiB) |
+| Swatch gallery | 17,928,192 B (17.10 MiB) | 1,529,280 B (1.46 MiB) |
+| Open-book preview | 13,897,728 B (13.25 MiB) | 7,624,344 B (7.27 MiB) |
 
-The preview counts unique buffers, not texture references. Its before estimate
-counted paper, fore-edge, cover and ribbon; its after estimate also includes the
-sliver of cover spine. The full-resolution estimates above still apply if the
-3D book chooses to use all source pixels.
+The before estimates describe the previous six-material release. The after
+estimates include the painted frame, and the preview also adds the cover spine.
+The preview counts unique buffers, not texture references or cocktail art.
+The full-resolution estimates above still apply if the 3D book uses all source pixels.
