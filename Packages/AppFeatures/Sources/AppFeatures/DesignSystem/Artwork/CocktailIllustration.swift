@@ -30,17 +30,23 @@ extension Artwork {
 /// - Wider than 1:1 (wide cards): the 1:1 crop at full height, centered on black. The art's edges
 ///   are black, so no seam shows. Never cropped tighter: tall garnishes would be cut.
 struct CocktailIllustration: View {
-  let image: UIImage
+  let name: String
+  let fallback: PlaceholderArt
+  @Environment(\.displayScale) private var displayScale
+  @State private var result: Result?
+
+  private struct Result {
+    let request: CocktailThumbnails.Request
+    let image: UIImage?
+  }
+
+  nonisolated static let masterSize = CGSize(width: 1024, height: 1536)
 
   /// Top of the 1:1 card crop, as a fraction of the image height.
   static let cardCropTop: CGFloat = 0.22
 
-  static func image(named name: String) -> UIImage? {
-    UIImage(named: name, in: .module, with: nil)
-  }
-
   /// Whether bundled art exists for a recipe ID.
-  static func hasArt(for id: String) -> Bool { image(named: id) != nil }
+  static func hasArt(for id: String) -> Bool { NSDataAsset(name: id, bundle: .module) != nil }
 
   /// Where to draw the image (size and origin, in the frame's coordinates) so it fills `frame`.
   static func layout(imageSize: CGSize, in frame: CGSize) -> CGRect {
@@ -73,13 +79,31 @@ struct CocktailIllustration: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let rect = Self.layout(imageSize: image.size, in: proxy.size)
-      Image(uiImage: image)
-        .resizable()
-        .frame(width: rect.width, height: rect.height)
-        .offset(x: rect.minX, y: rect.minY)
+      let rect = Self.layout(imageSize: Self.masterSize, in: proxy.size)
+      let request = CocktailThumbnails.Request(
+        name: name, drawnSize: rect.size, scale: displayScale)
+      let current = result.flatMap { $0.request == request ? $0 : nil }
+      let image = current?.image ?? request.flatMap(CocktailThumbnails.cached)
+      Color.black
+        .overlay(alignment: .topLeading) {
+          if let image {
+            Image(uiImage: image)
+              .resizable()
+              .frame(width: rect.width, height: rect.height)
+              .offset(x: rect.minX, y: rect.minY)
+          } else if current != nil {
+            PlaceholderArtView(art: fallback)
+          }
+        }
+        .task(id: request) {
+          guard let request, current == nil else { return }
+          let image = await CocktailThumbnails.load(request)
+          guard !Task.isCancelled else { return }
+          result = Result(request: request, image: image)
+        }
+        .onDisappear { result = nil }
+        .screenshotPending(request != nil && current == nil && image == nil)
     }
-    .background(.black)
     .clipped()
     .accessibilityHidden(true)
   }

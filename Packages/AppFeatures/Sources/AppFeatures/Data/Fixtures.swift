@@ -105,6 +105,7 @@ public enum Fixtures {
       var recipe = seed[index % seed.count]
       let round = index / seed.count
       if round > 0 {
+        if recipe.image == nil { recipe.image = .asset(recipe.id) }
         recipe.id += "#\(round + 1)"
         recipe.name += " No. \(round + 1)"
       }

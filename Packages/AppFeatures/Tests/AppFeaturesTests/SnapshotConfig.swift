@@ -1,7 +1,10 @@
 import Foundation
 import SnapshotTesting
+import SwiftUI
 import Testing
 import UIKit
+
+@testable import AppFeatures
 
 extension ViewImageConfig {
   /// iPhone 17 Pro geometry (402×874 pt). Images render at the simulator's scale (3x).
@@ -18,6 +21,49 @@ extension ViewImageConfig {
       }
     )
   }
+}
+
+@MainActor
+func captureReadySnapshot(
+  of view: some View, config: ViewImageConfig
+) async -> UIImage {
+  let controller = UIHostingController(rootView: view)
+  if config.safeArea == .zero { controller.safeAreaRegions = [] }
+  let size = config.size ?? controller.sizeThatFits(in: .zero)
+  let window = SnapshotWindow(size: size, config: config)
+  window.rootViewController = controller
+  window.isHidden = false
+  controller.beginAppearanceTransition(true, animated: false)
+  controller.endAppearanceTransition()
+  controller.view.layoutIfNeeded()
+  defer {
+    controller.beginAppearanceTransition(false, animated: false)
+    controller.endAppearanceTransition()
+    window.rootViewController = nil
+  }
+
+  await ScreenshotReadiness.shared.idle()
+  controller.view.layoutIfNeeded()
+  return UIGraphicsImageRenderer(
+    bounds: controller.view.bounds, format: .init(for: controller.traitCollection)
+  ).image { controller.view.layer.render(in: $0.cgContext) }
+}
+
+private final class SnapshotWindow: UIWindow {
+  private let insets: UIEdgeInsets
+
+  init(size: CGSize, config: ViewImageConfig) {
+    insets = config.safeArea
+    super.init(frame: CGRect(origin: .zero, size: size))
+    traitOverrides.userInterfaceStyle = config.traits.userInterfaceStyle
+    traitOverrides.userInterfaceIdiom = config.traits.userInterfaceIdiom
+    traitOverrides.horizontalSizeClass = config.traits.horizontalSizeClass
+    traitOverrides.verticalSizeClass = config.traits.verticalSizeClass
+  }
+
+  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+  override var safeAreaInsets: UIEdgeInsets { insets }
 }
 
 /// Renders `value` to an image. By default it doesn't compare pixels: it writes the PNG to
