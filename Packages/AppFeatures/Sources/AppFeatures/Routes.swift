@@ -51,6 +51,7 @@ public enum Routes {
       DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },
     Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
+    Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
@@ -85,6 +86,14 @@ public enum Routes {
     Route("mybar/ingredients") {
       MyBarView(
         model: .init(recipes: Fixtures.library.recipes, bar: .homeBar, pane: .ingredients))
+    },
+    Route("mybar/switcher") {
+      MyBarView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars(current: 1)))
+    },
+    Route("mybar/bars") {
+      NavigationStack {
+        BarsView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars()))
+      }
     },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
