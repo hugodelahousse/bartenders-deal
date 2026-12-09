@@ -265,10 +265,14 @@ public enum Routes {
     let library = Fixtures.library
     let myBar = MyBarModel(recipes: library.recipes, bars: bars)
     myBar.search = ingredientSearch
+    let suite = "routes.navigation-sharing"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
     return HomeView(
       library: library, myBar: myBar,
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
-      book: Fixtures.makeEmptyBook()
+      book: Fixtures.makeEmptyBook(),
+      sharer: Sharer(client: OfflineShareClient(), defaults: defaults)
     )
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
