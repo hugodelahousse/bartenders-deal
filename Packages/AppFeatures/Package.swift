@@ -17,7 +17,10 @@ let package = Package(
     .target(
       name: "AppFeatures", dependencies: ["RecipeKit", "MakeItKit", "CatalogKit"],
       // Cocktails.xcassets: one illustration per recipe ID (tools/art/generate.py).
-      resources: [.process("Resources/Cocktails.xcassets"), .copy("Resources/Catalog")]),
+      resources: [
+        .process("Resources/Cocktails.xcassets"), .copy("Resources/Catalog"),
+        .process("Resources/Brushes"), .process("Resources/DrinkKit"),
+      ]),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [
