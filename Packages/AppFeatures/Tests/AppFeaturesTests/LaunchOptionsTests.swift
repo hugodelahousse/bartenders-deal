@@ -1,4 +1,5 @@
 import Testing
+import UIKit
 
 @testable import AppFeatures
 
@@ -43,4 +44,16 @@ struct LaunchOptionsTests {
     let ids = Routes.all.map(\.id)
     #expect(Set(ids).count == ids.count)
   }
+
+  @MainActor @Test func driverReadsIdentifierWithoutProtocolConformance() {
+    let node = AccessibilityNode()
+    #expect(UIDriver.identifier(node) == "detail.book-toggle")
+    node.accessibilityIdentifier = ""
+    #expect(UIDriver.identifier(node) == nil)
+    #expect(UIDriver.identifier(NSObject()) == nil)
+  }
+}
+
+private final class AccessibilityNode: NSObject {
+  @objc var accessibilityIdentifier = "detail.book-toggle"
 }

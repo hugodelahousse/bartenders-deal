@@ -75,6 +75,29 @@ struct SeedCatalogTests {
     }
   }
 
+  @Test func everyMixIngredientHasAValidStepTag() {
+    for recipe in catalog.recipes {
+      var tagged: Set<Int> = []
+      for step in recipe.steps {
+        let segments = recipe.stepSegments(step)
+        let reconstructed = segments.map { segment in
+          switch segment {
+          case .text(let text): return text
+          case .ingredient(let index, let text):
+            #expect(recipe.ingredients.indices.contains(index), "\(recipe.id): \(step)")
+            tagged.insert(index)
+            return "{\(index):\(text)}"
+          }
+        }.joined()
+        #expect(reconstructed == step, "\(recipe.id): malformed markup in \(step)")
+      }
+      for (index, ingredient) in recipe.ingredients.enumerated()
+      where !ingredient.isGarnish && !ingredient.isOptional {
+        #expect(tagged.contains(index), "\(recipe.id): \(ingredient.name)")
+      }
+    }
+  }
+
   @Test func roundTripsThroughJSON() throws {
     let data = try JSONEncoder().encode(catalog)
     let again = try SeedCatalog.decode(data)

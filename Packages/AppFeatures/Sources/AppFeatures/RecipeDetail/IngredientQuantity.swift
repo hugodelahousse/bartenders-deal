@@ -155,7 +155,7 @@ enum RecipeDetailText {
     if !recipe.garnishes.isEmpty {
       lines += ["", "Garnish"] + recipe.garnishes.map(line)
     }
-    lines += [""] + recipe.steps.enumerated().map { "\($0.offset + 1). \($0.element)" }
+    lines += [""] + recipe.plainTextSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }
     return lines.joined(separator: "\n")
   }
 }
