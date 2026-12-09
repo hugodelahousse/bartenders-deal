@@ -14,36 +14,54 @@ public enum AutomationHarness {
 
 extension View {
   func automationHarness(_ options: LaunchOptions) -> some View {
-    transaction { transaction in
-      if options.isScreenshot { transaction.disablesAnimations = true }
-    }
-    .onAppear {
-      if let file = options.readyFile {
-        if options.actions.isEmpty {
-          ScreenshotReadiness.shared.start(writingTo: file)
-        } else {
-          Task { @MainActor in
-            await ScreenshotReadiness.shared.idle()
-            do {
-              try await UIDriver.run(options.actions)
-              ScreenshotReadiness.shared.start(writingTo: file)
-            } catch {
-              // scripts/shot prints this instead of a screenshot.
-              FileManager.default.createFile(atPath: file, contents: Data("error: \(error)\n".utf8))
-            }
-          }
-        }
-      }
-      if let mode = options.perf {
-        PerfHarness.start(mode, output: options.perfOutput)
-      }
-    }
+    modifier(AutomationModifier(options: options))
   }
 
   /// Holds `scripts/shot` until `pending` is false, e.g. `.screenshotPending(isLoading)`.
   public func screenshotPending(_ pending: Bool) -> some View {
     modifier(ScreenshotPendingModifier(pending: pending))
   }
+}
+
+private struct AutomationModifier: ViewModifier {
+  let options: LaunchOptions
+  @State private var bookTurnProbe: BookTurnProbe?
+
+  init(options: LaunchOptions) {
+    self.options = options
+    _bookTurnProbe = State(initialValue: options.perf == .bookTurns ? BookTurnProbe() : nil)
+  }
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.bookTurnProbe, bookTurnProbe)
+      .transaction { transaction in
+        if options.isScreenshot { transaction.disablesAnimations = true }
+      }
+      .onAppear {
+        if let file = options.readyFile {
+          if options.actions.isEmpty {
+            ScreenshotReadiness.shared.start(writingTo: file)
+          } else {
+            Task { @MainActor in
+              await ScreenshotReadiness.shared.idle()
+              do {
+                try await UIDriver.run(options.actions)
+                ScreenshotReadiness.shared.start(writingTo: file)
+              } catch {
+                // scripts/shot prints this instead of a screenshot.
+                FileManager.default.createFile(
+                  atPath: file, contents: Data("error: \(error)\n".utf8))
+              }
+            }
+          }
+        }
+        if let mode = options.perf {
+          PerfHarness.start(mode, output: options.perfOutput, bookTurnProbe: bookTurnProbe)
+        }
+      }
+  }
+
 }
 
 private struct ScreenshotPendingModifier: ViewModifier {
@@ -102,10 +120,15 @@ final class ScreenshotReadiness {
 final class FrameTicker: NSObject {
   private let onFrame: @MainActor (CADisplayLink) -> Bool
 
-  init(onFrame: @escaping @MainActor (CADisplayLink) -> Bool) {
+  init(
+    preferredFrameRateRange: CAFrameRateRange? = nil,
+    onFrame: @escaping @MainActor (CADisplayLink) -> Bool
+  ) {
     self.onFrame = onFrame
     super.init()
-    CADisplayLink(target: self, selector: #selector(tick)).add(to: .main, forMode: .common)
+    let link = CADisplayLink(target: self, selector: #selector(tick))
+    if let preferredFrameRateRange { link.preferredFrameRateRange = preferredFrameRateRange }
+    link.add(to: .main, forMode: .common)
   }
 
   @objc private func tick(_ link: CADisplayLink) {

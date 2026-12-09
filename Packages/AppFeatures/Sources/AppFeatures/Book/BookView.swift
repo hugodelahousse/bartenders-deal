@@ -14,6 +14,7 @@ struct BookView: View {
   @State private var settling: UUID?
   @State private var openingCover = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.bookTurnProbe) private var bookTurnProbe
 
   init(recipes: [Recipe], start: BookPageState.Start = .cover, animatesGlow: Bool = true) {
     self.recipes = recipes
@@ -52,6 +53,10 @@ struct BookView: View {
       turn = nil
       settling = nil
       openingCover = false
+    }
+    .onChange(of: bookTurnProbe?.request) {
+      guard let bookTurnProbe, bookTurnProbe.request > 0 else { return }
+      requestTurn(bookTurnProbe.direction)
     }
   }
 
@@ -136,7 +141,7 @@ struct BookView: View {
       if let current {
         ForEach([current] + (adjacent.map { [$0] } ?? [])) { recipe in
           let isCurrent = recipe.id == current.id
-          page(recipe, glow: isCurrent && turn == nil && animatesGlow)
+          page(recipe, glow: isCurrent && turn == nil && (animatesGlow || bookTurnProbe != nil))
             .rotation3DEffect(
               .degrees(pageAngle(isCurrent: isCurrent)),
               axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.45
@@ -297,6 +302,7 @@ struct BookView: View {
       guard settling == token else { return }
       if commit {
         pages.turn(direction)
+        bookTurnProbe?.didTurn()
       }
       turn = nil
       settling = nil

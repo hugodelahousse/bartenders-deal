@@ -1,7 +1,8 @@
 #!/bin/bash
 # On-demand perf check (pre-merge, not every iteration): Release build on this worktree's sim,
 # measures cold launch (median of N, process start → first frame) and the scroll hitch ratio of
-# every route in the budget's "scroll" list; fails if any is over perf-budget.json.
+# every route in the budget's "scroll" list, plus animated book turns when configured.
+# Fails if any result is over perf-budget.json.
 # Results: artifacts/perf/latest.json.
 #   scripts/perf [--iterations N] [--device NAME]
 source "$(dirname "$0")/lib.sh"
@@ -23,6 +24,10 @@ for i in $(seq 0 $((scroll_count - 1))); do  # fail before the Release build, no
   route="$(get "$budget" "scroll.$i.route")"
   list_routes | grep -qxF "$route" || die "perf-budget.json: scroll route '$route' isn't in Routes.all"
 done
+turn_route="$(get "$budget" pageTurns.route 2>/dev/null || true)"
+if [ -n "$turn_route" ]; then
+  list_routes | grep -qxF "$turn_route" || die "perf-budget.json: page-turn route '$turn_route' isn't in Routes.all"
+fi
 
 ensure_sim "$device" --async; lap sim
 build_install Release
@@ -60,8 +65,22 @@ for i in $(seq 0 $((scroll_count - 1))); do
 "
   lap "scroll $route"
 done
-printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "scroll": [%s]}\n' \
-  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$scroll_json" >"$out_dir/latest.json"
+turn_json=""
+if [ -n "$turn_route" ]; then
+  run_once page-turns -route "$turn_route" -perf book-turns
+  xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+  turn_hitch="$(get "$out_dir/page-turns.json" pageTurns.hitchRatioMsPerS 2>/dev/null)" ||
+    die "no page-turn result for '$turn_route' (benchmark did not complete)"
+  turn_frames="$(get "$out_dir/page-turns.json" pageTurns.frames)"
+  turn_count="$(get "$out_dir/page-turns.json" pageTurns.turns)"
+  turn_duration="$(get "$out_dir/page-turns.json" pageTurns.durationS)"
+  turn_fps="$(awk -v f="$turn_frames" -v d="$turn_duration" 'BEGIN{printf "%.1f", f / d}')"
+  turn_budget="$(get "$budget" pageTurns.hitchRatioMsPerS)"
+  turn_json=", \"pageTurns\": {\"route\": \"$turn_route\", \"hitchRatioMsPerS\": $turn_hitch, \"frames\": $turn_frames, \"turns\": $turn_count, \"durationS\": $turn_duration, \"framesPerSecond\": $turn_fps}"
+  lap "page turns $turn_route"
+fi
+printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "scroll": [%s]%s}\n' \
+  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$scroll_json" "$turn_json" >"$out_dir/latest.json"
 
 fail=""
 check() { # <label> <value> <budget> <unit>
@@ -75,6 +94,10 @@ while read -r route hitch hitch_budget frames; do
 done <<EOF2
 $scroll_lines
 EOF2
+if [ -n "$turn_route" ]; then
+  check "page turns ($turn_route, $turn_count)" "$turn_hitch" "$turn_budget" ms/s
+  echo "page-turn cadence: $turn_frames frames in ${turn_duration}s ($turn_fps fps)"
+fi
 echo "launch runs (ms):$launches"
 report
 echo "note: Release build is now installed; scripts/run reinstalls Debug."

@@ -22,6 +22,12 @@ struct LaunchOptionsTests {
     #expect(!options.isScreenshot)
   }
 
+  @Test func parsesBookTurnPerfMode() {
+    let options = LaunchOptions(arguments: ["App", "-route", "book/stress", "-perf", "book-turns"])
+    #expect(options.route == "book/stress")
+    #expect(options.perf == .bookTurns)
+  }
+
   @Test func collectsRepeatedDoActionsInOrder() {
     let options = LaunchOptions(arguments: [
       "App", "-route", "browse", "-do", "tap:Spirit", "-do", "type:search=lime", "-do",
