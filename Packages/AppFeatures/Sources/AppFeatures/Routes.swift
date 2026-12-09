@@ -226,6 +226,9 @@ public enum Routes {
     Route("siri/how-to/iba.mojito") {
       SiriSnippetRoute { HowToSnippet(recipe: Fixtures.recipe("iba.mojito"), volumeUnit: .ml) }
     },
+    Route("mybar/scan") { BarScanView(model: ScanFixtures.choosing()) },
+    Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
+    Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },

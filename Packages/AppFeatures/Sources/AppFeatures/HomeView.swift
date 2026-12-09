@@ -24,6 +24,8 @@ struct HomeView: View {
     self.services = services
     _myBar = State(
       initialValue: MyBarModel(recipes: services.library.recipes, bars: services.bars))
+    // The Library tab opens first: decode its first screen of art while the rest launches.
+    IllustrationCache.prefetch(services.library.recipes.prefix(IllustrationCache.lookahead))
   }
 
   private var library: RecipeLibrary { services.library }
@@ -49,8 +51,10 @@ struct HomeView: View {
       services.entitiesDidChange()
     }
     .onChange(of: myBar.bars.bars) { services.entitiesDidChange() }
-    // After the first frame: iCloud and Spotlight never delay launch.
+    // After the first frame: iCloud and Spotlight never delay launch. (`.task` alone runs before
+    // it.)
     .task {
+      await FirstFrame.presented()
       startSync()
       services.entitiesDidChange()
     }
@@ -111,5 +115,18 @@ struct HomeView: View {
   private func reloadFromStore() {
     myBar.bars.apply(BarStorage.load(from: library.container.mainContext, defaults: .standard))
     sharer.reloadDisplayName()
+  }
+}
+
+/// Waits for the display refresh after the current frame, for work that shouldn't delay it.
+@MainActor
+private enum FirstFrame {
+  static func presented() async {
+    await withCheckedContinuation { continuation in
+      _ = FrameTicker { _ in
+        continuation.resume()
+        return false
+      }
+    }
   }
 }
