@@ -48,6 +48,7 @@ struct CatalogBrowseView: View {
 private struct CatalogShelves: View {
   let catalog: Catalog
   let category: CatalogCategory?
+  @Namespace private var cardNamespace
   @Environment(\.dynamicTypeSize) private var typeSize
 
   private var columns: [GridItem] {
@@ -62,7 +63,7 @@ private struct CatalogShelves: View {
         ForEach(CatalogShelf.shelves(in: catalog, category: category)) { shelf in
           Section {
             ForEach(shelf.items) { item in
-              NavigationLink(value: item) { catalogCard(item) }
+              CardNavigationLink(value: item, namespace: cardNamespace) { catalogCard(item) }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("catalog.item.\(item.id)")
             }
