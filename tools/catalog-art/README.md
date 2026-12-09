@@ -17,7 +17,7 @@ tools/catalog-art/generate.py pick cat.campari artifacts/catalog-art/cat.campari
 tools/catalog-art/generate.py sheet                        # contact sheet in docs/screenshots/issue-23/
 ```
 
-Labels are original. `words` is the only text allowed in the image. Bottles may echo a real product's shape or color, but never its name, logo or trade dress. Real names belong in the catalog's `references`.
+`words` is the only text allowed in the image: the real product name when the item has one (its first `references` entry, roughly), otherwise a generic word. Labels echo the real colors and layout, painted in the #13 style, not reproduced logos.
 
 To add an item: add it to `catalog.json`, add its line to `shots.json`, then run `gen -n 2 <id>`, pick one, and commit.
 
