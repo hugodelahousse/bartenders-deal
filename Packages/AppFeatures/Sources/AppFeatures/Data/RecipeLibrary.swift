@@ -61,14 +61,19 @@ public final class RecipeLibrary {
       return try seeded(container: RecipeStore.makeContainer(), bookDefaults: .standard)
     } catch {
       log.fault("Opening the recipe store failed, using an in-memory store: \(error)")
-      return inMemory()
+      return inMemory(bookDefaults: .standard)
     }
   }
 
   /// A fresh in-memory store with the bundled seed. Prefer the shared `Fixtures.library`.
   public static func inMemory() -> RecipeLibrary {
+    inMemory(bookDefaults: nil)
+  }
+
+  private static func inMemory(bookDefaults: UserDefaults?) -> RecipeLibrary {
     do {
-      return try seeded(container: RecipeStore.makeContainer(inMemory: true))
+      return try seeded(
+        container: RecipeStore.makeContainer(inMemory: true), bookDefaults: bookDefaults)
     } catch {
       fatalError("The bundled RecipeKit seed failed to load: \(error)")
     }
