@@ -21,6 +21,7 @@ public struct RecipeDetailView: View {
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
   @Environment(\.recipeBook) private var book
+  @Environment(\.bars) private var bars
   @Environment(\.catalogRecipeContext) private var catalogContext
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
@@ -75,6 +76,7 @@ public struct RecipeDetailView: View {
           RemixLineage(parent: parent)
         }
         ingredients.id(Section.ingredients)
+        makeableAt
         if !recipe.garnishes.isEmpty { garnish }
         if !recipe.steps.isEmpty { method.id(Section.method) }
         if let library, !library.remixes(of: recipe.id).isEmpty {
@@ -225,6 +227,16 @@ public struct RecipeDetailView: View {
     .padding(.horizontal, Theme.Space.textInset)
   }
 
+  /// "You can make this at Home, Steven's": the bars that have every required ingredient.
+  @ViewBuilder private var makeableAt: some View {
+    let names = bars?.bars(thatCanMake: recipe).map(\.title) ?? []
+    if !names.isEmpty {
+      MakeableAtHint(names: names)
+        .padding(.horizontal, Theme.Space.textInset)
+        .padding(.top, Theme.Space.l)
+    }
+  }
+
   private var garnish: some View {
     VStack(alignment: .leading, spacing: 0) {
       SectionHeader("Garnish")
@@ -340,12 +352,14 @@ struct DetailRoute: View {
   let section: RecipeDetailView.Section?
   let noteDraft: RecipeNotesSection.Draft?
   @State private var book: RecipeBook
+  private let bars: BarStore?
 
   init(
     _ id: RecipeID, library: RecipeLibrary = Fixtures.library, unit: VolumeUnit = .ml,
     servings: Int = 1, startingAt section: RecipeDetailView.Section? = nil,
-    noteDraft: RecipeNotesSection.Draft? = nil, book: RecipeBook? = nil
+    noteDraft: RecipeNotesSection.Draft? = nil, book: RecipeBook? = nil, bars: BarStore? = nil
   ) {
+    self.bars = bars
     guard let recipe = library.recipe(id: id) else { fatalError("No fixture recipe \(id)") }
     self.recipe = recipe
     self.library = library
@@ -365,6 +379,7 @@ struct DetailRoute: View {
     }
     .environment(library)
     .environment(\.recipeBook, book)
+    .environment(\.bars, bars)
     .defaultAppStorage(Self.defaults(unit: unit))
   }
 
