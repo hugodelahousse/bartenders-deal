@@ -9,10 +9,10 @@ import Testing
 @MainActor
 struct RecipeDetailTests {
   private func quantity(
-    _ amount: Amount?, servings: Int = 1, unit: VolumeUnit = .ml
+    _ amount: Amount?, servings: Int = 1, unit: VolumeUnit = .ml, name: String = "X"
   ) -> IngredientQuantity {
     IngredientQuantity(
-      RecipeIngredient(name: "X", amount: amount), servings: servings, volumeUnit: unit)
+      RecipeIngredient(name: name, amount: amount), servings: servings, volumeUnit: unit)
   }
 
   @Test func millilitresScaleWithServings() {
@@ -39,10 +39,57 @@ struct RecipeDetailTests {
       quantity(.measured(.init(1, .barSpoon)), unit: .oz) == .init(quantity: "1", unit: "bar spoon")
     )
     #expect(
-      quantity(.measured(.init(1, .teaspoon)), servings: 2, unit: .oz)
+      quantity(.measured(.init(1, .teaspoon)), servings: 2, unit: .oz, name: "Sugar")
         == .init(quantity: "2", unit: "tsp"))
     #expect(quantity(.measured(.init(2, .dash)), unit: .oz) == .init(quantity: "2", unit: "dashes"))
     #expect(quantity(.measured(.init(1, .dash)), unit: .oz) == .init(quantity: "1", unit: "dash"))
+  }
+
+  @Test func spoonsOfLiquidFollowTheUnitToggle() {
+    let tbsp = Amount.measured(.init(1, .tablespoon))
+    let tsp = Amount.measured(.init(1, .teaspoon))
+    #expect(quantity(tbsp, name: "Grenadine") == .init(quantity: "15", unit: "ml"))
+    #expect(quantity(tbsp, unit: .oz, name: "Grenadine") == .init(quantity: "½", unit: "oz"))
+    #expect(quantity(tsp, name: "Grenadine") == .init(quantity: "5", unit: "ml"))
+    #expect(quantity(tsp, unit: .oz, name: "Grenadine") == .init(quantity: "⅛", unit: "oz"))
+    // Scaling happens before conversion: 4 × 1 tbsp = 60 ml = 2 oz.
+    #expect(
+      quantity(tbsp, servings: 4, unit: .oz, name: "Absinthe") == .init(quantity: "2", unit: "oz"))
+  }
+
+  /// Every teaspoon and tablespoon in the IBA seed: liquids convert, sugars stay in spoons.
+  @Test(arguments: [
+    ("iba.bees-knees", "Honey syrup", "10 ml", "⅜ oz"),
+    ("iba.caipirinha", "White cane sugar", "4 tsp", "4 tsp"),
+    ("iba.irish-coffee", "Sugar", "1 tsp", "1 tsp"),
+    ("iba.mint-julep", "Powdered sugar", "1 tsp", "1 tsp"),
+    ("iba.mint-julep", "Water", "10 ml", "⅜ oz"),
+    ("iba.mojito", "White cane sugar", "2 tsp", "2 tsp"),
+    ("iba.monkey-gland", "Absinthe", "15 ml", "½ oz"),
+    ("iba.monkey-gland", "Grenadine", "15 ml", "½ oz"),
+    ("iba.sherry-cobbler", "Superfine sugar", "1 tsp", "1 tsp"),
+    ("iba.zombie", "Grenadine", "5 ml", "⅛ oz"),
+  ])
+  func seedSpoons(recipe: String, ingredient: String, ml: String, oz: String) throws {
+    let item = try #require(Fixtures.recipe(recipe).ingredients.first { $0.name == ingredient })
+    func text(_ unit: VolumeUnit) -> String {
+      let q = IngredientQuantity(item, servings: 1, volumeUnit: unit)
+      return "\(q.quantity) \(q.unit ?? "")"
+    }
+    #expect(text(.ml) == ml)
+    #expect(text(.oz) == oz)
+  }
+
+  @Test func seedSpoonsAreAllCovered() {
+    let spoons = Fixtures.library.recipes.flatMap { recipe in
+      recipe.ingredients.compactMap { ingredient -> String? in
+        guard case .measured(let m)? = ingredient.amount,
+          m.unit == .teaspoon || m.unit == .tablespoon
+        else { return nil }
+        return "\(recipe.id)/\(ingredient.name)"
+      }
+    }
+    #expect(spoons.count == 10, "New tsp/tbsp in the seed: add them to seedSpoons \(spoons)")
   }
 
   @Test func rangesScaleBothEnds() {
