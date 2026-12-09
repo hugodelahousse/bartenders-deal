@@ -177,6 +177,7 @@ struct BrowseView: View {
   /// Value-based so a route can open Browse with a recipe already pushed.
   @State private var path: NavigationPath
   private let title: String
+  private let usesTabSearch: Bool
   @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
@@ -189,7 +190,7 @@ struct BrowseView: View {
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
     path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter(),
-    title: String = "Library"
+    title: String = "Library", usesTabSearch: Bool = false
   ) {
     self.recipes = recipes
     _model = State(
@@ -197,16 +198,14 @@ struct BrowseView: View {
         recipes: recipes, query: query, book: book, interpreter: interpreter))
     _path = State(initialValue: NavigationPath(path))
     self.title = title
+    self.usesTabSearch = usesTabSearch
   }
 
   var body: some View {
     NavigationStack(path: $path) {
-      BrowseContent(
-        model: model, title: title, create: library == nil ? nil : { creatingRecipe = true },
-        shareMenu: shareMenu
-      )
-      .toolbar(.hidden, for: .navigationBar)
-      .catalogRecipeDestinations(recipes: recipes)
+      content
+        .toolbar(.hidden, for: .navigationBar)
+        .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
@@ -247,11 +246,23 @@ struct BrowseView: View {
       },
       editName: { sharer.editDisplayName() }, sync: library?.sync?.status)
   }
+
+  @ViewBuilder private var content: some View {
+    let content = BrowseContent(
+      model: model, title: title, showsSearchField: !usesTabSearch,
+      create: library == nil ? nil : { creatingRecipe = true }, shareMenu: shareMenu)
+    if usesTabSearch {
+      content.searchable(text: $model.query.text, prompt: "Search drinks or ingredients")
+    } else {
+      content
+    }
+  }
 }
 
 private struct BrowseContent: View {
   @Bindable var model: BrowseModel
   let title: String
+  let showsSearchField: Bool
   /// Opens the editor for a new recipe; `nil` hides the "+".
   var create: (() -> Void)?
   /// `nil` hides the share menu.
@@ -384,7 +395,9 @@ private struct BrowseContent: View {
   /// Search, filter chips and the result count; pinned while the cards scroll under it.
   private var controls: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SearchField(text: $model.query.text, prompt: "Search drinks or ingredients")
+      if showsSearchField {
+        SearchField(text: $model.query.text, prompt: "Search drinks or ingredients")
+      }
       if let interpretation = model.query.interpretation {
         InterpretedChips(interpretation: interpretation) { chip in
           withAnimation(motion) { model.remove(chip) }

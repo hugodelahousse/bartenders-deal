@@ -46,10 +46,9 @@ public enum Routes {
       navigationFixture(selection: .ingredients, ingredientSearch: "rum")
     },
     Route("ingredients/picker") {
-      IngredientPicker(initialText: "lime", recipes: Fixtures.library.recipes, focusesSearch: false)
-      {
-        _ in
-      }
+      IngredientPicker(
+        initialText: "lemon", recipes: Fixtures.library.recipes, focusesSearch: false
+      ) { _ in }
     },
     Route("search") { navigationFixture(selection: .search, query: .init(text: "lime")) },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
