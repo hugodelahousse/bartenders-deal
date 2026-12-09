@@ -24,7 +24,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/check [--fix]` | swift-format lint, then all tests. Run before pushing (there is no CI). | ~5s |
 | `scripts/format` | swift-format in place (`.swift-format`) | |
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio vs `perf-budget.json`. Before merging perf-sensitive work. | ~20s |
-| `scripts/sim [open\|list\|delete\|clean [--all]]` | print UDID / show in Simulator.app / manage clones | |
+| `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 
 First run in a new worktree takes ~1 min (clone + boot + cold build); later runs are incremental.
 Build output goes to `artifacts/logs/*.log`; on failure the scripts print only the errors.
