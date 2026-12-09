@@ -11,10 +11,12 @@ struct IngredientsView: View {
   var body: some View {
     NavigationStack {
       ScrollView {
-        VStack(alignment: .leading, spacing: Theme.Space.xl) {
+        LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
+          SearchField(text: $model.search, prompt: "Search ingredients")
           picker
         }
+        .padding(.horizontal, Theme.Space.gutter)
         .padding(.top, Theme.Space.s)
         .padding(.bottom, Theme.Space.section)
       }
@@ -56,7 +58,8 @@ struct IngredientsView: View {
       .buttonStyle(.plain)
       .foregroundStyle(.accent)
     }
-    .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
+    .padding(.horizontal, Theme.Space.xs)
+    .padding(.bottom, Theme.Space.m)
   }
 
   private var summary: String {
@@ -71,120 +74,100 @@ struct IngredientsView: View {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
   }
 
-  private var picker: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-      SearchField(text: $model.search, prompt: "Search ingredients")
-        .padding(.horizontal, Theme.Space.gutter)
-      let shelves = model.visibleShelves
-      if model.search.trimmingCharacters(in: .whitespaces).isEmpty {
-        shelf("Most used", eyebrow: "Quick picks", keys: model.mostUsed)
-        let unlocks = model.results.unlocks
-        if !unlocks.isEmpty { buyNext(unlocks) }
-      }
-      ForEach(shelves) { shelf in
-        let selected = shelf.keys.filter(model.contains).count
-        self.shelf(
-          shelf.group.title, eyebrow: selected > 0 ? "\(selected) in your bar" : nil,
-          keys: shelf.keys)
-      }
-      if shelves.isEmpty {
-        EmptyState(
-          "Not on the shelf", systemImage: "magnifyingglass",
-          message: "No ingredient matches “\(model.search)”.")
-      }
+  @ViewBuilder private var picker: some View {
+    let shelves = model.visibleShelves
+    let showsAll = model.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    if showsAll {
+      shelf("Most used", eyebrow: "Quick picks", keys: model.mostUsed)
+    }
+    ForEach(shelves) { shelf in
+      let selected = shelf.keys.filter(model.contains).count
+      self.shelf(
+        shelf.group.title, eyebrow: selected > 0 ? "\(selected) in your bar" : nil,
+        keys: shelf.keys)
+    }
+    if shelves.isEmpty {
+      EmptyState(
+        "Not on the shelf", systemImage: "magnifyingglass",
+        message: "No ingredient matches “\(model.search)”.")
+    }
+    if showsAll {
+      let unlocks = model.results.unlocks
+      if !unlocks.isEmpty { buyNext(unlocks) }
       if !model.bar.isEmpty {
         Button("Empty the bar") {
           withAnimation(motion) { model.bar = [] }
         }
         .buttonStyle(.textAction)
-        .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
+        .padding(Theme.Space.xs)
       }
     }
   }
 
   private func buyNext(_ unlocks: [(requirement: BarRequirement, count: Int)]) -> some View {
-    VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader("Add to unlock", eyebrow: "One ingredient away")
-        .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
-      ChipRow {
-        ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
-          TagChip("\(unlock.requirement.name) · \(unlock.count)", systemImage: "plus") {
-            withAnimation(motion) { model.add(unlock.requirement) }
-          }
-          .accessibilityLabel("Add \(unlock.requirement.name)")
-          .accessibilityHint("Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")")
+    Section {
+      ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
+        row(
+          unlock.requirement.keys[0], title: unlock.requirement.name,
+          subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")"
+        ) {
+          model.add(unlock.requirement)
         }
       }
+    } header: {
+      shelfHeader("Add to unlock", eyebrow: "One ingredient away")
     }
   }
 
   private func shelf(_ title: String, eyebrow: String?, keys: [IngredientKey]) -> some View {
-    VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader(title, eyebrow: eyebrow)
-        .padding(.horizontal, Theme.Space.xs)
-      GlassEffectContainer(spacing: Theme.Space.s) {
-        FlowLayout(spacing: Theme.Space.s) {
-          ForEach(keys, id: \.self) { key in
-            let isOn = model.contains(key)
-            TagChip(model.name(key), systemImage: isOn ? "checkmark" : nil, isSelected: isOn) {
-              withAnimation(motion) { model.toggle(key) }
-            }
+    Section {
+      ForEach(keys, id: \.self) { key in
+        row(key, title: model.name(key), isOwned: model.contains(key)) { model.toggle(key) }
+          .accessibilityIdentifier("ingredients.item.\(key.rawValue)")
+      }
+    } header: {
+      shelfHeader(title, eyebrow: eyebrow)
+    }
+  }
+
+  private func shelfHeader(_ title: String, eyebrow: String?) -> some View {
+    SectionHeader(title, eyebrow: eyebrow)
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.top, Theme.Space.m)
+  }
+
+  private func row(
+    _ key: IngredientKey, title: String, subtitle: String? = nil, isOwned: Bool = false,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button {
+      withAnimation(motion, action)
+    } label: {
+      HStack(spacing: Theme.Space.m) {
+        IngredientCatalogThumbnail(item: IngredientArtworkIndex.bundled.items[key])
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(title)
+            .textStyle(.ingredient)
+            .foregroundStyle(.textPrimary)
+          if let subtitle {
+            Text(subtitle).textStyle(.meta).foregroundStyle(.textSecondary)
           }
         }
+        Spacer(minLength: Theme.Space.xs)
+        Image(systemName: isOwned ? "checkmark.circle.fill" : "plus.circle")
+          .font(.title3)
+          .foregroundStyle(isOwned ? Color.accent : Color.textSecondary)
+          .accessibilityHidden(true)
+      }
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.bottom, Theme.Space.xs)
+      .contentShape(.rect)
+      .overlay(alignment: .bottom) {
+        Rectangle().fill(Color.hairline).frame(height: 0.5)
       }
     }
-    .padding(.horizontal, Theme.Space.gutter)
-  }
-}
-
-/// Lays children out left to right, wrapping to a new line when the next one doesn't fit.
-private struct FlowLayout: Layout {
-  var spacing: CGFloat
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let rows = rows(width: proposal.width ?? .infinity, subviews: subviews)
-    let width = rows.map(\.width).max() ?? 0
-    let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
-    return CGSize(width: proposal.width ?? width, height: height)
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isOwned ? .isSelected : [])
   }
 
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    var y = bounds.minY
-    for row in rows(width: bounds.width, subviews: subviews) {
-      var x = bounds.minX
-      for index in row.indices {
-        let size = subviews[index].sizeThatFits(.unspecified)
-        subviews[index].place(
-          at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: .init(size))
-        x += size.width + spacing
-      }
-      y += row.height + spacing
-    }
-  }
-
-  private struct Row {
-    var indices: [Int] = []
-    var width: CGFloat = 0
-    var height: CGFloat = 0
-  }
-
-  private func rows(width: CGFloat, subviews: Subviews) -> [Row] {
-    var rows: [Row] = []
-    var row = Row()
-    for index in subviews.indices {
-      let size = subviews[index].sizeThatFits(.unspecified)
-      let needed = row.indices.isEmpty ? size.width : row.width + spacing + size.width
-      if needed > width, !row.indices.isEmpty {
-        rows.append(row)
-        row = Row()
-      }
-      row.width = row.indices.isEmpty ? size.width : row.width + spacing + size.width
-      row.height = max(row.height, size.height)
-      row.indices.append(index)
-    }
-    if !row.indices.isEmpty { rows.append(row) }
-    return rows
-  }
 }
