@@ -17,28 +17,72 @@ struct SeedImporterTests {
 
   func count() throws -> Int { try context.fetchCount(FetchDescriptor<RecipeRecord>()) }
 
-  @Test func firstImportInsertsEverything() throws {
+  /// Recipes across every bundled seed (IBA + common cocktails).
+  var seedCount: Int {
+    get throws {
+      try BundledSeed.allCases.map { try SeedCatalog.bundled($0).recipes.count }.reduce(0, +)
+    }
+  }
+
+  @Test func firstImportInsertsEverySeed() throws {
     let result = try SeedImporter.importBundledSeed(into: context)
-    #expect(result.inserted == 102)
+    #expect(try seedCount > 102)
+    #expect(result.inserted == (try seedCount))
     #expect(result.updated == 0)
-    #expect(try count() == 102)
+    #expect(try count() == (try seedCount))
+    let classic = RecipeSource.classic.rawValue
+    #expect(
+      try context.fetchCount(
+        FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.source == classic }))
+        == (try seedCount) - 102)
   }
 
   @Test func reimportIsIdempotent() throws {
     try SeedImporter.importBundledSeed(into: context)
     let again = try SeedImporter.importBundledSeed(into: context)
-    #expect(again == SeedImporter.Result(inserted: 0, updated: 0, unchanged: 102, orphaned: []))
-    #expect(try count() == 102)
+    #expect(
+      again
+        == SeedImporter.Result(inserted: 0, updated: 0, unchanged: try seedCount, orphaned: []))
+    #expect(try count() == (try seedCount))
   }
 
-  @Test func storedRecipeMatchesSeed() throws {
-    let seed = try SeedCatalog.bundled()
+  @Test(arguments: BundledSeed.allCases)
+  func storedRecipeMatchesSeed(_ bundled: BundledSeed) throws {
+    let seed = try SeedCatalog.bundled(bundled)
     try SeedImporter.importSeed(seed, into: context)
     let records = try context.fetch(FetchDescriptor<RecipeRecord>(sortBy: [SortDescriptor(\.name)]))
     let stored = try Dictionary(uniqueKeysWithValues: records.map { ($0.id, try $0.recipe()) })
     for recipe in seed.recipes {
       #expect(stored[recipe.id] == recipe)
     }
+  }
+
+  @Test func classicRevisionBumpUpdatesOnlyThatRecipe() throws {
+    try SeedImporter.importBundledSeed(into: context)
+    var common = try SeedCatalog.bundled(.common)
+    let index = try #require(common.recipes.firstIndex { $0.id == "common.gin-and-tonic" })
+    common.recipes[index].summary = "Edited"
+    common.recipes[index].revision += 1
+
+    let result = try SeedImporter.importSeed(common, into: context)
+    #expect(result.updated == 1)
+    #expect(result.unchanged == common.recipes.count - 1)
+    #expect(result.orphaned.isEmpty)
+    let id = "common.gin-and-tonic"
+    let record = try #require(
+      try context.fetch(FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.id == id })).first)
+    #expect(try record.recipe().summary == "Edited")
+  }
+
+  /// Each seed only reports its own source's recipes as orphaned: importing the common seed
+  /// doesn't flag the IBA drinks, and retiring a classic leaves it stored.
+  @Test func orphansAreScopedToTheirSeed() throws {
+    try SeedImporter.importBundledSeed(into: context)
+    var common = try SeedCatalog.bundled(.common)
+    common.recipes.removeAll { $0.id == "common.michelada" }
+    let result = try SeedImporter.importSeed(common, into: context)
+    #expect(result.orphaned == ["common.michelada"])
+    #expect(try count() == (try seedCount))
   }
 
   @Test func newerRevisionUpdatesOlderDoesNot() throws {
@@ -82,16 +126,16 @@ struct SeedImporterTests {
     remix.ibaCategory = nil
     remix.remixedFrom = "iba.negroni"
     remix.ingredients[0].name = "Mezcal"
-    context.insert(try RecipeRecord(remix))
+    context.insert(try UserRecipeRecord(remix))
     try context.save()
 
     let result = try SeedImporter.importSeed(seed, into: context)
     #expect(result.orphaned.isEmpty)
-    #expect(try count() == 103)
+    #expect(try count() == 102)
 
     let parent = "iba.negroni"
     let remixes = try context.fetch(
-      FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.remixedFrom == parent }))
+      FetchDescriptor<UserRecipeRecord>(predicate: #Predicate { $0.remixedFrom == parent }))
     #expect(remixes.map(\.name) == ["Mezcal Negroni"])
   }
 

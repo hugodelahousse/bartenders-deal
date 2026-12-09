@@ -11,7 +11,7 @@ import RecipeKit
 /// on-disk store.
 @MainActor
 public final class AppServices {
-  public static let shared = AppServices(library: .live(), bars: .live())
+  public static let shared = make()
 
   public let library: RecipeLibrary
   let bars: BarStore
@@ -19,6 +19,11 @@ public final class AppServices {
   /// Called when recipes or bars change: the app refreshes its App Shortcut phrases (which name
   /// recipes, bars and ingredients) here. Spotlight is re-indexed by `entitiesDidChange()`.
   public var onEntitiesChange: @MainActor () -> Void = {}
+
+  private static func make() -> AppServices {
+    let library = RecipeLibrary.live()
+    return AppServices(library: library, bars: .live(context: library.container.mainContext))
+  }
 
   init(library: RecipeLibrary, bars: BarStore) {
     self.library = library

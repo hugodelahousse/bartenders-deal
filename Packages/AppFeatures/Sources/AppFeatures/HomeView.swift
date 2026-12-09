@@ -8,8 +8,15 @@ struct HomeView: View {
   let services: AppServices
   @State private var myBar: MyBarModel
   @State private var tab: HomeTab = .library
+  /// Siri's "Start making…".
   @State private var making: Recipe?
+  /// Siri's "Add a cocktail": the parsed draft, for review.
   @State private var reviewing: RecipeDraft?
+  @State private var sharer = Sharer()
+  /// A share link the app was opened with.
+  @State private var importRequest: ShareImportRequest?
+  /// Units, sharing name and current bar, mirrored with iCloud (when the library syncs).
+  @State private var preferences: PreferenceSync?
 
   enum HomeTab: Hashable { case library, myBar, catalog }
 
@@ -35,13 +42,33 @@ struct HomeView: View {
     .environment(\.bars, myBar.bars)
     .environment(library)
     .environment(navigator)
+    .environment(\.sharer, sharer)
+    .shareAlerts(sharer)
     .onChange(of: library.recipes) { _, recipes in
       myBar.update(recipes: recipes)
       services.entitiesDidChange()
     }
     .onChange(of: myBar.bars.bars) { services.entitiesDidChange() }
-    .task { services.entitiesDidChange() }
+    // After the first frame: iCloud and Spotlight never delay launch.
+    .task {
+      startSync()
+      services.entitiesDidChange()
+    }
+    .onChange(of: library.remoteChanges) { reloadFromStore() }
     .onChange(of: navigator.pending, initial: true) { _, pending in open(pending) }
+    .onOpenURL { url in
+      if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }
+    }
+    .sheet(item: $importRequest) { request in
+      ShareImportView(
+        model: ShareImportModel(shareID: request.id, library: library, client: LiveShareClient())
+      )
+      .lowLightTheme()
+    }
+    .sheet(item: $reviewing) { draft in
+      RecipeEditorView(draft: draft) { saved in navigator.open(.recipe(saved.id)) }
+        .lowLightTheme()
+    }
     .fullScreenCover(item: $making) { recipe in
       MakeItView(
         recipe: recipe, volumeUnit: .preferred, center: .shared,
@@ -49,10 +76,6 @@ struct HomeView: View {
           ?? true
       )
       .lowLightTheme()
-    }
-    .sheet(item: $reviewing) { draft in
-      RecipeEditorView(draft: draft) { saved in navigator.open(.recipe(saved.id)) }
-        .lowLightTheme()
     }
   }
 
@@ -63,8 +86,9 @@ struct HomeView: View {
     case .recipe:
       making = nil
       reviewing = nil
+      importRequest = nil
       tab = .library
-      return  // BrowseView takes it from here and clears it.
+      return  // BrowseView pushes it and clears it.
     case .makeIt(let id):
       reviewing = nil
       making = library.recipe(id: id)
@@ -73,5 +97,19 @@ struct HomeView: View {
       reviewing = draft
     }
     navigator.pending = nil
+  }
+
+  private func startSync() {
+    guard library.sync != nil, preferences == nil else { return }
+    library.startSync()
+    let preferences = PreferenceSync { [library] in library.applyRemoteChanges() }
+    preferences.start()
+    self.preferences = preferences
+  }
+
+  /// Another device changed bars or preferences: show them.
+  private func reloadFromStore() {
+    myBar.bars.apply(BarStorage.load(from: library.container.mainContext, defaults: .standard))
+    sharer.reloadDisplayName()
   }
 }

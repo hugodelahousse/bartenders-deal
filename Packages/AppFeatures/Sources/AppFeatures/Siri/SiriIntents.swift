@@ -126,18 +126,18 @@ public struct OpenRecipeIntent: OpenIntent {
 
 // MARK: - Add a recipe by voice
 
-/// Siri asks for the recipe; the dictated text becomes a draft that opens in the editor for
-/// review. Nothing is saved until the user taps Save.
+/// Siri asks for the recipe; the dictated text goes through `RecipeDraftParser` (#105) like
+/// Library → + → "Fill In Recipe", and the draft opens in the editor for review. Nothing is saved
+/// until the user taps Save.
 public struct AddRecipeByVoiceIntent: AppIntent {
   public static let title: LocalizedStringResource = "Add a Cocktail"
   public static let description = IntentDescription(
-    "Dictate a recipe (\"a Negroni: equal parts gin, Campari and sweet vermouth, stirred\") and"
-      + " review it in the editor before saving.")
+    "Dictate a recipe the way you'd scribble it, then review it in the editor before saving.")
   public static let supportedModes: IntentModes = .foreground
 
   @Parameter(
-    title: "Recipe", requestValueDialog: "What's the recipe?",
-    inputOptions: .init(multiline: true))
+    title: "Recipe", inputOptions: .init(multiline: true),
+    requestValueDialog: "What's the recipe?")
   public var text: String
 
   public init() {}
@@ -146,10 +146,15 @@ public struct AddRecipeByVoiceIntent: AppIntent {
 
   @MainActor
   public func perform() async throws -> some IntentResult & ProvidesDialog {
-    let draft = await RecipeTextParsers.current.draft(from: text)
-    AppServices.shared.navigator.open(.editor(draft))
+    let services = AppServices.shared
+    let names = Set(services.library.recipes.flatMap { $0.ingredients.map(\.name) })
+    let parser = RecipeDraftParser(
+      knownIngredientNames: names.sorted(), volumeUnit: VolumeUnit.preferred.measureUnit)
+    let draft = try await RecipeDraft.filling(text, with: parser, fallbackWhenNothingFound: true)
+    services.navigator.open(.editor(draft))
     let name = draft.name.trimmingCharacters(in: .whitespaces)
-    return .result(dialog: name.isEmpty ? "Here it is to review." : "Here's your \(name) to review.")
+    return .result(
+      dialog: name.isEmpty ? "Here it is to review." : "Here's your \(name) to review.")
   }
 }
 
@@ -233,6 +238,7 @@ enum SiriError: Error, CustomLocalizedStringResourceConvertible {
 extension VolumeUnit {
   /// The unit the user picked on a recipe page (`@AppStorage(VolumeUnit.storageKey)`).
   static var preferred: VolumeUnit {
-    UserDefaults.standard.string(forKey: storageKey).flatMap(VolumeUnit.init(rawValue:)) ?? .ml
+    UserDefaults.standard.string(forKey: storageKey).flatMap(VolumeUnit.init(rawValue:))
+      ?? .localeDefault
   }
 }

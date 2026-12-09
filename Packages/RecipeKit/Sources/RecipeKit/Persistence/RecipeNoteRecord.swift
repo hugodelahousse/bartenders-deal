@@ -20,15 +20,16 @@ public struct RecipeNote: Hashable, Sendable, Identifiable {
   public var isEdited: Bool { updatedAt > createdAt }
 }
 
-/// SwiftData row for a `RecipeNote`. Notes point at a recipe by ID (no relationship), so the seed
-/// importer, which only writes `RecipeRecord`s, never touches them.
+/// SwiftData row for a `RecipeNote`, in the iCloud-synced user store. Notes point at a recipe by ID
+/// (no relationship), so they work for seeded recipes, which live in the local seed store.
+/// CloudKit-compatible: no unique constraint, every attribute has a default.
 @Model
 public final class RecipeNoteRecord {
-  @Attribute(.unique) public private(set) var id: UUID
-  public private(set) var recipeID: String
-  public fileprivate(set) var text: String
-  public private(set) var createdAt: Date
-  public fileprivate(set) var updatedAt: Date
+  public private(set) var id: UUID = UUID()
+  public private(set) var recipeID: String = ""
+  public fileprivate(set) var text: String = ""
+  public private(set) var createdAt: Date = Date.distantPast
+  public fileprivate(set) var updatedAt: Date = Date.distantPast
 
   public init(id: UUID = UUID(), recipeID: RecipeID, text: String, now: Date = .now) {
     self.id = id
@@ -36,6 +37,15 @@ public final class RecipeNoteRecord {
     self.text = text
     createdAt = now
     updatedAt = now
+  }
+
+  /// A note copied from an older store (`LegacyStoreMigration`), dates and all.
+  init(id: UUID, recipeID: RecipeID, text: String, createdAt: Date, updatedAt: Date) {
+    self.id = id
+    self.recipeID = recipeID
+    self.text = text
+    self.createdAt = createdAt
+    self.updatedAt = updatedAt
   }
 
   public var note: RecipeNote {
@@ -49,7 +59,7 @@ public enum RecipeNotes {
   public static func all(in context: ModelContext) throws -> [RecipeID: [RecipeNote]] {
     let descriptor = FetchDescriptor<RecipeNoteRecord>(
       sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-    return Dictionary(grouping: try context.fetch(descriptor).map(\.note), by: \.recipeID)
+    return Dictionary(grouping: unique(try context.fetch(descriptor)), by: \.recipeID)
   }
 
   /// The notes on one recipe, newest first.
@@ -59,7 +69,23 @@ public enum RecipeNotes {
     let descriptor = FetchDescriptor<RecipeNoteRecord>(
       predicate: #Predicate { $0.recipeID == recipeID },
       sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-    return try context.fetch(descriptor).map(\.note)
+    return unique(try context.fetch(descriptor))
+  }
+
+  /// One note per ID, the last edited. Synced rows have no unique constraint, so a note could in
+  /// theory arrive twice; readers never show it twice.
+  private static func unique(_ records: [RecipeNoteRecord]) -> [RecipeNote] {
+    var newest: [UUID: RecipeNote] = [:]
+    var order: [UUID] = []
+    for note in records.map(\.note) {
+      if let kept = newest[note.id] {
+        if note.updatedAt > kept.updatedAt { newest[note.id] = note }
+      } else {
+        newest[note.id] = note
+        order.append(note.id)
+      }
+    }
+    return order.compactMap { newest[$0] }
   }
 
   @discardableResult
@@ -89,7 +115,9 @@ public enum RecipeNotes {
   }
 
   public static func delete(_ id: UUID, in context: ModelContext) throws {
-    context.delete(try record(id, in: context))
+    _ = try record(id, in: context)
+    // Every copy, should sync ever have produced two.
+    try context.delete(model: RecipeNoteRecord.self, where: #Predicate { $0.id == id })
     try context.save()
   }
 

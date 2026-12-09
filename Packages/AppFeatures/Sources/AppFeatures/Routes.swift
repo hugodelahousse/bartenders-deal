@@ -52,6 +52,12 @@ public enum Routes {
       BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
         .environment(Fixtures.myLibrary)
     },
+    // The Library menu with the iCloud status line (#108): `scripts/shot browse/sync --do tap:Share`.
+    Route("browse/sync") { SyncStatusRoute(status: .syncing) },
+    Route("browse/sync/off") { SyncStatusRoute(status: .off) },
+    Route("browse/classic") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .init(sources: [.classic]))
+    },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("catalog") {
       CatalogBrowseView(catalog: Fixtures.catalog, recipes: Fixtures.library.recipes)
@@ -71,6 +77,10 @@ public enum Routes {
       .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
+    Route("detail/common.gin-and-tonic") { DetailRoute("common.gin-and-tonic") },
+    Route("detail/common.gin-and-tonic/method") {
+      DetailRoute("common.gin-and-tonic", startingAt: .method)
+    },
     Route("detail/iba.negroni/in-book") {
       DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },
@@ -111,9 +121,55 @@ public enum Routes {
     Route("editor/remix/iba.negroni") {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
     },
+    Route("editor/freeform") { FreeformRoute() },
+    Route("editor/freeform/typed") { FreeformRoute(text: FreeformRoute.sample) },
+    Route("editor/freeform/unavailable") {
+      FreeformRoute(text: FreeformRoute.sample, unavailable: true)
+    },
+    Route("editor/freeform/parsed") { EditorRoute(FreeformRoute.parsedDraft()) },
+    Route("editor/freeform/parsed/ingredients") {
+      EditorRoute(FreeformRoute.parsedDraft(), startsAtIngredients: true)
+    },
+    Route("editor/freeform/fallback") { EditorRoute(FreeformRoute.fallbackDraft()) },
     Route("editor/user.sample") {
       EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
     },
+    Route("share-card/iba.negroni") { ShareCardRoute(.recipe(Fixtures.recipe("iba.negroni"))) },
+    Route("share-card/user.sample") {
+      ShareCardRoute(.recipe(Fixtures.myLibrary.recipe(id: "user.sample")!))
+    },
+    Route("share-card/iba.zombie") { ShareCardRoute(.recipe(Fixtures.recipe("iba.zombie"))) },
+    Route("share-card/book") {
+      ShareCardRoute(
+        .book(
+          title: ShareText.bookTitle(by: Fixtures.friendsName),
+          recipes: Fixtures.friendsBookPayload.recipes), sharedBy: Fixtures.friendsName)
+    },
+    Route("import/recipe") {
+      ShareImportView(
+        model: .init(payload: Fixtures.friendsRecipePayload(), library: Fixtures.library))
+    },
+    Route("import/recipe/in-library") {
+      ShareImportView(
+        model: .init(payload: .recipe(Fixtures.recipe("iba.negroni")), library: Fixtures.library))
+    },
+    Route("import/recipe/update") {
+      ShareImportView(
+        model: .init(
+          payload: Fixtures.friendsRecipePayload(revision: 2),
+          library: Fixtures.libraryWithOlderImport()))
+    },
+    Route("import/book") {
+      ShareImportView(model: .init(payload: Fixtures.friendsBookPayload, library: Fixtures.library))
+    },
+    Route("import/book/added") { ShareImportView(model: .importedBook()) },
+    Route("import/recipe/opened") {
+      DetailRoute(Fixtures.importedRecipe.id, library: Fixtures.importedLibrary)
+    },
+    Route("share/name-prompt") {
+      SharingNameRoute(pending: .recipe(Fixtures.recipe("iba.negroni")))
+    },
+    Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
     Route("procedural") { ProceduralContactSheet() },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
@@ -150,7 +206,9 @@ public enum Routes {
       }
     },
     Route("siri/what-can-i-make") {
-      SiriSnippetRoute { WhatCanIMakeSnippet(answer: .fixture("Home", .homeBar), barTitle: "🏠 Home") }
+      SiriSnippetRoute {
+        WhatCanIMakeSnippet(answer: .fixture("Home", .homeBar), barTitle: "🏠 Home")
+      }
     },
     Route("siri/what-can-i-make/missing-one") {
       SiriSnippetRoute {
