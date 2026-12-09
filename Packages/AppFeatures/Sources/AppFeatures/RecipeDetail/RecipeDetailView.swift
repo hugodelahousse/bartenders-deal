@@ -1,6 +1,10 @@
 import RecipeKit
 import SwiftUI
 
+extension EnvironmentValues {
+  @Entry var recipeBook: RecipeBook? = nil
+}
+
 /// Recipe detail: hero art, ingredients with a servings scaler and ml/oz toggle, garnish, method.
 ///
 /// Push it from anywhere inside a `NavigationStack`:
@@ -12,6 +16,7 @@ import SwiftUI
 public struct RecipeDetailView: View {
   let recipe: Recipe
 
+  @Environment(\.recipeBook) private var book
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
@@ -73,6 +78,22 @@ public struct RecipeDetailView: View {
           .opacity(showsTitle ? 1 : 0)
           .accessibilityHidden(!showsTitle)
       }
+      if let book {
+        ToolbarItem(placement: .topBarTrailing) {
+          let isInBook = book.contains(recipe.id)
+          GlassIconButton(
+            isInBook ? "Remove from my book" : "Add to my book",
+            systemImage: "bookmark", isOn: isInBook
+          ) {
+            if isInBook {
+              book.remove(recipe.id)
+            } else {
+              book.add(recipe.id)
+            }
+          }
+          .accessibilityIdentifier("detail.book-toggle")
+        }
+      }
       ToolbarItem(placement: .topBarTrailing) {
         ShareLink(
           item: RecipeDetailText.shareText(recipe, servings: servings, volumeUnit: volumeUnit),
@@ -128,15 +149,16 @@ public struct RecipeDetailView: View {
   /// Steps are read from a phone propped on the back bar: bigger than body copy, high contrast,
   /// big tungsten numerals to keep your place.
   private var method: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    let steps = recipe.plainTextSteps
+    return VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
         "Method",
-        eyebrow: "\(recipe.steps.count) \(recipe.steps.count == 1 ? "step" : "steps")"
+        eyebrow: "\(steps.count) \(steps.count == 1 ? "step" : "steps")"
       )
       .padding(.bottom, Theme.Space.s)
-      ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+      ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         MethodStepRow(
-          number: index + 1, text: step, showsDivider: index < recipe.steps.count - 1)
+          number: index + 1, text: step, showsDivider: index < steps.count - 1)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
@@ -172,6 +194,7 @@ public struct RecipeDetailView: View {
 
 #Preview {
   NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mai-tai")) }
+    .environment(\.recipeBook, Fixtures.makeBook())
     .lowLightTheme()
 }
 
@@ -188,7 +211,14 @@ struct DetailRoute: View {
     _ id: RecipeID, unit: VolumeUnit = .ml, servings: Int = 1,
     startingAt section: RecipeDetailView.Section? = nil
   ) {
-    recipe = Fixtures.recipe(id)
+    self.init(recipe: Fixtures.recipe(id), unit: unit, servings: servings, startingAt: section)
+  }
+
+  init(
+    recipe: Recipe, unit: VolumeUnit = .ml, servings: Int = 1,
+    startingAt section: RecipeDetailView.Section? = nil
+  ) {
+    self.recipe = recipe
     self.unit = unit
     self.servings = servings
     self.section = section
