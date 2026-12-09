@@ -25,6 +25,16 @@ enum CocktailThumbnails {
     return cache
   }()
 
+  private final class Job {
+    var waiters: [UUID: CheckedContinuation<UIImage?, Never>] = [:]
+    var task: Task<Void, Never>?
+  }
+
+  private static var jobs: [Request: Job] = [:]
+  private static var queued: [Request] = []
+  private static var running = 0
+  private static let decodeLimit = 2
+
   static func cached(_ request: Request) -> UIImage? {
     cache.object(forKey: request.key)
   }
@@ -32,11 +42,71 @@ enum CocktailThumbnails {
   static func load(_ request: Request) async -> UIImage? {
     guard !Task.isCancelled else { return nil }
     if let image = cached(request) { return image }
-    guard let thumbnail = await decode(request), !Task.isCancelled else { return nil }
-    if let image = cached(request) { return image }
-    let image = UIImage(cgImage: thumbnail)
-    cache.setObject(image, forKey: request.key, cost: thumbnail.bytesPerRow * thumbnail.height)
-    return image
+    let waiter = UUID()
+    return await withTaskCancellationHandler {
+      await withCheckedContinuation { continuation in
+        guard !Task.isCancelled else {
+          continuation.resume(returning: nil)
+          return
+        }
+        if let image = cached(request) {
+          continuation.resume(returning: image)
+          return
+        }
+        let job = jobs[request] ?? Job()
+        if jobs[request] == nil {
+          jobs[request] = job
+          queued.append(request)
+        }
+        job.waiters[waiter] = continuation
+        startQueuedDecodes()
+      }
+    } onCancel: {
+      Task { @MainActor in cancel(waiter, for: request) }
+    }
+  }
+
+  private static func cancel(_ waiter: UUID, for request: Request) {
+    guard let job = jobs[request], let continuation = job.waiters.removeValue(forKey: waiter)
+    else { return }
+    if job.waiters.isEmpty {
+      jobs.removeValue(forKey: request)
+      if let task = job.task {
+        task.cancel()
+      } else {
+        queued.removeAll { $0 == request }
+      }
+    }
+    continuation.resume(returning: nil)
+  }
+
+  private static func startQueuedDecodes() {
+    while running < decodeLimit, !queued.isEmpty {
+      let request = queued.removeFirst()
+      guard let job = jobs[request] else { continue }
+      running += 1
+      job.task = Task {
+        let thumbnail = await decode(request)
+        finish(thumbnail, for: request, job: job)
+      }
+    }
+  }
+
+  private static func finish(_ thumbnail: CGImage?, for request: Request, job: Job) {
+    running -= 1
+    job.task = nil
+    if jobs[request] === job {
+      jobs.removeValue(forKey: request)
+      let image = thumbnail.map { UIImage(cgImage: $0) }
+      if let image, let thumbnail {
+        cache.setObject(image, forKey: request.key, cost: thumbnail.bytesPerRow * thumbnail.height)
+      }
+      for waiter in job.waiters.values {
+        waiter.resume(returning: image)
+      }
+      job.waiters.removeAll()
+    }
+    startQueuedDecodes()
   }
 
   @concurrent private static func decode(_ request: Request) async -> CGImage? {

@@ -40,6 +40,25 @@ import Testing
     #expect(!CocktailIllustration.hasArt(for: "iba.does-not-exist"))
   }
 
+  @Test func allBuiltInRecipesHavePaintedArt() {
+    let recipes = Fixtures.library.recipes
+    #expect(recipes.count == 102)
+    for recipe in recipes {
+      #expect(CocktailIllustration.hasArt(for: recipe.id), "\(recipe.id)")
+    }
+  }
+
+  @Test func simultaneousThumbnailRequestsShareTheImage() async throws {
+    let request = try #require(
+      CocktailThumbnails.Request(
+        name: "iba.daiquiri", drawnSize: CGSize(width: 128, height: 192), scale: 2))
+    async let firstResult = CocktailThumbnails.load(request)
+    async let secondResult = CocktailThumbnails.load(request)
+    let (first, second) = await (firstResult, secondResult)
+    let image = try #require(first)
+    #expect(second === image)
+  }
+
   @Test func artworkForRecipeUsesItsID() {
     let negroni = Fixtures.recipe("iba.negroni")
     guard case .illustration(let name, let fallback) = Artwork.cocktail(negroni) else {
