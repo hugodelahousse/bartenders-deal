@@ -26,7 +26,7 @@ public struct Route: Identifiable, Sendable {
 public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
-    Route("browse") { BrowseView(recipes: Fixtures.library.recipes) },
+    Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
     },
@@ -39,12 +39,23 @@ public enum Routes {
     Route("browse/empty") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
+    Route("browse/saved") {
+      BrowseView(
+        recipes: Fixtures.library.recipes, query: .init(savedOnly: true), book: Fixtures.makeBook())
+    },
+    Route("browse/saved/empty") {
+      BrowseView(
+        recipes: Fixtures.library.recipes, query: .init(savedOnly: true),
+        book: Fixtures.makeEmptyBook())
+    },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
-      BrowseView(recipes: Fixtures.library.recipes, path: [Fixtures.recipe("iba.mai-tai")])
-        .environment(\.recipeBook, Fixtures.makeEmptyBook())
-        .defaultAppStorage(DetailRoute.defaults(unit: .ml))
+      BrowseView(
+        recipes: Fixtures.library.recipes, book: Fixtures.makeEmptyBook(),
+        path: [Fixtures.recipe("iba.mai-tai")]
+      )
+      .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/in-book") {
