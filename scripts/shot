@@ -1,0 +1,46 @@
+#!/bin/bash
+# Launch straight into a route with seeded data, wait until it's idle, save a PNG.
+#   scripts/shot <route> [--dark|--light] [--device NAME] [--out PATH] [--no-build]
+#   scripts/shot --list
+# Default output: artifacts/screenshots/<route>-<appearance>[-<device>].png
+source "$(dirname "$0")/lib.sh"
+
+ROUTES_FILE="$ROOT/Packages/AppFeatures/Sources/AppFeatures/Routes.swift"
+list_routes() { sed -n -E 's/^ *Route\("([^"]+)".*/\1/p' "$ROUTES_FILE"; }
+
+route=""; appearance=light; device=""; out=""; build=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --list) list_routes; exit 0 ;;
+    --dark) appearance=dark; shift ;;
+    --light) appearance=light; shift ;;
+    --device) device="$2"; shift 2 ;;
+    --out) out="$2"; shift 2 ;;
+    --no-build) build=""; shift ;;
+    -*) die "unknown argument $1" ;;
+    *) route="$1"; shift ;;
+  esac
+done
+[ -n "$route" ] || die "usage: scripts/shot <route> [--dark|--light] [--device NAME] (routes: $(list_routes | tr '\n' ' '))"
+list_routes | grep -qxF "$route" || die "unknown route '$route'. Routes: $(list_routes | tr '\n' ' ')"
+
+suffix=""; [ -n "$device" ] && suffix="-$(printf '%s' "$device" | tr -c 'A-Za-z0-9' '-')"
+out="${out:-$ARTIFACTS/screenshots/$route-$appearance$suffix.png}"
+mkdir -p "$(dirname "$out")" "$ARTIFACTS/tmp"
+
+ensure_sim "$device"; lap sim
+if [ -n "$build" ]; then build_install Debug; fi
+
+# Deterministic chrome: fixed status bar and appearance (both are per-device, so per-worktree).
+xcrun simctl status_bar "$SIM_UDID" override --time 9:41 --dataNetwork wifi --wifiMode active \
+  --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+xcrun simctl ui "$SIM_UDID" appearance "$appearance"
+
+ready="$ARTIFACTS/tmp/ready-$$"; rm -f "$ready"
+launch_app -route "$route" -ready-file "$ready"
+wait_for_file "$ready" 20 || die "app never reported ready (route '$route'); see scripts/run --console"
+rm -f "$ready"; lap launch+idle
+
+xcrun simctl io "$SIM_UDID" screenshot --type=png "$out" >/dev/null 2>&1; lap capture
+report
+echo "$out"
