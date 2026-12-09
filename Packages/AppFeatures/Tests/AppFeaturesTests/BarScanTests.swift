@@ -87,6 +87,21 @@ struct BarScanMatcherTests {
 
 @MainActor
 struct BarScanModelTests {
+  @Test func confirmingScanRegroupsRecipesUsingTheSharedBar() async {
+    let bars = BarStore(home: [])
+    let recipe = Fixtures.recipe("iba.negroni")
+    let inventory = MyBarModel(recipes: [recipe], bars: bars)
+    let scan = BarScanModel(
+      bars: bars, matcher: ScanFixtures.matcher, guesser: nil, isCameraAvailable: false,
+      readText: { _ in ScanFixtures.texts })
+
+    #expect(inventory.results.missingThreeOrMore.map(\.id) == [recipe.id])
+    await scan.scan(UIImage())
+    #expect(inventory.results.missingThreeOrMore.map(\.id) == [recipe.id])
+    scan.addSelected()
+    #expect(inventory.results.canMake.map(\.id) == [recipe.id])
+  }
+
   @Test func reviewTicksWhatTheBarLacksAndAddsOnlyToTheCurrentBar() async {
     let bars = BarStore.threeBars(current: 2)
     let others = bars.bars.filter { $0.id != bars.currentID }

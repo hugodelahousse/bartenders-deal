@@ -28,12 +28,21 @@ struct HomeView: View {
     self.searchQuery = searchQuery
     self.interpreter = interpreter
     self.book = book ?? library.book
-    _myBar = State(
-      initialValue: myBar
-        ?? .init(
-          recipes: library.recipes, bars: .live(context: library.container.mainContext)))
+    let model =
+      myBar
+      ?? MyBarModel(
+        recipes: library.recipes, bars: .live(context: library.container.mainContext))
+    _myBar = State(initialValue: model)
     _selection = State(initialValue: selection)
     _sharer = State(initialValue: sharer ?? Sharer())
+    if selection == .recipes {
+      let results = model.results
+      let groups = [
+        results.canMake, results.missingOne, results.missingTwo, results.missingThreeOrMore,
+      ]
+      IllustrationCache.prefetch(
+        groups.joined().prefix(IllustrationCache.lookahead).lazy.map(\.recipe))
+    }
   }
 
   var body: some View {
