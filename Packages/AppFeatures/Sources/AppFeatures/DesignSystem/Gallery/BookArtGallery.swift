@@ -94,7 +94,7 @@ struct BookArtGallery: View {
       }
     }
     .foregroundStyle(Color(red: 0.16, green: 0.11, blue: 0.08))
-    .padding(Theme.Space.l)
+    .padding(Theme.Space.xxxl)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background { BookMaterialView(material: .pagePaper) }
   }
