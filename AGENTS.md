@@ -22,9 +22,16 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/shot --list` | list routes | |
 | `scripts/test [--only AppFeaturesTests/Suite] [--record]` | `swift test` on logic packages + AppFeatures tests on the sim | ~4s |
 | `scripts/check [--fix]` | swift-format lint, then all tests. Run before pushing (there is no CI). | ~5s |
-| `scripts/format` | swift-format in place (`.swift-format`) | |
+| `scripts/format` | swift-format in place (`.swift-format`), same files `scripts/check` lints | |
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio vs `perf-budget.json`. Before merging perf-sensitive work. | ~20s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
+
+`--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
+parameter list: `AppFeaturesTests/RouteSnapshotTests/recipeRow()`, `.../route(_:style:)`. A filter
+that matches nothing fails with "0 tests ran" instead of passing.
+
+Simulators are pinned to the `en_US` locale (`pin_locale` in `scripts/lib.sh`), so number and
+unit formatting in snapshots doesn't depend on the host's region.
 
 First run in a new worktree takes ~1 min (clone + boot + cold build); later runs are incremental.
 Build output goes to `artifacts/logs/*.log`; on failure the scripts print only the errors.
