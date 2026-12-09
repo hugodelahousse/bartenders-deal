@@ -28,13 +28,16 @@ final class BrowseModel {
 /// filter chips (spirit, IBA category, flavor, strength) pinned above it.
 struct BrowseView: View {
   @State private var model: BrowseModel
+  /// Value-based so a route can open Browse with a recipe already pushed.
+  @State private var path: [Recipe]
 
-  init(recipes: [Recipe], query: BrowseQuery = .init()) {
+  init(recipes: [Recipe], query: BrowseQuery = .init(), path: [Recipe] = []) {
     _model = State(initialValue: BrowseModel(recipes: recipes, query: query))
+    _path = State(initialValue: path)
   }
 
   var body: some View {
-    NavigationStack {
+    NavigationStack(path: $path) {
       BrowseContent(model: model)
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
