@@ -18,9 +18,13 @@ import Testing
     )
   }
 
+  /// Component snapshots: always pass `traits`, or the image follows the simulator's appearance.
   @Test func itemRow() {
     let row = ItemRow(item: DemoData.items[0]).padding().frame(width: 402)
     assertSnapshot(
-      of: row, as: .image(precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits))
+      of: row,
+      as: .image(
+        precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
+        traits: .init(userInterfaceStyle: .light)))
   }
 }
