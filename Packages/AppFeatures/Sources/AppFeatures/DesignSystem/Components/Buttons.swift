@@ -8,24 +8,10 @@ import SwiftUI
 
 extension View {
   /// Interactive Liquid Glass in `shape`, the default treatment for every control.
-  @ViewBuilder
+  /// Snapshot tests render it for real (hosted tests, see SnapshotConfig.swift).
   public func glassControl(in shape: some Shape = Capsule()) -> some View {
-    if GlassRendering.isFlat {
-      background {
-        shape.fill(Color(rgb: 0x282420).opacity(0.6))
-          .overlay { shape.stroke(.white.opacity(0.18), lineWidth: 0.5) }
-      }
-    } else {
-      glassEffect(.regular.interactive(), in: shape)
-    }
+    glassEffect(.regular.interactive(), in: shape)
   }
-}
-
-/// Liquid Glass is drawn by the render server, so snapshot tests (no host app, no window)
-/// capture nothing where it should be. Under XCTest, `glassControl` draws a flat stand-in with
-/// the mockups' glass values instead, so snapshots still show where every control sits.
-enum GlassRendering {
-  static let isFlat = NSClassFromString("XCTestCase") != nil
 }
 
 /// The primary action: ember capsule with the app's only glow. One per screen at most.

@@ -9,7 +9,10 @@ struct BartendersDealApp: App {
 
   init() {
     AutomationHarness.prepare()
-    let library = LaunchOptions.current.route == nil ? RecipeLibrary.live() : Fixtures.library
+    // As the AppFeatures test host, stay out of the way: no on-disk store, no seed import.
+    let isTestHost = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    let library =
+      LaunchOptions.current.route == nil && !isTestHost ? RecipeLibrary.live() : Fixtures.library
     _library = State(initialValue: library)
   }
 

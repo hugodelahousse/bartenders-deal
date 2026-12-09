@@ -13,6 +13,11 @@ settings:
 packages:
   AppFeatures:
     path: Packages/AppFeatures
+  RecipeKit:
+    path: Packages/RecipeKit
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing
+    exactVersion: 1.19.7
 targets:
   BartendersDeal:
     type: application
@@ -32,6 +37,27 @@ targets:
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+  # AppFeatures tests run inside the app (TEST_HOST) so snapshots have a real window and render
+  # server: Liquid Glass only draws there. The folder is synced, so new test files need no
+  # project regeneration.
+  AppFeaturesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Packages/AppFeatures/Tests/AppFeaturesTests
+        type: syncedFolder
+        excludes: ["__Snapshots__"]
+    dependencies:
+      - target: BartendersDeal
+      - package: AppFeatures
+      - package: RecipeKit  # tests use it directly; transitive package deps aren't linked
+      - package: SnapshotTesting
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal.Tests
+        INFOPLIST_KEY_NSPrincipalClass: HostSettle  # SnapshotConfig.swift
+        CODE_SIGN_STYLE: Automatic
 schemes:
   BartendersDeal:
     build:
@@ -42,4 +68,4 @@ schemes:
     test:
       config: Debug
       targets:
-        - package: AppFeatures/AppFeaturesTests
+        - AppFeaturesTests
