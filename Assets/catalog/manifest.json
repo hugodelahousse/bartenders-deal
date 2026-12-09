@@ -66,6 +66,102 @@
       "source": "cat.juice.lemon.jpg",
       "sha256": "89b77fa128a6f5ec",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.lemon",
+      "name": "Lemon",
+      "category": "produce",
+      "source": "cat.lemon.jpg",
+      "sha256": "50f1028b6b094952",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.lime",
+      "name": "Lime",
+      "category": "produce",
+      "source": "cat.lime.jpg",
+      "sha256": "61ed50ffb79bd901",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.orange",
+      "name": "Orange",
+      "category": "produce",
+      "source": "cat.orange.jpg",
+      "sha256": "f90a79381efcd0a1",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.pineapple",
+      "name": "Pineapple",
+      "category": "produce",
+      "source": "cat.pineapple.jpg",
+      "sha256": "f667b206f0814ca1",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.berries",
+      "name": "Berries",
+      "category": "produce",
+      "source": "cat.berries.jpg",
+      "sha256": "e9286311aa6f555a",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.passion-fruit",
+      "name": "Passion fruit",
+      "category": "produce",
+      "source": "cat.passion-fruit.jpg",
+      "sha256": "450c81a23b10dad7",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.grapes",
+      "name": "White grapes",
+      "category": "produce",
+      "source": "cat.grapes.jpg",
+      "sha256": "7202233886c799a5",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.mint",
+      "name": "Mint",
+      "category": "produce",
+      "source": "cat.mint.jpg",
+      "sha256": "dfb4f40151663e34",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.basil",
+      "name": "Basil",
+      "category": "produce",
+      "source": "cat.basil.jpg",
+      "sha256": "fa43479da8798493",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.ginger",
+      "name": "Ginger",
+      "category": "produce",
+      "source": "cat.ginger.jpg",
+      "sha256": "df5e4fa6a530048c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.celery",
+      "name": "Celery",
+      "category": "produce",
+      "source": "cat.celery.jpg",
+      "sha256": "021e9fc9a415d828",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.chili",
+      "name": "Red chili",
+      "category": "produce",
+      "source": "cat.chili.jpg",
+      "sha256": "b3bad4a95760a8d0",
+      "added": "2026-12-08"
     }
   ]
 }
