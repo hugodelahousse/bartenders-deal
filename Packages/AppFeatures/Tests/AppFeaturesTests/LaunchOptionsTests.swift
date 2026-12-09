@@ -21,6 +21,24 @@ struct LaunchOptionsTests {
     #expect(!options.isScreenshot)
   }
 
+  @Test func collectsRepeatedDoActionsInOrder() {
+    let options = LaunchOptions(arguments: [
+      "App", "-route", "browse", "-do", "tap:Spirit", "-do", "type:search=lime", "-do",
+    ])
+    #expect(options.actions == ["tap:Spirit", "type:search=lime"])
+  }
+
+  @MainActor @Test func parsesDriverActions() throws {
+    #expect(try UIDriver.Action("tap:Gin") == .tap("Gin"))
+    #expect(try UIDriver.Action("type:search=lime=x") == .type(target: "search", text: "lime=x"))
+    #expect(try UIDriver.Action("type:=lime") == .type(target: nil, text: "lime"))
+    #expect(try UIDriver.Action("type:lime") == .type(target: nil, text: "lime"))
+    #expect(try UIDriver.Action("wait:0.5") == .wait(0.5))
+    #expect(try UIDriver.Action("dismiss") == .dismiss)
+    #expect(throws: UIDriver.Failure.self) { try UIDriver.Action("swipe:up") }
+    #expect(throws: UIDriver.Failure.self) { try UIDriver.Action("tap") }
+  }
+
   @Test func routeIdsAreUnique() {
     let ids = Routes.all.map(\.id)
     #expect(Set(ids).count == ids.count)

@@ -16,6 +16,8 @@ public struct LaunchOptions: Equatable, Sendable {
   public var perf: PerfMode?
   /// Host path for the perf JSON result.
   public var perfOutput: String?
+  /// UI steps to perform before signalling ready (`-do tap:Gin -do type:search=lime`). See UIDriver.
+  public var actions: [String]
 
   public static let current = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
 
@@ -30,6 +32,9 @@ public struct LaunchOptions: Equatable, Sendable {
     readyFile = value("-ready-file")
     perf = value("-perf").flatMap(PerfMode.init(rawValue:))
     perfOutput = value("-perf-out")
+    actions = arguments.indices.dropLast().filter { arguments[$0] == "-do" }.map {
+      arguments[$0 + 1]
+    }
   }
 
   public var isScreenshot: Bool { readyFile != nil }

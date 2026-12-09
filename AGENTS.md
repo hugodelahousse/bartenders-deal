@@ -18,12 +18,12 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | Command | What it does | Typical time |
 |---|---|---|
 | `scripts/run [--route ID] [--console]` | incremental build, install, launch | ~4s |
-| `scripts/shot <route> [--dark] [--device "iPhone 17 Pro Max"]` | build, launch into route with seeded data, wait for idle, PNG in `artifacts/screenshots/` | ~4s |
+| `scripts/shot <route> [--dark] [--device "iPhone 17 Pro Max"] [--do ACTION]...` | build, launch into route with seeded data, optionally drive the UI, wait for idle, PNG in `artifacts/screenshots/` | ~4s |
 | `scripts/shot --list` | list routes | |
 | `scripts/test [--only AppFeaturesTests/Suite] [--record]` | `swift test` on logic packages + AppFeatures tests on the sim | ~4s |
 | `scripts/check [--fix]` | swift-format lint, then all tests. Run before pushing (there is no CI). | ~5s |
 | `scripts/format` | swift-format in place (`.swift-format`), same files `scripts/check` lints | |
-| `scripts/perf` | Release build: cold launch + scroll hitch ratio vs `perf-budget.json`. Before merging perf-sensitive work. | ~20s |
+| `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
@@ -33,7 +33,8 @@ that matches nothing fails with "0 tests ran" instead of passing.
 Simulators are pinned to the `en_US` locale (`pin_locale` in `scripts/lib.sh`), so number and
 unit formatting in snapshots doesn't depend on the host's region.
 
-First run in a new worktree takes ~1 min (clone + boot + cold build); later runs are incremental.
+First run in a new worktree takes ~25s on an idle machine (clone, cold build while the simulator
+boots in the background); later runs are incremental.
 Build output goes to `artifacts/logs/*.log`; on failure the scripts print only the errors.
 
 ## Screens, routes, snapshots
@@ -43,8 +44,18 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
   `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
-- Snapshots are pinned to iPhone 17 Pro / iOS 27.2 (`scripts/lib.sh`). A new route fails once and
-  records its reference; run again to pass. To accept an intended change: `scripts/test --record`,
+- Menus, keyboards and other interaction states: `scripts/shot <route> --do ACTION`, repeatable, run
+  in order in the app (`Automation/UIDriver.swift`) before the capture. A target is an accessibility
+  identifier, else an exact accessibility label. On a miss, it lists what's on screen.
+  - `tap:<target>`: buttons, menu chips, menu rows (`--do tap:Spirit --do tap:Gin`)
+  - `type:<target>=<text>`, or `type:<text>` for the only/focused field (`--do "type:lime"`)
+  - `dismiss` closes menus and the keyboard; `wait:<seconds>` for anything timed
+  - Give controls you'll drive a stable `.accessibilityIdentifier("…")` when the label is long or
+    not unique. A shot with `--do` turns on the sim's accessibility (`scripts/perf` turns it off).
+- For scroll perf, add the route to `perf-budget.json`'s `scroll` list with its own budget.
+- Snapshots are pinned to iPhone 17 Pro / iOS 27.2 (`scripts/lib.sh`). A new snapshot's first run
+  records its reference and passes, printing the new PNGs to look at and commit; only mismatches
+  with an existing reference fail. To accept an intended change: `scripts/test --record`,
   look at the PNGs in `__Snapshots__/`, rerun, commit them. Failure diffs: `artifacts/snapshot-failures/`.
 - Component snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
   so the image doesn't depend on the simulator's appearance.
