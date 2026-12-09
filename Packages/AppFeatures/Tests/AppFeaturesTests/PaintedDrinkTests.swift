@@ -48,3 +48,20 @@ struct PaintedDrinkTests {
     }
   }
 }
+
+@MainActor
+struct DrinkKitTests {
+  @Test func kitLoadsAndMasks() throws {
+    #expect(DrinkKit.manifest.bases.count >= 18)
+    let drink = PaintedDrink(recipe: Fixtures.recipe("iba.negroni"))
+    let name = DrinkKit.baseName(drink)
+    #expect(name == "oldFashioned-cubes")
+    let info = try #require(DrinkKit.manifest.bases[name])
+    let painting = try #require(DrinkKit.composed(drink, base: name, info: info))
+    let inside = try #require(DrinkKit.inside(painting, base: name))
+    #expect(inside.width == painting.width)
+    let hero = try #require(
+      DrinkKit.render(drink, size: CGSize(width: 200, height: 300), scale: 2, framing: .hero))
+    #expect(hero.width == 400)
+  }
+}
