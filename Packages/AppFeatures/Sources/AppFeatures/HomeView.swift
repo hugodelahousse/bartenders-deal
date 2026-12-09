@@ -14,6 +14,9 @@ struct HomeView: View {
     TabView {
       Tab("Library", systemImage: "books.vertical") { LibraryHomeView(library: library) }
       Tab("My Bar", systemImage: "wineglass") { MyBarView(model: myBar) }
+      Tab("My Book", systemImage: "book.closed") {
+        BookView(recipes: library.book.entries.compactMap { library.recipe(id: $0.recipeID) })
+      }
     }
   }
 }

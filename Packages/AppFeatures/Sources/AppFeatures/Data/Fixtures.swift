@@ -24,6 +24,10 @@ public enum Fixtures {
     RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id)))
   }
 
+  static var bookRecipes: [Recipe] {
+    makeBook().entries.map { recipe($0.recipeID) }
+  }
+
   /// A seeded recipe by ID, e.g. `iba.negroni`. IDs are listed in RecipeKit's `iba-cocktails.json`.
   public static func recipe(_ id: RecipeID) -> Recipe {
     guard let recipe = library.recipe(id: id) else {
