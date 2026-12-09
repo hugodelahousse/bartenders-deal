@@ -1,3 +1,4 @@
+import MakeItKit
 import RecipeKit
 import SwiftUI
 
@@ -5,6 +6,8 @@ struct HomeView: View {
   enum Destination: Hashable { case recipes, ingredients, search }
 
   let library: RecipeLibrary
+  private let services: AppServices?
+  private let navigator: AppNavigator
   private let searchQuery: BrowseQuery
   private let interpreter: (any SearchInterpreter)?
   private let book: RecipeBook
@@ -13,25 +16,35 @@ struct HomeView: View {
   @State private var sharer: Sharer
   /// A share link the app was opened with.
   @State private var importRequest: ShareImportRequest?
+  @State private var making: Recipe?
+  @State private var reviewing: RecipeDraft?
   /// Units, sharing name and current bar, mirrored with iCloud (when the library syncs).
   @State private var preferences: PreferenceSync?
 
+  init(services: AppServices) {
+    self.init(library: services.library, services: services)
+  }
+
   init(
     library: RecipeLibrary,
+    services: AppServices? = nil,
     myBar: MyBarModel? = nil,
     selection: Destination = .recipes,
     searchQuery: BrowseQuery = .init(),
     interpreter: (any SearchInterpreter)? = nil, book: RecipeBook? = nil,
-    sharer: Sharer? = nil
+    sharer: Sharer? = nil,
+    navigator: AppNavigator? = nil
   ) {
     self.library = library
+    self.services = services
+    self.navigator = services?.navigator ?? navigator ?? AppNavigator()
     self.searchQuery = searchQuery
     self.interpreter = interpreter
     self.book = book ?? library.book
     let model =
       myBar
       ?? MyBarModel(
-        recipes: library.recipes, bars: .live(context: library.container.mainContext))
+        recipes: library.recipes, bars: services?.bars ?? BarStore())
     _myBar = State(initialValue: model)
     _selection = State(initialValue: selection)
     _sharer = State(initialValue: sharer ?? Sharer())
@@ -48,7 +61,7 @@ struct HomeView: View {
   var body: some View {
     TabView(selection: $selection) {
       Tab("Recipes", systemImage: "wineglass", value: .recipes) {
-        RecipesView(recipes: library.recipes, model: myBar)
+        RecipesView(recipes: library.recipes, model: myBar, isSelected: selection == .recipes)
       }
       Tab("Ingredients", systemImage: "cabinet", value: .ingredients) {
         IngredientsView(model: myBar, recipes: library.recipes)
@@ -64,16 +77,22 @@ struct HomeView: View {
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
     .environment(library)
+    .environment(navigator)
     .environment(\.sharer, sharer)
     .shareAlerts(sharer)
     .modelContainer(library.container)
-    .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
-    // After the first frame: iCloud never delays launch. (`.task` alone runs before it.)
+    .onChange(of: library.recipes) { _, recipes in
+      myBar.update(recipes: recipes)
+      services?.entitiesDidChange()
+    }
+    .onChange(of: myBar.bars.bars) { services?.entitiesDidChange() }
     .task {
       await FirstFrame.presented()
       startSync()
+      services?.entitiesDidChange()
     }
     .onChange(of: library.remoteChanges) { reloadFromStore() }
+    .onChange(of: navigator.pending, initial: true) { _, pending in open(pending) }
     .onOpenURL { url in
       if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }
     }
@@ -83,6 +102,37 @@ struct HomeView: View {
       )
       .lowLightTheme()
     }
+    .sheet(item: $reviewing) { draft in
+      RecipeEditorView(draft: draft) { saved in navigator.open(.recipe(saved.id)) }
+        .lowLightTheme()
+    }
+    .fullScreenCover(item: $making) { recipe in
+      MakeItView(
+        recipe: recipe, volumeUnit: .preferred, center: .shared,
+        gathering: MakeItCenter.shared.session.map { $0.recipeID != recipe.id || $0.isFinished }
+          ?? true
+      )
+      .lowLightTheme()
+    }
+  }
+
+  private func open(_ destination: AppNavigator.Destination?) {
+    switch destination {
+    case nil: return
+    case .recipe:
+      making = nil
+      reviewing = nil
+      importRequest = nil
+      selection = .recipes
+      return
+    case .makeIt(let id):
+      reviewing = nil
+      making = library.recipe(id: id)
+    case .editor(let draft):
+      making = nil
+      reviewing = draft
+    }
+    navigator.pending = nil
   }
 
   private func startSync() {
