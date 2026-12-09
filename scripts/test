@@ -42,7 +42,17 @@ if [ -n "$sim" ]; then
   export TEST_RUNNER_SNAPSHOT_ARTIFACTS="$ARTIFACTS/snapshot-failures"
   if xcb test test -configuration Debug -parallel-testing-enabled NO \
     -resultBundlePath "$ARTIFACTS/TestResults.xcresult" ${only[@]+"${only[@]}"}; then
-    grep -E "Test run with .* (passed|failed)|Executed [1-9][0-9]* tests?, with" "$ARTIFACTS/logs/test.log" | tail -2
+    # An --only filter that matches nothing still "passes": count what actually ran.
+    ran="$(xcrun xcresulttool get test-results summary --compact \
+      --path "$ARTIFACTS/TestResults.xcresult" | sed -n -E 's/.*"totalTestCount":([0-9]+).*/\1/p')"
+    if [ "${ran:-0}" != 0 ]; then
+      grep -E "Test run with .* (passed|failed)|Executed [1-9][0-9]* tests?, with" "$ARTIFACTS/logs/test.log" | tail -2
+    else
+      echo "error: 0 tests ran. Check the --only filter: Swift Testing ids need the parameter list," >&2
+      echo "  e.g. AppFeaturesTests/RouteSnapshotTests/recipeRow() or .../route(_:style:);" >&2
+      echo "  suites take no suffix: AppFeaturesTests/RouteSnapshotTests" >&2
+      failed=1
+    fi
   else
     grep -E "✘ Test .*recorded an issue|↳ (Snapshot|No reference)|error: -\[" \
       "$ARTIFACTS/logs/test.log" | awk '!seen[$0]++' | head -40 >&2 || true
