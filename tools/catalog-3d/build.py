@@ -105,6 +105,47 @@ def cylinder(name, r, z0, z1, mat):
     return obj
 
 
+def wire_cage(profile, top_z, top_r, height, mat):
+    curve = bpy.data.curves.new("wire-cage", "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth, curve.bevel_resolution = 0.00065, 1
+
+    def wire(points, loop=False):
+        spline = curve.splines.new("POLY")
+        spline.points.add(len(points) - 1)
+        for point, (r, a, z) in zip(spline.points, points):
+            point.co = (r * math.sin(a), -r * math.cos(a), z, 1)
+        spline.use_cyclic_u = loop
+
+    base_z, crown_z = top_z - height * 0.44, top_z + 0.0046
+    base_r, crown_r = radius_at(profile, base_z) + 0.0015, top_r * 0.85
+    for r, z in ((base_r, base_z), (crown_r, crown_z)):
+        wire([(r, math.tau * i / 24, z) for i in range(24)], loop=True)
+    for i in range(4):
+        a = math.tau * (i + 0.5) / 4
+        wire([(base_r, a - 0.12, base_z),
+              (radius_at(profile, top_z - 0.013) + 0.0015, a, top_z - 0.013),
+              (top_r + 0.0015, a + 0.10, top_z),
+              (top_r + 0.0015, a + 0.12, crown_z),
+              (crown_r, a + 0.12, crown_z)])
+    loop = []
+    for i in range(12):
+        a = math.tau * i / 12
+        x, y = 0.003 * math.cos(a), base_r + 0.0025
+        loop.append((math.hypot(x, y), math.atan2(x, y), base_z + 0.003 * math.sin(a)))
+    wire(loop, loop=True)
+    cage = bpy.data.objects.new("wire-cage", curve)
+    bpy.context.collection.objects.link(cage)
+    bpy.ops.object.select_all(action="DESELECT")
+    cage.select_set(True)
+    bpy.context.view_layer.objects.active = cage
+    bpy.ops.object.convert(target="MESH")
+    cage.data.materials.append(mat)
+    for p in cage.data.polygons:
+        p.use_smooth = True
+    return cage
+
+
 def facets(m, scale, tilt, jitter):
     """#13 'painted planes': Voronoi cells each get a flat tilted normal and a value shift, like broad brush facets."""
     nt = m.node_tree
@@ -279,13 +320,16 @@ def build(iid, s):
         parts.append(cylinder("cap", top_r * 1.3, top_z - 0.55 * h, top_z + 0.45 * h, principled(f"{iid}.cap", col, rough=0.35)))
     if t == "wax":
         parts.append(cylinder("wax", top_r * 1.18, top_z - 0.03, top_z + 0.006, principled(f"{iid}.wax", col, rough=0.25)))
-    if t == "foil":
+    if t in ("foil", "foil-cage"):
         zs = [top_z - h + h * k / 20 for k in range(21)]
         foil = lathe("foil", [(z, radius_at(profile, z) + 0.0008) for z in zs] + [(top_z + 0.004, top_r + 0.0008)], close_bottom=False, close_top=True)
         fm = principled(f"{iid}.foil", col, rough=0.3, metal=0.9)
         facets(fm, 260.0, 0.35, 0.15)
         foil.data.materials.append(fm)
         parts.append(foil)
+    if t == "foil-cage":
+        wire = principled(f"{iid}.wire", c.get("wire_color", [0.55, 0.49, 0.37]), rough=0.34, metal=0.8)
+        parts.append(wire_cage(profile, top_z, top_r, h, wire))
 
     for p in parts:
         bpy.context.view_layer.objects.active = p
