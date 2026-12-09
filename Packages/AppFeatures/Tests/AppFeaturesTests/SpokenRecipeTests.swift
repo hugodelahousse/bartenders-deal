@@ -3,6 +3,40 @@ import Testing
 @testable import AppFeatures
 
 @Suite struct SpokenRecipeTests {
+  @Test func transcriptInputIsCappedBeforeFallbackParsing() {
+    let transcript =
+      "Name: Known. "
+      + String(repeating: "x", count: RecipeTranscriptLimits.inputLength)
+      + ". Ingredients: 30 ml gin."
+    #expect(RecipeTranscriptLimits.input(transcript).unicodeScalars.count == 4_000)
+    let result = DeterministicRecipeTranscriptParser.extract(transcript)
+    #expect(result.name == "Known")
+    #expect(result.ingredients.isEmpty)
+  }
+
+  @Test func draftApplicationCapsGeneratedStringsAndRowCounts() {
+    let longName = String(repeating: "g", count: 500)
+    let longNote = String(repeating: "n", count: 900)
+    let longStep = String(repeating: "s", count: 700)
+    let ingredient = SpokenRecipe.Ingredient(
+      name: longName, quantity: String(repeating: "1", count: 33), unit: "ml")
+    let recipe = SpokenRecipe(
+      name: longName, notes: longNote,
+      ingredients: Array(repeating: ingredient, count: 40),
+      garnishes: Array(repeating: longName, count: 40),
+      steps: Array(repeating: longStep, count: 40))
+    var draft = RecipeDraft.new(id: "user.spoken")
+    draft.apply(recipe)
+    #expect(draft.name.count == 120)
+    #expect(draft.summary.count == 600)
+    #expect(draft.ingredients.count == 24)
+    #expect(draft.ingredients.allSatisfy { $0.name.count == 120 && $0.unit == .none })
+    #expect(draft.garnishes.count == 8)
+    #expect(draft.garnishes.allSatisfy { $0.name.count == 120 })
+    #expect(draft.steps.count == 24)
+    #expect(draft.steps.allSatisfy { $0.text.count == 400 })
+  }
+
   @Test func fallbackFillsAReviewableRecipeFromNarration() async {
     let spoken = await DeterministicRecipeTranscriptParser().parse(
       """
