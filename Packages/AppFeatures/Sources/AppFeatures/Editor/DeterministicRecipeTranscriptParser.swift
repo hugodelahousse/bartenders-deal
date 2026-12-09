@@ -8,11 +8,12 @@ struct DeterministicRecipeTranscriptParser: RecipeTranscriptParser {
 
   static func extract(_ transcript: String) -> SpokenRecipe {
     var recipe = SpokenRecipe()
-    let spoken = transcript.replacingOccurrences(
+    let spoken = RecipeTranscriptLimits.input(transcript).replacingOccurrences(
       of: #",\h*\R\h*"#, with: ", ", options: .regularExpression)
     for clause in spoken.replacingOccurrences(
       of: #"[!?;\n]+|(?<!\d)\.|\.(?!\d)"#, with: "\n", options: .regularExpression
     ).split(separator: "\n").map({ clean(String($0)) }) {
+      guard !Task.isCancelled else { return SpokenRecipe() }
       if let value = capture(
         #"^(?:name\s*[:,-]?\s+|(?:this|it) is called\s+|this is (?:an? |the )?)(.+)$"#, clause)
       {
