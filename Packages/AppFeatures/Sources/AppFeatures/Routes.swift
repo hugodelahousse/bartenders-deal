@@ -52,6 +52,7 @@ public enum Routes {
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
     Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
+    Route("procedural") { ProceduralContactSheet() },
     Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
     Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
     Route("mybar/negroni-trio") {
