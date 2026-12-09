@@ -79,6 +79,22 @@ struct BarMatcherTests {
     #expect(results.missingOne.isEmpty)
   }
 
+  @Test(arguments: [Set<IngredientKey>(), ["gin", "campari", "sweet-vermouth"]])
+  func resultsPartitionTheLibrary(_ bar: Set<IngredientKey>) {
+    let recipes = Fixtures.library.recipes
+    let results = matcher.results(for: recipes, bar: bar)
+    let buckets = [
+      results.canMake, results.missingOne, results.missingTwo, results.missingThreeOrMore,
+    ]
+    let all = buckets.flatMap { $0 }
+    #expect(all.count == recipes.count)
+    #expect(Set(all.map(\.id)) == Set(recipes.map(\.id)))
+    for (index, bucket) in buckets.enumerated() {
+      #expect(bucket.allSatisfy { min($0.missing.count, 3) == index })
+    }
+    #expect(results.missingThreeOrMore.contains { $0.missing.count > 3 })
+  }
+
   @Test func matchingAllOfTheLibraryIsFast() {
     let clock = ContinuousClock()
     let elapsed = clock.measure {
@@ -142,6 +158,21 @@ struct MyBarModelTests {
     let americano = try #require(model.results.missingOne.first { $0.id == "iba.americano" })
     model.add(americano.missing[0])
     #expect(model.results.canMake.contains { $0.id == "iba.americano" })
+  }
+
+  @Test func togglingMovesNegroniThroughEveryBucket() {
+    let recipe = Fixtures.recipe("iba.negroni")
+    let model = MyBarModel(recipes: [recipe])
+    #expect(model.results.missingThreeOrMore.map(\.id) == [recipe.id])
+    model.toggle("gin")
+    #expect(model.results.missingThreeOrMore.isEmpty)
+    #expect(model.results.missingTwo.map(\.id) == [recipe.id])
+    model.toggle("campari")
+    #expect(model.results.missingTwo.isEmpty)
+    #expect(model.results.missingOne.map(\.id) == [recipe.id])
+    model.toggle("sweet-vermouth")
+    #expect(model.results.missingOne.isEmpty)
+    #expect(model.results.canMake.map(\.id) == [recipe.id])
   }
 
   @Test func shelvesCoverEveryKeyOnce() {
