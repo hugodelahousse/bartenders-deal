@@ -1,0 +1,2464 @@
+{
+  "schemaVersion": 1,
+  "seedVersion": 1,
+  "attribution": {
+    "name": "Bartenders Deal classics",
+    "url": "https://github.com/hugodelahousse/bartenders-deal/issues/104",
+    "retrieved": "2026-12-08",
+    "notes": "Common cocktails that aren't on the IBA list. Specs follow widely accepted proportions (bar-book consensus, rounded to bar measures); summaries and method steps are written by us."
+  },
+  "recipes": [
+    {
+      "id": "common.gin-and-tonic",
+      "name": "Gin & Tonic",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin topped with cold tonic over lots of ice. The two-ingredient highball most people order first.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "refreshing",
+          "bitter"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Tonic water",
+          "amount": {
+            "value": 150,
+            "unit": "ml"
+          },
+          "note": "well chilled"
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass to the top with ice cubes.",
+        "Pour in the {0:gin}, then the {1:tonic water}, slowly, so it keeps its fizz.",
+        "Stir once, gently, from the bottom.",
+        "Squeeze the lime wedge over the drink and drop it in."
+      ]
+    },
+    {
+      "id": "common.vodka-tonic",
+      "name": "Vodka Tonic",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka and tonic over ice: clean, bitter-edged and bubbly.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "refreshing",
+          "bitter"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Tonic water",
+          "amount": {
+            "value": 150,
+            "unit": "ml"
+          },
+          "note": "well chilled"
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and top with the {1:tonic water}.",
+        "Stir once, gently.",
+        "Squeeze the lime wedge over the top and drop it in."
+      ]
+    },
+    {
+      "id": "common.vodka-soda",
+      "name": "Vodka Soda",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka lengthened with soda and a squeeze of lime. About as light as a mixed drink gets.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 150,
+            "unit": "ml"
+          },
+          "note": "well chilled"
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and top with the {1:soda water}.",
+        "Stir once, gently.",
+        "Squeeze the lime wedge over the top and drop it in."
+      ]
+    },
+    {
+      "id": "common.whisky-highball",
+      "name": "Whisky Highball",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Scotch and sparkling water, built cold and carefully so the bubbles last. Japan made it an art form.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "scotch"
+        ],
+        "flavors": [
+          "refreshing",
+          "sparkling"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Blended Scotch whisky",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          },
+          "note": "or a Japanese blend"
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 135,
+            "unit": "ml"
+          },
+          "note": "as cold and fizzy as possible"
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice and stir to chill it, then pour off any water.",
+        "Add the {0:whisky} and stir about ten times to chill it.",
+        "Top up with fresh ice, then pour the {1:soda water} in slowly down the side of the glass.",
+        "Give one gentle lift with the spoon from the bottom; don't stir away the fizz.",
+        "Twist the lemon peel over the glass and drop it in."
+      ]
+    },
+    {
+      "id": "common.whiskey-ginger",
+      "name": "Whiskey Ginger",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Whiskey and ginger ale with a wedge of lime. Easy, sweet and a little spicy.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "whiskey"
+        ],
+        "flavors": [
+          "refreshing",
+          "sweet",
+          "spicy"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Irish whiskey",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          },
+          "note": "or bourbon"
+        },
+        {
+          "name": "Ginger ale",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Pour in the {0:whiskey} and top with the {1:ginger ale}.",
+        "Stir once, gently.",
+        "Squeeze the lime wedge over the top and drop it in."
+      ]
+    },
+    {
+      "id": "common.screwdriver",
+      "name": "Screwdriver",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka and orange juice on ice. Fresh-squeezed juice makes all the difference.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "fruity",
+          "citrus"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and top with the {1:orange juice}.",
+        "Stir to mix.",
+        "Garnish with an orange slice."
+      ]
+    },
+    {
+      "id": "common.greyhound",
+      "name": "Greyhound",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka and grapefruit juice over ice: tart, a little bitter and very refreshing.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "citrus",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          },
+          "note": "or gin"
+        },
+        {
+          "name": "Grapefruit juice",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "fresh"
+        },
+        {
+          "name": "Grapefruit wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and top with the {1:grapefruit juice}.",
+        "Stir to mix.",
+        "Garnish with a grapefruit wedge."
+      ]
+    },
+    {
+      "id": "common.salty-dog",
+      "name": "Salty Dog",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Greyhound with a salted rim, which softens the grapefruit's bitterness.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "citrus",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          },
+          "note": "or gin"
+        },
+        {
+          "name": "Grapefruit juice",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "fresh"
+        },
+        {
+          "name": "Salt rim",
+          "garnish": true,
+          "note": "coarse salt"
+        }
+      ],
+      "steps": [
+        "Wet the rim of a highball glass with a citrus wedge and dip it in {2:salt}.",
+        "Fill the glass with ice cubes.",
+        "Add the {0:vodka} and top with the {1:grapefruit juice}.",
+        "Stir gently, without splashing the rim."
+      ]
+    },
+    {
+      "id": "common.cape-codder",
+      "name": "Cape Codder",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka and cranberry with a squeeze of lime. Better known as a vodka cranberry.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "fruity",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cranberry juice",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and top with the {1:cranberry juice}.",
+        "Stir to mix.",
+        "Squeeze the lime wedge over the top and drop it in."
+      ]
+    },
+    {
+      "id": "common.bay-breeze",
+      "name": "Bay Breeze",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka with cranberry and pineapple juice. A softer, tropical cousin of the Sea Breeze.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "fruity",
+          "tropical"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cranberry juice",
+          "amount": {
+            "value": 90,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh pineapple juice",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka}, {1:cranberry juice} and {2:pineapple juice}.",
+        "Stir to mix.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    {
+      "id": "common.madras",
+      "name": "Madras",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka with cranberry and orange juice: sweet-tart, ruby and orange.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "fruity",
+          "citrus"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cranberry juice",
+          "amount": {
+            "value": 90,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and {1:cranberry juice}.",
+        "Pour the {2:orange juice} on top and give it a light stir.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    {
+      "id": "common.harvey-wallbanger",
+      "name": "Harvey Wallbanger",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Screwdriver with a float of vanilla-and-anise Galliano. A 1970s favourite.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka",
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "fruity",
+          "herbal"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 90,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Galliano",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:vodka} and {1:orange juice} and stir.",
+        "Pour the {2:Galliano} slowly over the back of a spoon so it floats on top.",
+        "Garnish with an orange slice and a cherry."
+      ]
+    },
+    {
+      "id": "common.gin-rickey",
+      "name": "Gin Rickey",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin, lime and soda with no sugar at all. Bone-dry and sharp, made for hot days.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "sour",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          },
+          "note": "half a lime"
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true,
+          "note": "the squeezed half"
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Squeeze in the {1:lime juice} and add the {0:gin}.",
+        "Top with the {2:soda water} and stir gently.",
+        "Drop the squeezed lime shell into the glass."
+      ]
+    },
+    {
+      "id": "common.ranch-water",
+      "name": "Ranch Water",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Tequila, lime and very fizzy mineral water. A West Texas porch drink.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "tequila"
+        ],
+        "flavors": [
+          "refreshing",
+          "citrus"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Tequila",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          },
+          "note": "blanco"
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "a strongly carbonated mineral water, like Topo Chico"
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:tequila} and {1:lime juice}.",
+        "Top with the {2:sparkling water} and stir gently.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    {
+      "id": "common.campari-soda",
+      "name": "Campari Soda",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Campari lengthened with soda: bitter, bright red and low in alcohol. Milan's aperitivo staple.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "bitter",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Campari",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 100,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes.",
+        "Add the {0:Campari} and top with the {1:soda water}.",
+        "Stir gently.",
+        "Garnish with an orange slice."
+      ]
+    },
+    {
+      "id": "common.gimlet",
+      "name": "Gimlet",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin, lime and sugar, shaken cold. Originally made with lime cordial; fresh lime and syrup is the modern way.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "sour",
+          "citrus"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wheel",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:gin}, {1:lime juice} and {2:simple syrup} to a shaker and fill it with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a lime wheel."
+      ]
+    },
+    {
+      "id": "common.kamikaze",
+      "name": "Kamikaze",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Equal parts vodka, orange liqueur and lime. Served up or as a round of shots.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "sour",
+          "citrus"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Triple sec",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:vodka}, {1:triple sec} and {2:lime juice} to a shaker and fill it with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Strain into a chilled cocktail glass, or into shot glasses.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    {
+      "id": "common.amaretto-sour",
+      "name": "Amaretto Sour",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Almond liqueur and lemon, with a little bourbon to keep it from being too sweet and egg white for a silky foam.",
+      "technique": "shake",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur",
+          "whiskey"
+        ],
+        "flavors": [
+          "sour",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Amaretto",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Bourbon whiskey",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 5,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Egg white",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          },
+          "optional": true
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:amaretto}, {1:bourbon}, {2:lemon juice}, {3:syrup} and {4:egg white} (if using) to a shaker.",
+        "Shake without ice for 10 seconds to whip the egg white.",
+        "Fill the shaker with ice and shake hard again until cold.",
+        "Strain into a rocks glass over fresh ice.",
+        "Garnish with a lemon twist and a cherry."
+      ]
+    },
+    {
+      "id": "common.gold-rush",
+      "name": "Gold Rush",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Bourbon, honey and lemon. A whiskey sour that swaps sugar for honey, from New York's Milk & Honey bar.",
+      "technique": "shake",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "whiskey"
+        ],
+        "flavors": [
+          "sour",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Bourbon whiskey",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 22.5,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Honey syrup",
+          "amount": {
+            "value": 22.5,
+            "unit": "ml"
+          },
+          "note": "2 parts honey to 1 part water"
+        },
+        {
+          "name": "Lemon twist",
+          "optional": true,
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:bourbon}, {1:lemon juice} and {2:honey syrup} to a shaker and fill it with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Strain into a rocks glass over a large ice cube.",
+        "Add a lemon twist if you like."
+      ]
+    },
+    {
+      "id": "common.brown-derby",
+      "name": "Brown Derby",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Bourbon with grapefruit and honey, shaken and served up. A 1930s Hollywood drink.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "whiskey"
+        ],
+        "flavors": [
+          "citrus",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Bourbon whiskey",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grapefruit juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          },
+          "note": "fresh"
+        },
+        {
+          "name": "Honey syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grapefruit peel",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:bourbon}, {1:grapefruit juice} and {2:honey syrup} to a shaker and fill it with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Twist the grapefruit peel over the drink."
+      ]
+    },
+    {
+      "id": "common.whiskey-smash",
+      "name": "Whiskey Smash",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Muddled lemon and mint shaken with bourbon and poured over crushed ice. A julep with citrus.",
+      "technique": "shake",
+      "glass": "rocks",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "whiskey"
+        ],
+        "flavors": [
+          "herbal",
+          "citrus",
+          "refreshing"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Bourbon whiskey",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon wedge",
+          "amount": {
+            "value": 3,
+            "unit": "wedge"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Mint leaves",
+          "amount": {
+            "value": 6,
+            "upTo": 8,
+            "unit": "leaf"
+          }
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Muddle the {1:lemon wedges} with the {2:simple syrup} in a shaker to press out the juice and oils.",
+        "Add the {3:mint} and press it gently, just to bruise it.",
+        "Add the {0:bourbon}, fill with ice and shake hard.",
+        "Double strain into a rocks glass filled with crushed ice.",
+        "Slap a mint sprig between your palms and tuck it in next to the straw."
+      ]
+    },
+    {
+      "id": "common.jack-rose",
+      "name": "Jack Rose",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Apple brandy, lime and grenadine: tart, rosy and pre-Prohibition.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "brandy"
+        ],
+        "flavors": [
+          "fruity",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Calvados",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          },
+          "note": "or American applejack"
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "optional": true,
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:apple brandy}, {1:lime juice} and {2:grenadine} to a shaker and fill it with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Add a lemon twist if you like."
+      ]
+    },
+    {
+      "id": "common.blood-and-sand",
+      "name": "Blood and Sand",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Scotch, cherry liqueur, sweet vermouth and orange juice in equal parts. Named after a 1922 bullfighting film.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "scotch"
+        ],
+        "flavors": [
+          "fruity",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Blended Scotch whisky",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cherry liqueur",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          },
+          "note": "such as Cherry Heering"
+        },
+        {
+          "name": "Sweet vermouth",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange zest",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:Scotch}, {1:cherry liqueur}, {2:sweet vermouth} and {3:orange juice} to a shaker and fill it with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Twist the orange zest over the drink."
+      ]
+    },
+    {
+      "id": "common.breakfast-martini",
+      "name": "Breakfast Martini",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin, orange liqueur, lemon and a spoonful of marmalade. Bittersweet, like toast and marmalade in a glass.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "citrus",
+          "sweet",
+          "bitter"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Triple sec",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange marmalade",
+          "amount": {
+            "value": 1,
+            "unit": "barSpoon"
+          },
+          "note": "heaped"
+        },
+        {
+          "name": "Orange zest",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Stir the {3:marmalade} into the {0:gin} in a shaker until it loosens.",
+        "Add the {1:triple sec} and {2:lemon juice} and fill the shaker with ice.",
+        "Shake hard until the tin is frosty, about 10 seconds.",
+        "Double strain into a chilled cocktail glass.",
+        "Twist the orange zest over the drink."
+      ]
+    },
+    {
+      "id": "common.hurricane",
+      "name": "Hurricane",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Light and dark rum with passion fruit, citrus and a touch of grenadine. New Orleans' big, fruity party drink.",
+      "technique": "shake",
+      "glass": "hurricane",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "fruity",
+          "tropical",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Jamaican dark rum",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Passion fruit syrup",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 1,
+            "unit": "barSpoon"
+          }
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add both rums, the {2:passion fruit syrup}, {3:orange juice}, {4:lime juice} and {5:grenadine} to a shaker. Use {0:white rum} and {1:dark rum}.",
+        "Fill the shaker with ice and shake until cold.",
+        "Strain into a hurricane glass filled with fresh ice.",
+        "Garnish with an orange slice and a cherry."
+      ]
+    },
+    {
+      "id": "common.painkiller",
+      "name": "Painkiller",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Navy rum, pineapple, orange and coconut cream under a dusting of nutmeg. From the British Virgin Islands.",
+      "technique": "shake",
+      "glass": "tiki",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "tropical",
+          "creamy",
+          "fruity"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Navy rum",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          },
+          "note": "a dark, full-bodied rum"
+        },
+        {
+          "name": "Fresh pineapple juice",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Coconut cream",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          },
+          "note": "sweetened, like Coco López"
+        },
+        {
+          "name": "Nutmeg",
+          "garnish": true,
+          "note": "freshly grated"
+        },
+        {
+          "name": "Pineapple wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:rum}, {1:pineapple juice}, {2:orange juice} and {3:coconut cream} to a shaker and fill it with ice.",
+        "Shake hard until well chilled and frothy.",
+        "Pour into a tiki mug or tall glass over crushed ice.",
+        "Grate fresh {4:nutmeg} over the top and add a pineapple wedge."
+      ]
+    },
+    {
+      "id": "common.el-diablo",
+      "name": "El Diablo",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Tequila with blackcurrant liqueur and lime, lengthened with ginger beer. Fruity, spicy and deep purple.",
+      "technique": "shake",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "tequila"
+        ],
+        "flavors": [
+          "fruity",
+          "spicy",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Tequila",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          },
+          "note": "reposado"
+        },
+        {
+          "name": "Crème de cassis",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Ginger beer",
+          "amount": {
+            "value": 90,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:tequila}, {1:crème de cassis} and {2:lime juice} to a shaker and fill it with ice.",
+        "Shake briefly to chill.",
+        "Strain into a highball glass over fresh ice and top with the {3:ginger beer}.",
+        "Garnish with a lime wedge."
+      ]
+    },
+    {
+      "id": "common.rob-roy",
+      "name": "Rob Roy",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Manhattan made with Scotch. Smooth, a little sweet, with a hint of malt.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "scotch"
+        ],
+        "flavors": [
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Blended Scotch whisky",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sweet vermouth",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 2,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Combine the {0:Scotch}, {1:sweet vermouth} and {2:bitters} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a cherry."
+      ]
+    },
+    {
+      "id": "common.old-pal",
+      "name": "Old Pal",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rye, Campari and dry vermouth in equal parts. A drier, spicier relative of the Boulevardier.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "whiskey",
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "bitter",
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Rye whiskey",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Campari",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Combine the {0:rye}, {1:Campari} and {2:dry vermouth} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Twist the lemon peel over the drink."
+      ]
+    },
+    {
+      "id": "common.black-manhattan",
+      "name": "Black Manhattan",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Manhattan with bittersweet Averna in place of vermouth. Darker, richer and more bitter.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "whiskey",
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "bitter",
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Rye whiskey",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Averna",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Orange bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Combine the {0:rye}, {1:Averna}, {2:Angostura} and {3:orange bitters} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with a cherry."
+      ]
+    },
+    {
+      "id": "common.godfather",
+      "name": "Godfather",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Scotch softened with almond liqueur, served over ice. Two bottles, no fuss.",
+      "technique": "build",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "scotch"
+        ],
+        "flavors": [
+          "sweet",
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Blended Scotch whisky",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Amaretto",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        }
+      ],
+      "steps": [
+        "Put a large ice cube in a rocks glass.",
+        "Pour in the {0:Scotch} and {1:amaretto}.",
+        "Stir for a few seconds to chill and mix."
+      ]
+    },
+    {
+      "id": "common.dirty-martini",
+      "name": "Dirty Martini",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A dry Martini clouded with olive brine. Savoury and salty, with olives to finish.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          },
+          "note": "or vodka"
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Olive brine",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          },
+          "note": "from the olive jar"
+        },
+        {
+          "name": "Green olive",
+          "garnish": true,
+          "note": "two or three, on a pick"
+        }
+      ],
+      "steps": [
+        "Combine the {0:gin}, {1:dry vermouth} and {2:olive brine} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Garnish with olives on a pick."
+      ]
+    },
+    {
+      "id": "common.white-negroni",
+      "name": "White Negroni",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin with Lillet Blanc and gentian-bitter Suze. A pale, floral Negroni first mixed in London in 2001.",
+      "technique": "stir",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "gin",
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "bitter",
+          "herbal",
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lillet Blanc",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Suze",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Combine the {0:gin}, {1:Lillet Blanc} and {2:Suze} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a rocks glass over a large ice cube.",
+        "Twist the lemon peel over the drink."
+      ]
+    },
+    {
+      "id": "common.oaxaca-old-fashioned",
+      "name": "Oaxaca Old Fashioned",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Reposado tequila and a little mezcal, sweetened with agave and stirred with bitters. Smoky and smooth.",
+      "technique": "stir",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "tequila",
+          "mezcal"
+        ],
+        "flavors": [
+          "smoky",
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "ingredients": [
+        {
+          "name": "Tequila",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          },
+          "note": "reposado"
+        },
+        {
+          "name": "Mezcal",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Agave nectar",
+          "amount": {
+            "value": 1,
+            "unit": "barSpoon"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 2,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Orange twist",
+          "garnish": true,
+          "note": "flamed, if you like"
+        }
+      ],
+      "steps": [
+        "Combine the {0:tequila}, {1:mezcal}, {2:agave nectar} and {3:bitters} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a rocks glass over a large ice cube.",
+        "Twist the orange peel over the drink, flaming it if you like, and drop it in."
+      ]
+    },
+    {
+      "id": "common.el-presidente",
+      "name": "El Presidente",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rum, dry vermouth, orange curaçao and a dash of grenadine. Elegant and lightly fruity, from 1920s Havana.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "fruity",
+          "spiritForward"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          },
+          "note": "lightly aged works well"
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          },
+          "note": "or blanc vermouth"
+        },
+        {
+          "name": "Orange curaçao",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 1,
+            "unit": "barSpoon"
+          }
+        },
+        {
+          "name": "Orange twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Combine the {0:rum}, {1:vermouth}, {2:curaçao} and {3:grenadine} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20–30 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Twist the orange peel over the drink."
+      ]
+    },
+    {
+      "id": "common.bamboo",
+      "name": "Bamboo",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Dry sherry and dry vermouth with two kinds of bitters. Low in alcohol, nutty and aromatic.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "wine"
+        ],
+        "flavors": [
+          "herbal",
+          "spiritForward"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Fino sherry",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Orange bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Combine the {0:sherry}, {1:dry vermouth}, {2:Angostura} and {3:orange bitters} in a mixing glass and fill it with ice.",
+        "Stir until very cold, about 20 seconds.",
+        "Strain into a chilled cocktail glass.",
+        "Twist the lemon peel over the drink."
+      ]
+    },
+    {
+      "id": "common.negroni-sbagliato",
+      "name": "Negroni Sbagliato",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Negroni with sparkling wine in place of gin. \"Sbagliato\" means \"mistaken\": a happy accident from Milan.",
+      "technique": "build",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur",
+          "wine"
+        ],
+        "flavors": [
+          "bitter",
+          "sparkling"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Campari",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sweet vermouth",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Prosecco",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          },
+          "note": "or other dry sparkling wine"
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a rocks glass with ice cubes.",
+        "Add the {0:Campari} and {1:sweet vermouth} and stir briefly.",
+        "Top with the {2:prosecco} and give one gentle stir.",
+        "Garnish with an orange slice."
+      ]
+    },
+    {
+      "id": "common.kir-royale",
+      "name": "Kir Royale",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Blackcurrant liqueur topped with Champagne. The Kir's celebratory version.",
+      "technique": "build",
+      "glass": "flute",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "wine"
+        ],
+        "flavors": [
+          "fruity",
+          "sparkling"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Crème de cassis",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Champagne",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "chilled"
+        }
+      ],
+      "steps": [
+        "Pour the {0:crème de cassis} into a chilled flute.",
+        "Top slowly with the {1:Champagne}, tilting the glass so it doesn't foam over."
+      ]
+    },
+    {
+      "id": "common.hugo-spritz",
+      "name": "Hugo Spritz",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Prosecco with elderflower, mint and a splash of soda. A light, floral spritz from the Alps.",
+      "technique": "build",
+      "glass": "wine",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "wine"
+        ],
+        "flavors": [
+          "floral",
+          "refreshing",
+          "sparkling"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Prosecco",
+          "amount": {
+            "value": 100,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Elderflower cordial",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Mint leaves",
+          "amount": {
+            "value": 6,
+            "unit": "leaf"
+          }
+        },
+        {
+          "name": "Lime slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Clap the {3:mint leaves} between your palms and put them in a large wine glass with the {1:elderflower cordial}.",
+        "Fill the glass with ice cubes.",
+        "Pour in the {0:prosecco} and the {2:soda water}.",
+        "Stir gently once and add a lime slice."
+      ]
+    },
+    {
+      "id": "common.air-mail",
+      "name": "Air Mail",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rum, lime and honey shaken and topped with Champagne. A rum cousin of the French 75.",
+      "technique": "shake",
+      "glass": "flute",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "rum",
+          "wine"
+        ],
+        "flavors": [
+          "citrus",
+          "sparkling"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Aged rum",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Honey syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Champagne",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          },
+          "note": "or other dry sparkling wine"
+        },
+        {
+          "name": "Lime peel",
+          "optional": true,
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:rum}, {1:lime juice} and {2:honey syrup} to a shaker and fill it with ice.",
+        "Shake briefly to chill.",
+        "Strain into a chilled flute and top with the {3:Champagne}.",
+        "Add a strip of lime peel if you like."
+      ]
+    },
+    {
+      "id": "common.pimms-cup",
+      "name": "Pimm's Cup",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Pimm's No. 1 and lemonade loaded with cucumber, fruit and mint. England's summer garden-party drink.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "fruity",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Pimm's No. 1",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon-lime soda",
+          "amount": {
+            "value": 150,
+            "unit": "ml"
+          },
+          "note": "British-style lemonade, like Sprite or 7 Up"
+        },
+        {
+          "name": "Cucumber slice",
+          "garnish": true
+        },
+        {
+          "name": "Strawberry",
+          "garnish": true,
+          "note": "halved"
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice cubes, layering in the {2:cucumber}, {3:strawberries} and {4:orange slice} as you go.",
+        "Pour in the {0:Pimm's} and top with the {1:lemonade}.",
+        "Stir gently.",
+        "Add a mint sprig."
+      ]
+    },
+    {
+      "id": "common.michelada",
+      "name": "Michelada",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Mexican lager with lime, hot sauce and Worcestershire in a salted glass. Spicy, savoury and thirst-quenching.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [],
+        "flavors": [
+          "spicy",
+          "sour",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Mexican lager",
+          "amount": {
+            "approx": "topUp"
+          },
+          "note": "very cold"
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Hot sauce",
+          "amount": {
+            "approx": "few",
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Worcestershire sauce",
+          "amount": {
+            "approx": "few",
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Salt rim",
+          "garnish": true,
+          "note": "or chili salt"
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Wet the rim of a tall glass with lime and dip it in {4:salt}.",
+        "Add the {1:lime juice}, {2:hot sauce} and {3:Worcestershire sauce}, then a few ice cubes.",
+        "Top slowly with the cold {0:lager}, stirring gently as you pour.",
+        "Garnish with a lime wedge, and add more lager as you drink."
+      ]
+    },
+    {
+      "id": "common.white-russian",
+      "name": "White Russian",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka and coffee liqueur topped with cream. A Black Russian made smooth.",
+      "technique": "build",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "creamy",
+          "coffee",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Coffee liqueur",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh cream",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          },
+          "note": "or half-and-half"
+        }
+      ],
+      "steps": [
+        "Fill a rocks glass with ice cubes.",
+        "Add the {0:vodka} and {1:coffee liqueur}.",
+        "Pour the {2:cream} gently on top and stir it in, or leave it to swirl down."
+      ]
+    },
+    {
+      "id": "common.hot-toddy",
+      "name": "Hot Toddy",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Whisky, honey and lemon in hot water. A winter warmer and a cold remedy in one.",
+      "technique": "build",
+      "glass": "irishCoffee",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "scotch"
+        ],
+        "flavors": [
+          "sweet",
+          "citrus",
+          "spicy"
+        ],
+        "strength": "light"
+      },
+      "ingredients": [
+        {
+          "name": "Blended Scotch whisky",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          },
+          "note": "or bourbon"
+        },
+        {
+          "name": "Raw honey",
+          "amount": {
+            "value": 2,
+            "unit": "teaspoon"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Water",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "just off the boil"
+        },
+        {
+          "name": "Lemon wheel",
+          "garnish": true
+        },
+        {
+          "name": "Cloves",
+          "optional": true,
+          "garnish": true,
+          "note": "studded into the lemon wheel"
+        }
+      ],
+      "steps": [
+        "Warm a heatproof glass or mug with hot water, then pour it out.",
+        "Add the {1:honey} and {2:lemon juice}, then the {3:hot water}, and stir until the honey dissolves.",
+        "Stir in the {0:whisky}.",
+        "Garnish with a lemon wheel, studded with a few {5:cloves} if you like."
+      ]
+    }
+  ]
+}

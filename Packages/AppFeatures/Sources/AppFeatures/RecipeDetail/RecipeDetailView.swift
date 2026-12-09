@@ -1,3 +1,4 @@
+import CatalogKit
 import MakeItKit
 import RecipeKit
 import SwiftUI
@@ -20,12 +21,15 @@ public struct RecipeDetailView: View {
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
   @Environment(\.recipeBook) private var book
+  @Environment(\.bars) private var bars
+  @Environment(\.catalogRecipeContext) private var catalogContext
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
   private let initialSection: Section?
   private let initialNoteDraft: RecipeNotesSection.Draft?
   @State private var showsTitle = false
+  @State private var selectedIngredientItem: CatalogItem?
   @State private var isMaking = false
   @State private var editorDraft: RecipeDraft?
   /// A remix just saved from this screen, pushed on top of it.
@@ -68,10 +72,14 @@ public struct RecipeDetailView: View {
         RecipeHeader(
           recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
+        if let name = recipe.importedFrom?.sharedBy {
+          SharedByLine(name: name)
+        }
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
         ingredients.id(Section.ingredients)
+        makeableAt
         if !recipe.garnishes.isEmpty { garnish }
         if !recipe.steps.isEmpty { method.id(Section.method) }
         if let library, !library.remixes(of: recipe.id).isEmpty {
@@ -109,6 +117,7 @@ public struct RecipeDetailView: View {
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
     .navigationTitle(recipe.name)
+    .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
     // The art is the top of the page: no edge blur over it until content scrolls under the bar.
@@ -141,13 +150,11 @@ public struct RecipeDetailView: View {
         ToolbarItem(placement: .topBarTrailing) { editActions }
       }
       ToolbarItem(placement: .topBarTrailing) {
-        ShareLink(
-          item: RecipeDetailText.shareText(recipe, servings: servings, volumeUnit: volumeUnit),
-          subject: Text(recipe.name)
-        ) {
+        ShareButton(request: { .recipe(recipe) }, volumeUnit: volumeUnit) {
           Image(systemName: "square.and.arrow.up")
         }
         .accessibilityLabel("Share recipe")
+        .accessibilityIdentifier("detail.share")
       }
     }
   }
@@ -186,7 +193,10 @@ public struct RecipeDetailView: View {
         }
         .lowLightTheme()
       }
-      .navigationDestination(item: $pushedRemix) { RecipeDetailView(recipe: $0) }
+      .navigationDestination(item: $pushedRemix) {
+        RecipeDetailView(recipe: $0)
+          .environment(\.catalogRecipeContext, catalogContext)
+      }
       .confirmationDialog(
         "Delete “\(recipe.name)”?", isPresented: $confirmsDelete, titleVisibility: .visible
       ) {
@@ -218,6 +228,16 @@ public struct RecipeDetailView: View {
     .padding(.horizontal, Theme.Space.textInset)
   }
 
+  /// "You can make this at Home, Steven's": the bars that have every required ingredient.
+  @ViewBuilder private var makeableAt: some View {
+    let names = bars?.bars(thatCanMake: recipe).map(\.title) ?? []
+    if !names.isEmpty {
+      MakeableAtHint(names: names)
+        .padding(.horizontal, Theme.Space.textInset)
+        .padding(.top, Theme.Space.l)
+    }
+  }
+
   private var garnish: some View {
     VStack(alignment: .leading, spacing: 0) {
       SectionHeader("Garnish")
@@ -232,9 +252,41 @@ public struct RecipeDetailView: View {
 
   private func row(_ ingredient: RecipeIngredient, isLast: Bool) -> some View {
     let quantity = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
-    return IngredientRow(
+    let row = IngredientRow(
       ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
       note: RecipeDetailText.note(ingredient), showsDivider: !isLast)
+    let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
+    return Group {
+      switch items.count {
+      case 0:
+        row
+      case 1:
+        NavigationLink(value: items[0]) { ingredientLink(row) }
+          .buttonStyle(.plain)
+          .accessibilityIdentifier("ingredient.\(ingredient.name)")
+      default:
+        Menu {
+          ForEach(items) { item in
+            Button(item.name) { selectedIngredientItem = item }
+          }
+        } label: {
+          ingredientLink(row, symbol: "chevron.up.chevron.down")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ingredient.\(ingredient.name)")
+      }
+    }
+  }
+
+  private func ingredientLink(_ row: IngredientRow, symbol: String = "chevron.right") -> some View {
+    HStack(spacing: Theme.Space.s) {
+      row
+      Image(systemName: symbol)
+        .font(.footnote)
+        .foregroundStyle(Color.textSecondary)
+        .accessibilityHidden(true)
+    }
+    .contentShape(.rect)
   }
 
   // MARK: Method
@@ -261,7 +313,10 @@ public struct RecipeDetailView: View {
   // MARK: Footer
 
   @ViewBuilder private var footer: some View {
-    let category = recipe.ibaCategory.map { "IBA · \($0.displayName)" }
+    // IBA drinks show their category; classics are labelled so they aren't mistaken for IBA specs.
+    let category =
+      recipe.ibaCategory.map { "IBA · \($0.displayName)" }
+      ?? (recipe.source == .classic ? RecipeFormatting.name(recipe.source) : nil)
     if category != nil || recipe.sourceURL != nil {
       HStack(spacing: Theme.Space.s) {
         if let category {
@@ -286,9 +341,7 @@ public struct RecipeDetailView: View {
 }
 
 #Preview {
-  NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mai-tai")) }
-    .environment(\.recipeBook, Fixtures.makeBook())
-    .lowLightTheme()
+  DetailRoute("iba.mai-tai", book: Fixtures.makeBook()).lowLightTheme()
 }
 
 /// A detail screen for `Routes`: in a `NavigationStack`, with the ml/oz preference read from a
@@ -303,12 +356,14 @@ struct DetailRoute: View {
   let section: RecipeDetailView.Section?
   let noteDraft: RecipeNotesSection.Draft?
   @State private var book: RecipeBook
+  private let bars: BarStore?
 
   init(
     _ id: RecipeID, library: RecipeLibrary = Fixtures.library, unit: VolumeUnit = .ml,
     servings: Int = 1, startingAt section: RecipeDetailView.Section? = nil,
-    noteDraft: RecipeNotesSection.Draft? = nil, book: RecipeBook? = nil
+    noteDraft: RecipeNotesSection.Draft? = nil, book: RecipeBook? = nil, bars: BarStore? = nil
   ) {
+    self.bars = bars
     guard let recipe = library.recipe(id: id) else { fatalError("No fixture recipe \(id)") }
     self.recipe = recipe
     self.library = library
@@ -324,10 +379,11 @@ struct DetailRoute: View {
       RecipeDetailView(
         recipe: recipe, servings: servings, startingAt: section, noteDraft: noteDraft
       )
-      .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+      .catalogRecipeDestinations(catalog: Fixtures.catalog, recipes: library.recipes)
     }
     .environment(library)
     .environment(\.recipeBook, book)
+    .environment(\.bars, bars)
     .defaultAppStorage(Self.defaults(unit: unit))
   }
 
