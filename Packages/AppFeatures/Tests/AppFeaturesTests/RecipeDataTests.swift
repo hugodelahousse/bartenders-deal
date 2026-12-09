@@ -20,7 +20,8 @@ struct RecipeDataTests {
     for route in Routes.all where route.id.hasPrefix("detail/") {
       // `detail/<recipe id>` or `detail/<recipe id>/<variant>`.
       let id = String(route.id.split(separator: "/")[1])
-      #expect(Fixtures.library.recipe(id: id) != nil, "\(route.id)")
+      // `Fixtures.myLibrary` is the seed plus the fixture user recipes.
+      #expect(Fixtures.myLibrary.recipe(id: id) != nil, "\(route.id)")
     }
   }
 
