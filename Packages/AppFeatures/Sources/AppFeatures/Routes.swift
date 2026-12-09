@@ -40,12 +40,16 @@ public enum Routes {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
-    Route("detail/iba.negroni") {
-      NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.negroni")) }
+    Route("browse/iba.mai-tai") {
+      BrowseView(recipes: Fixtures.library.recipes, path: [Fixtures.recipe("iba.mai-tai")])
     },
-    Route("detail/iba.mojito") {
-      NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mojito")) }
-    },
+    Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
+    Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
+    Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
+    Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
+    Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
