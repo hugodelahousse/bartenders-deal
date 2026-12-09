@@ -1,0 +1,136 @@
+import SwiftUI
+
+/// Recipe card: frameless artwork with the name set on it.
+///
+/// - `.hero`: full-width feature card (title + meta, optional trailing accessory such as a
+///   favorite button).
+/// - `.compact`: half-width grid card (eyebrow + title).
+///
+/// All text sits at the bottom on a `legibilityScrim`, so the card works with any artwork.
+/// Wrap it in a `NavigationLink` or `Button` to make it tappable; the card adds no tap handling.
+public struct RecipeCard<Accessory: View>: View {
+  public enum Size: Sendable { case hero, compact }
+
+  let artwork: Artwork
+  let title: String
+  var eyebrow: String?
+  var meta: String?
+  let size: Size
+  let accessory: Accessory
+
+  public init(
+    _ title: String, artwork: Artwork, size: Size = .compact, eyebrow: String? = nil,
+    meta: String? = nil, @ViewBuilder accessory: () -> Accessory
+  ) {
+    self.title = title
+    self.artwork = artwork
+    self.size = size
+    self.eyebrow = eyebrow
+    self.meta = meta
+    self.accessory = accessory()
+  }
+
+  public var body: some View {
+    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    // The card is at least `height` tall and grows when large Dynamic Type needs the room.
+    HStack(alignment: .bottom, spacing: Theme.Space.m) {
+      text.frame(maxWidth: .infinity, alignment: .leading)
+      accessory
+    }
+    .padding(.horizontal, size == .hero ? 18 : 14)
+    .padding(.bottom, size == .hero ? Theme.Space.l : Theme.Space.m)
+    .padding(.top, Theme.Space.m)
+    .legibilityScrim(fade: size == .hero ? 140 : 72)
+    .frame(maxWidth: .infinity, minHeight: height, alignment: .bottom)
+    .background { ArtworkView(artwork) }
+    .clipShape(shape)
+    .contentShape(shape)
+  }
+
+  private var text: some View {
+    VStack(alignment: .leading, spacing: size == .hero ? 6 : Theme.Space.xs) {
+      if let eyebrow {
+        Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
+      }
+      Text(title)
+        .textStyle(size == .hero ? .title : .cardTitle)
+        .foregroundStyle(.textPrimary)
+        .lineLimit(size == .hero ? 2 : 4)
+        .minimumScaleFactor(0.8)
+      if let meta {
+        Text(meta).textStyle(.meta).foregroundStyle(.textSecondary).lineLimit(2)
+      }
+    }
+    .textOnArt()
+    .accessibilityElement(children: .combine)
+  }
+
+  private var height: CGFloat {
+    size == .hero ? Theme.Size.heroCardHeight : Theme.Size.compactCardHeight
+  }
+
+  private var radius: CGFloat {
+    size == .hero ? Theme.Radius.heroCard : Theme.Radius.compactCard
+  }
+}
+
+extension RecipeCard where Accessory == EmptyView {
+  public init(
+    _ title: String, artwork: Artwork, size: Size = .compact, eyebrow: String? = nil,
+    meta: String? = nil
+  ) {
+    self.init(title, artwork: artwork, size: size, eyebrow: eyebrow, meta: meta) { EmptyView() }
+  }
+}
+
+/// Top of the recipe detail: full-bleed artwork that fades into the page, with eyebrow, name
+/// and description set over its lower edge. Put it at the top of a `ScrollView` that
+/// `.ignoresSafeArea(edges: .top)`.
+public struct RecipeHeader: View {
+  let artwork: Artwork
+  let title: String
+  var eyebrow: String?
+  var description: String?
+
+  /// How far the text block rides up onto the artwork.
+  static let overlap: CGFloat = 90
+
+  public init(_ title: String, artwork: Artwork, eyebrow: String? = nil, description: String? = nil)
+  {
+    self.title = title
+    self.artwork = artwork
+    self.eyebrow = eyebrow
+    self.description = description
+  }
+
+  public var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      ArtworkView(artwork)
+        .frame(maxWidth: .infinity)
+        .frame(height: Theme.Size.detailHeroHeight)
+        .overlay { EdgeFade() }
+        .clipped()
+      VStack(alignment: .leading, spacing: Theme.Space.s) {
+        if let eyebrow {
+          Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
+        }
+        Text(title)
+          .textStyle(.displayLarge)
+          .foregroundStyle(.textPrimary)
+          .accessibilityAddTraits(.isHeader)
+        if let description {
+          Text(description)
+            .textStyle(.lede)
+            .foregroundStyle(.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      .textOnArt()
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, Theme.Space.textInset)
+      .padding(.top, Theme.Space.m)
+      .legibilityScrim(fade: 60, bleed: .init(top: 0, leading: 40, bottom: 0, trailing: 40))
+      .padding(.top, -Self.overlap)
+    }
+  }
+}

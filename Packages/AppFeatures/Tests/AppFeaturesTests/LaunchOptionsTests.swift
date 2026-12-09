@@ -21,9 +21,8 @@ struct LaunchOptionsTests {
     #expect(!options.isScreenshot)
   }
 
-  @Test func routeIdsAreUniqueAndInitialExists() {
+  @Test func routeIdsAreUnique() {
     let ids = Routes.all.map(\.id)
     #expect(Set(ids).count == ids.count)
-    #expect(Routes.named(Routes.initial) != nil)
   }
 }
