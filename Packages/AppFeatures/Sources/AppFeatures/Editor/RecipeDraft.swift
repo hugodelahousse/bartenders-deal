@@ -1,0 +1,292 @@
+import Foundation
+import RecipeKit
+
+/// What the recipe editor edits: a recipe's fields as form-friendly values (quantities as text,
+/// lines with stable IDs for reordering). `recipe()` turns it back into a `Recipe`.
+struct RecipeDraft: Equatable {
+  enum Mode: Equatable {
+    /// A new recipe from scratch.
+    case new
+    /// A user copy of another recipe (`base.remixedFrom` is the parent).
+    case remix(of: RecipeID)
+    /// Editing a user recipe in place.
+    case edit
+  }
+
+  /// One ingredient or garnish line.
+  struct Line: Identifiable, Equatable {
+    let id: UUID
+    var name: String
+    /// "30", "22.5", "1 1/2", "¾", "6–8". Ignored for approximate units.
+    var quantity: String
+    var unit: LineUnit
+    /// Kept from the source line so remixing doesn't lose it.
+    var note: String?
+    var isOptional: Bool
+
+    init(
+      id: UUID = UUID(), name: String = "", quantity: String = "", unit: LineUnit = .measure(.ml),
+      note: String? = nil, isOptional: Bool = false
+    ) {
+      self.id = id
+      self.name = name
+      self.quantity = quantity
+      self.unit = unit
+      self.note = note
+      self.isOptional = isOptional
+    }
+  }
+
+  struct Step: Identifiable, Equatable {
+    let id: UUID
+    var text: String
+
+    init(id: UUID = UUID(), text: String = "") {
+      self.id = id
+      self.text = text
+    }
+  }
+
+  let mode: Mode
+  /// The recipe the draft started from: its ID, source, tags and anything the form doesn't show
+  /// carry over.
+  let base: Recipe
+  var name: String
+  var summary: String
+  var technique: Technique
+  var glass: Glass
+  var ice: Ice
+  var ingredients: [Line]
+  var garnishes: [Line]
+  var steps: [Step]
+
+  init(mode: Mode, recipe: Recipe) {
+    self.mode = mode
+    base = recipe
+    name = recipe.name
+    summary = recipe.summary
+    technique = recipe.technique
+    glass = recipe.glass
+    ice = recipe.ice
+    ingredients = recipe.mixIngredients.map(Line.init)
+    garnishes = recipe.garnishes.map(Line.init)
+    steps = recipe.plainTextSteps.map { Step(text: $0) }
+  }
+
+  /// A blank recipe with one empty ingredient and step to start typing into.
+  static func new(id: RecipeID = UserRecipes.newID()) -> RecipeDraft {
+    var draft = RecipeDraft(mode: .new, recipe: .newUserRecipe(id: id))
+    draft.ingredients = [Line()]
+    draft.steps = [Step()]
+    return draft
+  }
+
+  /// A copy of `parent` that links back to it.
+  static func remix(of parent: Recipe, id: RecipeID = UserRecipes.newID()) -> RecipeDraft {
+    RecipeDraft(mode: .remix(of: parent.id), recipe: parent.remix(id: id))
+  }
+
+  /// Editing a user recipe.
+  static func edit(_ recipe: Recipe) -> RecipeDraft { RecipeDraft(mode: .edit, recipe: recipe) }
+
+  var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  /// A name and at least one named ingredient.
+  var canSave: Bool {
+    !trimmedName.isEmpty && ingredients.contains { !$0.trimmedName.isEmpty }
+  }
+
+  /// The recipe as it would be saved. Blank lines and steps are dropped.
+  func recipe() -> Recipe {
+    var recipe = base
+    recipe.name = trimmedName
+    recipe.summary = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+    recipe.technique = technique
+    recipe.glass = glass
+    recipe.ice = ice
+    let mix = ingredients.compactMap { $0.ingredient(isGarnish: false) }
+    recipe.ingredients = mix + garnishes.compactMap { $0.ingredient(isGarnish: true) }
+    recipe.steps = steps.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty }
+    let spirits = BaseSpirit.detect(in: mix.map(\.name))
+    if !spirits.isEmpty || mode == .new { recipe.tags.baseSpirits = spirits }
+    return recipe
+  }
+}
+
+/// How a line is measured: a unit for a typed quantity, or an amount that has none.
+enum LineUnit: Hashable, Identifiable {
+  case measure(MeasureUnit)
+  case approximate(Approximation, MeasureUnit?)
+  /// No amount (most garnishes).
+  case none
+
+  var id: Self { self }
+
+  var takesQuantity: Bool { if case .measure = self { true } else { false } }
+
+  /// What the unit menu offers, in order.
+  static let choices: [LineUnit] =
+    MeasureUnit.allCases.map { .measure($0) } + [
+      .approximate(.few, .dash), .approximate(.few, .drop), .approximate(.splash, nil),
+      .approximate(.topUp, nil), .approximate(.toTaste, nil), .none,
+    ]
+
+  var title: String {
+    switch self {
+    case .measure(let unit): RecipeFormatting.unitName(unit, plural: true)
+    case .approximate(.few, let unit?):
+      "a few \(RecipeFormatting.unitName(unit, plural: true))"
+    case .approximate(.few, nil): "a few"
+    case .approximate(.splash, _): "a splash"
+    case .approximate(.topUp, _): "top up"
+    case .approximate(.toTaste, _): "to taste"
+    case .none: "no amount"
+    }
+  }
+
+  /// Short form for the line's unit button.
+  var shortTitle: String {
+    switch self {
+    case .measure(let unit): RecipeFormatting.unitName(unit, plural: true)
+    case .none: "—"
+    default: title
+    }
+  }
+}
+
+extension RecipeDraft.Line {
+  init(_ ingredient: RecipeIngredient) {
+    switch ingredient.amount {
+    case .measured(let measure)?:
+      self.init(
+        name: ingredient.name, quantity: QuantityText.format(measure),
+        unit: .measure(measure.unit), note: ingredient.note, isOptional: ingredient.isOptional)
+    case .approximate(let approx, let unit)?:
+      self.init(
+        name: ingredient.name, unit: .approximate(approx, unit), note: ingredient.note,
+        isOptional: ingredient.isOptional)
+    case nil:
+      self.init(
+        name: ingredient.name, unit: .none, note: ingredient.note,
+        isOptional: ingredient.isOptional)
+    }
+  }
+
+  var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  /// `nil` when the name is blank. A quantity that doesn't parse leaves the amount out.
+  func ingredient(isGarnish: Bool) -> RecipeIngredient? {
+    guard !trimmedName.isEmpty else { return nil }
+    let amount: Amount? =
+      switch unit {
+      case .measure(let unit):
+        QuantityText.parse(quantity).map { .measured(Measure($0.value, upTo: $0.upTo, unit)) }
+      case .approximate(let approx, let unit): .approximate(approx, unit: unit)
+      case .none: nil
+      }
+    return RecipeIngredient(
+      name: trimmedName, amount: amount, isOptional: isOptional, isGarnish: isGarnish, note: note)
+  }
+}
+
+/// Quantities as typed: "30", "22.5", "22,5", "1/2", "½", "1 1/2", "1½", "6-8", "6–8".
+enum QuantityText {
+  static func parse(_ text: String) -> (value: Double, upTo: Double?)? {
+    let text = text.trimmingCharacters(in: .whitespaces)
+    let parts = text.split(whereSeparator: { "-–—".contains($0) })
+      .map { $0.trimmingCharacters(in: .whitespaces) }
+    switch parts.count {
+    case 1:
+      return number(parts[0]).map { ($0, nil) }
+    case 2:
+      guard let low = number(parts[0]), let high = number(parts[1]), high > low else {
+        return nil
+      }
+      return (low, high)
+    default:
+      return nil
+    }
+  }
+
+  static func format(_ measure: Measure) -> String {
+    let value = RecipeFormatting.number(measure.value)
+    return measure.upTo.map { "\(value)–\(RecipeFormatting.number($0))" } ?? value
+  }
+
+  private static let vulgar: [Character: Double] = [
+    "¼": 0.25, "½": 0.5, "¾": 0.75, "⅓": 1.0 / 3, "⅔": 2.0 / 3, "⅛": 0.125,
+  ]
+
+  private static func number(_ text: String) -> Double? {
+    var text = text.replacingOccurrences(of: ",", with: ".")
+    var total = 0.0
+    if let last = text.last, let fraction = vulgar[last] {
+      total += fraction
+      text.removeLast()
+      text = text.trimmingCharacters(in: .whitespaces)
+      if text.isEmpty { return total }
+    }
+    let words = text.split(separator: " ")
+    for word in words {
+      if let slash = word.firstIndex(of: "/") {
+        guard let n = Double(word[..<slash]), let d = Double(word[word.index(after: slash)...]),
+          d > 0
+        else { return nil }
+        total += n / d
+      } else {
+        guard let value = Double(word) else { return nil }
+        total += value
+      }
+    }
+    return total > 0 ? total : nil
+  }
+}
+
+extension BaseSpirit {
+  /// The base spirits named in ingredient lines, most prominent (first listed) first, so a
+  /// user recipe shows up under the Spirit filter.
+  static func detect(in names: [String]) -> [BaseSpirit] {
+    var found: [BaseSpirit] = []
+    for name in names {
+      let folded = BrowseItem.fold(name).lowercased()
+      let words = folded.split(whereSeparator: { !$0.isLetter }).map(String.init)
+      func matches(_ keyword: String) -> Bool {
+        if keyword.contains(" ") { return folded.contains(keyword) }
+        return words.contains { $0 == keyword || (keyword.count >= 5 && $0.hasPrefix(keyword)) }
+      }
+      guard let spirit = keywords.first(where: { $0.words.contains(where: matches) })?.spirit,
+        !found.contains(spirit)
+      else { continue }
+      found.append(spirit)
+    }
+    return found
+  }
+
+  /// First match wins, so specific names come before general ones. Keywords match whole words
+  /// (long ones also as a prefix: "whisk" → "whiskey"), so "ginger beer" isn't gin.
+  private static let keywords: [(words: [String], spirit: BaseSpirit)] = [
+    (["agricole"], .rhumAgricole),
+    (["cachaca"], .cachaca),
+    (["mezcal"], .mezcal),
+    (["tequila"], .tequila),
+    (["scotch", "islay"], .scotch),
+    (["whisk", "bourbon", "rye"], .whiskey),
+    (["pisco"], .pisco),
+    (["grappa"], .grappa),
+    (["aguardiente"], .aguardiente),
+    (["cognac", "brandy", "calvados", "armagnac"], .brandy),
+    (["rum", "rhum"], .rum),
+    (["vodka"], .vodka),
+    (["gin", "genever"], .gin),
+    (
+      ["campari", "aperol", "chartreuse", "fernet", "amaro", "cynar", "benedictine", "liqueur"],
+      .bitterOrLiqueur
+    ),
+    (["prosecco", "champagne", "sparkling wine", "port", "sherry", "wine"], .wine),
+  ]
+}
+
+extension RecipeDraft: Identifiable {
+  var id: RecipeID { base.id }
+}
