@@ -8,13 +8,11 @@ let package = Package(
     .library(name: "AppFeatures", targets: ["AppFeatures"])
   ],
   dependencies: [
-    // HOOK(RecipeKit, #3): once Packages/RecipeKit lands, uncomment this and add "RecipeKit"
-    // to the AppFeatures target's dependencies. Route builders then seed from RecipeKit.
-    // .package(path: "../RecipeKit"),
-    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7")
+    .package(path: "../RecipeKit"),
+    .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
   ],
   targets: [
-    .target(name: "AppFeatures"),
+    .target(name: "AppFeatures", dependencies: ["RecipeKit"]),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [
