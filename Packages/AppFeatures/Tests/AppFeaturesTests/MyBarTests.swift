@@ -193,11 +193,10 @@ struct MyBarModelTests {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let recipe = Fixtures.recipe("iba.negroni")
+    let container = try RecipeStore.makeContainer(inMemory: true)
 
     func makeModel() -> MyBarModel {
-      let bars = BarStore(BarStorage.load(from: defaults)) {
-        BarStorage.save($0, to: defaults)
-      }
+      let bars = BarStore.live(context: ModelContext(container), defaults: defaults)
       return MyBarModel(recipes: [recipe], bars: bars)
     }
 

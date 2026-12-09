@@ -13,7 +13,7 @@ struct RecipesView: View {
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var path = NavigationPath()
-  @State private var newRecipe: RecipeDraft?
+  @State private var creatingRecipe = false
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -31,9 +31,10 @@ struct RecipesView: View {
       .toolbar(.hidden, for: .navigationBar)
       .catalogRecipeDestinations(recipes: recipes)
     }
-    .sheet(item: $newRecipe) { draft in
-      RecipeEditorView(draft: draft) { saved in path.append(saved) }
-        .lowLightTheme()
+    .sheet(isPresented: $creatingRecipe) {
+      FreeformRecipeView(parser: RecipeDraftParser(recipes: recipes)) { saved in path.append(saved)
+      }
+      .lowLightTheme()
     }
   }
 
@@ -44,7 +45,7 @@ struct RecipesView: View {
         .accessibilityAddTraits(.isHeader)
       Spacer()
       if library != nil {
-        GlassIconButton("New recipe", systemImage: "plus") { newRecipe = .new() }
+        GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
       }
     }
     .padding(.horizontal, Theme.Space.xs)

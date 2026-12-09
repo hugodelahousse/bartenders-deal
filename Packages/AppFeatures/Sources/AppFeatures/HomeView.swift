@@ -29,8 +29,9 @@ struct HomeView: View {
     self.interpreter = interpreter
     self.book = book ?? library.book
     _myBar = State(
-      initialValue: myBar ?? .init(
-        recipes: library.recipes, bars: .live(context: library.container.mainContext)))
+      initialValue: myBar
+        ?? .init(
+          recipes: library.recipes, bars: .live(context: library.container.mainContext)))
     _selection = State(initialValue: selection)
     _sharer = State(initialValue: sharer ?? Sharer())
   }

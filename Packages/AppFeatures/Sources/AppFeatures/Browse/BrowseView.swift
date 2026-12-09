@@ -218,20 +218,13 @@ struct BrowseView: View {
     }
     .sheet(isPresented: $creatingRecipe) {
       FreeformRecipeView(
-        parser: makeParser(),
+        parser: RecipeDraftParser(recipes: recipes),
         voice: RecipeVoiceSession(
           mode: .new, preference: StoredRecipeVoicePreference(),
           permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture())
       ) { saved in path.append(saved) }
       .lowLightTheme()
     }
-  }
-
-  /// Matches names to the catalog and to every ingredient line in the library (IBA, classics
-  /// and the user's own).
-  private func makeParser() -> RecipeDraftParser {
-    let names = Set(recipes.flatMap { $0.ingredients.map(\.name) })
-    return RecipeDraftParser(knownIngredientNames: names.sorted())
   }
 
   /// The Library's share menu: share My book, and the name shares are sent with. `nil` (no
