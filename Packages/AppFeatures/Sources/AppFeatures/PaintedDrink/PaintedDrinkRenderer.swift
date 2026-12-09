@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 @MainActor
 enum PaintedDrinkRenderer {
   /// Bump when the painting changes, so disk caches from older builds are ignored.
-  nonisolated static let kitVersion = 1
+  nonisolated static let kitVersion = 2
   nonisolated static let scale: CGFloat = 2
 
   nonisolated static func key(_ drink: PaintedDrink, size: CGSize, framing: DrinkStage.Framing)
@@ -43,23 +43,39 @@ enum PaintedDrinkRenderer {
     return image
   }
 
-  /// Every layer in one pass; the layers seen through the glass are clipped to it.
+  /// The whole drink, back to front, in one pass. What's seen through the glass (its far wall,
+  /// the liquid, the ice) is clipped to it; ice may heap above the rim.
   static func paint(_ s: DrinkStage, into context: GraphicsContext) {
-    for layer in DrinkLayer.allCases {
-      var c = context
-      switch layer.mask {
-      case .none: break
-      case .glass: c.clip(to: s.silhouette)
-      case .glassAndAbove:
-        // Ice may heap above the rim.
-        c.clipToLayer { mask in
-          mask.fill(s.silhouette, with: .color(.black))
-          mask.fill(
-            Path(CGRect(x: 0, y: 0, width: s.size.width, height: s.y(0))), with: .color(.black))
-        }
-      }
-      layer.paint(Painter(c), s)
+    let p = Painter(context)
+    var inGlass = context
+    inGlass.clip(to: s.silhouette)
+    var iceClip = context
+    iceClip.clipToLayer { mask in
+      mask.fill(s.silhouette, with: .color(.black))
+      mask.fill(Path(CGRect(x: 0, y: 0, width: s.size.width, height: s.y(0))), with: .color(.black))
     }
+    let glass = Painter(context: inGlass, stamps: p.stamps)
+    var salt: UInt64 = 0
+    func rng() -> PaintRNG {
+      salt += 1
+      return PaintRNG(seed: s.seed, salt: salt)
+    }
+    var r = rng()
+    Setting.backdrop(p, s, &r)
+    r = rng()
+    Setting.floor(p, s, &r)
+    r = rng()
+    GlassPainting.back(glass, s, &r)
+    r = rng()
+    LiquidPainting.paint(glass, s, &r)
+    r = rng()
+    GarnishPainting.paint(p, s, inDrink: true, &r)
+    r = rng()
+    IcePainting.paint(Painter(context: iceClip, stamps: p.stamps), s, &r)
+    r = rng()
+    GlassPainting.front(p, s, &r)
+    r = rng()
+    GarnishPainting.paint(p, s, inDrink: false, &r)
     // Every edge falls to black.
     context.fill(
       Path(CGRect(origin: .zero, size: s.size)),
