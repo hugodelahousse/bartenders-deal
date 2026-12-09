@@ -65,3 +65,23 @@ struct RemixList: View {
     .padding(.top, Theme.Space.section)
   }
 }
+
+/// "From Sam" under the header of a recipe imported from someone's share link.
+struct SharedByLine: View {
+  let name: String
+
+  var body: some View {
+    HStack(spacing: Theme.Space.s) {
+      Image(systemName: "person.crop.circle").foregroundStyle(.accent)
+      HStack(spacing: 0) {
+        Text("From ").foregroundStyle(.textSecondary)
+        Text(name).foregroundStyle(.textPrimary)
+      }
+    }
+    .textStyle(.label)
+    .padding(.vertical, Theme.Space.s)
+    .padding(.horizontal, Theme.Space.textInset)
+    .padding(.top, Theme.Space.l)
+    .accessibilityElement(children: .combine)
+  }
+}

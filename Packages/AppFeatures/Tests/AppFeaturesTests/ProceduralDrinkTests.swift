@@ -9,7 +9,8 @@ import Testing
   /// Every seeded recipe gets a procedural drawing that renders, and they're mostly distinct.
   @Test func allRecipesRender() throws {
     let recipes = Fixtures.library.recipes
-    #expect(recipes.count == 102)
+    #expect(recipes.count > 102)  // IBA + common classics
+    #expect(recipes.contains { $0.source == .classic })
     for recipe in recipes {
       let art = PlaceholderArt(recipe: recipe)
       let drink = try #require(art.drink, "\(recipe.id)")

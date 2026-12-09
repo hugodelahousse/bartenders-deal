@@ -1,6 +1,6 @@
 import Foundation
 
-/// The bundled seed file (`iba-cocktails.json`).
+/// A bundled seed file: `iba-cocktails.json` or `common-cocktails.json`.
 public struct SeedCatalog: Codable, Sendable {
   /// Shape of the JSON file. Bump on breaking format changes.
   public var schemaVersion: Int
@@ -27,19 +27,33 @@ public struct SeedCatalog: Codable, Sendable {
     return catalog
   }
 
-  /// URL of the seed file shipped in this package's resource bundle.
-  public static var bundledURL: URL {
-    get throws {
-      guard let url = Bundle.module.url(forResource: "iba-cocktails", withExtension: "json") else {
-        throw SeedError.missingResource
-      }
-      return url
+  /// URL of a seed file shipped in this package's resource bundle.
+  public static func bundledURL(_ seed: BundledSeed = .iba) throws -> URL {
+    guard let url = Bundle.module.url(forResource: seed.resourceName, withExtension: "json") else {
+      throw SeedError.missingResource
     }
+    return url
   }
 
-  /// Loads the IBA seed shipped with the package.
-  public static func bundled() throws -> SeedCatalog {
-    try decode(Data(contentsOf: bundledURL))
+  /// Loads a seed shipped with the package (the IBA list by default).
+  public static func bundled(_ seed: BundledSeed = .iba) throws -> SeedCatalog {
+    try decode(Data(contentsOf: bundledURL(seed)))
+  }
+}
+
+/// The seed files shipped with RecipeKit. Each one holds recipes of a single `RecipeSource`, so
+/// the importer can tell which stored recipes a seed has retired.
+public enum BundledSeed: String, CaseIterable, Sendable {
+  /// The 102 IBA official cocktails, `iba.<slug>`.
+  case iba
+  /// Common cocktails that aren't on the IBA list, `common.<slug>`.
+  case common
+
+  public var resourceName: String {
+    switch self {
+    case .iba: "iba-cocktails"
+    case .common: "common-cocktails"
+    }
   }
 }
 

@@ -1,15 +1,18 @@
+import CatalogKit
 import Foundation
 import RecipeKit
 
-/// Deterministic data for routes, tests and previews: the bundled IBA seed in an in-memory store.
+/// Deterministic data for routes, tests and previews: the bundled seeds (IBA + common classics)
+/// in an in-memory store.
 ///
 ///     Fixtures.recipe("iba.negroni")        // one seeded recipe (traps on an unknown ID)
-///     Fixtures.library.recipes              // all 102, sorted by name
+///     Fixtures.library.recipes              // IBA + classics, sorted by name
 ///     .modelContainer(Fixtures.library.container)  // for views that use @Query
 @MainActor
 public enum Fixtures {
   /// Shared so every route and test reads the same store without re-importing.
   public static let library = RecipeLibrary.inMemory()
+  static let catalog = try? Catalog.bundled()
 
   public static func makeBook() -> RecipeBook {
     let book = makeEmptyBook()
@@ -86,7 +89,8 @@ public enum Fixtures {
     try library.addNote("Half an orange slice in the glass too.", to: "user.sample", now: day(4))
   }
 
-  /// A seeded recipe by ID, e.g. `iba.negroni`. IDs are listed in RecipeKit's `iba-cocktails.json`.
+  /// A seeded recipe by ID, e.g. `iba.negroni` or `common.gin-and-tonic`. IDs are listed in
+  /// RecipeKit's `iba-cocktails.json` and `common-cocktails.json`.
   public static func recipe(_ id: RecipeID) -> Recipe {
     guard let recipe = library.recipe(id: id) else {
       fatalError("No seeded recipe \(id)")
@@ -95,7 +99,7 @@ public enum Fixtures {
   }
 
   /// The seed repeated until there are `count` rows, with unique IDs and names
-  /// ("Negroni No. 2"…). For scroll perf: 102 rows scroll by too fast to catch hitches.
+  /// ("Negroni No. 2"…). For scroll perf: ~150 rows scroll by too fast to catch hitches.
   public static func stressRecipes(count: Int = 1_000) -> [Recipe] {
     let seed = library.recipes
     guard !seed.isEmpty else { return [] }
@@ -108,5 +112,66 @@ public enum Fixtures {
       }
       return recipe
     }
+  }
+}
+
+// MARK: Sharing
+
+extension Fixtures {
+  /// A recipe as it arrives from a friend's phone: their remix of the Negroni, not in any fixture
+  /// library. `revision` lets a route show an update of a copy imported earlier.
+  static func friendsRecipe(revision: Int = 2) -> Recipe {
+    var recipe = recipe("iba.negroni").remix(id: "user.friend-rosemary", name: "Rosemary Negroni")
+    recipe.summary = "Mezcal and Campari, with a rosemary sprig slapped over the glass."
+    recipe.ingredients[0] = RecipeIngredient(name: "Mezcal", amount: .ml(30))
+    if let garnish = recipe.ingredients.firstIndex(where: \.isGarnish) {
+      recipe.ingredients[garnish] = RecipeIngredient(name: "Rosemary sprig", isGarnish: true)
+    }
+    recipe.tags.baseSpirits = [.mezcal, .bitterOrLiqueur]
+    recipe.revision = revision
+    return recipe
+  }
+
+  /// The friend's display name on shares.
+  static let friendsName = "Sam"
+
+  /// A friend's recipe share.
+  static func friendsRecipePayload(revision: Int = 2) -> SharePayload {
+    .recipe(friendsRecipe(revision: revision), sharedBy: friendsName, sharedAt: day(6))
+  }
+
+  /// A friend's book ("Sam's Cocktail Book"): their remix plus four classics.
+  static var friendsBookPayload: SharePayload {
+    let classics = ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie"].map(recipe)
+    return .book(
+      title: ShareText.bookTitle(by: friendsName), recipes: [friendsRecipe()] + classics,
+      sharedBy: friendsName, sharedAt: day(6))
+  }
+
+  /// A fresh seeded library (never the shared ones) for screens that write to it.
+  static func scratchLibrary() -> RecipeLibrary { RecipeLibrary.inMemory() }
+
+  /// A scratch library that imported `friendsRecipe(revision: 1)` earlier.
+  static func libraryWithOlderImport() -> RecipeLibrary {
+    let library = scratchLibrary()
+    let older = SharePayload.recipe(
+      friendsRecipe(revision: 1), sharedBy: friendsName, sharedAt: day(1))
+    do {
+      let plan = try ShareImporter.plan(older, in: library.container.mainContext)
+      try ShareImporter.apply(plan, in: library.container.mainContext, now: day(1))
+    } catch {
+      fatalError("Fixture import failed: \(error)")
+    }
+    library.reload()
+    return library
+  }
+
+  /// `libraryWithOlderImport()`, shared by the routes that only read it.
+  static let importedLibrary = libraryWithOlderImport()
+
+  /// The friend's recipe as imported into `importedLibrary` ("From Sam" on detail, route `import/recipe/opened`).
+  static var importedRecipe: Recipe {
+    guard let recipe = importedLibrary.userRecipes.first else { fatalError("No imported recipe") }
+    return recipe
   }
 }

@@ -10,6 +10,8 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
 - `Packages/RecipeKit`: pure-Swift model, tested with `swift test` on macOS.
 - `Packages/CatalogKit`: the liquor/ingredient catalog (categories, items, recipe-ingredient mapping),
   pure Foundation, tested with `swift test` (also runs on Linux). Bottle art: `Assets/catalog/`.
+- `web/share-worker`: the share-link service (Cloudflare Worker + KV, TypeScript), see its README.
+  `scripts/test` runs its tests with Node 24+; `npm run deploy` there deploys it.
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
 ## Dev loop
@@ -70,13 +72,25 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 
 ## Recipe data
 - The app opens `RecipeLibrary.live()` at launch: RecipeKit's on-disk SwiftData store, with the
-  bundled IBA seed imported every launch (idempotent; only new or newer-revision recipes are written).
+  bundled seeds (IBA + common classics) imported every launch (idempotent; only new or newer-revision recipes are written).
   `AppRoot(library:)` shows it on a normal launch; `-route` launches use fixtures instead.
 - Routes, tests and previews use `Fixtures` (the same seed in a shared in-memory store), never the
-  live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (all 102, by name),
+  live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (IBA + classics, by name),
   `Fixtures.stressRecipes(count:)`, `.modelContainer(Fixtures.library.container)` for `@Query` views.
-  Recipe IDs are `iba.<slug>`, listed in `Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json`.
+  Recipe IDs are `iba.<slug>` (`Resources/iba-cocktails.json`) or `common.<slug>` for classics that
+  aren't on the IBA list (`Resources/common-cocktails.json`, `source: "classic"`), both in
+  `Packages/RecipeKit/Sources/RecipeKit/`. A new classic must not duplicate an IBA drink, and every
+  ingredient must map to a CatalogKit item (the seed tests check both).
 - `scripts/test` runs RecipeKit's and CatalogKit's tests with `swift test` (macOS) before the simulator tests.
+
+## Sharing
+- Share links are `https://<share service>/r/<id>` (`ShareLinks` in AppFeatures). The app uploads a
+  RecipeKit `SharePayload` (versioned format, never notes) with a preview card it renders, and
+  imports links through `ShareImporter` (fresh `user.<uuid>` IDs, `Recipe.importedFrom` for
+  duplicates/updates). Changing the share format: bump `SharePayload.currentVersion`, keep reading
+  older versions.
+- Routes and tests never touch the network: `ShareImportModel(payload:library:)` and a fake
+  `ShareClient`.
 
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.
