@@ -1,0 +1,53 @@
+#!/bin/bash
+# Run tests: `swift test` for pure-logic packages (macOS, fast), then the AppFeatures tests
+# (logic + snapshots) on this worktree's simulator.
+#   scripts/test [--record] [--only Target/Suite[/test]]... [--swift-only|--sim-only]
+# --record re-records snapshots that differ or are missing (then review the PNG diff in git).
+# Snapshot failure diffs land in artifacts/snapshot-failures/; xcresult in artifacts/TestResults.xcresult.
+source "$(dirname "$0")/lib.sh"
+
+record=""; only=(); swift=1; sim=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --record) record=1; shift ;;
+    --only) only+=("-only-testing:$2"); shift 2 ;;
+    --swift-only) sim=""; shift ;;
+    --sim-only) swift=""; shift ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+
+failed=""
+if [ -n "$swift" ]; then
+  for pkg in $SWIFT_TEST_PACKAGES; do
+    dir="$ROOT/Packages/$pkg"
+    [ -f "$dir/Package.swift" ] || continue
+    log="$ARTIFACTS/logs/swift-test-$pkg.log"; mkdir -p "$ARTIFACTS/logs"
+    if swift test --package-path "$dir" >"$log" 2>&1; then
+      grep -E "Test run with|Executed [0-9]+ tests" "$log" | tail -1 | sed "s/^/$pkg: /"
+    else
+      grep -E "error:|✘|failed" "$log" | head -40 >&2; echo "full log: $log" >&2; failed=1
+    fi
+    lap "swift test $pkg"
+  done
+fi
+
+if [ -n "$sim" ]; then
+  ensure_sim; lap sim
+  generate_project
+  rm -rf "$ARTIFACTS/TestResults.xcresult" "$ARTIFACTS/snapshot-failures"
+  export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${record:+failed}"
+  export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${TEST_RUNNER_SNAPSHOT_TESTING_RECORD:-missing}"
+  export TEST_RUNNER_SNAPSHOT_ARTIFACTS="$ARTIFACTS/snapshot-failures"
+  if xcb test test -configuration Debug -parallel-testing-enabled NO \
+    -resultBundlePath "$ARTIFACTS/TestResults.xcresult" ${only[@]+"${only[@]}"}; then
+    grep -E "Test run with .* (passed|failed)|Executed [1-9][0-9]* tests?, with" "$ARTIFACTS/logs/test.log" | tail -2
+  else
+    grep -E "✘ Test .*recorded an issue|↳ (Snapshot|No reference)|error: -\[" \
+      "$ARTIFACTS/logs/test.log" | awk '!seen[$0]++' | head -40 >&2 || true
+    failed=1
+  fi
+  lap "sim tests"
+fi
+report
+[ -z "$failed" ] || die "tests failed"
