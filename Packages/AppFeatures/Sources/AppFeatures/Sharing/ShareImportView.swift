@@ -8,6 +8,7 @@ struct ShareImportView: View {
   @State private var opened: Recipe?
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
 
   var body: some View {
     NavigationStack {
@@ -65,12 +66,15 @@ struct ShareImportView: View {
     return VStack(alignment: .leading, spacing: 0) {
       RecipeHeader(
         recipe.name, artwork: .recipe(recipe), eyebrow: "Shared with you",
-        description: recipe.summary.isEmpty ? RecipeDetailText.eyebrow(recipe) : recipe.summary)
+        description: recipe.summary.isEmpty ? nil : recipe.summary)
+      status(item)
+        .padding(.horizontal, Theme.Space.textInset)
+        .padding(.top, Theme.Space.l)
       VStack(alignment: .leading, spacing: 0) {
         SectionHeader("Ingredients", eyebrow: RecipeDetailText.eyebrow(recipe))
           .padding(.bottom, Theme.Space.xs)
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
-          let quantity = IngredientQuantity(ingredient, servings: 1, volumeUnit: .localeDefault)
+          let quantity = IngredientQuantity(ingredient, servings: 1, volumeUnit: volumeUnit)
           IngredientRow(
             ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
             note: ingredient.isGarnish ? "Garnish" : RecipeDetailText.note(ingredient),
@@ -79,9 +83,6 @@ struct ShareImportView: View {
       }
       .padding(.horizontal, Theme.Space.textInset)
       .padding(.top, Theme.Space.xl)
-      status(item)
-        .padding(.horizontal, Theme.Space.textInset)
-        .padding(.top, Theme.Space.l)
     }
     .padding(.bottom, Theme.Space.xxl)
   }
@@ -113,6 +114,7 @@ struct ShareImportView: View {
   }
 
   private func bookSummary(_ plan: ShareImportPlan) -> String {
+    if isImported { return "\(ShareText.count(plan.items.count)) · Added to My Book" }
     let parts = [
       ShareText.count(plan.items.count),
       plan.newCount > 0 ? "\(plan.newCount) new to you" : nil,
@@ -225,8 +227,21 @@ struct ShareImportView: View {
       }
     }
     .padding(.horizontal, Theme.Space.gutter)
-    .padding(.vertical, Theme.Space.m)
-    .background(Color.dsBackground.opacity(0.92))
+    .padding(.top, Theme.Space.m)
+    .padding(.bottom, Theme.Space.s)
+    .background {
+      // Solid under the buttons, fading out above them so rows don't stop at a hard edge.
+      VStack(spacing: 0) {
+        LinearGradient(
+          colors: [Color.dsBackground.opacity(0), Color.dsBackground], startPoint: .top,
+          endPoint: .bottom
+        )
+        .frame(height: Theme.Space.xl)
+        Color.dsBackground
+      }
+      .padding(.top, -Theme.Space.xl)
+      .ignoresSafeArea(edges: .bottom)
+    }
   }
 
   @ViewBuilder private func open(_ item: ShareImportPlan.Item) -> some View {

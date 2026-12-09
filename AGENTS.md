@@ -10,6 +10,8 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
 - `Packages/RecipeKit`: pure-Swift model, tested with `swift test` on macOS.
 - `Packages/CatalogKit`: the liquor/ingredient catalog (categories, items, recipe-ingredient mapping),
   pure Foundation, tested with `swift test` (also runs on Linux). Bottle art: `Assets/catalog/`.
+- `web/share-worker`: the share-link service (Cloudflare Worker + KV, TypeScript), see its README.
+  `scripts/test` runs its tests with Node 24+; `npm run deploy` there deploys it.
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
 ## Dev loop
@@ -77,6 +79,15 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   `Fixtures.stressRecipes(count:)`, `.modelContainer(Fixtures.library.container)` for `@Query` views.
   Recipe IDs are `iba.<slug>`, listed in `Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json`.
 - `scripts/test` runs RecipeKit's and CatalogKit's tests with `swift test` (macOS) before the simulator tests.
+
+## Sharing
+- Share links are `https://<share service>/r/<id>` (`ShareLinks` in AppFeatures). The app uploads a
+  RecipeKit `SharePayload` (versioned format, never notes) with a preview card it renders, and
+  imports links through `ShareImporter` (fresh `user.<uuid>` IDs, `Recipe.importedFrom` for
+  duplicates/updates). Changing the share format: bump `SharePayload.currentVersion`, keep reading
+  older versions.
+- Routes and tests never touch the network: `ShareImportModel(payload:library:)` and a fake
+  `ShareClient`.
 
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.
