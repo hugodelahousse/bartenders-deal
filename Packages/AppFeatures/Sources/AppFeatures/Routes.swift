@@ -24,6 +24,14 @@ public enum Routes {
   public static let all: [Route] = [
     Route("home") { HomeView(items: DemoData.items) },
     Route("detail") { NavigationStack { DemoDetailView(item: DemoData.items[0]) } },
+    Route("gallery") { GalleryIndex() },
+    Route("gallery-tokens") { GalleryPage.tokens.view },
+    Route("gallery-type") { GalleryPage.type.view },
+    Route("gallery-controls") { GalleryPage.controls.view },
+    Route("gallery-cards") { GalleryPage.cards.view },
+    Route("gallery-browse") { GalleryPage.browse.view },
+    Route("gallery-detail") { GalleryPage.detail.view },
+    Route("gallery-detail-paper") { GalleryPage.detailPaper.view },
   ]
 
   /// The screen shown on a normal launch.
