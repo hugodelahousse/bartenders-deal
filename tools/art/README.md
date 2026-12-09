@@ -4,29 +4,32 @@ Asset pipeline for #8: cocktail illustrations and the app icon.
 
 ## Cocktail illustrations
 
-`generate.py` builds one prompt per RecipeKit recipe and runs Codex image generation (`codex exec`, model `$CODEX_MODEL`, default `gpt-5.6-sol`).
+The style, prompts and generation scripts belong to the illustration style guide, [`docs/illustration-style.md`](../../docs/illustration-style.md) (#13). This pipeline reuses them as they are:
 
-| File | What it holds |
+| Step | Owner |
 |---|---|
-| `prompt-template.txt` | The style's master prompt with `{placeholders}`. **Style-pending** until #13 lands `docs/illustration-style.md`; the script refuses to generate while the `STYLE-PENDING` marker is there. |
-| `glassware.json` | One description per RecipeKit `glass` and `ice` value, so the same glass looks the same in every image. |
-| `shots.json` | Per-drink subject line keyed by recipe ID: liquid color/clarity/foam, plus optional `garnish`, `glass`, `iceText`, `notes` overrides. |
-
-Output: `Assets/cocktails/<recipe id>.jpg` (1024×1536, JPEG q80) and `Assets/cocktails/manifest.json` (id, name, glass, size, hash, model, prompt hash). IDs match RecipeKit (`iba.negroni`, …).
-
-Consistency: `iba.negroni` is the series master. It is generated first, then attached as a reference image to every other generation.
+| Master prompt + cocktail template | `docs/illustration-style/prompts/` (#13) |
+| Fill the 5 slots, generate one image, check the edges | `docs/illustration-style/{fill-cocktail,generate,check-edges}.sh` (#13) |
+| Slot values per recipe | here: `glassware.json` holds the guide's `{GLASS}`/`{ICE}` phrases per RecipeKit value, and `shots.json` holds `{LIQUID}`/`{GARNISH}` (and optional overrides) per recipe ID |
+| Sources, manifest, app bundle | here: `generate.py` |
 
 ```sh
-tools/art/generate.py --print iba.negroni           # show the prompt only
-tools/art/generate.py iba.negroni iba.last-word     # specific drinks
-tools/art/generate.py --missing -j 4                # everything without an image
-tools/art/generate.py --all -j 4                    # regenerate everything
-tools/art/generate.py --manifest                    # rebuild manifest.json only
+tools/art/generate.py print iba.negroni               # the full prompt, nothing generated
+tools/art/generate.py gen iba.kir iba.zombie -j 4     # generate, edge-check, keep, bundle
+tools/art/generate.py gen --missing -j 4              # every recipe without art
+tools/art/generate.py gen iba.kir -n 2                # 2 candidates in artifacts/art/ (guide: pick the better)
+tools/art/generate.py pick iba.kir artifacts/art/iba.kir-2.jpg
+tools/art/generate.py bundle                          # re-encode all sources into the app
 ```
 
-Recipes are read from `Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json` if present, otherwise from git ref `$RECIPES_REF` (default `origin/issue-3-data-model`), or `--recipes PATH`.
+Outputs:
 
-To add a drink: add the recipe in RecipeKit, add its line to `shots.json`, run `tools/art/generate.py <id>`.
+- `Assets/cocktails/<recipe id>.jpg`: the source images (generate.sh's JPEG) and `manifest.json` (recipe, glass, size, hash, bundled size, origin, edge-check result).
+- `Packages/AppFeatures/Sources/AppFeatures/Resources/Cocktails.xcassets/<recipe id>.imageset`: the copy that ships. HEIC, at most 1024×1536, re-encoded until it is ≤ 200 KB.
+
+In the app: `ArtworkView(.cocktail(recipe))` draws a recipe's art in any slot, framed per the guide (2:3 hero, a 1:1 card crop with its top edge at 22% of the height, wide cards centered on black). It falls back to placeholder art for the recipe's glass when there is no image yet. See `DesignSystem/Artwork/CocktailIllustration.swift`.
+
+To add a drink: add the recipe in RecipeKit, add its line to `shots.json`, then run `tools/art/generate.py gen -n 2 <id>`, pick one and commit.
 
 ## App icon
 
