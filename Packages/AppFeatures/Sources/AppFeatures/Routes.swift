@@ -122,7 +122,8 @@ public enum Routes {
     Route("gallery-browse") { GalleryPage.browse.view },
     Route("gallery-detail") { GalleryPage.detail.view },
     Route("gallery-detail-paper") { GalleryPage.detailPaper.view },
-    Route("book-art") { BookArtGallery(recipe: Fixtures.recipe("iba.negroni")) },
+    Route("book-art") { BookArtGallery() },
+    Route("book-art/page") { BookArtPage(recipe: Fixtures.recipe("iba.negroni")) },
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }

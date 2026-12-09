@@ -24,5 +24,12 @@ those totals to 24,148,992 B (23.03 MiB) and 30,369,792 B (28.96 MiB), respectiv
 If all pages share one decoded paper texture, the six unique maps total 17,928,192 B
 (17.10 MiB). Repeated page counts above deliberately assume separate buffers.
 
-The route registry only stores the gallery builder. The gallery resolves its images
-from the module bundle when it renders; the normal launch path does not load them.
+The `book-art` route shows the six source swatches. The full-screen `book-art/page`
+route frames the app's `BookPageView` with painted materials, using the Negroni
+fixture and static ingredient glow. It overscans the sliced paper to use its quieter
+interior, tones it to aged ivory, and applies the lighting to the composed scene.
+It rotates the fore-edge to run down the right side of the book. No separate paper
+texture is needed for that view.
+
+The route registry only stores view builders. Images are resolved from the module
+bundle when the routes render; the normal launch path does not load them.
