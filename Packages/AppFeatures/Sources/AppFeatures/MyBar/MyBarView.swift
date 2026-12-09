@@ -163,7 +163,7 @@ private struct DrinksPane: View {
   private func card(_ match: BarMatch, meta: String?, add: BarRequirement? = nil) -> some View {
     NavigationLink(value: match.recipe) {
       RecipeCard(
-        match.recipe.name, artwork: .recipe(match.recipe),
+        match.recipe.name, artwork: .cocktail(match.recipe),
         eyebrow: RecipeFormatting.participle(match.recipe.technique), meta: meta)
     }
     .buttonStyle(.plain)
