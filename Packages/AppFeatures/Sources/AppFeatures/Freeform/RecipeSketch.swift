@@ -1,0 +1,308 @@
+import Foundation
+import RecipeKit
+
+/// What a free-text recipe says, split into parts but not normalized yet: ingredient lines as
+/// written ("2oz rye"), garnishes, steps, and the method/glass/ice if a reader picked them out.
+/// The on-device model fills one in (`RecipeDraftParser`); `heuristic(_:)` fills one in without
+/// it. `RecipeAssembler` then turns either into a `ParsedRecipe` the same, deterministic way.
+struct RecipeSketch: Equatable {
+  struct Line: Equatable {
+    /// The line as written, amount included.
+    var text: String
+    /// A cleaned-up ingredient name for it ("rye whiskey"), when the reader gave one.
+    var nameHint: String?
+  }
+
+  var name: String?
+  var ingredients: [Line] = []
+  var garnishes: [String] = []
+  var steps: [String] = []
+  var technique: Technique?
+  var glass: Glass?
+  var ice: Ice?
+  /// Parts the reader couldn't place.
+  var notes: [String] = []
+}
+
+// MARK: - Heuristic reader
+
+extension RecipeSketch {
+  /// Reads scribbled text without a model: splits it into chunks (lines, commas, sentences) and
+  /// sorts each into ingredient, garnish, step or note. Good for terse lists like
+  /// "2oz rye, 3/4 sweet vermouth, couple dashes angostura, stir, coupe, cherry"; prose is the
+  /// model's job.
+  static func heuristic(_ text: String, matcher: IngredientMatcher) -> RecipeSketch {
+    var sketch = RecipeSketch()
+    var lines = text.components(separatedBy: .newlines)
+      .map { stripListMarker($0).trimmingCharacters(in: .whitespaces) }
+      .filter { !$0.isEmpty }
+    guard !lines.isEmpty else { return sketch }
+
+    // "Manhattan: 2oz rye, …" or a first line that is only a name.
+    if let colon = lines[0].firstIndex(of: ":") {
+      let head = lines[0][..<colon].trimmingCharacters(in: .whitespaces)
+      let tail = lines[0][lines[0].index(after: colon)...].trimmingCharacters(in: .whitespaces)
+      if looksLikeName(head, matcher: matcher), !head.lowercased().hasPrefix("garnish") {
+        sketch.name = head
+        lines[0] = tail
+        if tail.isEmpty { lines.removeFirst() }
+      }
+    } else if lines.count > 1, looksLikeName(lines[0], matcher: matcher) {
+      sketch.name = lines.removeFirst()
+    }
+
+    for line in lines {
+      for chunk in chunks(line, matcher: matcher) {
+        sketch.read(chunk, matcher: matcher)
+      }
+    }
+    return sketch
+  }
+
+  private mutating func read(_ chunk: String, matcher: IngredientMatcher) {
+    let lower = chunk.lowercased()
+    if let garnish = Self.garnishPhrase(lower) {
+      garnishes += Self.splitList(garnish)
+      return
+    }
+    let line = LineAmount(chunk)
+    let startsWithVerb = Self.startsWithMethodVerb(lower)
+    if line.amount != nil, !line.name.isEmpty,
+      !startsWithVerb || lower.hasPrefix("top")
+        || lower.hasPrefix("fill")
+    {
+      ingredients.append(Line(text: chunk))
+      return
+    }
+    if Self.isOnlyKeywords(lower) { return }  // "stir", "coupe", "over ice", "served up"
+    if startsWithVerb || Self.mentionsMethodVerb(lower) {
+      steps.append(Self.sentence(chunk))
+      return
+    }
+    if Self.isGarnishWord(lower) {
+      garnishes.append(chunk)
+      return
+    }
+    if lower.split(separator: " ").count <= 4, matcher.match(chunk) != nil {
+      ingredients.append(Line(text: chunk))
+      return
+    }
+    notes.append(chunk)
+  }
+
+  /// Splits a line at sentence ends, semicolons and commas. A comma part that is only an amount
+  /// ("rye, 2 oz") or only a qualifier ("lime juice, fresh") stays with the part before it.
+  static func chunks(_ line: String, matcher: IngredientMatcher) -> [String] {
+    let sentences = line.replacingOccurrences(
+      of: #"(?<!\d)\.(\s+|$)|;|\bthen\b"#, with: "\u{1}",
+      options: [.regularExpression, .caseInsensitive])
+    var result: [String] = []
+    for sentence in sentences.split(separator: "\u{1}") {
+      var parts: [String] = []
+      for part in sentence.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) })
+      where !part.isEmpty {
+        if let previous = parts.last, attaches(part, to: previous, matcher: matcher) {
+          parts[parts.count - 1] = previous + ", " + part
+        } else {
+          parts.append(part)
+        }
+      }
+      result += parts
+    }
+    return result.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+  }
+
+  private static func attaches(_ part: String, to previous: String, matcher: IngredientMatcher)
+    -> Bool
+  {
+    let lower = part.lowercased()
+    let previousLine = LineAmount(previous)
+    // "rye, 2 oz": an amount with no name, after a name with no amount.
+    let amountOnly = LineAmount(part)
+    if amountOnly.amount != nil, amountOnly.name.isEmpty, previousLine.amount == nil {
+      return true
+    }
+    // "lime juice, freshly squeezed": a qualifier after an ingredient line.
+    guard previousLine.amount != nil, !previousLine.name.isEmpty else { return false }
+    return qualifiers.contains { lower.hasPrefix($0) }
+  }
+
+  private static let qualifiers = [
+    "fresh", "chilled", "cold", "homemade", "strained", "cut", "muddled", "preferably", "ideally",
+    "or ", "plus more", "about", "roughly",
+  ]
+
+  // MARK: Chunk kinds
+
+  /// "garnish with a cherry", "garnish: orange twist", "cherry to garnish", "cherry for garnish".
+  private static func garnishPhrase(_ lower: String) -> String? {
+    let patterns = [
+      #"^garnish(ed)?\s*(with|w/|:)?\s*(.+)$"#, #"^(.+?)\s*,?\s*(for|to|as)\s+(a\s+)?garnish$"#,
+    ]
+    for (i, pattern) in patterns.enumerated() {
+      guard let regex = try? NSRegularExpression(pattern: pattern),
+        let match = regex.firstMatch(in: lower, range: NSRange(lower.startIndex..., in: lower)),
+        let range = Range(match.range(at: i == 0 ? 3 : 1), in: lower)
+      else { continue }
+      let object = String(lower[range]).trimmingCharacters(in: .whitespaces)
+      if !object.isEmpty { return object }
+    }
+    return nil
+  }
+
+  /// "a lime wheel and a mint sprig" → ["lime wheel", "mint sprig"].
+  static func splitList(_ text: String) -> [String] {
+    text.replacingOccurrences(of: " & ", with: " and ")
+      .components(separatedBy: " and ")
+      .flatMap { $0.split(separator: ",") }
+      .map { LineAmount.cleanName(String($0).trimmingCharacters(in: .whitespaces)) }
+      .filter { !$0.isEmpty }
+  }
+
+  private static let methodVerbs = [
+    "stir", "shake", "strain", "pour", "add", "combine", "muddle", "build", "blend", "swizzle",
+    "serve", "express", "rinse", "fill", "chill", "dry shake", "double strain", "fine strain",
+    "whip", "top", "float", "layer", "garnish", "mix", "place", "put", "discard", "squeeze",
+    "dissolve", "stirred", "shaken", "built", "blended",
+  ]
+
+  private static func startsWithMethodVerb(_ lower: String) -> Bool {
+    let first = lower.split(separator: " ").first.map(String.init) ?? ""
+    return methodVerbs.contains(first) || methodVerbs.contains { lower.hasPrefix($0 + " ") }
+  }
+
+  private static func mentionsMethodVerb(_ lower: String) -> Bool {
+    let words = Set(lower.split(whereSeparator: { !$0.isLetter }).map(String.init))
+    return !words.isDisjoint(with: ["stir", "shake", "strain", "pour", "muddle", "blend"])
+  }
+
+  /// Chunks that only say the method, glass or ice: they set those fields and aren't steps.
+  private static func isOnlyKeywords(_ lower: String) -> Bool {
+    let words = lower.split(whereSeparator: { !$0.isLetter && $0 != "&" }).map(String.init)
+    guard !words.isEmpty, words.count <= 5 else { return false }
+    let filler: Set<String> = [
+      "a", "an", "the", "in", "into", "over", "on", "with", "and", "&", "served", "serve", "it",
+      "glass", "ice", "fresh", "big", "large", "one", "hard", "well", "chilled", "briefly",
+      "straight", "neat", "no", "up", "cold", "lots", "of", "cube", "cubes", "until",
+    ]
+    let keywords: Set<String> = Set(
+      KeywordReader.techniqueWords.flatMap(\.words)
+        + KeywordReader.glassWords.flatMap(\.words)
+        .flatMap { $0.split(separator: " ").map(String.init) }
+        + ["crushed", "pebble", "cracked", "rocks"])
+    return words.allSatisfy { filler.contains($0) || keywords.contains($0) }
+      && words.contains { keywords.contains($0) || $0 == "up" || $0 == "ice" }
+  }
+
+  private static let garnishWords: Set<String> = [
+    "cherry", "cherries", "twist", "peel", "zest", "wheel", "olive", "olives", "sprig", "nutmeg",
+    "cinnamon", "wedge", "umbrella", "flag", "skewer", "rim", "rimmed", "onion", "cucumber",
+    "basil", "mint", "beans",
+  ]
+
+  private static func isGarnishWord(_ lower: String) -> Bool {
+    let words = lower.split(whereSeparator: { !$0.isLetter }).map(String.init)
+    return words.count <= 5 && words.contains { garnishWords.contains($0) }
+  }
+
+  private static func looksLikeName(_ text: String, matcher: IngredientMatcher) -> Bool {
+    let lower = text.lowercased()
+    let words = lower.split(separator: " ")
+    return !words.isEmpty && words.count <= 6 && !lower.contains(where: \.isNumber)
+      && !startsWithMethodVerb(lower) && !isOnlyKeywords(lower) && garnishPhrase(lower) == nil
+      && matcher.match(text) == nil && LineAmount(text).amount == nil
+  }
+
+  private static func stripListMarker(_ line: String) -> String {
+    line.replacingOccurrences(
+      of: #"^\s*([-•*–]|\d+[.)])\s+"#, with: "", options: .regularExpression)
+  }
+
+  /// "stir 30 seconds" → "Stir 30 seconds."
+  static func sentence(_ text: String) -> String {
+    var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let first = text.first else { return text }
+    text.replaceSubrange(text.startIndex...text.startIndex, with: String(first).uppercased())
+    if let last = text.last, !".!?".contains(last) { text += "." }
+    return text
+  }
+}
+
+// MARK: - Keywords
+
+/// The method, glass and ice a text states in so many words ("stirred", "coupe", "over ice").
+/// Deterministic, so what the text says always wins over what a model guesses.
+enum KeywordReader {
+  static let techniqueWords: [(words: [String], technique: Technique)] = [
+    (["blend", "blended", "blender", "frozen"], .blend),
+    (["swizzle", "swizzled"], .swizzle),
+    (["shake", "shaken", "shaking", "shaker"], .shake),
+    (["stir", "stirred", "stirring"], .stir),
+    (["muddle", "muddled", "muddling"], .muddle),
+    (["build", "built"], .build),
+  ]
+
+  static let glassWords: [(words: [String], glass: Glass)] = [
+    (["julep cup", "julep tin"], .julepCup),
+    (["copper mug", "mule mug"], .copperMug),
+    (["tiki mug", "tiki glass"], .tiki),
+    (["hurricane"], .hurricane),
+    (["irish coffee glass", "toddy glass"], .irishCoffee),
+    (["double rocks", "double old fashioned", "dof"], .doubleRocks),
+    (["rocks glass", "old fashioned glass", "lowball", "tumbler", "rocks"], .rocks),
+    (["highball", "collins", "tall glass"], .highball),
+    (["flute", "champagne glass"], .flute),
+    (["wine glass"], .wine),
+    (["goblet"], .goblet),
+    (["copo", "copa"], .copo),
+    (["clay cup", "clay"], .clayCup),
+    (
+      ["coupe", "coupette", "martini glass", "cocktail glass", "nick and nora", "nick & nora"],
+      .cocktail
+    ),
+  ]
+
+  static func technique(in text: String) -> Technique? {
+    let words = Set(words(text))
+    return techniqueWords.first { !words.isDisjoint(with: $0.words) }?.technique
+  }
+
+  static func glass(in text: String) -> Glass? {
+    let padded = " " + words(text).joined(separator: " ") + " "
+    return glassWords.first { entry in
+      entry.words.contains { padded.contains(" \($0) ") }
+    }?.glass
+  }
+
+  static func ice(in text: String) -> Ice? {
+    let padded = " " + words(text).joined(separator: " ") + " "
+    func has(_ pattern: String) -> Bool {
+      padded.range(of: pattern, options: .regularExpression) != nil
+    }
+    if has(#" crushed "#) { return .crushed }
+    if has(#" pebble "#) { return .pebble }
+    if has(#" cracked "#) { return .cracked }
+    if has(
+      #" (over|on|onto)( (a|the|fresh|new|big|large|one|lots of|plenty of|some))* (ice|cubes?|rocks) "#
+    )
+      || has(#" (big|large|king|single) (ice )?cube "#) || has(#" fresh ice "#)
+    {
+      return .cubes
+    }
+    if has(#" (served|straight) up "#) || has(#" no ice "#) || has(#" neat "#)
+      || has(#" , up "#) || padded == " up "
+    {
+      return .none
+    }
+    return nil
+  }
+
+  /// Lowercased words, keeping "&" and turning other punctuation into spaces.
+  static func words(_ text: String) -> [String] {
+    text.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+      .replacingOccurrences(of: "&", with: " & ")
+      .replacingOccurrences(of: ",", with: " , ")
+      .split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "&" && $0 != "," })
+      .map(String.init)
+  }
+}
