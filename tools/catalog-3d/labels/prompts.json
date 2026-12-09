@@ -31,5 +31,33 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.lime": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LIME\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn green lime and lime half above the word. Spell exactly: \"LIME\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.orange": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"ORANGE\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn orange with a green leaf above the word. Spell exactly: \"ORANGE\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.grapefruit": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"GRAPEFRUIT\" in large dark-brown condensed wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn pink grapefruit half above the word. Spell exactly: \"GRAPEFRUIT\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.pineapple": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"PINEAPPLE\" in large dark-brown wood-type capitals in the center, \"freshly pressed\" in small italic serif below, and a small hand-drawn golden pineapple with a muted green crown above the word. Spell exactly: \"PINEAPPLE\", \"freshly pressed\". Letterpress print texture."
+  },
+  "cat.juice.sugar-cane": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the words \"SUGAR CANE\" in large dark-brown wood-type capitals in the center, \"freshly pressed\" in small italic serif below, and two small hand-drawn olive-green segmented cane stalks above the words. Spell exactly: \"SUGAR CANE\", \"freshly pressed\". Letterpress print texture."
+  },
+  "cat.puree.passion-fruit": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the words \"PASSION FRUIT\" in large dark-brown condensed wood-type capitals in the center, \"purée\" in small italic serif below, and a small hand-drawn purple passion fruit half with ochre pulp and a few dark seeds above the words. Spell exactly: \"PASSION FRUIT\", \"purée\". Letterpress print texture."
+  },
+  "cat.puree.white-peach": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the words \"WHITE PEACH\" in large dark-brown wood-type capitals in the center, \"purée\" in small italic serif below, and a small hand-drawn ivory peach with a blush-pink cheek and muted green leaf above the words. Spell exactly: \"WHITE PEACH\", \"purée\". Letterpress print texture."
   }
 }
