@@ -32,8 +32,8 @@ Example: `cat.rum.white`. Do steps 1–3 by hand; the rest are commands.
    - `profile`: the outer silhouette as `[height, radius]` points, base to lip, traced from the
      photo and scaled to the real height. It's lathed and smoothed, so 7–10 points are enough.
    - `glass` (RGB), `liquid` (`color`, `fill` 0–1, `opacity`, `density`), `label` (`z0`/`z1`, plus
-     `arc` in degrees if it doesn't wrap all the way), and `closure` (`screw`, `cork`, `dasher` or
-     `foil`, with `color`). Optional parts: `neck` label, `sleeve` (straw), `twine`/tag.
+     `arc` in degrees if it doesn't wrap all the way), and `closure` (`screw`, `cork`, `dasher`,
+     `foil` or `crown`, with `color`). Optional parts: `neck` label, `sleeve` (straw), `twine`/tag.
    - If the bottle is a stock shape, use `"style": "<name>"` from `_styles` and override only what
      differs. Copy the closest of the 8 samples.
 3. **Label.** In `labels/prompts.json`, add `"<id>": {"size": "1024x1536" | "1536x1024" |
