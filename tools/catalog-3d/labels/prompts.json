@@ -31,5 +31,71 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.sugar": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular paper jar label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no jar. Warm cream paper with a thin dark-brown double-rule border and rounded inner corners. In the center the word \"SUGAR\" in large dark-brown wood-type capitals, below it \"pure cane\" in small italic serif, and above it a small hand-drawn sketch of three stacked white sugar cubes in brown ink. Spell exactly: \"SUGAR\", \"pure cane\". Letterpress print texture on slightly aged paper."
+  },
+  "cat.honey": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular paper jar label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no jar. Warm kraft-brown paper with a thin dark-brown inset border and a faint honeycomb hexagon pattern in the corners. In the center the words \"RAW HONEY\" in large dark-brown wood-type capitals, and above them a small hand-drawn golden honeybee in brown ink with amber wash. Spell exactly: \"RAW HONEY\". Letterpress print texture."
+  },
+  "cat.salt": {
+    "size": "1024x1024",
+    "prompt": "A flat, front-on square paper label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no jar. Off-white paper with a thin navy-blue double-rule border. In the center the words \"SEA SALT\" in large navy-blue serif capitals stacked on two lines, below them \"flaky\" in small italic navy serif, and above a small hand-drawn navy wave motif. Spell exactly: \"SEA SALT\", \"flaky\". Crisp letterpress print on cotton paper."
+  },
+  "cat.spices": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular printed tin label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no tin. Deep oxblood-red background with a thin gold double-rule border. In the center the word \"SPICES\" in large cream serif capitals, below it \"nutmeg · cloves · pepper\" in small cream italic serif, and flanking it small hand-drawn gold-ink sketches of a whole nutmeg on the left and a clove sprig on the right. Spell exactly: \"SPICES\", \"nutmeg · cloves · pepper\". Vintage lithographed tin print texture."
+  },
+  "cat.coffee": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular printed coffee-tin label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no tin. Deep forest-green background with thin gold rules near the top and bottom edges. In the center a cream oval panel with a thin gold border containing \"COFFEE\" in large dark-brown serif capitals, \"espresso roast\" in small italic brown serif below it, and a small hand-drawn sprig of three roasted coffee beans above. Spell exactly: \"COFFEE\", \"espresso roast\". Vintage lithographed tin print texture."
+  },
+  "cat.worcestershire": {
+    "size": "1024x1024",
+    "refs": [
+      "cat.worcestershire-1.jpg",
+      "cat.worcestershire-2.jpg"
+    ],
+    "prompt": "Using the attached product photos only as reference, recreate the paper wrapping of the Lea & Perrins Worcestershire Sauce bottle as one flat, fully unrolled print artwork: front-on, no perspective, no bottle, no glass, no background, no shadows, filling the entire canvas edge to edge. Warm tan/buff kraft paper with faint vertical fold creases. In the center: a large orange-and-black oval-cornered panel with \"LEA & PERRINS\" in bold black serif capitals on a cream band, below it \"THE ORIGINAL\" in small black capitals and \"WORCESTERSHIRE SAUCE\" in black serif capitals on an orange band, a thin black signature line, and a few lines of tiny black fine print. Thin black rules near the top and bottom edges of the paper. Spell exactly: \"LEA & PERRINS\", \"THE ORIGINAL\", \"WORCESTERSHIRE SAUCE\". Crisp letterpress print on matte paper."
+  },
+  "cat.hot-sauce": {
+    "size": "1024x1024",
+    "refs": [
+      "cat.hot-sauce-1.jpg",
+      "cat.hot-sauce-2.jpg"
+    ],
+    "prompt": "Using the attached product photos only as reference, recreate the diamond-shaped front label of a 2 oz Tabasco Brand Pepper Sauce bottle as flat print artwork: front-on, no perspective, no bottle, no glass, no shadows. A large cream-white diamond (a square rotated 45 degrees) with a thin green border fills the canvas so its four points touch the middle of each canvas edge; the four corner triangles outside the diamond are solid deep tomato red like the sauce. Inside the diamond: \"TABASCO\" in bold red serif capitals across the middle with a dark green outline, a small \"®\", above it a small green crown-like crest, and below it \"BRAND\" and \"PEPPER SAUCE\" in small green serif capitals. Spell exactly: \"TABASCO\", \"BRAND\", \"PEPPER SAUCE\". Crisp print on paper. (Corner triangles then filled solid #9c1b0e with ImageMagick so the sauce shows around the diamond.)"
+  },
+  "cat.orange-flower-water": {
+    "size": "1024x1024",
+    "prompt": "A flat, front-on square paper apothecary label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no bottle. White paper with a thin orange-gold double-rule border. At the top a small hand-painted sprig of white orange blossoms with green leaves; in the center \"FLEUR D'ORANGER\" in dark navy serif capitals on two lines; below it \"orange flower water\" in small italic navy serif. Spell exactly: \"FLEUR D'ORANGER\", \"orange flower water\". Crisp letterpress print on cotton paper."
+  },
+  "cat.vanilla-extract": {
+    "size": "1024x1024",
+    "prompt": "A flat, front-on square paper apothecary label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no bottle. Cream paper with a thin dark-brown double-rule border. In the center \"VANILLA\" in large dark-brown serif capitals, below it \"pure extract\" in small italic brown serif, and above it a small hand-painted pair of crossed dark vanilla pods with a pale yellow vanilla flower. Spell exactly: \"VANILLA\", \"pure extract\". Letterpress print texture on slightly aged paper."
+  },
+  "cat.cocktail-cherries": {
+    "size": "1536x1024",
+    "refs": [
+      "cat.cocktail-cherries-1.jpg"
+    ],
+    "prompt": "Using the attached product photo only as reference for the brand, recreate the front paper label of a Luxardo Maraschino Cherries 400 g jar as flat print artwork: front-on, unwrapped, no perspective, no jar, no glass, no background, no shadows, filling the entire canvas edge to edge. Cream-white paper with a thin gold double border; at the top a small red crest; \"LUXARDO\" in large deep-red serif capitals; below it \"THE ORIGINAL\" in small black capitals and \"MARASCHINO CHERRIES\" in red serif capitals; a hand-painted cluster of three glossy dark-red cherries with stems in the center; \"400 g\" small near the bottom. Spell exactly: \"LUXARDO\", \"THE ORIGINAL\", \"MARASCHINO CHERRIES\", \"400 g\". Crisp letterpress print on paper."
+  },
+  "cat.olives": {
+    "size": "1024x1024",
+    "prompt": "A flat, front-on square paper jar label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no jar. Cream paper with a thin olive-green double-rule border. In the center \"OLIVES\" in large dark olive-green serif capitals, below it \"green, in brine\" in small italic serif, and above it a small hand-painted olive branch with three green olives and silvery leaves. Spell exactly: \"OLIVES\", \"green, in brine\". Letterpress print texture."
+  },
+  "cat.cream": {
+    "size": "1024x1536",
+    "prompt": "A flat, front-on portrait printed milk-carton front panel artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no carton. Off-white printed board. Top third: a soft sky-blue band with a small hand-drawn red barn and green hill. Center: \"HEAVY CREAM\" in large navy-blue serif capitals on two lines, with a thin red rule above and below. Bottom: a small hand-drawn white jug pouring cream and \"1 PINT\" in small navy capitals. Spell exactly: \"HEAVY CREAM\", \"1 PINT\". Matte printed paperboard texture."
+  },
+  "cat.coconut-cream": {
+    "size": "1024x1024",
+    "refs": [
+      "cat.coconut-cream-1.jpg"
+    ],
+    "prompt": "Using the attached product photo only as reference, recreate one half of the wrap-around printed label of the Coco López Cream of Coconut 15 oz can as flat print artwork: front-on, unrolled, no perspective, no can, no metal, no background, no shadows, filling the entire canvas edge to edge. Bright medium-blue background; \"Coco López\" in large bright yellow script with a darker blue outline across the top; below, a photo-style hurricane glass of white frothy piña colada garnished with a pineapple wedge and a red cherry; a brown coconut half at the lower right; \"Real\" small in yellow, then \"CREAM OF\" and \"COCONUT\" in large white serif capitals across the bottom, and \"NET WT. 15 OZ. (425g)\" in small white type at the very bottom. Spell exactly: \"Coco López\", \"Real\", \"CREAM OF\", \"COCONUT\", \"NET WT. 15 OZ. (425g)\". Crisp print."
   }
 }
