@@ -81,18 +81,23 @@ Non-bottle items (produce, eggs, pantry) have no `models.json` entry yet. Their 
 
 ## Size limits
 
-Per item. `build.py` produces these by default, so don't raise them without Perf sign-off.
+Per item, signed off by Bartenders Perf. `build.py`'s defaults produce these, so don't raise them without Perf sign-off.
 
 | What | Limit |
 |---|---|
 | Baked textures | 512×512 per part, at most 6 parts. JPEG q88; only the glass is PNG (it needs alpha). |
-| Source label | `labels/<id>.jpg`, longest side 1536 px or less, under 600 KB |
-| USDZ | target ≤ 2 MB, hard limit 2.5 MB (about 1.5 MB is geometry in the `.usdc`, the rest textures) |
-| Geometry | ≤ 45k triangles (64 segments around); samples are 28k–39k |
+| Source label | `labels/<id>.jpg`, longest side 1536 px or less, under 800 KB |
+| USDZ | target ≤ 1.0 MB, hard limit 1.2 MB (samples are 0.74–0.96 MB) |
+| Geometry | ≤ 15k triangles (`SEGMENTS = 36` around, `catmull` n=40 rings); samples are 7.8k–13.8k |
 | 2D image | 1024×1536 JPEG q85, ≤ 400 KB |
 
 At 512 px, a texture decodes to about 1 MB of GPU memory (RGBA8 plus mips), so one bottle uses about 6 MB.
-Load USDZs lazily, one model at a time in a viewer. Lists use the 2D JPEGs, never the models.
+
+App rules:
+- Load USDZs lazily, one model at a time in a viewer, and keep them out of the main app bundle (On-Demand
+  Resources, Background Assets or a remote fetch) so the `.app` stays well under the 200 MB cellular limit.
+- Lists use the 2D JPEGs, never the models. Decode downsampled thumbnails off the main thread
+  (`preparingThumbnail(of:)` / `CGImageSourceCreateThumbnailAtIndex`), because a full 1024×1536 decode is about 6 MB.
 
 ## Files
 
