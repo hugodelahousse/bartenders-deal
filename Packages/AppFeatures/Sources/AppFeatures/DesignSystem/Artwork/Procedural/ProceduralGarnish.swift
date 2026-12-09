@@ -160,7 +160,7 @@ extension DrinkPainter {
   /// A citrus wheel slotted onto the rim, facing the camera: a thin rind, a pale pith ring and
   /// the flesh, softly lit. Small and muted.
   func paintWheel(_ color: RGBA, side: CGFloat, _ context: inout GraphicsContext) {
-    let tone = color.saturated(0.7)
+    let tone = color.saturated(0.9)
     let r = gm * 0.05
     let edge = rimEdge(side)
     let c = CGPoint(x: edge.x - side * r * 0.1, y: edge.y - r * 0.5)
@@ -179,8 +179,21 @@ extension DrinkPainter {
     context.fill(
       disc(r * 0.8),
       with: .radialGradient(
-        Gradient(colors: [tone.mix(.white, 0.45).color, tone.mix(.black, 0.2).color]),
+        Gradient(colors: [tone.mix(.white, 0.25).color, tone.mix(.black, 0.15).color]),
         center: CGPoint(x: c.x - r * 0.25, y: c.y - r * 0.25), startRadius: 0, endRadius: r))
+    // Hairline segments: invisible at card size, a quiet citrus cue at hero size.
+    if r > 14 {
+      let segments = Path { p in
+        for i in 0..<8 {
+          let a = Double(i) * .pi / 4 + 0.2
+          p.move(to: CGPoint(x: c.x + cos(a) * r * 0.12, y: c.y + sin(a) * r * 0.12))
+          p.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.74, y: c.y + sin(a) * r * 0.74))
+        }
+      }.applying(squash)
+      context.stroke(
+        segments, with: .color(tone.mix(.white, 0.7).opacity(0.35).color),
+        style: StrokeStyle(lineWidth: 0.75, lineCap: .round))
+    }
     context.stroke(
       Path { p in
         p.addArc(
