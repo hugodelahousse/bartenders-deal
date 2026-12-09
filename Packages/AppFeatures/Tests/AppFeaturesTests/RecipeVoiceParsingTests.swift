@@ -13,7 +13,7 @@ import Testing
     draft.ingredients[0].name = "gin"
     let initial = draft
     let pending = parsing.start("Notes: Refilling would be wrong.", using: parser) {
-      draft.apply($0)
+      draft.applyVoice($0)
     }
     #expect(parsing.isRunning)
     await parser.waitUntilStarted()
@@ -24,9 +24,9 @@ import Testing
     }
     #expect(draft.canSave && !parsing.isRunning)
 
-    await parser.finish(with: SpokenRecipe(notes: "A late result"))
+    parser.finish(with: result)
     await pending.value
-    #expect(await parser.wasCancelled)
+    #expect(parser.wasCancelled)
     #expect(draft == initial)
   }
 
@@ -37,7 +37,7 @@ import Testing
     var draft = RecipeDraft.new(id: "user.spoken")
     draft.name = "My cocktail"
     draft.ingredients[0].name = "gin"
-    let pending = parsing.start("Fill the recipe", using: parser) { draft.apply($0) }
+    let pending = parsing.start("Fill the recipe", using: parser) { draft.applyVoice($0) }
     await parser.waitUntilStarted()
 
     let manual = parsing.editing(Binding(get: { draft }, set: { draft = $0 }))
@@ -49,18 +49,24 @@ import Testing
     let edited = draft
     #expect(!parsing.isRunning)
 
-    await parser.finish(with: SpokenRecipe(name: "Late name", ingredients: [.init(name: "rum")]))
+    parser.finish(with: result)
     await pending.value
-    #expect(await parser.wasCancelled)
+    #expect(parser.wasCancelled)
     #expect(draft == edited)
   }
 
-  private actor StalledParser: RecipeTranscriptParser {
+  private var result: ParsedRecipe {
+    .init(
+      name: "Late name", ingredients: [.init(name: "rum")], technique: .stir, glass: .rocks,
+      ice: .cubes, notes: ["A late result"])
+  }
+
+  @MainActor private final class StalledParser: RecipeTranscriptParser {
     private let started = AsyncStream<Void>.makeStream()
-    private var continuation: CheckedContinuation<SpokenRecipe, Never>?
+    private var continuation: CheckedContinuation<ParsedRecipe, Never>?
     private(set) var wasCancelled = false
 
-    func parse(_ transcript: String) async -> SpokenRecipe {
+    func parseTranscript(_ transcript: String) async -> ParsedRecipe? {
       let recipe = await withCheckedContinuation {
         continuation = $0
         started.continuation.yield(())
@@ -73,7 +79,7 @@ import Testing
       for await _ in started.stream { return }
     }
 
-    func finish(with recipe: SpokenRecipe) {
+    func finish(with recipe: ParsedRecipe) {
       continuation?.resume(returning: recipe)
       continuation = nil
     }

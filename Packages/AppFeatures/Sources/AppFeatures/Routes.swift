@@ -118,7 +118,7 @@ public enum Routes {
     },
     Route("detail/user.sample") { DetailRoute("user.sample", library: Fixtures.myLibrary) },
     Route("editor/new") { EditorRoute(.new(id: "user.new")) },
-    Route("editor/new/voice") { EditorRoute(.new(id: "user.new"), offersVoice: true) },
+    Route("editor/new/voice") { EditorRoute.voiceEntry() },
     Route("editor/new/voice-transcript") {
       EditorRoute(.new(id: "user.new"), transcript: EditorRoute.sampleTranscript)
     },
