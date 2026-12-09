@@ -1,4 +1,4 @@
-# Catalog 3D bottles
+# Catalog 3D art
 
 One pipeline makes both art formats for a CatalogKit item (`cat.<slug>`, see
 `Packages/CatalogKit/Sources/CatalogKit/Resources/catalog.json`):
@@ -79,8 +79,27 @@ Example: `cat.rum.white`. Do steps 1–3 by hand; the rest are commands.
    `Assets/catalog-3d/<id>.usdz`, `Assets/catalog/<id>.jpg` and `Assets/catalog/manifest.json`. Don't
    commit anything under `artifacts/`.
 
-Non-bottle items (produce, eggs, pantry) have no `models.json` entry yet. Their 2D art comes from
-`tools/catalog-art` (`prompts/object.txt`).
+### Produce
+
+Use the same reference, texture bake, preview and image checks as for bottles. Reference photos
+describe the ingredient rather than a branded product; the label is a flat, unbranded 3:2 kraft
+tag bearing only the ingredient name. Build and preview still lifes exactly as above. The
+produce camera fits width and height and looks down so cut faces and tags are visible.
+
+| Spec key | Value |
+|---|---|
+| `produce` | Mesh builder: `citrus`, `passion-fruit`, `pineapple`, `berries`, `grapes`, `mint`, `basil`, `celery`, `ginger`, or `chili`. |
+| `size` | `[diameter_or_width, height]` in meters for the primary fruit or the overall bunch/arrangement. |
+| `colors` | RGB triples in builder order: citrus `[rind, flesh, pith]`; passion fruit `[skin, pulp, seeds]`; pineapple `[rind, flesh, crown]`; berries `[raspberry, blackberry, blueberry, dish]`; grapes `[grape, stem]`; herbs and celery `[leaves, stalks]`; ginger and chili `[skin, cut, stem]` (ginger does not use stem color). |
+| `count`, `pointed`, `wheel`, `leaf` | Optional citrus controls: one or two whole fruits (default one), pointed rather than rounded ends, a cut wheel rather than a half, and a leaf on the first fruit. |
+| `tag_width` | Optional front tag width in meters; defaults to 34% of the still life width. |
+
+For the painted 2D pass, keep the short master (same label-text exception) and adapt
+`prompts/paint.txt` to protect the still life's arrangement, cut faces, vessel (if any), and
+tag, instead of bottle-specific glass, closure and liquid details. Use the studio render as the
+primary input and keep the shape and framing exactly. The produce descriptions in
+`tools/catalog-art/shots.json` are the subject references. Eggs and pantry items without a
+3D spec still use `tools/catalog-art/prompts/object.txt`.
 
 ## Size limits
 

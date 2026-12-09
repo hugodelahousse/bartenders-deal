@@ -31,5 +31,101 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.lemon": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a lemon and single leaf. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"LEMON\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.lime": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a lime and cut half. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"LIME\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.orange": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: an orange and small leaf. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"ORANGE\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.pineapple": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a small crowned pineapple. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"PINEAPPLE\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.berries": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a cluster of three mixed berries. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"BERRIES\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.passion-fruit": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a passion fruit and cut half. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"PASSION FRUIT\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.grapes": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a small cluster of pale grapes. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"WHITE GRAPES\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.mint": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a mint sprig. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"MINT\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.basil": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a pair of basil leaves. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"BASIL\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.ginger": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a knobbly ginger root. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"GINGER\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.celery": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: two celery stalks with leaves. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"CELERY\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
+  },
+  "cat.chili": {
+    "size": "1536x1024",
+    "refs": [
+      "tools/catalog-3d/labels/cat.juice.lemon.jpg",
+      "docs/art-direction/assets/a_negroni.jpg"
+    ],
+    "prompt": "Create a flat, front-on rectangular kraft-paper produce tag, filling the entire 3:2 canvas edge to edge: no perspective, no background, no shadows, no whole-product render. Match the supplied kraft tag's warm tan paper, fine dark-brown inset frame, small punched-eyelet mark on the left, subtle letterpress fiber, and generous padding. Use the produce photo only for the botanical form of the small painted vignette above the lettering: a curved red chili pepper. Set the sole text in bold, large, high-contrast dark-brown wood-type capitals, centered and easy to read at small size. Spell exactly: \"RED CHILI\". No second line, brand, logos, numbers, watermarks, or reference-image wording unless it is the sole text specified. Use the art direction image only as a reference for the vignette's restrained color planes, not for the tag lighting, layout or subject."
   }
 }
