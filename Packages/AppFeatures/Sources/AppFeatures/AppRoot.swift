@@ -27,6 +27,7 @@ public struct AppRoot: View {
         LibraryHomeView(library: library)
       }
     }
+    .lowLightTheme()
     .automationHarness(options)
   }
 }
