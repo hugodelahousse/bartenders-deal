@@ -809,7 +809,7 @@ MID = (0.6, 0.53, 0.5)
 WARM = (1.2, 0.98, 0.74)
 
 
-def warm_cool(albedo, light, lref, glass_floor=None):
+def warm_cool(albedo, light, lref, glass_floor=None, glass_glint=0.9):
     """#13 light split: map baked light intensity onto a cool-shadow -> warm-highlight ramp and
     multiply it into the albedo, then store as an sRGB texture (glass: alpha follows the light)."""
     import numpy as np
@@ -825,7 +825,7 @@ def warm_cool(albedo, light, lref, glass_floor=None):
     out = np.ones_like(a)
     out[..., :3] = rgb
     if glass_floor is not None:
-        out[..., 3] = np.clip(glass_floor + 0.9 * np.clip((t - 0.62) / 0.38, 0, 1) ** 1.5, 0, 1)
+        out[..., 3] = np.clip(glass_floor + glass_glint * np.clip((t - 0.62) / 0.38, 0, 1) ** 1.5, 0, 1)
     img = bpy.data.images.new(albedo.name.replace(".albedo", ""), *albedo.size, alpha=True)
     img.pixels = out.ravel()
     return img
@@ -904,7 +904,11 @@ def bake_paint(iid, s, parts, size=512):
     glass_rgb = s.get("glass", [0.95, 0.95, 0.95])
     tinted = min(glass_rgb) < 0.6
     for o, albedo, light, rough, metal in baked:
-        img = warm_cool(albedo, light, lref, (0.5 if tinted else 0.03) if o.name == "glass" else None)
+        glass_floor = None
+        glass_glint = 0.9
+        if o.name == "glass":
+            glass_floor, glass_glint = (0.10, 0.48) if "produce" in s else (0.5 if tinted else 0.03, 0.9)
+        img = warm_cool(albedo, light, lref, glass_floor, glass_glint)
         painted = paint_material(tree, img, alpha=o.name == "glass")
         for uv in [u for u in o.data.uv_layers if u.name != "paint"]:
             o.data.uv_layers.remove(uv)
