@@ -25,6 +25,7 @@ public struct AppRoot: View {
         }
       } else {
         HomeView(library: library)
+          .environment(\.recipeBook, library.book)
       }
     }
     .lowLightTheme()

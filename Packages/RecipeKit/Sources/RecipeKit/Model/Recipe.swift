@@ -23,7 +23,8 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   /// One or two sentences, written by us.
   public var summary: String
   public var ingredients: [RecipeIngredient]
-  /// Preparation steps, written by us.
+  /// Preparation steps, optionally containing `{index:label}` ingredient tags.
+  /// Use `stepSegments(_:)` for tagged content or `plainTextSteps` for display as plain text.
   public var steps: [String]
   public var technique: Technique
   public var glass: Glass
