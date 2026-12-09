@@ -65,7 +65,7 @@ import Testing
     }
     .padding(12)
     .background(.black)
-    assertSnapshot(
+    renderSnapshot(
       of: view,
       as: .image(
         precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
