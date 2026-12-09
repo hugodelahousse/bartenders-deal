@@ -48,10 +48,13 @@ struct CatalogTests {
     #expect(order == order.sorted())
   }
 
-  /// Every ingredient in the IBA seed (garnishes included) maps to at least one item.
-  @Test func coversEveryIBAIngredient() throws {
-    for name in try ibaIngredientNames() {
-      #expect(!catalog.items(forIngredient: name).isEmpty, "\(name)")
+  /// Every ingredient in RecipeKit's bundled seeds (garnishes included) maps to at least one item.
+  @Test(arguments: ["iba-cocktails", "common-cocktails"])
+  func coversEverySeedIngredient(_ seed: String) throws {
+    let names = try seedIngredientNames(seed)
+    #expect(!names.isEmpty)
+    for name in names {
+      #expect(!catalog.items(forIngredient: name).isEmpty, "\(seed): \(name)")
     }
   }
 
@@ -72,7 +75,7 @@ struct CatalogTests {
     #expect(decoded.items == catalog.items)
   }
 
-  private func ibaIngredientNames() throws -> Set<String> {
+  private func seedIngredientNames(_ seed: String) throws -> Set<String> {
     struct Seed: Decodable {
       struct Recipe: Decodable { var ingredients: [Ingredient] }
       struct Ingredient: Decodable { var name: String }
@@ -80,7 +83,7 @@ struct CatalogTests {
     }
     let url = URL(filePath: #filePath)
       .deletingLastPathComponent()
-      .appending(path: "../../../RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json")
+      .appending(path: "../../../RecipeKit/Sources/RecipeKit/Resources/\(seed).json")
       .standardized
     let seed = try JSONDecoder().decode(Seed.self, from: Data(contentsOf: url))
     return Set(seed.recipes.flatMap { $0.ingredients.map(\.name) })

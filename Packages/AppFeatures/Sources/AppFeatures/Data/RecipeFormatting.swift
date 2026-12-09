@@ -70,6 +70,15 @@ enum RecipeFormatting {
     }
   }
 
+  /// "IBA", "Classic", "Mine": where a recipe comes from, for the Source filter and detail footer.
+  static func name(_ source: RecipeSource) -> String {
+    switch source {
+    case .iba: "IBA"
+    case .classic: "Classic"
+    case .user: "Mine"
+    }
+  }
+
   static func name(_ technique: Technique) -> String { technique.rawValue.capitalized }
 
   /// "Shaken", "Stirred": the technique as a card eyebrow.

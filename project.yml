@@ -25,6 +25,32 @@ targets:
     dependencies:
       - package: AppFeatures
       - target: MakeItWidget
+    # Share links (#54): https://<share service>/r/<id> opens the app (universal links, served by
+    # web/share-worker's apple-app-site-association), and bartendersdeal://r/<id> as a fallback.
+    # Keep the domain in sync with ShareLinks.baseURL.
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hugodelahousse.BartendersDeal.share
+            CFBundleURLSchemes: [bartendersdeal]
+        # iCloud sync (#108): CloudKit pushes wake the app to import other devices' changes.
+        UIBackgroundModes: [remote-notification]
+    entitlements:
+      path: App/BartendersDeal.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:bartenders-deal-share.delaho-h.workers.dev
+        # iCloud sync (#108): the user store mirrors to this CloudKit container (keep in sync with
+        # RecipeStore.cloudKitContainerID); small preferences use iCloud key-value storage.
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.hugodelahousse.BartendersDeal
+        com.apple.developer.icloud-services:
+          - CloudKit
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        # CloudKit change notifications. Automatic signing switches it to production for
+        # distribution builds.
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
@@ -41,6 +67,8 @@ targets:
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+        # The team in the share service's apple-app-site-association (C5NKXRU3RV.<bundle id>).
+        DEVELOPMENT_TEAM: C5NKXRU3RV
   # Live Activity for "Make it" mode. Entry point only: its views, attributes and intents are in
   # Packages/MakeItKit (shared with the app, no SwiftData or art assets).
   MakeItWidget:
@@ -59,6 +87,7 @@ targets:
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: C5NKXRU3RV
         SKIP_INSTALL: YES
 schemes:
   BartendersDeal:

@@ -22,7 +22,8 @@ enum SpokenName {
     for (index, candidate) in candidates.enumerated() {
       let folded = fold(name(candidate))
       let score: Int? =
-        if folded == spoken { 3 } else if folded.hasPrefix(spoken + " ") || folded.hasPrefix(spoken) {
+        if folded == spoken { 3 } else if folded.hasPrefix(spoken + " ") || folded.hasPrefix(spoken)
+        {
           2
         } else if words.allSatisfy({ (" " + folded + " ").contains(" \($0)") }) { 1 } else { nil }
       if let score { scored.append((score, index, candidate)) }
@@ -30,15 +31,19 @@ enum SpokenName {
     return scored.sorted { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }.map(\.2)
   }
 
-  /// Lowercased, accents folded, punctuation dropped ("Bee's" → "bees"), single-spaced, without a
+  /// Lowercased, accents folded, "&" read as "and", punctuation dropped ("Bee's" → "bees"),
+  /// single-spaced, without a
   /// leading "a"/"an"/"the" or a trailing "cocktail".
   static func fold(_ text: String) -> String {
     let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
       .lowercased()
+      .replacingOccurrences(of: "&", with: " and ")
       .filter { $0 != "'" && $0 != "’" }
     var words = folded.split { !$0.isLetter && !$0.isNumber }.map(String.init)
     if words.count > 1, ["a", "an", "the", "my"].contains(words[0]) { words.removeFirst() }
-    if words.count > 1, ["cocktail", "drink"].contains(words[words.count - 1]) { words.removeLast() }
+    if words.count > 1, ["cocktail", "drink"].contains(words[words.count - 1]) {
+      words.removeLast()
+    }
     return words.joined(separator: " ")
   }
 }
@@ -82,15 +87,19 @@ extension SiriAnswers {
       case 0 where missingOne.isEmpty:
         return "There's nothing you can make at \(barName) yet. Add a few bottles in My Bar."
       case 0:
-        let near = missingOne.prefix(Self.spokenCount).map { "\($0.recipe.name) needs \($0.missing)" }
+        let near = missingOne.prefix(Self.spokenCount).map {
+          "\($0.recipe.name) needs \($0.missing)"
+        }
         let count = missingOne.count
-        return "Nothing yet at \(barName), but \(count == 1 ? "one drink is" : "\(count) drinks are")"
+        return
+          "Nothing yet at \(barName), but \(count == 1 ? "one drink is" : "\(count) drinks are")"
           + " one ingredient away: \(SiriAnswers.list(near))."
       case 1:
         return "At \(barName) you can make one drink: the \(names[0])."
       default:
         let more = canMake.count > names.count ? "including the" : "the"
-        return "At \(barName) you can make \(canMake.count) drinks, \(more) \(SiriAnswers.list(names))."
+        return
+          "At \(barName) you can make \(canMake.count) drinks, \(more) \(SiriAnswers.list(names))."
       }
     }
   }
@@ -102,13 +111,19 @@ extension SiriAnswers {
   /// "How do I make a Negroni?": ingredients in one breath, then how it's mixed and served.
   static func howTo(_ recipe: Recipe, volumeUnit: VolumeUnit = .ml) -> String {
     let lines = recipe.mixIngredients.map { spokenLine($0, volumeUnit: volumeUnit) }
-    var text = "For a \(recipe.name), you need \(list(lines))."
+    var text = "For \(article(recipe.name)) \(recipe.name), you need \(list(lines))."
     let glass = RecipeFormatting.name(recipe.glass).lowercased()
-    text += " \(RecipeFormatting.participle(recipe.technique)), served in a \(glass)"
-    if let garnish = recipe.garnishes.first {
-      text += ", with a \(garnish.name.lowercased()) garnish"
+    text +=
+      " \(RecipeFormatting.participle(recipe.technique)), served in \(article(glass)) \(glass)"
+    if let garnish = recipe.garnishes.first?.name.lowercased() {
+      text += ", garnished with \(article(garnish)) \(garnish)"
     }
     return text + "."
+  }
+
+  /// "an" before a vowel sound (roughly: a vowel letter), else "a".
+  static func article(_ word: String) -> String {
+    "aeiou".contains(word.lowercased().first ?? "x") ? "an" : "a"
   }
 
   /// "30 ml Gin", "2 dashes Angostura bitters", "Soda water, to top up".
@@ -155,7 +170,8 @@ extension SiriAnswers {
       case (.remove, true): return "\(ingredient) wasn't in \(barName)."
       case (.add, false):
         let unlocked =
-          drinkDelta > 0 ? " That's \(drinkDelta) more \(drinkDelta == 1 ? "drink" : "drinks")." : ""
+          drinkDelta > 0
+          ? " That's \(drinkDelta) more \(drinkDelta == 1 ? "drink" : "drinks")." : ""
         return "Added \(ingredient) to \(barName).\(unlocked)"
       case (.remove, false):
         let lost =
