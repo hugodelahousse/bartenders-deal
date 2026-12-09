@@ -12,3 +12,12 @@ Shapes, closures and label layouts in `models.json` and `labels/*.jpg` were trac
 | `cat.maraschino` | Luxardo Maraschino Originale 750 ml | [Commons](https://commons.wikimedia.org/wiki/File:Luxardo_Maraschino.jpg) |
 | `cat.vermouth.sweet` | Carpano Antica Formula 1 L (0.333 m × 0.101 m) | [Commons](https://commons.wikimedia.org/wiki/File:Carpano_antica_formula.jpg), [Master of Malt](https://www.masterofmalt.com/vermouth/antica-formula-carpano-vermouth/) |
 | `cat.juice.lemon` | generic (no brand) | none |
+| `cat.juice.lime` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.juice.orange` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.juice.grapefruit` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.juice.pineapple` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.juice.cranberry` | Ocean Spray Pure Unsweetened Cranberry 32 fl oz (≈0.20 m × 0.09 m, estimated) | [Ocean Spray](https://www.oceanspray.com/products/pure-cranberry-32-oz), [Walmart gallery](https://www.walmart.com/ip/Ocean-Spray-Os-100-Pure-Cranberry-Juice/983118751), [retail package dimensions](https://www.ebay.com/itm/405492365701) |
+| `cat.juice.sugar-cane` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.puree.passion-fruit` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.puree.white-peach` | generic corked carafe (0.186 m × 0.076 m) | approved `cat.juice.lemon` profile |
+| `cat.juice.tomato` | Biotta Tomate 500 ml (≈0.24 m × 0.07 m, estimated from front silhouette and 500 ml capacity) | [Biotta](https://biotta.ch/en/products/biotta-tomato), [Onlineapo](https://www.onlineapo.at/en/Biotta-Organic-Tomato-Juice/RA4248518), [Kärkkäinen](https://www.karkkainen.com/en/biotta-500-ml-organic-tomato-juice) |
