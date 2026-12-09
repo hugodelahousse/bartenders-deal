@@ -159,7 +159,7 @@ struct BrowseView: View {
   let recipes: [Recipe]
   @State private var model: BrowseModel
   /// Value-based so a route can open Browse with a recipe already pushed.
-  @State private var path: [Recipe]
+  @State private var path: NavigationPath
   @State private var newRecipe: RecipeDraft?
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
@@ -172,14 +172,14 @@ struct BrowseView: View {
     _model = State(
       initialValue: BrowseModel(
         recipes: recipes, query: query, book: book, interpreter: interpreter))
-    _path = State(initialValue: path)
+    _path = State(initialValue: NavigationPath(path))
   }
 
   var body: some View {
     NavigationStack(path: $path) {
       BrowseContent(model: model, create: library == nil ? nil : { newRecipe = .new() })
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+        .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
