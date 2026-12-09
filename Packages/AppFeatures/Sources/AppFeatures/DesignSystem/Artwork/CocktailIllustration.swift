@@ -93,13 +93,14 @@ struct CocktailIllustration: View {
               .offset(x: rect.minX, y: rect.minY)
           } else if current != nil {
             PlaceholderArtView(art: fallback)
+          } else if let request {
+            Color.clear
+              .task(id: request) {
+                let image = await CocktailThumbnails.load(request)
+                guard !Task.isCancelled else { return }
+                result = Result(request: request, image: image)
+              }
           }
-        }
-        .task(id: request) {
-          guard let request, current == nil else { return }
-          let image = await CocktailThumbnails.load(request)
-          guard !Task.isCancelled else { return }
-          result = Result(request: request, image: image)
         }
         .onDisappear { result = nil }
         .screenshotPending(request != nil && current == nil && image == nil)
