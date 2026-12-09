@@ -12,7 +12,10 @@ let package = Package(
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
   ],
   targets: [
-    .target(name: "AppFeatures", dependencies: ["RecipeKit"]),
+    .target(
+      name: "AppFeatures", dependencies: ["RecipeKit"],
+      // Cocktails.xcassets: one illustration per recipe ID (tools/art/generate.py).
+      resources: [.process("Resources")]),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [
