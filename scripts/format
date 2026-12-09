@@ -1,0 +1,6 @@
+#!/bin/bash
+# Format Swift sources in place with swift-format (ships with Xcode; config in .swift-format).
+source "$(dirname "$0")/lib.sh"
+cd "$ROOT"
+xcrun swift-format format --in-place --parallel --recursive App Packages/*/Package.swift \
+  $(ls -d Packages/*/Sources Packages/*/Tests 2>/dev/null)
