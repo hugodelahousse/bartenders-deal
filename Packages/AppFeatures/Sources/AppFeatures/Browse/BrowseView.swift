@@ -176,6 +176,7 @@ struct BrowseView: View {
   @State private var model: BrowseModel
   /// Value-based so a route can open Browse with a recipe already pushed.
   @State private var path: NavigationPath
+  private let title: String
   @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
@@ -187,19 +188,21 @@ struct BrowseView: View {
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
-    path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter()
+    path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter(),
+    title: String = "Library"
   ) {
     self.recipes = recipes
     _model = State(
       initialValue: BrowseModel(
         recipes: recipes, query: query, book: book, interpreter: interpreter))
     _path = State(initialValue: NavigationPath(path))
+    self.title = title
   }
 
   var body: some View {
     NavigationStack(path: $path) {
       BrowseContent(
-        model: model, create: library == nil ? nil : { creatingRecipe = true },
+        model: model, title: title, create: library == nil ? nil : { creatingRecipe = true },
         shareMenu: shareMenu
       )
       .toolbar(.hidden, for: .navigationBar)
@@ -248,6 +251,7 @@ struct BrowseView: View {
 
 private struct BrowseContent: View {
   @Bindable var model: BrowseModel
+  let title: String
   /// Opens the editor for a new recipe; `nil` hides the "+".
   var create: (() -> Void)?
   /// `nil` hides the share menu.
@@ -262,7 +266,7 @@ private struct BrowseContent: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         HStack(alignment: .center) {
-          Text("Library")
+          Text(title)
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.m)
@@ -558,18 +562,6 @@ private struct FacetChip: View {
     case 1: selected[0].title
     default: "\(selected[0].title) +\(selected.count - 1)"
     }
-  }
-}
-
-/// Normal launch: Browse over the live library.
-struct LibraryHomeView: View {
-  let library: RecipeLibrary
-
-  var body: some View {
-    BrowseView(
-      recipes: library.recipes, book: library.book, interpreter: OnDeviceSearchInterpreter()
-    )
-    .modelContainer(library.container)
   }
 }
 
