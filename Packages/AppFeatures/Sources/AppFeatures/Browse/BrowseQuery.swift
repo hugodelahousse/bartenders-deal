@@ -18,17 +18,20 @@ public struct BrowseQuery: Hashable, Sendable {
   public var categories: Set<IBACategory>
   public var flavors: Set<FlavorProfile>
   public var strengths: Set<Strength>
+  /// Only the user's own recipes (written or remixed).
+  public var onlyMine: Bool
   var interpretation: SearchInterpretation?
 
   public init(
     text: String = "", spirits: Set<BaseSpirit> = [], categories: Set<IBACategory> = [],
-    flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = []
+    flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = [], onlyMine: Bool = false
   ) {
     self.text = text
     self.spirits = spirits
     self.categories = categories
     self.flavors = flavors
     self.strengths = strengths
+    self.onlyMine = onlyMine
   }
 
   init(text: String, interpretation: SearchInterpretation) {
@@ -37,7 +40,7 @@ public struct BrowseQuery: Hashable, Sendable {
   }
 
   public var hasFilters: Bool {
-    !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty || !strengths.isEmpty
+    !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty || !strengths.isEmpty || onlyMine
   }
 
   public var isEmpty: Bool {
@@ -74,7 +77,8 @@ public struct BrowseQuery: Hashable, Sendable {
   }
 
   private func matchesFilters(_ recipe: Recipe) -> Bool {
-    (spirits.isEmpty || !spirits.isDisjoint(with: recipe.tags.baseSpirits))
+    (!onlyMine || recipe.isUserRecipe)
+      && (spirits.isEmpty || !spirits.isDisjoint(with: recipe.tags.baseSpirits))
       && (categories.isEmpty || recipe.ibaCategory.map(categories.contains) == true)
       && (flavors.isEmpty || !flavors.isDisjoint(with: recipe.tags.flavors))
       && (strengths.isEmpty || strengths.contains(recipe.tags.strength))
@@ -206,5 +210,6 @@ extension BrowseQuery {
 
   mutating func clearFilters() {
     BrowseFacet.allCases.forEach { clear($0) }
+    onlyMine = false
   }
 }

@@ -39,6 +39,10 @@ public enum Routes {
     Route("browse/empty") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
+    Route("browse/mine") {
+      BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
+        .environment(Fixtures.myLibrary)
+    },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
@@ -59,7 +63,31 @@ public enum Routes {
     Route("detail/iba.zombie/method") {
       DetailRoute("iba.zombie", startingAt: .method)
     },
+    Route("detail/iba.negroni/notes") {
+      DetailRoute("iba.negroni", library: Fixtures.myLibrary, startingAt: .notes)
+    },
+    Route("detail/user.sample") { DetailRoute("user.sample", library: Fixtures.myLibrary) },
+    Route("editor/new") { EditorRoute(.new(id: "user.new")) },
+    Route("editor/remix/iba.negroni") {
+      EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
+    },
+    Route("editor/user.sample") {
+      EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
+    },
     Route("procedural") { ProceduralContactSheet() },
+    Route("book-page/iba.negroni") {
+      BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
+    },
+    Route("book-page/iba.zombie") {
+      BookPageView(recipe: Fixtures.recipe("iba.zombie"), animatesGlow: false)
+    },
+    Route("book-page/iba.mojito") {
+      BookPageView(recipe: Fixtures.recipe("iba.mojito"), animatesGlow: false)
+    },
+    Route("book-page/iba.negroni/ax") {
+      BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
+        .dynamicTypeSize(.accessibility1)
+    },
     Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
     Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
     Route("mybar/negroni-trio") {
