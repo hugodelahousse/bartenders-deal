@@ -64,6 +64,19 @@ public enum Routes {
     Route("drink3d/iba.negroni/turntable") {
       Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni"), live: true)
     },
+    Route("book-page/iba.negroni") {
+      BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
+    },
+    Route("book-page/iba.zombie") {
+      BookPageView(recipe: Fixtures.recipe("iba.zombie"), animatesGlow: false)
+    },
+    Route("book-page/iba.mojito") {
+      BookPageView(recipe: Fixtures.recipe("iba.mojito"), animatesGlow: false)
+    },
+    Route("book-page/iba.negroni/ax") {
+      BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
+        .dynamicTypeSize(.accessibility1)
+    },
     Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
     Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
     Route("mybar/negroni-trio") {
