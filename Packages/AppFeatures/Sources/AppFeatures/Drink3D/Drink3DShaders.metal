@@ -139,7 +139,7 @@ fragment float4 drink_fragment(
     float glow = exp(-d * d / 0.18) * (1 - smoothstep(0.4, 1.0, length(p)));
     float grain = strokes(float2(p.x * 3.0, p.y * 5.0) + u.seed);
     float lum = glow * (0.7 + 0.5 * grain);
-    lum = mix(lum, floor(lum * 4 + 0.5) / 4, 0.6);
+    lum = mix(lum, floor(lum * 4 + 0.5) / 4, 0.35);
     c = kUmber * 1.6 * lum + kEmber * 0.35 * lum * lum;
     float2 away = -normalize(float2(u.light.x, u.light.z));
     float sd = length((p - away * radius * 0.9) * float2(0.85, 1.2));
@@ -161,7 +161,8 @@ fragment float4 drink_fragment(
     float3 hot = mix(base * 1.3, kEmber, 0.35) * 1.15;
     c = b < 0.5 ? deep : (b < 1.5 ? mid : hot);
     c *= mix(0.45, 1.3, wash);
-    alpha = u.color.a;
+    // Denser than the data says: the liquid carries the image, what's inside only shows through.
+    alpha = mix(u.color.a, 1.0, 0.55);
     break;
   }
   case kLiquidTop: {
@@ -179,7 +180,10 @@ fragment float4 drink_fragment(
   }
   case kIce: {
     float3 tex = iceTex.sample(paint, in.uv * 0.92 + 0.04).rgb;
-    tex = mix(float3(luma(tex)), tex, 0.45) * float3(1.0, 0.98, 0.95);
+    tex = mix(float3(luma(tex)), tex, 0.45);
+    tex = (tex - 0.6) * 1.8 + 0.6;  // more of the painted fractures
+    // Clear ice takes on the drink and the lamp: warm, slightly pink, never paper-white.
+    tex *= mix(float3(1), u.color2.rgb * 0.6 + 0.55, 0.35);
     float b = band(ndl, luma(tex));
     float3 shadow = mix(kViolet, kBlueGray, 0.5) * 0.8 * (0.7 + 0.5 * tex);
     float3 mid = tex * 0.82;
@@ -190,7 +194,7 @@ fragment float4 drink_fragment(
     float crisp = (1 - smoothstep(0.012, 0.028, e2.y)) * step(in.uv.y, 0.5) * step(0.35, ndl);
     c = mix(c, kIvory * 1.1, crisp * 0.75);
     c += kTungsten * rim(N, V, L) * 0.35;
-    if (in.world.y < liquidY) c *= mix(float3(1), u.color2.rgb * 1.4, 0.75);
+    if (in.world.y < liquidY) c = mix(c * u.color2.rgb * 1.5, u.color2.rgb * 0.5, 0.3);
     break;
   }
   case kPeel: {
