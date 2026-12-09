@@ -7,12 +7,15 @@ extension Artwork {
   /// keyed by recipe ID (`iba.negroni`). Falls back to the drink drawn
   /// procedurally from the recipe (`Procedural/`).
   public static func cocktail(_ recipe: Recipe) -> Artwork {
-    let name: String =
-      switch recipe.image {
-      case .asset(let name): name
-      case .file, nil: recipe.id
-      }
-    return .illustration(name, fallback: PlaceholderArt(recipe: recipe))
+    .illustration(illustrationName(for: recipe), fallback: PlaceholderArt(recipe: recipe))
+  }
+
+  /// The asset name `cocktail(_:)` looks up for `recipe`.
+  static func illustrationName(for recipe: Recipe) -> String {
+    switch recipe.image {
+    case .asset(let name): name
+    case .file, nil: recipe.id
+    }
   }
 
   /// Bundled art for a recipe ID, with a seeded placeholder when there is none.
@@ -29,13 +32,19 @@ extension Artwork {
 /// - 1:1 (browse card, thumbnail): full width, top edge at 22% of the image height.
 /// - Wider than 1:1 (wide cards): the 1:1 crop at full height, centered on black. The art's edges
 ///   are black, so no seam shows. Never cropped tighter: tall garnishes would be cut.
+///
+/// Cards draw a card-size copy from `IllustrationCache` when one is ready, so they don't decode
+/// the full master on the main thread.
 struct CocktailIllustration: View {
+  /// The asset name, for `IllustrationCache`.
+  var name: String? = nil
   let image: UIImage
+  @Environment(\.displayScale) private var displayScale
 
   /// Top of the 1:1 card crop, as a fraction of the image height.
   static let cardCropTop: CGFloat = 0.22
 
-  static func image(named name: String) -> UIImage? {
+  nonisolated static func image(named name: String) -> UIImage? {
     UIImage(named: name, in: .module, with: nil)
   }
 
@@ -74,7 +83,10 @@ struct CocktailIllustration: View {
   var body: some View {
     GeometryReader { proxy in
       let rect = Self.layout(imageSize: image.size, in: proxy.size)
-      Image(uiImage: image)
+      let prepared = name.flatMap {
+        IllustrationCache.image(named: $0, minPixelWidth: rect.width * displayScale)
+      }
+      Image(uiImage: prepared ?? image)
         .resizable()
         .frame(width: rect.width, height: rect.height)
         .offset(x: rect.minX, y: rect.minY)
