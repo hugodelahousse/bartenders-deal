@@ -38,7 +38,7 @@ struct UserDataMigrationTests {
 
     do {
       let library = RecipeLibrary.live(directory: directory, defaults: defaults, sync: .off)
-      #expect(library.recipes.count == 105)
+      #expect(library.recipes.count == Fixtures.library.recipes.count + 3)
       #expect(
         library.userRecipes.map(\.name) == ["Garden Collins", "Mezcal Negroni", "Steven's Sour"])
       #expect(
@@ -69,7 +69,7 @@ struct UserDataMigrationTests {
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let library = RecipeLibrary.live(directory: directory, defaults: defaults, sync: .off)
-    #expect(library.recipes.count == 102)
+    #expect(library.recipes.count == Fixtures.library.recipes.count)
     #expect(library.userRecipes.isEmpty)
     #expect(library.book.entries.isEmpty)
     #expect(try BarRecords.all(in: library.container.mainContext).isEmpty)

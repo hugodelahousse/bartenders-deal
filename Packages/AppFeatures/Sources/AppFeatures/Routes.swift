@@ -55,6 +55,9 @@ public enum Routes {
     // The Library menu with the iCloud status line (#108): `scripts/shot browse/sync --do tap:Share`.
     Route("browse/sync") { SyncStatusRoute(status: .syncing) },
     Route("browse/sync/off") { SyncStatusRoute(status: .off) },
+    Route("browse/classic") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .init(sources: [.classic]))
+    },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("catalog") {
       CatalogBrowseView(catalog: Fixtures.catalog, recipes: Fixtures.library.recipes)
@@ -74,6 +77,10 @@ public enum Routes {
       .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
+    Route("detail/common.gin-and-tonic") { DetailRoute("common.gin-and-tonic") },
+    Route("detail/common.gin-and-tonic/method") {
+      DetailRoute("common.gin-and-tonic", startingAt: .method)
+    },
     Route("detail/iba.negroni/in-book") {
       DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },

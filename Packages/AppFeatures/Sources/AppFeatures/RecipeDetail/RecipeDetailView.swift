@@ -313,7 +313,10 @@ public struct RecipeDetailView: View {
   // MARK: Footer
 
   @ViewBuilder private var footer: some View {
-    let category = recipe.ibaCategory.map { "IBA · \($0.displayName)" }
+    // IBA drinks show their category; classics are labelled so they aren't mistaken for IBA specs.
+    let category =
+      recipe.ibaCategory.map { "IBA · \($0.displayName)" }
+      ?? (recipe.source == .classic ? RecipeFormatting.name(recipe.source) : nil)
     if category != nil || recipe.sourceURL != nil {
       HStack(spacing: Theme.Space.s) {
         if let category {
