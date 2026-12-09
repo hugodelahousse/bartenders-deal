@@ -417,6 +417,16 @@ def pixels(img):
     return np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
 
 
+def premultiply(img, alpha=None):
+    """RealityKit adds emissiveColor at full strength regardless of opacity, so scale the painted color
+    by its opacity (the texture's own alpha, or a constant) or see-through parts glow milky white."""
+    import numpy as np
+    px = pixels(img)
+    px[..., :3] *= px[..., 3:4] if alpha is None else alpha
+    img.pixels = px.ravel()
+    img.save()
+
+
 def light_reference(lights):
     import numpy as np
     lum = np.concatenate([pixels(i)[..., :3].mean(-1).ravel() for i in lights])
@@ -536,10 +546,12 @@ def bake_paint(iid, s, parts, size=512):
         # USDPreviewSurface drops Emission Strength, so the baked look lives entirely in emissiveColor
         # over a near-black diffuse: it reads as painted under any RealityKit lighting.
         b.inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
-        b.inputs["Specular IOR Level"].default_value = 0.25 if o.name == "glass" else 0.05
+        b.inputs["Specular IOR Level"].default_value = 0.1 if o.name == "glass" else 0.05
         m.node_tree.links.new(t.outputs["Color"], b.inputs["Emission Color"])
         b.inputs["Emission Strength"].default_value = 1.0
-        alpha = {"glass": 0.5, "liquid": 0.15 if see_through else 0.9}.get(o.name, 1.0)
+        alpha = {"glass": 0.5, "liquid": 0.25 if see_through else 1.0}.get(o.name, 1.0)
+        if alpha < 1:
+            premultiply(painted, None if o.name == "glass" else alpha)
         if o.name == "glass":
             m.node_tree.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
         else:
@@ -559,7 +571,8 @@ def export_usdz(iid, parts):
     bpy.ops.wm.usd_export(filepath=out, selected_objects_only=True, export_materials=True,
                           generate_preview_surface=True, export_textures=True, overwrite_textures=True,
                           export_animation=False, export_cameras=False, export_lights=False,
-                          convert_orientation=True, export_global_forward_selection="NEGATIVE_Z",
+                          convert_orientation=True, convert_world_material=False,
+                          export_global_forward_selection="NEGATIVE_Z",
                           export_global_up_selection="Y")
     return out
 
