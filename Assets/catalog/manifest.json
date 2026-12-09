@@ -66,6 +66,54 @@
       "source": "cat.juice.lemon.jpg",
       "sha256": "89b77fa128a6f5ec",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.soda-water",
+      "name": "Soda water",
+      "category": "mixer",
+      "source": "cat.soda-water.jpg",
+      "sha256": "709f6c908dbee7fc",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.ginger-beer",
+      "name": "Ginger beer",
+      "category": "mixer",
+      "source": "cat.ginger-beer.jpg",
+      "sha256": "bf130fa51bd1e973",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.ginger-ale",
+      "name": "Ginger ale",
+      "category": "mixer",
+      "source": "cat.ginger-ale.jpg",
+      "sha256": "e823e9e49df3c86f",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cola",
+      "name": "Cola",
+      "category": "mixer",
+      "source": "cat.cola.jpg",
+      "sha256": "d439b4d8f96e40fb",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.grapefruit-soda",
+      "name": "Pink grapefruit soda",
+      "category": "mixer",
+      "source": "cat.grapefruit-soda.jpg",
+      "sha256": "9c65d3532390209c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.water",
+      "name": "Water",
+      "category": "mixer",
+      "source": "cat.water.jpg",
+      "sha256": "dd0d7b6bde27a161",
+      "added": "2026-12-08"
     }
   ]
 }
