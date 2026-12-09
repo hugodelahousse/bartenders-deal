@@ -5,7 +5,8 @@ import Testing
 struct LaunchOptionsTests {
   @Test func parsesAutomationArguments() {
     let options = LaunchOptions(arguments: [
-      "App", "-route", "home", "-ready-file", "/tmp/ready", "-perf", "scroll", "-perf-out", "/tmp/p",
+      "App", "-route", "home", "-ready-file", "/tmp/ready", "-perf", "scroll", "-perf-out",
+      "/tmp/p",
     ])
     #expect(options.route == "home")
     #expect(options.readyFile == "/tmp/ready")

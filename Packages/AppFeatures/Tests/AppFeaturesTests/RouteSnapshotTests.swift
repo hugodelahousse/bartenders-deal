@@ -20,6 +20,7 @@ import Testing
 
   @Test func itemRow() {
     let row = ItemRow(item: DemoData.items[0]).padding().frame(width: 402)
-    assertSnapshot(of: row, as: .image(precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits))
+    assertSnapshot(
+      of: row, as: .image(precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits))
   }
 }

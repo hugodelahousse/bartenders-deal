@@ -40,7 +40,8 @@ private struct ScreenshotPendingModifier: ViewModifier {
   func body(content: Content) -> some View {
     content
       .onAppear { ScreenshotReadiness.shared.set(token, pending: pending) }
-      .onChange(of: pending) { _, pending in ScreenshotReadiness.shared.set(token, pending: pending) }
+      .onChange(of: pending) { _, pending in ScreenshotReadiness.shared.set(token, pending: pending)
+      }
       .onDisappear { ScreenshotReadiness.shared.set(token, pending: false) }
   }
 }
