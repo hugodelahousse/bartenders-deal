@@ -6,6 +6,7 @@ import SwiftUI
 /// cells, the Browse card shape (the full-screen `drink25d/<id>` routes are the Detail hero).
 struct PaintedDrinkGallery: View {
   var square = false
+  var ids = Self.ids
 
   static let ids = [
     "iba.negroni", "iba.dry-martini", "iba.daiquiri", "iba.french-75",
@@ -14,8 +15,16 @@ struct PaintedDrinkGallery: View {
     "iba.espresso-martini", "iba.mojito", "iba.tequila-sunrise", "iba.three-dots-and-a-dash",
   ]
 
+  /// `drink25d-gallery/common`: the classics beyond the IBA list (#111), which have no painted art.
+  static let common = [
+    "common.gin-and-tonic", "common.screwdriver", "common.cape-codder", "common.campari-soda",
+    "common.gimlet", "common.amaretto-sour", "common.whiskey-smash", "common.blood-and-sand",
+    "common.hurricane", "common.painkiller", "common.rob-roy", "common.dirty-martini",
+    "common.kir-royale", "common.hugo-spritz", "common.white-russian", "common.hot-toddy",
+  ]
+
   var body: some View {
-    let recipes = Self.ids.map { Fixtures.recipe($0) }
+    let recipes = ids.map { Fixtures.recipe($0) }
     VStack(spacing: 0) {
       Text("Painted drinks")
         .font(.headline)

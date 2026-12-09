@@ -181,6 +181,7 @@ public enum Routes {
     },
     Route("drink25d-gallery") { PaintedDrinkGallery() },
     Route("drink25d-gallery/square") { PaintedDrinkGallery(square: true) },
+    Route("drink25d-gallery/common") { PaintedDrinkGallery(ids: PaintedDrinkGallery.common) },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },
