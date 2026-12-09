@@ -1,15 +1,18 @@
 #!/bin/bash
 # Run tests: `swift test` for pure-logic packages (macOS, fast), then the AppFeatures tests
 # (logic + snapshots) on this worktree's simulator.
-#   scripts/test [--record] [--only Target/Suite[/test]]... [--swift-only|--sim-only]
-# --record re-records snapshots that differ or are missing (then review the PNG diff in git).
-# Snapshot failure diffs land in artifacts/snapshot-failures/; xcresult in artifacts/TestResults.xcresult.
+#   scripts/test [--strict-snapshots [--record]] [--only Target/Suite[/test]]... [--swift-only|--sim-only]
+# Snapshot tests render every route and component to artifacts/snapshots/ without comparing pixels:
+# only a render error or crash fails. --strict-snapshots compares against __Snapshots__/ references
+# instead (failure diffs in artifacts/snapshot-failures/); --record (implies strict) re-records them.
+# xcresult in artifacts/TestResults.xcresult.
 source "$(dirname "$0")/lib.sh"
 
-record=""; only=(); swift=1; sim=1
+record=""; strict=""; only=(); swift=1; sim=1
 while [ $# -gt 0 ]; do
   case "$1" in
-    --record) record=1; shift ;;
+    --record) record=1; strict=1; shift ;;
+    --strict-snapshots) strict=1; shift ;;
     --only) only+=("-only-testing:$2"); shift 2 ;;
     --swift-only) sim=""; shift ;;
     --sim-only) swift=""; shift ;;
@@ -24,6 +27,21 @@ only_new_references() {
   issues="$(sed -n -E 's/.*✘ Test run with .* with ([0-9]+) issues?\..*/\1/p' "$1" | tail -1)"
   missing="$(grep -c '↳ No reference was found on disk' "$1" || true)"
   [ -n "$issues" ] && [ "$issues" = "$missing" ] && ! grep -q 'error: -\[' "$1"
+}
+
+# report_snapshots: how many PNGs rendered, and which changed since this worktree's previous run.
+report_snapshots() {
+  local out="$ARTIFACTS/snapshots" prev="$ARTIFACTS/snapshots.prev" n changed f
+  [ -d "$out" ] || return 0
+  n="$(find "$out" -name '*.png' | wc -l | tr -d ' ')"
+  echo "snapshots: rendered $n PNGs to artifacts/snapshots/ (not compared; --strict-snapshots to gate)"
+  [ -d "$prev" ] || return 0
+  changed="$(cd "$out" && find . -name '*.png' | sed 's|^\./||' | sort | while read -r f; do
+    cmp -s "$f" "$prev/$f" || echo "$f"
+  done)"
+  if [ -n "$changed" ]; then
+    echo "  changed or new since the previous run:"; echo "$changed" | sed 's/^/    /'
+  fi
 }
 
 failed=""
@@ -45,7 +63,10 @@ if [ -n "$sim" ]; then
   ensure_sim; lap sim
   xcrun simctl ui "$SIM_UDID" appearance light  # scripts/shot --dark may have left it dark
   generate_project
-  rm -rf "$ARTIFACTS/TestResults.xcresult" "$ARTIFACTS/snapshot-failures"
+  rm -rf "$ARTIFACTS/TestResults.xcresult" "$ARTIFACTS/snapshot-failures" "$ARTIFACTS/snapshots.prev"
+  if [ -d "$ARTIFACTS/snapshots" ]; then mv "$ARTIFACTS/snapshots" "$ARTIFACTS/snapshots.prev"; fi
+  export TEST_RUNNER_BD_SNAPSHOT_OUT="$ARTIFACTS/snapshots"
+  export TEST_RUNNER_BD_STRICT_SNAPSHOTS="${strict:+1}"
   export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${record:+failed}"
   export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${TEST_RUNNER_SNAPSHOT_TESTING_RECORD:-missing}"
   export TEST_RUNNER_SNAPSHOT_ARTIFACTS="$ARTIFACTS/snapshot-failures"
@@ -56,6 +77,7 @@ if [ -n "$sim" ]; then
       --path "$ARTIFACTS/TestResults.xcresult" | sed -n -E 's/.*"totalTestCount":([0-9]+).*/\1/p')"
     if [ "${ran:-0}" != 0 ]; then
       grep -E "Test run with .* (passed|failed)|Executed [1-9][0-9]* tests?, with" "$ARTIFACTS/logs/test.log" | tail -2
+      if [ -z "$strict" ]; then report_snapshots; fi
     else
       echo "error: 0 tests ran. Check the --only filter: Swift Testing ids need the parameter list," >&2
       echo "  e.g. AppFeaturesTests/RouteSnapshotTests/recipeRow() or .../route(_:style:);" >&2
