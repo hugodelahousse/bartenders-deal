@@ -13,6 +13,7 @@ enum PerfHarness {
   struct Result: Codable {
     var launchMs: Double
     var scroll: ScrollResult?
+    var pageTurns: BookTurnProbe.Result?
   }
 
   struct ScrollResult: Codable {
@@ -23,14 +24,17 @@ enum PerfHarness {
     var distancePt: Double
   }
 
-  static func start(_ mode: LaunchOptions.PerfMode, output: String?) {
+  static func start(
+    _ mode: LaunchOptions.PerfMode, output: String?, bookTurnProbe: BookTurnProbe?
+  ) {
     // The display link retains the ticker until the closure returns false.
     _ = FrameTicker { _ in
       let launchMs = (Date().timeIntervalSince1970 - processStartTime()) * 1000
       var result = Result(launchMs: launchMs)
-      if mode == .launch {
+      switch mode {
+      case .launch:
         write(result, to: output)
-      } else {
+      case .scroll:
         // Let the first screen settle before scrolling.
         Task { @MainActor in
           try? await Task.sleep(for: .seconds(1))
@@ -42,6 +46,18 @@ enum PerfHarness {
             result.scroll = scroll
             write(result, to: output)
           }.start()
+        }
+      case .bookTurns:
+        Task { @MainActor in
+          try? await Task.sleep(for: .seconds(1))
+          guard let bookTurnProbe else {
+            write(result, to: output)
+            return
+          }
+          bookTurnProbe.start { turns in
+            result.pageTurns = turns
+            write(result, to: output)
+          }
         }
       }
       return false

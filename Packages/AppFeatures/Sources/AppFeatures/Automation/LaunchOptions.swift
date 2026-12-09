@@ -7,6 +7,7 @@ public struct LaunchOptions: Equatable, Sendable {
     case launch
     /// Also auto-scroll the largest scroll view on screen and report the hitch ratio.
     case scroll
+    case bookTurns = "book-turns"
   }
 
   /// Route id from `Routes.all` to open instead of the normal home screen.

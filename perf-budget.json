@@ -1,7 +1,8 @@
 {
-  "_comment": "Budgets for scripts/perf (simulator, Release build). Regression guards, not device truth. Each scroll entry auto-scrolls the largest scroll view on that route.",
+  "_comment": "Simulator Release regression guards, not device truth. Scroll entries auto-scroll the largest scroll view; pageTurns measures consecutive animated book turns in both directions.",
   "coldLaunchMs": 600,
   "scroll": [
     { "route": "browse/stress", "hitchRatioMsPerS": 5 }
-  ]
+  ],
+  "pageTurns": { "route": "book/stress", "hitchRatioMsPerS": 10 }
 }
