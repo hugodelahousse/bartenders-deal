@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "style": "docs/illustration-style.md",
+  "generator": "tools/catalog-art/generate.py",
+  "images": [
+    {
+      "id": "cat.vodka",
+      "name": "Vodka",
+      "category": "spirit",
+      "source": "cat.vodka.jpg",
+      "sha256": "828f121fb6cae1ff",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.gin.london-dry",
+      "name": "London dry gin",
+      "category": "spirit",
+      "source": "cat.gin.london-dry.jpg",
+      "sha256": "022592bd18cf64a7",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.maraschino",
+      "name": "Maraschino liqueur",
+      "category": "liqueur",
+      "source": "cat.maraschino.jpg",
+      "sha256": "017c08348243fa41",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.bitters.aromatic",
+      "name": "Aromatic bitters",
+      "category": "bitters",
+      "source": "cat.bitters.aromatic.jpg",
+      "sha256": "2eaebd37c3147ce7",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.campari",
+      "name": "Campari",
+      "category": "amaro",
+      "source": "cat.campari.jpg",
+      "sha256": "68ccd071704bb41c",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.aperol",
+      "name": "Aperol",
+      "category": "amaro",
+      "source": "cat.aperol.jpg",
+      "sha256": "9678c5fdafe37347",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.vermouth.sweet",
+      "name": "Sweet vermouth",
+      "category": "fortified",
+      "source": "cat.vermouth.sweet.jpg",
+      "sha256": "f483faefb2f20446",
+      "added": "2026-12-09"
+    },
+    {
+      "id": "cat.juice.lemon",
+      "name": "Lemon juice",
+      "category": "juice",
+      "source": "cat.juice.lemon.jpg",
+      "sha256": "89b77fa128a6f5ec",
+      "added": "2026-12-09"
+    }
+  ]
+}
