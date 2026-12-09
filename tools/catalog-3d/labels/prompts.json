@@ -31,5 +31,43 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.lime": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LIME\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn green lime and lime half above the word. Spell exactly: \"LIME\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.orange": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"ORANGE\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn orange with a green leaf above the word. Spell exactly: \"ORANGE\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.grapefruit": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"GRAPEFRUIT\" in large dark-brown condensed wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn pink grapefruit half above the word. Spell exactly: \"GRAPEFRUIT\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.pineapple": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"PINEAPPLE\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and a small hand-drawn golden pineapple with a muted green crown above the word. Spell exactly: \"PINEAPPLE\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.juice.sugar-cane": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the words \"SUGAR CANE\" in large dark-brown wood-type capitals in the center, \"freshly pressed\" in small italic serif below, and two small hand-drawn olive-green segmented cane stalks above the words. Spell exactly: \"SUGAR CANE\", \"freshly pressed\". Letterpress print texture."
+  },
+  "cat.puree.passion-fruit": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the words \"PASSION FRUIT\" in large dark-brown condensed wood-type capitals in the center, \"purée\" in small italic serif below, and a small hand-drawn purple passion fruit half with ochre pulp and a few dark seeds above the words. Spell exactly: \"PASSION FRUIT\", \"purée\". Letterpress print texture."
+  },
+  "cat.puree.white-peach": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the words \"WHITE PEACH\" in large dark-brown wood-type capitals in the center, \"purée\" in small italic serif below, and a small hand-drawn ivory peach with a blush-pink cheek and muted green leaf above the words. Spell exactly: \"WHITE PEACH\", \"purée\". Letterpress print texture."
+  },
+  "cat.juice.cranberry": {
+    "size": "1024x1024",
+    "refs": ["https://www.oceanspray.com/products/pure-cranberry-32-oz","https://www.walmart.com/ip/Ocean-Spray-Os-100-Pure-Cranberry-Juice/983118751"],
+    "prompt": "Using the attached Ocean Spray Pure Unsweetened Cranberry 32 fl oz bottle photo only as the product reference, recreate its front label as flat print artwork, front-on and unwrapped, covering the whole canvas edge to edge. No bottle, no perspective, no shadows. Upper deep cranberry-red band with the blue Ocean Spray oval; central white panel with \"pure\" in large lowercase navy type and \"UNSWEETENED\" beneath; lower deep red band with \"CRANBERRY\" in white capitals and \"32 FL OZ\" in small type; painted cranberries and two green leaves on the right, crossing the white and red panels. Spell exactly: \"Ocean Spray\", \"pure\", \"UNSWEETENED\", \"CRANBERRY\", \"32 FL OZ\". Omit seals, health claims and illegible fine print. Understated letterpress texture."
+  },
+  "cat.juice.tomato": {
+    "size": "1024x1024",
+    "refs": ["https://biotta.ch/en/products/biotta-tomato","https://www.onlineapo.at/en/Biotta-Organic-Tomato-Juice/RA4248518"],
+    "prompt": "Using the attached Biotta Tomate 500 ml bottle photo only as the product reference, recreate its front body label as flat print artwork, front-on and unwrapped, covering the whole canvas edge to edge. No bottle, cap, neck label, store watermark, perspective or shadows. Warm off-white paper; large dark green \"Biotta\" wordmark at the top and \"TOMATE\" in smaller deep olive capitals directly beneath. A quiet hand-painted cluster of ripe red tomatoes with a few green stems fills the lower half, with a small muted yellow-green round accent at lower right. Spell exactly: \"Biotta\", \"TOMATE\". No additional words. Understated letterpress texture."
   }
 }
