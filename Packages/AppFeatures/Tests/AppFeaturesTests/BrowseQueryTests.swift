@@ -94,4 +94,55 @@ struct BrowseQueryTests {
     model.query.text = "negroni"
     #expect(model.results.first?.recipe.name == "Negroni")
   }
+
+  @Test func savedFilterReturnsExactlyTheBooksRecipes() {
+    let book = Fixtures.makeBook()
+    let saved = Set(book.entries.map(\.recipeID))
+    let results = BrowseQuery(savedOnly: true).apply(to: items, saved: saved)
+    #expect(Set(results.map(\.id)) == saved)
+    #expect(BrowseQuery(savedOnly: true).apply(to: items).isEmpty)
+    // AND-ed with the other filters.
+    let savedGin = BrowseQuery(spirits: [.gin], savedOnly: true).apply(to: items, saved: saved)
+    #expect(savedGin.map(\.recipe.name) == ["Negroni"])
+    var query = BrowseQuery(savedOnly: true)
+    #expect(query.hasFilters && query.isOnlySaved)
+    query.clearFilters()
+    #expect(!query.savedOnly)
+  }
+
+  @Test func togglingSavedFromACardUpdatesTheFilter() {
+    let book = Fixtures.makeEmptyBook()
+    let model = BrowseModel(
+      recipes: Fixtures.library.recipes, query: .init(savedOnly: true), book: book)
+    #expect(model.results.isEmpty)
+    model.toggleSaved("iba.daiquiri")
+    #expect(book.contains("iba.daiquiri"))
+    #expect(model.results.map(\.id) == ["iba.daiquiri"])
+    #expect(model.isSaved("iba.daiquiri"))
+    model.toggleSaved("iba.daiquiri")
+    #expect(!book.contains("iba.daiquiri"))
+    #expect(model.results.isEmpty)
+  }
+
+  @Test func modelPicksUpBookChangesFromElsewhere() {
+    let book = Fixtures.makeEmptyBook()
+    let model = BrowseModel(
+      recipes: Fixtures.library.recipes, query: .init(savedOnly: true), book: book)
+    book.add("iba.negroni")  // the bookmark on Recipe detail
+    model.bookDidChange()
+    #expect(model.results.map(\.id) == ["iba.negroni"])
+  }
+
+  @Test func savedAndMineCombine() throws {
+    let items = Fixtures.myLibrary.recipes.map(BrowseItem.init)
+    let mine = try #require(items.first { $0.recipe.isUserRecipe })
+    let saved: Set<RecipeID> = [mine.id, "iba.negroni"]
+    let both = BrowseQuery(onlyMine: true, savedOnly: true).apply(to: items, saved: saved)
+    #expect(both.map(\.id) == [mine.id])
+    // Mine is another filter, so an empty result there isn't "your book is empty".
+    #expect(!BrowseQuery(onlyMine: true, savedOnly: true).isOnlySaved)
+    var query = BrowseQuery(onlyMine: true, savedOnly: true)
+    query.clearFilters()
+    #expect(!query.onlyMine && !query.savedOnly)
+  }
 }

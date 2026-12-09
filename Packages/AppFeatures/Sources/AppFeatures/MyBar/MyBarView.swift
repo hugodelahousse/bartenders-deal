@@ -7,13 +7,13 @@ import SwiftUI
 /// and Ingredients (every ingredient the recipes use, as chips on shelves, with search).
 struct MyBarView: View {
   @State private var model: MyBarModel
-  @State private var path: [Recipe]
+  @State private var path: NavigationPath
   @State private var isManagingBars: Bool
 
   /// - Parameter isManagingBars: start with the bars manager open (routes).
   init(model: MyBarModel, path: [Recipe] = [], isManagingBars: Bool = false) {
     _model = State(initialValue: model)
-    _path = State(initialValue: path)
+    _path = State(initialValue: NavigationPath(path))
     _isManagingBars = State(initialValue: isManagingBars)
   }
 
@@ -21,7 +21,7 @@ struct MyBarView: View {
     NavigationStack(path: $path) {
       MyBarContent(model: model) { isManagingBars = true }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+        .catalogRecipeDestinations(recipes: model.recipes)
     }
     .environment(\.bars, model.bars)
     .sheet(isPresented: $isManagingBars) {
