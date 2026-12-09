@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="_phone.css">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Josefin+Sans:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+:root{--lacquer:#0B0B0C;--panel:#141414;--brass:#C9A45C;--brass-hi:#F3DFA2;--champ:#F3E6C4;--emerald:#0F4D3F;--emerald-hi:#2E8C6F;--mute:#8A8170;
+--brassg:linear-gradient(135deg,#8C6A2F 0%,#E9C97A 28%,#A9823E 52%,#F3DFA2 74%,#9A7535 100%)}
+body{background:var(--lacquer);color:var(--champ);font-family:"Josefin Sans",sans-serif}
+.rays{position:absolute;left:50%;top:-140px;transform:translateX(-50%);opacity:.16}
+.wrap{position:absolute;inset:0;padding:60px 20px 0;text-align:center}
+.mono{display:inline-flex;align-items:center;gap:10px;color:var(--brass);font:600 11px/1 "Josefin Sans";letter-spacing:.42em;text-transform:uppercase}
+.mono:before,.mono:after{content:"";width:46px;height:5px;border-top:1px solid var(--brass);border-bottom:1px solid var(--brass)}
+h1{font:400 37px/1 "Bodoni Moda";font-variation-settings:"opsz" 96;margin:12px 0 4px;letter-spacing:.02em;background:var(--brassg);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 i{font-weight:400}
+.sub{font:400 15px/1 "Bodoni Moda";font-style:italic;color:var(--mute)}
+.search{margin:20px 4px 0;height:44px;display:flex;align-items:center;gap:10px;padding:0 16px;border:1px solid rgba(201,164,92,.55);outline:1px solid rgba(201,164,92,.2);outline-offset:3px;color:var(--mute);font:400 15px/1 "Josefin Sans";letter-spacing:.06em}
+.cats{display:flex;justify-content:center;gap:22px;margin:22px 0 4px;font:600 12px/1 "Josefin Sans";letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.cats .on{color:var(--brass-hi);position:relative}
+.cats .on:after{content:"◆";position:absolute;left:50%;transform:translateX(-50%);top:16px;font-size:7px;color:var(--brass)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;margin-top:22px}
+.arch{position:relative;padding:3px;background:var(--brassg);border-radius:90px 90px 4px 4px}
+.arch .in{position:relative;height:218px;border-radius:87px 87px 2px 2px;overflow:hidden;background:#0d1512}
+.arch .in:before{content:"";position:absolute;inset:6px;border:1px solid rgba(243,223,162,.45);border-radius:82px 82px 0 0;z-index:3}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 58%}
+.name{margin-top:10px;font:500 21px/1.05 "Bodoni Moda";font-style:italic;color:var(--champ)}
+.spec{margin-top:5px;font:600 10px/1 "Josefin Sans";letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
+.list{margin-top:18px;border-top:1px solid rgba(201,164,92,.4);padding-top:2px;text-align:left}
+.list .it{display:flex;align-items:baseline;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(201,164,92,.16)}
+.list .it b{font:500 19px/1 "Bodoni Moda";font-style:italic;color:var(--champ);font-weight:500}
+.list .it .dots{flex:1;border-bottom:1px dotted rgba(201,164,92,.5);transform:translateY(-4px)}
+.list .it span{font:600 10px/1 "Josefin Sans";letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
+.tabbar{position:absolute;left:28px;right:28px;bottom:26px;height:60px;display:flex;justify-content:space-around;align-items:center;background:rgba(15,77,63,.42);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(201,164,92,.5);border-radius:30px;box-shadow:inset 0 1px 0 rgba(243,223,162,.25),0 14px 30px rgba(0,0,0,.6);z-index:45}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 9px/1 "Josefin Sans";letter-spacing:.24em;text-transform:uppercase;color:rgba(243,230,196,.55)}
+.tab.on{color:var(--brass-hi)}
+.tab svg{width:22px;height:22px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,transparent,var(--lacquer) 70%);z-index:44}
+</style></head><body>
+<svg class="rays" width="700" height="700" viewBox="-350 -350 700 700"><g stroke="#C9A45C" stroke-width="1.2">
+<script>/* static rays drawn below */</script></g></svg>
+<!--STATUS-->
+<div class="wrap">
+  <div class="mono">Est. tonight</div>
+  <h1>The <i>Cocktail</i> Card</h1>
+  <div class="sub">Seventy-seven classics, properly made</div>
+  <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A45C" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg>SEARCH BY NAME OR SPIRIT</div>
+  <div class="cats"><span>All</span><span class="on">Gin</span><span>Whiskey</span><span>Rum</span><span>Agave</span></div>
+  <div class="grid">
+    <div><div class="arch"><div class="in"><img src="../assets/b_negroni.jpg"></div></div><div class="name">Negroni</div><div class="spec">Stirred · Bitter</div></div>
+    <div><div class="arch"><div class="in"><img src="../assets/b_lastword.jpg"></div></div><div class="name">The Last Word</div><div class="spec">Shaken · Herbal</div></div>
+  </div>
+  <div class="list">
+    <div class="it"><b>Aviation</b><span class="dots"></span><span>Floral</span></div>
+    <div class="it"><b>Martinez</b><span class="dots"></span><span>Stirred</span></div>
+    <div class="it"><b>Clover Club</b><span class="dots"></span><span>Shaken</span></div>
+    <div class="it"><b>French 75</b><span class="dots"></span><span>Sparkling</span></div>
+  </div>
+</div>
+<div class="fade"></div>
+<nav class="tabbar">
+  <span class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16l-8 9-8-9Zm8 9v7m-4 0h8"/></svg>Card</span>
+  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.6 6 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.4 9z"/></svg>Kept</span>
+  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h3v4l1.5 2v12h-6V9L8 7zM15 10h4l1 2v9h-6v-9z"/></svg>Cabinet</span>
+  <span class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.5-4.5"/></svg>Find</span>
+</nav>
+<script>
+const g=document.querySelector('.rays g');let s='';for(let i=0;i<72;i++){const a=i*Math.PI/36;s+=`<line x1="${Math.cos(a)*60}" y1="${Math.sin(a)*60}" x2="${Math.cos(a)*350}" y2="${Math.sin(a)*350}"/>`}g.innerHTML=s+'<circle r="60" fill="none"/><circle r="70" fill="none"/>';
+</script>
+</body></html>
