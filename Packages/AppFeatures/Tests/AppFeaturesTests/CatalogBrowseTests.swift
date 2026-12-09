@@ -27,4 +27,24 @@ import Testing
     let missingArt = try #require(catalog.item("cat.cachaca"))
     #expect(CatalogThumbnails.url(for: missingArt) == nil)
   }
+
+  @Test func recipesLinkBackToNormalizedIngredientsAndAllAlternatives() throws {
+    let catalog = try #require(Fixtures.catalog)
+    let campari = try #require(catalog.item("cat.campari"))
+    var negroni = Fixtures.recipe("iba.negroni")
+    let index = try #require(negroni.ingredients.firstIndex { $0.name == "Campari" })
+    negroni.ingredients[index].name = "  CAMPARI  "
+    let recipes = [negroni, Fixtures.recipe("iba.mojito")]
+    #expect(CatalogData.recipes(using: campari, catalog: catalog, recipes: recipes) == [negroni])
+
+    var whiskeyRecipe = negroni
+    whiskeyRecipe.ingredients[index].name = "Bourbon or rye whiskey"
+    let items = catalog.items(forIngredient: whiskeyRecipe.ingredients[index].name)
+    #expect(Set(items.map(\.id)) == ["cat.whiskey.bourbon", "cat.whiskey.rye"])
+    for item in items {
+      #expect(
+        CatalogData.recipes(using: item, catalog: catalog, recipes: [whiskeyRecipe])
+          == [whiskeyRecipe])
+    }
+  }
 }
