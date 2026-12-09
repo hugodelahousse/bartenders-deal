@@ -80,7 +80,7 @@ public final class RecipeRecord {
 }
 
 public enum RecipeStore {
-  public static let schema = Schema([RecipeRecord.self])
+  public static let schema = Schema([RecipeRecord.self, RecipeNoteRecord.self])
 
   /// Builds the app's model container. Pass `inMemory: true` for tests and previews.
   public static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer
