@@ -11,8 +11,9 @@ extension Artwork {
       case .asset(let name): name
       case .file, nil: recipe.id
       }
-    return .illustration(
-      name, fallback: PlaceholderArt(seed: recipe.id, glass: .init(recipe.glass)))
+    var fallback = PlaceholderArt(seed: recipe.id)
+    fallback.glass = PlaceholderArt.Glass(recipe.glass)
+    return .illustration(name, fallback: fallback)
   }
 
   /// Bundled art for a recipe ID, with a seeded placeholder when there is none.
@@ -82,24 +83,5 @@ struct CocktailIllustration: View {
     .background(.black)
     .clipped()
     .accessibilityHidden(true)
-  }
-}
-
-extension PlaceholderArt {
-  init(seed: String, glass: Glass) {
-    self.init(seed: seed)
-    self.glass = glass
-  }
-}
-
-extension PlaceholderArt.Glass {
-  /// The closest drawn silhouette for a RecipeKit glass.
-  init(_ glass: RecipeKit.Glass) {
-    switch glass {
-    case .rocks, .doubleRocks: self = .rocks
-    case .highball, .hurricane, .flute: self = .highball
-    case .cocktail, .wine, .goblet, .copo: self = .coupe
-    case .tiki, .julepCup, .copperMug, .irishCoffee, .clayCup: self = .mug
-    }
   }
 }
