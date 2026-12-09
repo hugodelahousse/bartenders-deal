@@ -83,7 +83,7 @@ struct RecipeDetailTests {
     .padding(.horizontal, Theme.Space.textInset)
     .frame(width: 402)
     .lowLightTheme()
-    assertSnapshot(
+    renderSnapshot(
       of: step,
       as: .image(
         precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
