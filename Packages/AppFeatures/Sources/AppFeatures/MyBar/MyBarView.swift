@@ -7,18 +7,18 @@ import SwiftUI
 /// and Ingredients (every ingredient the recipes use, as chips on shelves, with search).
 struct MyBarView: View {
   @State private var model: MyBarModel
-  @State private var path: [Recipe]
+  @State private var path: NavigationPath
 
   init(model: MyBarModel, path: [Recipe] = []) {
     _model = State(initialValue: model)
-    _path = State(initialValue: path)
+    _path = State(initialValue: NavigationPath(path))
   }
 
   var body: some View {
     NavigationStack(path: $path) {
       MyBarContent(model: model)
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+        .catalogRecipeDestinations(recipes: model.recipes)
     }
   }
 }

@@ -32,7 +32,7 @@ final class MyBarModel {
   var search = ""
   private(set) var results: BarResults
 
-  @ObservationIgnored private var recipes: [Recipe]
+  private(set) var recipes: [Recipe]
   @ObservationIgnored private let save: (Set<IngredientKey>) -> Void
 
   /// - Parameter save: called with the new bar after every change (`BarStorage.save` in the app).
