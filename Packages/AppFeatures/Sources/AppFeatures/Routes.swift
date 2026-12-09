@@ -26,7 +26,7 @@ public struct Route: Identifiable, Sendable {
 public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
-    Route("browse") { BrowseView(recipes: Fixtures.library.recipes) },
+    Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
     },
@@ -39,27 +39,54 @@ public enum Routes {
     Route("browse/empty") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
+    Route("browse/saved") {
+      BrowseView(
+        recipes: Fixtures.library.recipes, query: .init(savedOnly: true), book: Fixtures.makeBook())
+    },
+    Route("browse/saved/empty") {
+      BrowseView(
+        recipes: Fixtures.library.recipes, query: .init(savedOnly: true),
+        book: Fixtures.makeEmptyBook())
+    },
     Route("browse/mine") {
       BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
         .environment(Fixtures.myLibrary)
     },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
+    Route("catalog") {
+      CatalogBrowseView(catalog: Fixtures.catalog, recipes: Fixtures.library.recipes)
+    },
+    Route("catalog/spirit") {
+      CatalogBrowseView(
+        catalog: Fixtures.catalog, category: .spirit, recipes: Fixtures.library.recipes)
+    },
+    Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
+    Route("catalog/item/cat.juice.lime") { CatalogItemRoute(id: "cat.juice.lime") },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
-      BrowseView(recipes: Fixtures.library.recipes, path: [Fixtures.recipe("iba.mai-tai")])
-        .environment(\.recipeBook, Fixtures.makeEmptyBook())
-        .defaultAppStorage(DetailRoute.defaults(unit: .ml))
+      BrowseView(
+        recipes: Fixtures.library.recipes, book: Fixtures.makeEmptyBook(),
+        path: [Fixtures.recipe("iba.mai-tai")]
+      )
+      .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/in-book") {
       DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },
     Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
+    Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.monkey-gland/ingredients") {
+      DetailRoute("iba.monkey-gland", startingAt: .ingredients)
+    },
+    Route("detail/iba.monkey-gland/ingredients-oz") {
+      DetailRoute("iba.monkey-gland", unit: .oz, startingAt: .ingredients)
+    },
     Route("detail/iba.zombie/method") {
       DetailRoute("iba.zombie", startingAt: .method)
     },
@@ -149,6 +176,14 @@ public enum Routes {
     Route("mybar/ingredients") {
       MyBarView(
         model: .init(recipes: Fixtures.library.recipes, bar: .homeBar, pane: .ingredients))
+    },
+    Route("mybar/switcher") {
+      MyBarView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars(current: 1)))
+    },
+    Route("mybar/bars") {
+      NavigationStack {
+        BarsView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars()))
+      }
     },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },

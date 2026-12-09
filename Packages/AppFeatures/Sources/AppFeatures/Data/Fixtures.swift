@@ -1,3 +1,4 @@
+import CatalogKit
 import Foundation
 import RecipeKit
 
@@ -10,6 +11,7 @@ import RecipeKit
 public enum Fixtures {
   /// Shared so every route and test reads the same store without re-importing.
   public static let library = RecipeLibrary.inMemory()
+  static let catalog = try? Catalog.bundled()
 
   public static func makeBook() -> RecipeBook {
     let book = makeEmptyBook()

@@ -2,6 +2,7 @@
   "_comment": "Budgets for scripts/perf (simulator, Release build). Regression guards, not device truth. Each scroll entry auto-scrolls the largest scroll view on that route.",
   "coldLaunchMs": 600,
   "scroll": [
-    { "route": "browse/stress", "hitchRatioMsPerS": 5 }
+    { "route": "browse/stress", "hitchRatioMsPerS": 5 },
+    { "route": "catalog", "hitchRatioMsPerS": 5 }
   ]
 }
