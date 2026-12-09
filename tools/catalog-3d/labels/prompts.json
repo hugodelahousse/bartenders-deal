@@ -31,5 +31,89 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.triple-sec": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Cointreau Liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm cream-white paper with a bold orange-red and gold decorative frame; a red wax-seal medallion and small orange blossom engraving at top center; \"COINTREAU\" in bold classic dark-brown serif capitals across the middle; \"L'UNIQUE\" in smaller red italic script above and \"ANGERS • FRANCE\" with \"LIQUEUR\" and \"40% alc./vol.\" in small dark serif print below. Spell exactly: \"COINTREAU\", \"LIQUEUR\", \"ANGERS\", \"FRANCE\". Crisp vintage letterpress print on textured cotton paper."
+  },
+  "cat.curacao": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Pierre Ferrand Dry Curaçao bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Aged ivory-cream parchment paper with an ornate dark-brown and muted-gold engraved double border; a small vintage engraved bitter-orange fruit with leaves at top; \"PIERRE FERRAND\" in classical brown serif capitals; \"DRY CURAÇAO\" in bold large warm-amber and dark-brown serif capitals; \"ANCIENNE MÉTHODE\" in italic below, plus fine vintage typography \"COGNAC • FRANCE\". Spell exactly: \"PIERRE FERRAND\", \"DRY CURAÇAO\", \"FRANCE\". Crisp antique letterpress texture."
+  },
+  "cat.cherry-liqueur": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Cherry Heering liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm cream-ivory paper framed by a deep crimson and gold ornamental border with royal Danish medallions at the top; \"HEERING\" in bold large deep-crimson serif capitals; \"CHERRY LIQUEUR\" in classic dark serif capitals below; a small botanical illustration of dark red cherries with leaves and \"ORIGINAL • 1818 • COPENHAGEN\" in fine print at the bottom. Spell exactly: \"HEERING\", \"CHERRY LIQUEUR\", \"1818\". Crisp letterpress print on aged paper."
+  },
+  "cat.apricot-liqueur": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Rothman & Winter Orchard Apricot Liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Soft warm cream cotton paper with a thin terracotta-orange and gold border; \"ROTHMAN & WINTER\" in spaced dark-brown serif capitals at top; a detailed botanical gouache illustration of two golden-orange apricots with green leaves in the center; \"ORCHARD APRICOT\" in bold burnt-orange serif capitals below; \"LIQUEUR\" and small fine print \"AUSTRIA\" at the bottom. Spell exactly: \"ROTHMAN & WINTER\", \"ORCHARD APRICOT\", \"LIQUEUR\". Crisp letterpress on textured paper."
+  },
+  "cat.peach-liqueur": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Giffard Crème de Pêche de Vigne liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm off-white textured paper with a thin gold and burgundy double rule; a small \"1885\" heritage crest and \"GIFFARD\" in bold dark-brown serif capitals at the top; a classic botanical watercolor-style illustration of ripe blushing peaches with leaves in the middle; \"CRÈME DE PÊCHE\" in elegant burgundy serif capitals below, with \"DE VIGNE\" and \"LIQUEUR • FRANCE\" in small print at bottom. Spell exactly: \"GIFFARD\", \"CRÈME DE PÊCHE\", \"LIQUEUR\". Crisp French letterpress texture."
+  },
+  "cat.raspberry-liqueur": {
+    "size": "1536x1024",
+    "prompt": "Create the front waist-band label of the Chambord Liqueur Royale de France bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Rich brushed-gold and deep royal-burgundy background with ornate gilded fleur-de-lis scroll borders along top and bottom; a small gold crown emblem centered above \"CHAMBORD\" in bold large gold-embossed serif capitals with dark shadow; \"LIQUEUR ROYALE DE FRANCE\" in smaller spaced gold capitals below. Spell exactly: \"CHAMBORD\", \"LIQUEUR ROYALE DE FRANCE\". Ornate gilded print texture."
+  },
+  "cat.passion-fruit-liqueur": {
+    "size": "1024x1536",
+    "prompt": "Create the front label of the Passoã Passion Fruit Liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Deep matte-black upper and lower borders framing a bold tropical sunset-red, warm-orange, and golden-yellow graphic panel with stylized dark-purple palm silhouettes and a halved passion fruit motif; \"PASSOÃ\" in large bold stylized white-and-gold lettering across the center; \"THE PASSION DRINK\" and \"LIQUEUR\" in clean small cream capitals below. Spell exactly: \"PASSOÃ\", \"THE PASSION DRINK\", \"LIQUEUR\". Crisp print texture."
+  },
+  "cat.chartreuse.green": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Green Chartreuse (Chartreuse Verte) liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Vintage pale-yellowed cream parchment paper with a classic dark-green rectangular double-line border; an ornate engraved Carthusian cross-and-globe monastery crest at the top center; \"CHARTREUSE\" in bold large dark-emerald-green serif capitals; \"LIQUEUR FABRIQUÉE PAR LES PÈRES CHARTREUX\" in small green italic and serif lines; \"VERTE\" and \"55% vol.\" near the bottom. Spell exactly: \"CHARTREUSE\", \"VERTE\", \"55% vol.\". Authentic antique French letterpress print."
+  },
+  "cat.chartreuse.yellow": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Yellow Chartreuse (Chartreuse Jaune) liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Vintage pale warm-cream parchment paper with a classic deep-ochre and gold rectangular double-line border; an ornate engraved Carthusian cross-and-globe monastery crest at the top center; \"CHARTREUSE\" in bold large warm-gold and dark-amber serif capitals; \"LIQUEUR FABRIQUÉE PAR LES PÈRES CHARTREUX\" in small sepia serif lines; \"JAUNE\" and \"43% vol.\" near the bottom. Spell exactly: \"CHARTREUSE\", \"JAUNE\", \"43% vol.\". Authentic antique French letterpress print."
+  },
+  "cat.benedictine": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Bénédictine D.O.M. liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Aged parchment-cream paper with an ornate crimson-red and antique-gold double border; a red wax-seal crest with \"D.O.M.\" in gold serif capitals at the top center; \"BÉNÉDICTINE\" in large bold dark-sepia and crimson classical serif capitals across the middle; \"LIQUEUR\" and \"FÉCAMP • FRANCE\" with \"1510\" in smaller classical print below. Spell exactly: \"D.O.M.\", \"BÉNÉDICTINE\", \"LIQUEUR\", \"1510\". Antique French letterpress texture."
+  },
+  "cat.drambuie": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Drambuie Scotch whisky liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Aged cream-parchment paper with a thin dark-red and antique-gold border and a subtle dark-red-and-green Scottish tartan ribbon band near the bottom; \"DRAMBUIE\" in bold large classical dark-brown serif capitals across the upper-center; \"ISLE OF SKYE LIQUEUR\" in muted crimson capitals below; \"AGED SCOTCH WHISKY • HEATHER HONEY • SPICES\" and \"EST. 1745\" in fine serif print. Spell exactly: \"DRAMBUIE\", \"ISLE OF SKYE LIQUEUR\", \"1745\". Crisp vintage letterpress texture."
+  },
+  "cat.coffee-liqueur": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Kahlúa Coffee Liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm golden-yellow paper framed by a bold crimson-red and black Mexican-inspired geometric border; a black-and-gold arched top banner with \"KAHLÚA\" in large bold stylized red-and-black capitals with cream highlight; below it a vintage illustration of roasted coffee beans and a Mexican arch; \"THE ORIGINAL\" and \"COFFEE LIQUEUR\" in crisp dark-brown serif capitals, plus \"VERACRUZ • MEXICO\" at the bottom. Spell exactly: \"KAHLÚA\", \"COFFEE LIQUEUR\", \"MEXICO\". Crisp print on matte paper."
+  },
+  "cat.amaretto": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Disaronno Originale Amaretto liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Rich warm-ivory parchment paper framed by a classic gold and deep-crimson ornamental Italian border; a small gold heraldic crest and \"SINCE 1525\" at top; \"DISARONNO\" in large bold deep-crimson and gold serif capitals across the center; \"ORIGINALE\" in dark serif capitals below; \"AMARETTO LIQUEUR • SARONNO ITALY\" in small classic print at the bottom. Spell exactly: \"DISARONNO\", \"ORIGINALE\", \"1525\". Crisp Italian letterpress print."
+  },
+  "cat.hazelnut-liqueur": {
+    "size": "1024x1024",
+    "prompt": "Create the front paper label of the Frangelico Hazelnut Liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Aged warm-parchment paper with an ornate dark-brown and antique-gold double border; a small engraved hazelnut cluster with leaves at top; \"FRANGELICO\" in large classical dark-brown script-serif lettering across the center; \"THE ORIGINAL HAZELNUT LIQUEUR\" in small spaced sepia capitals below, with \"PRODUCT OF ITALY\" at the bottom. Spell exactly: \"FRANGELICO\", \"HAZELNUT LIQUEUR\", \"ITALY\". Antique letterpress texture."
+  },
+  "cat.creme-de-cacao": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Giffard Crème de Cacao Blanc liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm off-white cotton paper with a thin dark-chocolate-brown and antique-gold double border; \"GIFFARD\" in bold dark-brown serif capitals with \"1885\" at the top; a classic botanical engraving-and-wash illustration of a cocoa pod and cacao beans in the center; \"CRÈME DE CACAO\" in rich chocolate-brown serif capitals below, with \"BLANC • LIQUEUR • FRANCE\" in small print at bottom. Spell exactly: \"GIFFARD\", \"CRÈME DE CACAO\", \"LIQUEUR\". Crisp French letterpress texture."
+  },
+  "cat.creme-de-menthe": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Giffard Menthe-Pastille Crème de Menthe liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Crisp cream-white paper with a thin emerald-green and gold border; \"GIFFARD\" in bold deep-green serif capitals with \"1885\" at the top; a delicate botanical illustration of fresh green peppermint sprigs in the center; \"MENTHE-PASTILLE\" in bold emerald-green serif capitals below, with \"CRÈME DE MENTHE • FRANCE\" in smaller green serif print at bottom. Spell exactly: \"GIFFARD\", \"MENTHE-PASTILLE\", \"CRÈME DE MENTHE\". Crisp French letterpress texture."
+  },
+  "cat.creme-de-violette": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Rothman & Winter Crème de Violette liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Soft pale-lilac and cream cotton paper with a thin deep-violet and silver-gold border; \"ROTHMAN & WINTER\" in spaced dark-violet serif capitals at top; a detailed botanical gouache illustration of purple Alpine violet blossoms with green leaves in the center; \"CRÈME DE VIOLETTE\" in bold deep-violet serif capitals below; \"LIQUEUR • AUSTRIA\" in small fine print at bottom. Spell exactly: \"ROTHMAN & WINTER\", \"CRÈME DE VIOLETTE\", \"LIQUEUR\". Crisp letterpress on textured paper."
+  },
+  "cat.creme-de-cassis": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Lejay Crème de Cassis de Dijon liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Aged cream-ivory paper with an ornate burgundy-red and antique-gold vintage French border; \"LEJAY\" in bold large deep-burgundy serif capitals at top with \"DEPUIS 1841\" above; a classic botanical illustration of dark-purple blackcurrant berries on a leafy sprig in the center; \"CRÈME DE CASSIS\" in rich plum-burgundy capitals and \"DE DIJON\" in smaller italic serif below. Spell exactly: \"LEJAY\", \"CRÈME DE CASSIS\", \"DE DIJON\". Authentic French letterpress print."
+  },
+  "cat.creme-de-mure": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the Giffard Crème de Mûre blackberry liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm cream cotton paper with a thin deep-plum and antique-gold double border; \"GIFFARD\" in bold dark-plum serif capitals with \"1885\" at the top; a classic botanical illustration of dark-purple blackberries on a leafy bramble in the center; \"CRÈME DE MÛRE\" in bold deep-blackberry-purple serif capitals below, with \"LIQUEUR • FRANCE\" in small print at bottom. Spell exactly: \"GIFFARD\", \"CRÈME DE MÛRE\", \"LIQUEUR\". Crisp French letterpress texture."
+  },
+  "cat.falernum": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the John D. Taylor's Velvet Falernum bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm aged-cream paper with an ornate crimson-red and antique-gold Victorian Barbados border; \"JOHN D. TAYLOR'S\" in classic dark-brown serif capitals at top; \"VELVET\" in flowing crimson script and \"FALERNUM\" in large bold dark-sepia serif capitals across the middle; a small vintage engraving of Caribbean limes, cloves, and sugarcane, with \"BARBADOS • EST. 1890\" in small serif print at bottom. Spell exactly: \"JOHN D. TAYLOR'S\", \"VELVET\", \"FALERNUM\", \"BARBADOS\". Vintage Caribbean letterpress print."
+  },
+  "cat.allspice-dram": {
+    "size": "1024x1536",
+    "prompt": "Create the front paper label of the St. Elizabeth Allspice Dram liqueur bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Warm aged-parchment paper with an ornate dark-mahogany and antique-gold border; \"ST. ELIZABETH\" in bold spaced dark-burgundy serif capitals at top; a detailed botanical illustration of dark-brown Jamaican pimento allspice berries and glossy leaves in the center; \"ALLSPICE DRAM\" in large bold warm-mahogany serif capitals below; \"PIMENTO LIQUEUR • JAMAICAN RUM\" in small classic print at bottom. Spell exactly: \"ST. ELIZABETH\", \"ALLSPICE DRAM\", \"PIMENTO LIQUEUR\". Crisp vintage letterpress texture."
   }
 }
