@@ -73,7 +73,7 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 ## Recipe data
 - The app opens `RecipeLibrary.live()` at launch: RecipeKit's on-disk SwiftData store, with the
   bundled seeds (IBA + common classics) imported every launch (idempotent; only new or newer-revision recipes are written).
-  `AppRoot(library:)` shows it on a normal launch; `-route` launches use fixtures instead.
+  `AppServices.shared` holds it (with the bars) for the app and its Siri intents, and `AppRoot()` shows it on a normal launch; `-route` launches use fixtures instead.
 - Routes, tests and previews use `Fixtures` (the same seed in a shared in-memory store), never the
   live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (IBA + classics, by name),
   `Fixtures.stressRecipes(count:)`, `.modelContainer(Fixtures.library.container)` for `@Query` views.

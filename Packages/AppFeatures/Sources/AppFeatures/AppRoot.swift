@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// Root view of the app. A normal launch shows the home screen over `library`; scripts/shot and
-/// scripts/perf pass `-route <id>` to open a registered route (fixture data) instead.
+/// Root view of the app. A normal launch shows the home screen over the live library and bars
+/// (`AppServices.shared`, opened on first use); scripts/shot and scripts/perf pass `-route <id>` to
+/// open a registered route (fixture data) instead, which never opens the on-disk store.
 public struct AppRoot: View {
-  private let library: RecipeLibrary
   private let options: LaunchOptions
 
-  public init(library: RecipeLibrary, options: LaunchOptions = .current) {
-    self.library = library
+  public init(options: LaunchOptions = .current) {
     self.options = options
   }
 
@@ -24,8 +23,8 @@ public struct AppRoot: View {
           )
         }
       } else {
-        HomeView(library: library)
-          .environment(\.recipeBook, library.book)
+        HomeView(services: .shared)
+          .environment(\.recipeBook, AppServices.shared.library.book)
       }
     }
     .lowLightTheme()
