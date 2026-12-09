@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="_phone.css">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Josefin+Sans:wght@400;600;700&display=block" rel="stylesheet">
+<style>
+/* Light ("day card") variant: ivory stock, black ink, brass foil */
+:root{--ivory:#F5EEDC;--ink:#141210;--brass:#A8842F;--brass-hi:#D9B866;--emerald:#0F4D3F;--mute:#7A6F5C;--status:#141210;
+--brassg:linear-gradient(135deg,#8C6A2F 0%,#D9B866 30%,#9A7535 55%,#E6CB85 76%,#8C6A2F 100%)}
+body{background:var(--ivory);color:var(--ink);font-family:"Josefin Sans",sans-serif}
+.frame{position:absolute;inset:12px;border:1px solid rgba(168,132,47,.6);pointer-events:none;z-index:2}
+.frame:after{content:"";position:absolute;inset:4px;border:1px solid rgba(168,132,47,.3)}
+.nav{position:absolute;top:58px;left:24px;right:24px;display:flex;justify-content:space-between;z-index:30;color:var(--ink)}
+.nav span{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--brass);transform:rotate(45deg)}
+.nav span svg{transform:rotate(-45deg)}
+.hero{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:236px;height:300px;padding:3px;background:var(--brassg);clip-path:polygon(28% 0,72% 0,72% 6%,86% 6%,86% 12%,100% 12%,100% 100%,0 100%,0 12%,14% 12%,14% 6%,28% 6%)}
+.hero .in{width:100%;height:100%;background:#000;clip-path:inherit;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.wrap{position:absolute;top:380px;left:30px;right:30px;text-align:center}
+.spec{font:600 10px/1 "Josefin Sans";letter-spacing:.34em;text-transform:uppercase;color:var(--brass)}
+h1{font:500 52px/1 "Bodoni Moda";font-style:italic;font-variation-settings:"opsz" 96;margin:8px 0 6px}
+.rule{display:flex;align-items:center;gap:10px;color:var(--brass);font-size:9px;justify-content:center}
+.rule:before,.rule:after{content:"";width:90px;height:4px;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+.pour{display:flex;align-items:center;gap:12px;font:600 11px/1 "Josefin Sans";letter-spacing:.24em;text-transform:uppercase}
+.pour b{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--brass);font:400 18px/1 "Bodoni Moda";color:var(--brass)}
+.pour em{font:500 24px/1 "Bodoni Moda";font-style:normal;letter-spacing:0;min-width:16px}
+.units{display:flex;border:1px solid var(--ink);font:700 11px/1 "Josefin Sans";letter-spacing:.2em}
+.units span{padding:8px 12px}.units .on{background:var(--ink);color:var(--ivory)}
+.ing{text-align:left}
+.ing .it{display:flex;align-items:baseline;gap:10px;padding:10px 0}
+.ing b{font:500 21px/1 "Bodoni Moda";font-weight:500}
+.ing .dots{flex:1;border-bottom:1.5px dotted rgba(168,132,47,.7);transform:translateY(-5px)}
+.ing .q{font:500 22px/1 "Bodoni Moda";font-feature-settings:"lnum"}
+.ing .q small{font:600 10px/1 "Josefin Sans";letter-spacing:.18em;margin-left:3px;color:var(--brass)}
+h3{margin:14px 0 8px;font:600 10px/1 "Josefin Sans";letter-spacing:.34em;text-transform:uppercase;color:var(--brass)}
+.step{display:flex;gap:14px;text-align:left;align-items:baseline}
+.step .no{font:500 30px/1 "Bodoni Moda";font-style:italic;color:var(--brass);width:26px}
+.step p{font:400 20px/1.3 "Bodoni Moda";font-variation-settings:"opsz" 11}
+.cta{position:absolute;left:34px;right:34px;bottom:32px;height:56px;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--brass-hi);font:700 12px/1 "Josefin Sans";letter-spacing:.38em;text-transform:uppercase;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);z-index:45}
+.fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,rgba(245,238,220,0),var(--ivory) 60%);z-index:44}
+</style></head><body>
+<div class="frame"></div>
+<!--STATUS-->
+<div class="nav"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5 8 12l7 7"/></svg></span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="#A8842F"><path d="M12 3l2.6 6 6.4.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.2 1.4-6.3L3 9.6 9.4 9z"/></svg></span></div>
+<div class="hero"><div class="in"><img src="../assets/b_negroni.jpg"></div></div>
+<div class="wrap">
+  <div class="spec">IBA Unforgettable · Stirred · Rocks</div>
+  <h1>Negroni</h1>
+  <div class="rule">◆</div>
+  <div class="controls"><div class="pour">Pour for <b>−</b><em>2</em><b>+</b></div><div class="units"><span class="on">ML</span><span>OZ</span></div></div>
+  <div class="ing">
+    <div class="it"><b>Gin</b><span class="dots"></span><span class="q">60<small>ML</small></span></div>
+    <div class="it"><b>Campari</b><span class="dots"></span><span class="q">60<small>ML</small></span></div>
+    <div class="it"><b>Sweet vermouth</b><span class="dots"></span><span class="q">60<small>ML</small></span></div>
+  </div>
+  <h3>— Method —</h3>
+  <div class="step"><span class="no">i.</span><p>Stir over ice in a mixing glass until well chilled.</p></div>
+</div>
+<div class="fade"></div>
+<div class="cta">Begin the pour</div>
+</body></html>
