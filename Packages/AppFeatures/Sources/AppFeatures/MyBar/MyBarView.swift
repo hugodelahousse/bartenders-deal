@@ -8,23 +8,33 @@ import SwiftUI
 struct MyBarView: View {
   @State private var model: MyBarModel
   @State private var path: NavigationPath
+  @State private var isManagingBars: Bool
 
-  init(model: MyBarModel, path: [Recipe] = []) {
+  /// - Parameter isManagingBars: start with the bars manager open (routes).
+  init(model: MyBarModel, path: [Recipe] = [], isManagingBars: Bool = false) {
     _model = State(initialValue: model)
     _path = State(initialValue: NavigationPath(path))
+    _isManagingBars = State(initialValue: isManagingBars)
   }
 
   var body: some View {
     NavigationStack(path: $path) {
-      MyBarContent(model: model)
+      MyBarContent(model: model) { isManagingBars = true }
         .toolbar(.hidden, for: .navigationBar)
         .catalogRecipeDestinations(recipes: model.recipes)
+    }
+    .environment(\.bars, model.bars)
+    .sheet(isPresented: $isManagingBars) {
+      NavigationStack { BarsView(model: model) }
+        .presentationDetents([.medium, .large])
+        .lowLightTheme()
     }
   }
 }
 
 private struct MyBarContent: View {
   @Bindable var model: MyBarModel
+  let manageBars: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
@@ -46,25 +56,33 @@ private struct MyBarContent: View {
   private var header: some View {
     VStack(alignment: .leading, spacing: Theme.Space.l) {
       VStack(alignment: .leading, spacing: Theme.Space.xs) {
-        Text("My Bar")
-          .textStyle(.display)
-          .accessibilityAddTraits(.isHeader)
+        HStack(alignment: .center) {
+          Text("My Bar")
+            .textStyle(.display)
+            .accessibilityAddTraits(.isHeader)
+          Spacer(minLength: Theme.Space.m)
+          GlassIconButton("Manage bars", systemImage: "square.stack", action: manageBars)
+            .accessibilityIdentifier("bars.manage")
+        }
         Text(summary)
           .textStyle(.meta)
           .foregroundStyle(.textSecondary)
           .contentTransition(.numericText())
       }
       .padding(.horizontal, Theme.Space.xs)
+      .padding(.horizontal, Theme.Space.gutter)
+      BarSwitcher(bars: model.bars)
       SegmentedToggle(
         [(MyBarModel.Pane.drinks, "Drinks"), (.ingredients, "Ingredients")],
-        selection: $model.pane)
+        selection: $model.pane
+      )
+      .padding(.horizontal, Theme.Space.gutter)
     }
-    .padding(.horizontal, Theme.Space.gutter)
   }
 
   private var summary: String {
     let ingredients = model.bar.count
-    guard ingredients > 0 else { return "Nothing in your bar yet" }
+    guard ingredients > 0 else { return "Nothing in \(model.bars.current.name) yet" }
     let drinks = model.results.canMake.count
     return
       "\(ingredients) \(ingredients == 1 ? "ingredient" : "ingredients") · makes \(drinks) \(drinks == 1 ? "drink" : "drinks")"

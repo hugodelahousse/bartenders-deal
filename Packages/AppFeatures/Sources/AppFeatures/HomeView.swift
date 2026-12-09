@@ -7,7 +7,7 @@ struct HomeView: View {
 
   init(library: RecipeLibrary) {
     self.library = library
-    _myBar = State(initialValue: .live(recipes: library.recipes))
+    _myBar = State(initialValue: MyBarModel(recipes: library.recipes, bars: .live()))
   }
 
   var body: some View {
@@ -18,6 +18,7 @@ struct HomeView: View {
         CatalogBrowseView(recipes: library.recipes)
       }
     }
+    .environment(\.bars, myBar.bars)
     .environment(library)
     .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
   }
