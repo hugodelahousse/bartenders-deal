@@ -1,6 +1,6 @@
 # Reference photos
 
-Shapes, closures and label layouts in `models.json` and `labels/*.jpg` were traced from these photos. Photos aren't committed; heights come from listed retail dimensions where available.
+These photos document produce anatomy and bottle shapes, closures and label layouts for `models.json` and `labels/*.jpg`. Photos aren't committed; bottle heights come from listed retail dimensions where available.
 
 | Item | Real product | Reference |
 |---|---|---|
@@ -12,3 +12,15 @@ Shapes, closures and label layouts in `models.json` and `labels/*.jpg` were trac
 | `cat.maraschino` | Luxardo Maraschino Originale 750 ml | [Commons](https://commons.wikimedia.org/wiki/File:Luxardo_Maraschino.jpg) |
 | `cat.vermouth.sweet` | Carpano Antica Formula 1 L (0.333 m × 0.101 m) | [Commons](https://commons.wikimedia.org/wiki/File:Carpano_antica_formula.jpg), [Master of Malt](https://www.masterofmalt.com/vermouth/antica-formula-carpano-vermouth/) |
 | `cat.juice.lemon` | generic (no brand) | none |
+| `cat.lemon` | Lemon | [Commons 1](<https://commons.wikimedia.org/wiki/File:Lemon-Whole-Split.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Lemon_-_whole_and_split.jpg>) |
+| `cat.lime` | Lime | [Commons 1](<https://commons.wikimedia.org/wiki/File:Lime-Whole-Split.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Lime_01.jpg>) |
+| `cat.orange` | Orange | [Commons 1](<https://commons.wikimedia.org/wiki/File:Orange-Fruit-Pieces.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg>) |
+| `cat.pineapple` | Pineapple | [Commons 1](<https://commons.wikimedia.org/wiki/File:Pineapple_and_cross_section.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Pineapple_victoria_dsc07770.jpg>) |
+| `cat.berries` | Mixed berries | [Commons 1](<https://commons.wikimedia.org/wiki/File:Holding_a_plate_of_mixed_berries.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Prague_Praha_2014_Holmstad_Mixed_berries_b%C3%A6r.JPG>) |
+| `cat.passion-fruit` | Passion fruit | [Commons 1](<https://commons.wikimedia.org/wiki/File:Passionfruit_and_cross_section.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Passiflora_Edulis_Closed_Fruit.jpg>) |
+| `cat.grapes` | White grapes | [Commons 1](<https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_3368_White_Grapes.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Green_grapes_in_Tashkent_Region.jpg>) |
+| `cat.mint` | Mint | [Commons 1](<https://commons.wikimedia.org/wiki/File:Mint_leaves_(Mentha_spicata).jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Mint-leaves-2007.jpg>) |
+| `cat.basil` | Sweet basil | [Commons 1](<https://commons.wikimedia.org/wiki/File:Sweet_basil_leaves.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Feuille_de_basilic_01.jpg>) |
+| `cat.ginger` | Ginger | [Commons 1](<https://commons.wikimedia.org/wiki/File:Fresh_ginger_rhizome_01.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Fresh_ginger_rhizome_02.jpg>) |
+| `cat.celery` | Celery | [Commons 1](<https://commons.wikimedia.org/wiki/File:Celery.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:CDC_celery.jpg>) |
+| `cat.chili` | Red chili | [Commons 1](<https://commons.wikimedia.org/wiki/File:Fresh_Red_Curly_Chili_Peppers_(Capsicum_annuum)_Pile.jpg>), [Commons 2](<https://commons.wikimedia.org/wiki/File:Red_chili_pepper_in_the_Jardin_botanique_Roger-Van_den_Hende,_Quebec_City.jpg>) |
