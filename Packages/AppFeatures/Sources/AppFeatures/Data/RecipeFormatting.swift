@@ -84,6 +84,19 @@ enum RecipeFormatting {
     }
   }
 
+  static func name(_ glass: Glass) -> String {
+    switch glass {
+    case .cocktail: "Cocktail glass"
+    case .rocks: "Rocks glass"
+    case .doubleRocks: "Double rocks"
+    case .julepCup: "Julep cup"
+    case .copperMug: "Copper mug"
+    case .irishCoffee: "Irish coffee glass"
+    case .clayCup: "Clay cup"
+    default: glass.rawValue.capitalized
+    }
+  }
+
   static func name(_ flavor: FlavorProfile) -> String {
     switch flavor {
     case .spiritForward: "Spirit-forward"
