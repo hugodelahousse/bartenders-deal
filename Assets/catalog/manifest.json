@@ -60,6 +60,70 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.vermouth.dry",
+      "name": "Dry vermouth",
+      "category": "fortified",
+      "source": "cat.vermouth.dry.jpg",
+      "sha256": "4e703bf7fb5c09be",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.lillet-blanc",
+      "name": "Lillet Blanc",
+      "category": "fortified",
+      "source": "cat.lillet-blanc.jpg",
+      "sha256": "0f3366394c044d5f",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.sherry",
+      "name": "Sherry",
+      "category": "fortified",
+      "source": "cat.sherry.jpg",
+      "sha256": "c9eeba09d460b3e4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.port.tawny",
+      "name": "Tawny port",
+      "category": "fortified",
+      "source": "cat.port.tawny.jpg",
+      "sha256": "a63deaa5fdb7c8a8",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.champagne",
+      "name": "Champagne",
+      "category": "wine",
+      "source": "cat.champagne.jpg",
+      "sha256": "ad875eeaf279a33b",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.prosecco",
+      "name": "Prosecco",
+      "category": "wine",
+      "source": "cat.prosecco.jpg",
+      "sha256": "8b94189b1ac42fe9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.wine.white",
+      "name": "Dry white wine",
+      "category": "wine",
+      "source": "cat.wine.white.jpg",
+      "sha256": "f44119a049be0808",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.wine.red",
+      "name": "Red wine",
+      "category": "wine",
+      "source": "cat.wine.red.jpg",
+      "sha256": "768ed3e4080d6efe",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.juice.lemon",
       "name": "Lemon juice",
       "category": "juice",
