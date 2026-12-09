@@ -1,6 +1,8 @@
 import Foundation
+import OSLog
 import Observation
 import RecipeKit
+import SwiftData
 
 /// A named bar ("Home", "Steven's") and what's in it.
 struct Bar: Identifiable, Hashable, Codable, Sendable {
@@ -26,8 +28,10 @@ struct Bar: Identifiable, Hashable, Codable, Sendable {
   }
 }
 
-/// The user's bars, in their order, and which one is current. Never empty: deleting the last bar
-/// leaves an empty "Home". Every change is passed to `save` (`BarStorage.save` in the app).
+/// The user's bars, in their order, and which one is current. Never empty: with no bars stored it
+/// shows an empty "Home" (only stored once it's edited, so a new device doesn't add a second
+/// "Home" next to the synced one). Every change is passed to `save`, every deletion to `delete`
+/// (`BarStorage` in the app).
 @MainActor
 @Observable
 final class BarStore {
@@ -44,12 +48,31 @@ final class BarStore {
   }
 
   @ObservationIgnored private let save: (Snapshot) -> Void
+  @ObservationIgnored private let deleteStored: (Bar.ID) -> Void
+  @ObservationIgnored private var isApplying = false
 
-  init(_ snapshot: Snapshot, save: @escaping (Snapshot) -> Void = { _ in }) {
+  init(
+    _ snapshot: Snapshot, save: @escaping (Snapshot) -> Void = { _ in },
+    delete: @escaping (Bar.ID) -> Void = { _ in }
+  ) {
     let bars = snapshot.bars.isEmpty ? [Bar(name: "Home")] : snapshot.bars
     self.bars = bars
     currentID = bars.contains { $0.id == snapshot.currentID } ? snapshot.currentID : bars[0].id
     self.save = save
+    deleteStored = delete
+  }
+
+  /// Shows bars that changed elsewhere (another device), without saving them back.
+  func apply(_ snapshot: Snapshot) {
+    isApplying = true
+    defer { isApplying = false }
+    if !snapshot.bars.isEmpty {
+      bars = snapshot.bars
+    } else if bars.count > 1 || bars.first?.ingredients.isEmpty == false {
+      // Every bar was deleted elsewhere: back to an empty Home.
+      bars = [Bar(name: "Home")]
+    }
+    currentID = bars.contains { $0.id == snapshot.currentID } ? snapshot.currentID : bars[0].id
   }
 
   /// One bar holding `ingredients`: the single-bar case, for routes and tests.
@@ -111,6 +134,7 @@ final class BarStore {
     guard bars.count > 1, let index = bars.firstIndex(where: { $0.id == id }) else { return }
     bars.remove(at: index)
     if currentID == id { currentID = bars[min(index, bars.count - 1)].id }
+    deleteStored(id)
   }
 
   func move(fromOffsets source: IndexSet, toOffset destination: Int) {
@@ -122,7 +146,10 @@ final class BarStore {
     change(&bars[index])
   }
 
-  private func persist() { save(snapshot) }
+  private func persist() {
+    guard !isApplying else { return }
+    save(snapshot)
+  }
 
   private static func clean(_ text: String?) -> String? {
     let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -131,39 +158,92 @@ final class BarStore {
 }
 
 extension BarStore {
-  /// The app's bars: stored on device, saved on every change.
-  static func live() -> BarStore {
-    BarStore(BarStorage.load(), save: BarStorage.save)
+  /// The app's bars, from the synced user store; saved on every change.
+  static func live(context: ModelContext, defaults: UserDefaults = .standard) -> BarStore {
+    BarStore(
+      BarStorage.load(from: context, defaults: defaults),
+      save: { BarStorage.save($0, to: context, defaults: defaults) },
+      delete: { BarStorage.delete($0, from: context) })
   }
 }
 
-/// The bars on device, as JSON in `UserDefaults`: small (a few bars of a few dozen strings) and
-/// per device, so they don't need the recipe store.
+/// The bars in the synced user store (`BarRecord`s), and the current bar's ID in `UserDefaults`
+/// (`currentKey`, mirrored to iCloud by `PreferenceSync`).
 ///
-/// Before #56 there was one bar, stored as a string array under `legacyKey`. Loading without
-/// `key` migrates it into a bar named "Home" (and keeps the old key, so a downgrade still works).
+/// Before #108 bars were JSON in `UserDefaults` (`key`), and before #56 there was one bar, a
+/// string array under `legacyKey`. `migrateLegacy` moves either into the store once; the old keys
+/// are kept so a downgrade still works.
 enum BarStorage {
+  static let currentKey = "myBar.currentID"
   static let key = "myBar.bars"
   static let legacyKey = "myBar.ingredients"
+  private static let log = Logger(subsystem: "BartendersDeal", category: "Bars")
 
-  static func load(from defaults: UserDefaults = .standard) -> BarStore.Snapshot {
+  static func load(from context: ModelContext, defaults: UserDefaults) -> BarStore.Snapshot {
+    let stored = (try? BarRecords.all(in: context)) ?? []
+    let bars = stored.map {
+      Bar(
+        id: $0.id, name: $0.name, emoji: $0.emoji,
+        ingredients: Set($0.ingredients.map { IngredientKey($0) }))
+    }
+    let current = defaults.string(forKey: currentKey).flatMap(UUID.init(uuidString:))
+    let fallback = bars.first?.id ?? UUID()
+    return BarStore.Snapshot(bars: bars, currentID: current ?? fallback)
+  }
+
+  static func save(_ snapshot: BarStore.Snapshot, to context: ModelContext, defaults: UserDefaults)
+  {
+    let stored = snapshot.bars.map {
+      BarRecords.StoredBar(
+        id: $0.id, name: $0.name, emoji: $0.emoji, ingredients: $0.ingredients.map(\.rawValue))
+    }
+    do {
+      try BarRecords.save(stored, in: context)
+    } catch {
+      log.error("Saving bars failed: \(error)")
+      context.rollback()
+    }
+    if defaults.string(forKey: currentKey) != snapshot.currentID.uuidString {
+      defaults.set(snapshot.currentID.uuidString, forKey: currentKey)
+    }
+  }
+
+  static func delete(_ id: Bar.ID, from context: ModelContext) {
+    do {
+      try BarRecords.delete(id, in: context)
+    } catch {
+      log.error("Deleting a bar failed: \(error)")
+      context.rollback()
+    }
+  }
+
+  /// The bars a pre-#108 build kept in `defaults`, or `nil` if it never stored any (a device that
+  /// never edited its bar: nothing to move, so a synced "Home" isn't doubled).
+  static func legacySnapshot(from defaults: UserDefaults) -> BarStore.Snapshot? {
     if let data = defaults.data(forKey: key),
       let snapshot = try? JSONDecoder().decode(BarStore.Snapshot.self, from: data),
       !snapshot.bars.isEmpty
     {
       return snapshot
     }
-    let legacy = Set((defaults.stringArray(forKey: legacyKey) ?? []).map { IngredientKey($0) })
-    let home = Bar(name: "Home", emoji: "🏠", ingredients: legacy)
+    guard let legacy = defaults.stringArray(forKey: legacyKey) else { return nil }
+    let home = Bar(name: "Home", emoji: "🏠", ingredients: Set(legacy.map { IngredientKey($0) }))
     return BarStore.Snapshot(bars: [home], currentID: home.id)
   }
 
-  static func save(_ snapshot: BarStore.Snapshot) { save(snapshot, to: .standard) }
-
-  static func save(_ snapshot: BarStore.Snapshot, to defaults: UserDefaults) {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = .sortedKeys
-    guard let data = try? encoder.encode(snapshot) else { return }
-    defaults.set(data, forKey: key)
+  /// Moves pre-#108 bars into the store, unless the store already has bars. Returns how many.
+  static func migrateLegacy(from defaults: UserDefaults, into context: ModelContext) throws -> Int {
+    guard let snapshot = legacySnapshot(from: defaults),
+      try BarRecords.all(in: context).isEmpty
+    else { return 0 }
+    try BarRecords.save(
+      snapshot.bars.map {
+        BarRecords.StoredBar(
+          id: $0.id, name: $0.name, emoji: $0.emoji, ingredients: $0.ingredients.map(\.rawValue))
+      }, in: context)
+    if defaults.string(forKey: currentKey) == nil {
+      defaults.set(snapshot.currentID.uuidString, forKey: currentKey)
+    }
+    return snapshot.bars.count
   }
 }
