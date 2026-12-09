@@ -34,11 +34,23 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.hugodelahousse.BartendersDeal.share
             CFBundleURLSchemes: [bartendersdeal]
+        # iCloud sync (#108): CloudKit pushes wake the app to import other devices' changes.
+        UIBackgroundModes: [remote-notification]
     entitlements:
       path: App/BartendersDeal.entitlements
       properties:
         com.apple.developer.associated-domains:
           - applinks:bartenders-deal-share.delaho-h.workers.dev
+        # iCloud sync (#108): the user store mirrors to this CloudKit container (keep in sync with
+        # RecipeStore.cloudKitContainerID); small preferences use iCloud key-value storage.
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.hugodelahousse.BartendersDeal
+        com.apple.developer.icloud-services:
+          - CloudKit
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+        # CloudKit change notifications. Automatic signing switches it to production for
+        # distribution builds.
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal

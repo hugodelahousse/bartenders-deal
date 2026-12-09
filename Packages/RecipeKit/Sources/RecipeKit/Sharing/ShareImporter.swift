@@ -98,8 +98,7 @@ public enum ShareImporter {
     var importedCopies: [RecipeID: Recipe] = [:]
 
     init(_ context: ModelContext) throws {
-      for record in try context.fetch(FetchDescriptor<RecipeRecord>()) {
-        guard let recipe = try? record.recipe() else { continue }
+      for recipe in try StoredRecipes.all(in: context) {
         recipes[recipe.id] = recipe
         if let origin = recipe.importedFrom {
           // Keep the newest copy if the same recipe was somehow imported twice.

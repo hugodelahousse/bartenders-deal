@@ -52,6 +52,9 @@ public enum Routes {
       BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
         .environment(Fixtures.myLibrary)
     },
+    // The Library menu with the iCloud status line (#108): `scripts/shot browse/sync --do tap:Share`.
+    Route("browse/sync") { SyncStatusRoute(status: .syncing) },
+    Route("browse/sync/off") { SyncStatusRoute(status: .off) },
     Route("browse/classic") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(sources: [.classic]))
     },
