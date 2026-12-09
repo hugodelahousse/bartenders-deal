@@ -30,14 +30,15 @@ struct IngredientQuantity: Equatable {
 
   /// - Parameters:
   ///   - servings: how many drinks to make; measured amounts are multiplied by it.
-  ///   - volumeUnit: ml and oz amounts are shown in this unit. Bar spoons, teaspoons and counts
-  ///     (dashes, leaves…) stay as written: "4.93 ml" of Angostura helps no one.
+  ///   - volumeUnit: ml and oz amounts, and teaspoons/tablespoons of a liquid, are shown in this
+  ///     unit. Bar spoons, spoons of something dry (sugar) and counts (dashes, leaves…) stay as
+  ///     written: "4.93 ml" of Angostura helps no one.
   init(_ ingredient: RecipeIngredient, servings: Int, volumeUnit: VolumeUnit) {
     switch ingredient.scaled(by: Double(servings)).amount {
     case nil:
       self.init(quantity: "", unit: nil)
     case .measured(let measure)?:
-      self.init(measure, volumeUnit: volumeUnit)
+      self.init(measure, volumeUnit: volumeUnit, isLiquid: !Self.isDry(ingredient.name))
     case .approximate(.few, let unit)?:
       self.init(quantity: "A few", unit: unit.map { Self.unitName($0, plural: true) })
     case .approximate(.splash, _)?:
@@ -54,9 +55,10 @@ struct IngredientQuantity: Equatable {
     self.unit = unit
   }
 
-  init(_ measure: Measure, volumeUnit: VolumeUnit) {
+  init(_ measure: Measure, volumeUnit: VolumeUnit, isLiquid: Bool = true) {
     var measure = measure
-    if measure.unit == .ml || measure.unit == .oz,
+    let isSpoonOfLiquid = isLiquid && (measure.unit == .teaspoon || measure.unit == .tablespoon)
+    if measure.unit == .ml || measure.unit == .oz || isSpoonOfLiquid,
       let converted = measure.converted(to: volumeUnit.measureUnit)
     {
       measure = converted
@@ -69,6 +71,15 @@ struct IngredientQuantity: Equatable {
       measure.upTo.map { "\(format(measure.value))–\(format($0))" } ?? format(measure.value)
     let plural = (measure.upTo ?? measure.value) > 1
     unit = Self.unitName(measure.unit, plural: plural)
+  }
+
+  /// Words that make an ingredient measured dry, by the spoon: "White cane sugar", "Powdered
+  /// sugar". Syrups are liquid ("Honey syrup", "Sugar syrup").
+  private static let dryWords = ["sugar", "salt", "powder", "cinnamon", "nutmeg", "pepper"]
+
+  static func isDry(_ name: String) -> Bool {
+    let name = name.lowercased()
+    return !name.contains("syrup") && dryWords.contains { name.contains($0) }
   }
 
   /// "45", "67.5". Half millilitres only show up in scaled IBA specs (22.5 ml).
