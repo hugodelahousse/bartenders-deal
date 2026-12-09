@@ -33,6 +33,9 @@ public enum Routes {
     Route("browse/filtered") {
       BrowseView(recipes: Fixtures.library.recipes, query: .browseFiltered)
     },
+    Route("browse/interpreted") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .browseInterpreted)
+    },
     Route("browse/empty") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
@@ -59,4 +62,16 @@ public enum Routes {
 extension BrowseQuery {
   /// `browse/filtered`: gin or rum, and strong.
   static let browseFiltered = BrowseQuery(spirits: [.gin, .rum], strengths: [.strong])
+}
+
+extension SearchInterpretation {
+  /// "something bitter and stirred with gin"
+  static let ginBitterStirred = SearchInterpretation(
+    spirits: [.gin], flavors: [.bitter], techniques: [.stir])
+}
+
+extension BrowseQuery {
+  /// `browse/interpreted`: a sentence the model read as Gin · Bitter · Stirred.
+  static let browseInterpreted = BrowseQuery(
+    text: "something bitter and stirred with gin", interpretation: .ginBitterStirred)
 }
