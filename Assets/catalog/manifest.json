@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "style": "docs/illustration-style.md",
+  "generator": "tools/catalog-art/generate.py",
+  "images": [
+    {
+      "id": "cat.vodka",
+      "name": "Vodka",
+      "category": "spirit",
+      "source": "cat.vodka.jpg",
+      "sha256": "34ac48b4913f02bd",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 0 1 0 1"
+    },
+    {
+      "id": "cat.gin.london-dry",
+      "name": "London dry gin",
+      "category": "spirit",
+      "source": "cat.gin.london-dry.jpg",
+      "sha256": "6ad46646a6d1ebcc",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 3 12 4 3"
+    },
+    {
+      "id": "cat.maraschino",
+      "name": "Maraschino liqueur",
+      "category": "liqueur",
+      "source": "cat.maraschino.jpg",
+      "sha256": "1040c6439b5fab24",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 5 7 7 5"
+    },
+    {
+      "id": "cat.bitters.aromatic",
+      "name": "Aromatic bitters",
+      "category": "bitters",
+      "source": "cat.bitters.aromatic.jpg",
+      "sha256": "152e87479e436ca3",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 3 4 4 3"
+    },
+    {
+      "id": "cat.campari",
+      "name": "Campari",
+      "category": "amaro",
+      "source": "cat.campari.jpg",
+      "sha256": "c62ca80f0ba71a47",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 4 10 5 4"
+    },
+    {
+      "id": "cat.aperol",
+      "name": "Aperol",
+      "category": "amaro",
+      "source": "cat.aperol.jpg",
+      "sha256": "4993eb3c5c7aa305",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 6 13 7 7"
+    },
+    {
+      "id": "cat.vermouth.sweet",
+      "name": "Sweet vermouth",
+      "category": "fortified",
+      "source": "cat.vermouth.sweet.jpg",
+      "sha256": "c898452a3109cdb9",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 4 6 4 4"
+    },
+    {
+      "id": "cat.juice.lemon",
+      "name": "Lemon juice",
+      "category": "juice",
+      "source": "cat.juice.lemon.jpg",
+      "sha256": "fe04241229bc671d",
+      "added": "2026-12-09",
+      "origin": "sample (before shots.json)",
+      "edges": "ok   top/bottom/left/right: 2 6 5 2"
+    }
+  ]
+}
