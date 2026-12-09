@@ -14,30 +14,32 @@ public enum AutomationHarness {
 
 extension View {
   func automationHarness(_ options: LaunchOptions) -> some View {
-    transaction { transaction in
-      if options.isScreenshot { transaction.disablesAnimations = true }
-    }
-    .onAppear {
-      if let file = options.readyFile {
-        if options.actions.isEmpty {
-          ScreenshotReadiness.shared.start(writingTo: file)
-        } else {
-          Task { @MainActor in
-            await ScreenshotReadiness.shared.idle()
-            do {
-              try await UIDriver.run(options.actions)
-              ScreenshotReadiness.shared.start(writingTo: file)
-            } catch {
-              // scripts/shot prints this instead of a screenshot.
-              FileManager.default.createFile(atPath: file, contents: Data("error: \(error)\n".utf8))
+    environment(\.tracksScreenshotReadiness, options.isScreenshot)
+      .transaction { transaction in
+        if options.isScreenshot { transaction.disablesAnimations = true }
+      }
+      .onAppear {
+        if let file = options.readyFile {
+          if options.actions.isEmpty {
+            ScreenshotReadiness.shared.start(writingTo: file)
+          } else {
+            Task { @MainActor in
+              await ScreenshotReadiness.shared.idle()
+              do {
+                try await UIDriver.run(options.actions)
+                ScreenshotReadiness.shared.start(writingTo: file)
+              } catch {
+                // scripts/shot prints this instead of a screenshot.
+                FileManager.default.createFile(
+                  atPath: file, contents: Data("error: \(error)\n".utf8))
+              }
             }
           }
         }
+        if let mode = options.perf {
+          PerfHarness.start(mode, output: options.perfOutput)
+        }
       }
-      if let mode = options.perf {
-        PerfHarness.start(mode, output: options.perfOutput)
-      }
-    }
   }
 
   /// Holds `scripts/shot` until `pending` is false, e.g. `.screenshotPending(isLoading)`.
@@ -46,7 +48,24 @@ extension View {
   }
 }
 
+extension EnvironmentValues {
+  @Entry var tracksScreenshotReadiness = false
+}
+
 private struct ScreenshotPendingModifier: ViewModifier {
+  @Environment(\.tracksScreenshotReadiness) private var tracksReadiness
+  let pending: Bool
+
+  func body(content: Content) -> some View {
+    if tracksReadiness {
+      content.modifier(TrackedScreenshotPendingModifier(pending: pending))
+    } else {
+      content
+    }
+  }
+}
+
+private struct TrackedScreenshotPendingModifier: ViewModifier {
   let pending: Bool
   @State private var token = UUID()
 

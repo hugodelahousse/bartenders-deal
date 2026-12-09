@@ -27,7 +27,8 @@ extension ViewImageConfig {
 func captureReadySnapshot(
   of view: some View, config: ViewImageConfig
 ) async -> UIImage {
-  let controller = UIHostingController(rootView: view)
+  let controller = UIHostingController(
+    rootView: view.environment(\.tracksScreenshotReadiness, true))
   if config.safeArea == .zero { controller.safeAreaRegions = [] }
   let size = config.size ?? controller.sizeThatFits(in: .zero)
   let window = SnapshotWindow(size: size, config: config)
