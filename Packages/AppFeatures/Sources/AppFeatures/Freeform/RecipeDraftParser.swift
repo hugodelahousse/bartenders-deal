@@ -60,12 +60,15 @@ public final class RecipeDraftParser {
 
   /// A parser that never calls the model: `parse(_:)` uses the heuristic reader. For routes,
   /// previews and tests.
-  static func heuristicOnly(catalog: Catalog? = Fixtures.catalog) -> RecipeDraftParser {
-    RecipeDraftParser(catalog: catalog, usesModel: false)
+  static func heuristicOnly(
+    catalog: Catalog? = Fixtures.catalog, volumeUnit: MeasureUnit = .ml
+  ) -> RecipeDraftParser {
+    RecipeDraftParser(catalog: catalog, volumeUnit: volumeUnit, usesModel: false)
   }
 
-  private init(catalog: Catalog?, usesModel: Bool) {
-    assembler = RecipeAssembler(matcher: IngredientMatcher(catalog: catalog))
+  private init(catalog: Catalog?, volumeUnit: MeasureUnit, usesModel: Bool) {
+    assembler = RecipeAssembler(
+      matcher: IngredientMatcher(catalog: catalog), volumeUnit: volumeUnit)
     self.usesModel = usesModel
   }
 
