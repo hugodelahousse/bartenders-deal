@@ -1,0 +1,8 @@
+/* Shared iPhone 17 Pro frame: 402x874 pt, rendered @3x */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:402px;height:874px;overflow:hidden}
+body{position:relative;-webkit-font-smoothing:antialiased}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 46px;font:600 17px/1 system-ui;z-index:50;color:var(--status,#fff)}
+.status .icons{display:flex;gap:6px;align-items:center}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:60}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:var(--status,#fff);opacity:.85;z-index:60}

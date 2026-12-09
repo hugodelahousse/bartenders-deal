@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="_phone.css">
+<style>
+@font-face{font-family:NY;src:url("file:///System/Library/Fonts/NewYork.ttf")}
+@font-face{font-family:NY;font-style:italic;src:url("file:///System/Library/Fonts/NewYorkItalic.ttf")}
+:root{--ember:#FF7A1A;--tungsten:#FFB46B;--text:#F5EFE6;--mute:rgba(245,239,230,.55)}
+body{background:#000;color:var(--text);font-family:system-ui}
+.hero{position:absolute;top:0;left:0;right:0;height:520px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;transform:scale(1.1) translateY(4%)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,transparent 18%,transparent 55%,#000 100%)}
+.glass{background:rgba(40,36,32,.4);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border:.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.nav{position:absolute;top:58px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:30}
+.nav span{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
+.nav .pair{display:flex;width:auto;padding:0 6px;gap:0;border-radius:22px}
+.nav .pair i{width:40px;height:44px;display:grid;place-items:center}
+.body{position:absolute;top:430px;left:20px;right:20px}
+.eyebrow{font:600 12px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--tungsten)}
+h1{font:400 50px/1 NY;margin:8px 0 8px;letter-spacing:-.01em}
+.desc{font:400 16px/1.4 NY;font-style:italic;color:var(--mute)}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}
+.stepper{display:flex;align-items:center;height:40px;border-radius:20px;padding:0 4px}
+.stepper b{width:34px;text-align:center;font:500 22px/1 system-ui;color:var(--text)}
+.stepper span{font:600 15px/1 system-ui;padding:0 8px}
+.seg{display:flex;height:40px;padding:3px;border-radius:20px}
+.seg span{padding:0 15px;display:grid;place-items:center;border-radius:17px;font:600 14px/1 system-ui;color:var(--mute)}
+.seg .on{background:rgba(255,255,255,.9);color:#000}
+.ing{margin-top:6px}
+.ing .it{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0;border-bottom:.5px solid rgba(255,255,255,.12)}
+.ing .n{font:500 19px/1.1 system-ui}
+.ing .q{font:400 22px/1 NY;color:var(--tungsten);font-variant-numeric:tabular-nums}
+.ing .q small{font:600 13px/1 system-ui;color:var(--mute);margin-left:3px}
+.cta{position:absolute;left:16px;right:16px;bottom:28px;height:58px;border-radius:29px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ember);color:#1A0B00;font:600 18px/1 system-ui;box-shadow:0 0 40px rgba(255,122,26,.35),inset 0 1px 0 rgba(255,255,255,.4);z-index:45}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,transparent,#000 65%);z-index:44}
+</style></head><body>
+<div class="hero"><img src="../assets/c_negroni.jpg"></div>
+<!--STATUS-->
+<div class="nav"><span class="glass"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5EFE6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
+<span class="glass pair"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5EFE6" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></i><i><svg width="21" height="21" viewBox="0 0 24 24" fill="#FF7A1A"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></i></span></div>
+<div class="body">
+  <div class="eyebrow">Stirred · Rocks · Large cube</div>
+  <h1>Negroni</h1>
+  <div class="desc">Bitter, sweet, a little dangerous. Equal parts and a long, cold stir.</div>
+  <div class="controls"><div class="stepper glass"><b>−</b><span>2 drinks</span><b>+</b></div><div class="seg glass"><span class="on">ml</span><span>oz</span></div></div>
+  <div class="ing">
+    <div class="it"><span class="n">Gin</span><span class="q">60<small>ml</small></span></div>
+    <div class="it"><span class="n">Campari</span><span class="q">60<small>ml</small></span></div>
+    <div class="it"><span class="n">Sweet vermouth</span><span class="q">60<small>ml</small></span></div>
+  </div>
+</div>
+<div class="fade"></div>
+<div class="cta"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Mix it · 4 steps</div>
+</body></html>
