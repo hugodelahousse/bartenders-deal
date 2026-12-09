@@ -118,6 +118,10 @@ public enum Routes {
     },
     Route("detail/user.sample") { DetailRoute("user.sample", library: Fixtures.myLibrary) },
     Route("editor/new") { EditorRoute(.new(id: "user.new")) },
+    Route("editor/new/voice") { EditorRoute.voiceEntry() },
+    Route("editor/new/voice-transcript") {
+      EditorRoute(.new(id: "user.new"), transcript: EditorRoute.sampleTranscript)
+    },
     Route("editor/remix/iba.negroni") {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
     },
