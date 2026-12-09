@@ -13,13 +13,18 @@ settings:
 packages:
   AppFeatures:
     path: Packages/AppFeatures
+  MakeItKit:
+    path: Packages/MakeItKit
 targets:
   BartendersDeal:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: ["MakeItWidget/**"]
     dependencies:
       - package: AppFeatures
+      - target: MakeItWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
@@ -30,10 +35,31 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        # "Make it" mode's step-by-step Live Activity (MakeItWidget).
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+  # Live Activity for "Make it" mode. Entry point only: its views, attributes and intents are in
+  # Packages/MakeItKit (shared with the app, no SwiftData or art assets).
+  MakeItWidget:
+    type: app-extension
+    platform: iOS
+    sources: [App/MakeItWidget]
+    dependencies:
+      - package: MakeItKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal.MakeItWidget
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: App/MakeItWidget/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Bartenders Deal
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
 schemes:
   BartendersDeal:
     build:
