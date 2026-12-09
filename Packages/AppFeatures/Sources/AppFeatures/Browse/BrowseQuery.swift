@@ -16,6 +16,8 @@ import RecipeKit
 public struct BrowseQuery: Hashable, Sendable {
   public var text: String
   public var spirits: Set<BaseSpirit>
+  /// IBA official cocktails or common classics. User recipes have their own "Mine" toggle.
+  public var sources: Set<RecipeSource>
   public var categories: Set<IBACategory>
   public var flavors: Set<FlavorProfile>
   public var strengths: Set<Strength>
@@ -26,12 +28,14 @@ public struct BrowseQuery: Hashable, Sendable {
   var interpretation: SearchInterpretation?
 
   public init(
-    text: String = "", spirits: Set<BaseSpirit> = [], categories: Set<IBACategory> = [],
+    text: String = "", spirits: Set<BaseSpirit> = [], sources: Set<RecipeSource> = [],
+    categories: Set<IBACategory> = [],
     flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = [], onlyMine: Bool = false,
     savedOnly: Bool = false
   ) {
     self.text = text
     self.spirits = spirits
+    self.sources = sources
     self.categories = categories
     self.flavors = flavors
     self.strengths = strengths
@@ -45,7 +49,8 @@ public struct BrowseQuery: Hashable, Sendable {
   }
 
   public var hasFilters: Bool {
-    savedOnly || onlyMine || !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty
+    savedOnly || onlyMine || !spirits.isEmpty || !sources.isEmpty || !categories.isEmpty
+      || !flavors.isEmpty
       || !strengths.isEmpty
   }
 
@@ -96,6 +101,7 @@ public struct BrowseQuery: Hashable, Sendable {
     (!savedOnly || saved.contains(recipe.id))
       && (!onlyMine || recipe.isUserRecipe)
       && (spirits.isEmpty || !spirits.isDisjoint(with: recipe.tags.baseSpirits))
+      && (sources.isEmpty || sources.contains(recipe.source))
       && (categories.isEmpty || recipe.ibaCategory.map(categories.contains) == true)
       && (flavors.isEmpty || !flavors.isDisjoint(with: recipe.tags.flavors))
       && (strengths.isEmpty || strengths.contains(recipe.tags.strength))
@@ -139,13 +145,14 @@ struct BrowseItem: Identifiable, Sendable {
 
 /// A filter dimension shown as one chip on the Browse screen.
 enum BrowseFacet: String, CaseIterable, Identifiable, Sendable {
-  case spirit, category, flavor, strength
+  case spirit, source, category, flavor, strength
 
   var id: String { rawValue }
 
   var title: String {
     switch self {
     case .spirit: "Spirit"
+    case .source: "Source"
     case .category: "Category"
     case .flavor: "Flavor"
     case .strength: "Strength"
@@ -158,6 +165,9 @@ enum BrowseFacet: String, CaseIterable, Identifiable, Sendable {
     case .spirit:
       let used = Set(recipes.flatMap(\.tags.baseSpirits))
       return BaseSpirit.allCases.filter(used.contains).map { .spirit($0) }
+    case .source:
+      let used = Set(recipes.map(\.source))
+      return BrowseFilterValue.sources.filter(used.contains).map { .source($0) }
     case .category:
       let used = Set(recipes.compactMap(\.ibaCategory))
       return IBACategory.allCases.filter(used.contains).map { .category($0) }
@@ -174,6 +184,7 @@ enum BrowseFacet: String, CaseIterable, Identifiable, Sendable {
 /// One selectable value of a facet.
 enum BrowseFilterValue: Hashable, Sendable {
   case spirit(BaseSpirit)
+  case source(RecipeSource)
   case category(IBACategory)
   case flavor(FlavorProfile)
   case strength(Strength)
@@ -181,17 +192,22 @@ enum BrowseFilterValue: Hashable, Sendable {
   var title: String {
     switch self {
     case .spirit(let spirit): RecipeFormatting.name(spirit)
+    case .source(let source): RecipeFormatting.name(source)
     case .category(let category): category.displayName
     case .flavor(let flavor): RecipeFormatting.name(flavor)
     case .strength(let strength): strength.rawValue.capitalized
     }
   }
+
+  /// Sources the Source facet offers, in order. `.user` is the separate "Mine" chip.
+  static let sources: [RecipeSource] = [.iba, .classic]
 }
 
 extension BrowseQuery {
   func selection(_ facet: BrowseFacet) -> [BrowseFilterValue] {
     switch facet {
     case .spirit: BaseSpirit.allCases.filter(spirits.contains).map { .spirit($0) }
+    case .source: BrowseFilterValue.sources.filter(sources.contains).map { .source($0) }
     case .category: IBACategory.allCases.filter(categories.contains).map { .category($0) }
     case .flavor: FlavorProfile.allCases.filter(flavors.contains).map { .flavor($0) }
     case .strength: Strength.allCases.filter(strengths.contains).map { .strength($0) }
@@ -201,6 +217,7 @@ extension BrowseQuery {
   func contains(_ value: BrowseFilterValue) -> Bool {
     switch value {
     case .spirit(let v): spirits.contains(v)
+    case .source(let v): sources.contains(v)
     case .category(let v): categories.contains(v)
     case .flavor(let v): flavors.contains(v)
     case .strength(let v): strengths.contains(v)
@@ -210,6 +227,7 @@ extension BrowseQuery {
   mutating func toggle(_ value: BrowseFilterValue) {
     switch value {
     case .spirit(let v): spirits.formSymmetricDifference([v])
+    case .source(let v): sources.formSymmetricDifference([v])
     case .category(let v): categories.formSymmetricDifference([v])
     case .flavor(let v): flavors.formSymmetricDifference([v])
     case .strength(let v): strengths.formSymmetricDifference([v])
@@ -219,6 +237,7 @@ extension BrowseQuery {
   mutating func clear(_ facet: BrowseFacet) {
     switch facet {
     case .spirit: spirits = []
+    case .source: sources = []
     case .category: categories = []
     case .flavor: flavors = []
     case .strength: strengths = []

@@ -52,6 +52,9 @@ public enum Routes {
       BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
         .environment(Fixtures.myLibrary)
     },
+    Route("browse/classic") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .init(sources: [.classic]))
+    },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("catalog") {
       CatalogBrowseView(catalog: Fixtures.catalog, recipes: Fixtures.library.recipes)
@@ -71,6 +74,10 @@ public enum Routes {
       .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
+    Route("detail/common.gin-and-tonic") { DetailRoute("common.gin-and-tonic") },
+    Route("detail/common.gin-and-tonic/method") {
+      DetailRoute("common.gin-and-tonic", startingAt: .method)
+    },
     Route("detail/iba.negroni/in-book") {
       DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },
