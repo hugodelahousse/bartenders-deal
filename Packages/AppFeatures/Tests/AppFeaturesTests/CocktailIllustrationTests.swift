@@ -50,8 +50,39 @@ import Testing
     #expect(fallback.glass == .rocks)
   }
 
+  @Test func thumbnailMatchesTheDrawnCardAndIsCachedBySize() async throws {
+    let frame = CGSize(width: 120, height: 120)
+    let rect = CocktailIllustration.layout(imageSize: master, in: frame)
+    let card = try #require(
+      CocktailThumbnails.Request(name: "iba.negroni", drawnSize: rect.size, scale: 3))
+    #expect(card.maxPixelSize == 544)
+    let image = try #require(await CocktailThumbnails.load(card))
+    #expect(image.cgImage?.height == 544)
+    #expect((362...363).contains(image.cgImage?.width ?? 0))
+    #expect(CocktailThumbnails.cached(card) === image)
+
+    let hero = try #require(
+      CocktailThumbnails.Request(name: card.name, drawnSize: master, scale: 3))
+    #expect(hero.maxPixelSize == 1536)
+    let heroImage = try #require(await CocktailThumbnails.load(hero))
+    #expect(heroImage.cgImage?.height == 1152)
+    #expect(CocktailThumbnails.cached(card) === image)
+  }
+
+  @Test func stressCopiesKeepPaintedArtUnderUniqueRowIDs() throws {
+    let rows = Fixtures.stressRecipes()
+    #expect(Set(rows.map(\.id)).count == 1_000)
+    let copy = try #require(rows.first { $0.id == "iba.negroni#2" })
+    guard case .illustration(let name, _) = Artwork.recipe(copy) else {
+      Issue.record("expected an illustration slot")
+      return
+    }
+    #expect(name == "iba.negroni")
+    #expect(CocktailIllustration.hasArt(for: name))
+  }
+
   /// Hero, card, wide card and the placeholder fallback, side by side.
-  @Test func slots() {
+  @Test func slots() async {
     let view = VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .top, spacing: 12) {
         ArtworkView(.cocktail(id: "iba.negroni")).frame(width: 160, height: 240)
@@ -65,10 +96,8 @@ import Testing
     }
     .padding(12)
     .background(.black)
-    renderSnapshot(
-      of: view,
-      as: .image(
-        precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
-        traits: .init(userInterfaceStyle: .dark)))
+    let image = await captureReadySnapshot(
+      of: view, config: .init(traits: .init(userInterfaceStyle: .dark)))
+    renderSnapshot(of: image, as: .image(precision: 0.99, perceptualPrecision: 0.98))
   }
 }
