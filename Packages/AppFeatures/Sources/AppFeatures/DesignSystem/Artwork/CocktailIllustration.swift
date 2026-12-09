@@ -49,6 +49,10 @@ struct CocktailIllustration: View {
   /// `proceduralArt` user default on a simulator. Read once, at first use.
   nonisolated static let paintingsDisabled = UserDefaults.standard.bool(forKey: "proceduralArt")
 
+  /// Spike for #113 direction A: draw procedural drinks as engravings. Launch with
+  /// `-engravedArt YES`, or set the `engravedArt` user default on a simulator.
+  nonisolated static let engraved = UserDefaults.standard.bool(forKey: "engravedArt")
+
   nonisolated static func image(named name: String) -> UIImage? {
     guard !paintingsDisabled else { return nil }
     return UIImage(named: name, in: .module, with: nil)
