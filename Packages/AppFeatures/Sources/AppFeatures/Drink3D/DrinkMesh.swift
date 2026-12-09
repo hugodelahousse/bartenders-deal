@@ -114,10 +114,11 @@ struct DrinkScene {
     let minR = innerRadius(at: baseY) - 0.012
     switch drink.ice {
     case .bigCube:
-      let size = innerR * 1.0
-      let center = SIMD3<Float>(0.03, liquidY - size * 0.36, 0.02)
+      let size = innerR * 0.92
+      let center = SIMD3<Float>(-0.05, liquidY - size * 0.32, 0.06)
       let rotation =
-        simd_quatf(angle: 0.6, axis: [0, 1, 0]) * simd_quatf(angle: 0.1, axis: [1, 0, 0.3])
+        simd_quatf(angle: 0.6, axis: [0, 1, 0])
+        * simd_quatf(angle: 0.28, axis: simd_normalize([1, 0, 0.4]))
       var cube = Mesh.cube(size: size, center: center, rotation: rotation, jitter: 0.09, rng: &rng)
       Mesh.contain(&cube, radius: minR, floor: baseY + 0.008)
       parts.append(MeshPart(kind: .ice, vertices: cube))
@@ -303,15 +304,15 @@ enum Mesh {
   /// and the pith show. Zest is the front face (normals towards the axis).
   static func peel(wallRadius: Float, liquidY: Float, rimY: Float) -> [MeshVertex] {
     let steps = 64
-    let a0: Float = 1.55, sweep: Float = 1.35
-    let width: Float = 0.1
+    let a0: Float = 0.15, sweep: Float = 1.4
+    let width: Float = 0.12
     var out: [MeshVertex] = []
     func frame(_ t: Float) -> (center: SIMD3<Float>, normal: SIMD3<Float>, across: SIMD3<Float>) {
       let a = a0 + sweep * t
       let radial = SIMD3<Float>(cos(a), 0, -sin(a))
       // Bows away from the wall in the middle, so it rests rather than sticks to the glass.
       let r = wallRadius - 0.012 - 0.03 * sin(.pi * t)
-      let y = liquidY - 0.05 + 0.15 * t + 0.02 * sin(.pi * t * 2)
+      let y = liquidY - 0.04 + 0.12 * t + 0.03 * sin(.pi * t)
       let center = radial * r + SIMD3<Float>(0, y, 0)
       let tangent = simd_normalize(SIMD3<Float>(-sin(a), 0, -cos(a)))
       // Twist: the strip turns about its own length.
@@ -328,8 +329,10 @@ enum Mesh {
       func w(_ t: Float) -> Float { width * (0.45 + 0.55 * min(1, min(t, 1 - t) * 6)) }
       let a = f0.center - f0.across * w(t0) / 2, b = f0.center + f0.across * w(t0) / 2
       let c = f1.center - f1.across * w(t1) / 2, d = f1.center + f1.across * w(t1) / 2
-      appendTriangle(&out, (a, f0.normal, [t0, 0]), (c, f1.normal, [t1, 0]), (b, f0.normal, [t0, 1]))
-      appendTriangle(&out, (b, f0.normal, [t0, 1]), (c, f1.normal, [t1, 0]), (d, f1.normal, [t1, 1]))
+      appendTriangle(
+        &out, (a, f0.normal, [t0, 0]), (c, f1.normal, [t1, 0]), (b, f0.normal, [t0, 1]))
+      appendTriangle(
+        &out, (b, f0.normal, [t0, 1]), (c, f1.normal, [t1, 0]), (d, f1.normal, [t1, 1]))
     }
     return out
   }
