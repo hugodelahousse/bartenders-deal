@@ -34,6 +34,19 @@ import Testing
     #expect(ProceduralDrink(recipe: Fixtures.recipe("iba.sherry-cobbler")).ice == .crushed)
   }
 
+  /// Layers and glass shape come from the recipe: floated wine sits on top (and doesn't color
+  /// the sour below), grenadine sinks in a built drink, martinis get a V glass, daiquiris a coupe.
+  @Test func layersAndGlassShape() throws {
+    let sour = ProceduralDrink(recipe: Fixtures.recipe("iba.new-york-sour"))
+    let wine = try #require(sour.float)
+    #expect(wine.red > wine.blue)
+    #expect(sour.liquid.green > sour.liquid.red * 0.3)  // amber, not wine red
+    #expect(ProceduralDrink(recipe: Fixtures.recipe("iba.tequila-sunrise")).sink != nil)
+    #expect(ProceduralDrink(recipe: Fixtures.recipe("iba.dry-martini")).vShaped)
+    #expect(!ProceduralDrink(recipe: Fixtures.recipe("iba.daiquiri")).vShaped)
+    #expect(ProceduralDrink(recipe: Fixtures.recipe("iba.negroni")).float == nil)
+  }
+
   /// Painted art wins; its fallback (used when there is no image) is the procedural drink.
   @Test func recipeArtworkFallsBackToProceduralDrink() {
     var recipe = Fixtures.recipe("iba.zombie")

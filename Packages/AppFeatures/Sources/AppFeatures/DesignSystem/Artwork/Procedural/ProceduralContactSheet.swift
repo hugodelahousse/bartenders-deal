@@ -68,9 +68,9 @@ struct ProceduralGallery: View {
     let amber = RGBA(hex: 0xC07A2C, alpha: 0.8)
     let red = RGBA(hex: 0xB8202A, alpha: 0.9)
     let pale = RGBA(hex: 0xE8E0A8, alpha: 0.45)
-    let lime = RGBA(hex: 0x8CC63E)
-    let lemon = RGBA(hex: 0xF5D63A)
-    let orange = RGBA(hex: 0xF28A1E)
+    let lime = RGBA(hex: 0x7EA044)
+    let lemon = RGBA(hex: 0xE2C450)
+    let orange = RGBA(hex: 0xD8822C)
     var cells: [Cell] = []
     func add(_ label: String, _ drink: ProceduralDrink) {
       cells.append(Cell(id: cells.count, label: label, drink: drink))

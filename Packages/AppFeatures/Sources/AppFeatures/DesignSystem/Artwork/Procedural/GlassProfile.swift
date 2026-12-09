@@ -8,9 +8,8 @@ import SwiftUI
 struct GlassProfile {
   /// Width / height of the glass.
   var aspect: CGFloat
-  /// Visual weight: how much of the frame the glass covers, relative to a rocks glass. Glasses
-  /// are sized by area (not height), so tall and wide glasses feel balanced next to each other.
-  var weight: CGFloat = 1
+  /// Height on one shared scale, relative to a highball (1). Widths follow from `aspect`.
+  var height: CGFloat
   /// The vessel, rim → bottom of the bowl.
   var bowl: [CGPoint]
   /// Half-width of the foot for stemmed glasses (the stem runs from the bowl to y = 1).
@@ -64,67 +63,67 @@ struct GlassProfile {
     return switch glass {
     case .cocktail where vShaped:
       GlassProfile(
-        aspect: 0.92, weight: 1.15, bowl: [p(0.5, 0), p(0.025, 0.42)], foot: 0.3, fill: 0.1)
+        aspect: 0.92, height: 0.74, bowl: [p(0.5, 0), p(0.025, 0.42)], foot: 0.3, fill: 0.1)
     case .cocktail:
       // Coupe: the default cocktail glass in the paintings.
       GlassProfile(
-        aspect: 0.86, weight: 1.15,
+        aspect: 0.86, height: 0.72,
         bowl: [p(0.5, 0), p(0.47, 0.13), p(0.37, 0.27), p(0.18, 0.355), p(0.03, 0.38)],
         foot: 0.29, fill: 0.08)
     case .rocks:
       GlassProfile(
-        aspect: 0.98, bowl: [p(0.5, 0), p(0.45, 1)], base: 0.17, fill: 0.3)
+        aspect: 0.98, height: 0.6, bowl: [p(0.5, 0), p(0.45, 1)], base: 0.17, fill: 0.3)
     case .doubleRocks:
       GlassProfile(
-        aspect: 0.9, weight: 1.08, bowl: [p(0.5, 0), p(0.45, 1)], base: 0.14, fill: 0.22)
+        aspect: 0.9, height: 0.66, bowl: [p(0.5, 0), p(0.45, 1)], base: 0.14, fill: 0.22)
     case .highball:
       GlassProfile(
-        aspect: 0.47, weight: 1.05, bowl: [p(0.5, 0), p(0.46, 1)], base: 0.07, fill: 0.09)
+        aspect: 0.47, height: 1, bowl: [p(0.5, 0), p(0.46, 1)], base: 0.07, fill: 0.09)
     case .flute:
       GlassProfile(
-        aspect: 0.3, weight: 0.8,
+        aspect: 0.3, height: 0.98,
         bowl: [p(0.42, 0), p(0.5, 0.24), p(0.45, 0.45), p(0.22, 0.6), p(0.05, 0.64)],
         foot: 0.78, fill: 0.08)
     case .wine:
       GlassProfile(
-        aspect: 0.58, weight: 1.05,
+        aspect: 0.58, height: 0.9,
         bowl: [p(0.38, 0), p(0.47, 0.16), p(0.49, 0.3), p(0.38, 0.46), p(0.05, 0.53)],
         foot: 0.42, fill: 0.36)
     case .copo:
       GlassProfile(
-        aspect: 0.74, weight: 1.15,
+        aspect: 0.74, height: 0.88,
         bowl: [p(0.4, 0), p(0.49, 0.15), p(0.5, 0.3), p(0.38, 0.49), p(0.05, 0.57)], foot: 0.36,
         fill: 0.2)
     case .goblet:
       GlassProfile(
-        aspect: 0.8, weight: 1.1,
+        aspect: 0.8, height: 0.76,
         bowl: [p(0.5, 0), p(0.49, 0.18), p(0.4, 0.38), p(0.07, 0.5)],
         foot: 0.34, fill: 0.14)
     case .hurricane:
       GlassProfile(
-        aspect: 0.46, weight: 1.05,
+        aspect: 0.46, height: 1,
         bowl: [p(0.45, 0), p(0.37, 0.18), p(0.48, 0.47), p(0.41, 0.7), p(0.12, 0.83)],
         foot: 0.44, fill: 0.08)
     case .irishCoffee:
       GlassProfile(
-        aspect: 0.55, weight: 1.05,
+        aspect: 0.55, height: 0.84,
         bowl: [p(0.42, 0), p(0.42, 0.52), p(0.33, 0.62), p(0.06, 0.67)],
         foot: 0.38, fill: 0.08, handle: true)
     case .tiki:
       GlassProfile(
-        aspect: 0.55, weight: 1.05, bowl: [p(0.45, 0), p(0.5, 0.5), p(0.44, 1)],
+        aspect: 0.55, height: 0.86, bowl: [p(0.45, 0), p(0.5, 0.5), p(0.44, 1)],
         body: RGBA(hex: 0x7A4422))
     case .julepCup:
       GlassProfile(
-        aspect: 0.72, bowl: [p(0.5, 0), p(0.41, 0.88), p(0.43, 1)],
+        aspect: 0.72, height: 0.7, bowl: [p(0.5, 0), p(0.41, 0.88), p(0.43, 1)],
         body: RGBA(hex: 0xB8B4AA))
     case .copperMug:
       GlassProfile(
-        aspect: 0.74, bowl: [p(0.46, 0), p(0.5, 0.5), p(0.46, 1)],
+        aspect: 0.74, height: 0.68, bowl: [p(0.46, 0), p(0.5, 0.5), p(0.46, 1)],
         body: RGBA(hex: 0xC0602A), handle: true)
     case .clayCup:
       GlassProfile(
-        aspect: 0.86, weight: 0.85, bowl: [p(0.5, 0), p(0.38, 1)], body: RGBA(hex: 0x9A4A26))
+        aspect: 0.86, height: 0.56, bowl: [p(0.5, 0), p(0.38, 1)], body: RGBA(hex: 0x9A4A26))
     }
   }
 }
