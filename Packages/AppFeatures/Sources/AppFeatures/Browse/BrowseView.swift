@@ -252,6 +252,7 @@ private struct BrowseContent: View {
   var create: (() -> Void)?
   /// `nil` hides the share menu.
   var shareMenu: ShareMenu?
+  @Namespace private var cardNamespace
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private let columns = Array(
@@ -346,7 +347,7 @@ private struct BrowseContent: View {
 
   private func card(_ item: BrowseItem) -> some View {
     let isSaved = model.isSaved(item.id)
-    return NavigationLink(value: item.recipe) {
+    return CardNavigationLink(value: item.recipe, namespace: cardNamespace) {
       RecipeCard(
         item.recipe.name, artwork: item.artwork,
         eyebrow: RecipeFormatting.participle(item.recipe.technique)

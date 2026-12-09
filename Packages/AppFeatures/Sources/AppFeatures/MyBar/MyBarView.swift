@@ -108,6 +108,7 @@ private struct MyBarContent: View {
 private struct DrinksPane: View {
   @Bindable var model: MyBarModel
   let motion: Animation
+  @Namespace private var cardNamespace
 
   private let columns = Array(
     repeating: GridItem(.flexible(), spacing: Theme.Space.cardGap, alignment: .top), count: 2)
@@ -189,7 +190,7 @@ private struct DrinksPane: View {
   }
 
   private func card(_ match: BarMatch, meta: String?, add: BarRequirement? = nil) -> some View {
-    NavigationLink(value: match.recipe) {
+    CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
       RecipeCard(
         match.recipe.name, artwork: .cocktail(match.recipe),
         eyebrow: RecipeFormatting.participle(match.recipe.technique), meta: meta)
