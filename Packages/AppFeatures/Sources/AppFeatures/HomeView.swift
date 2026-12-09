@@ -15,5 +15,7 @@ struct HomeView: View {
       Tab("Library", systemImage: "books.vertical") { LibraryHomeView(library: library) }
       Tab("My Bar", systemImage: "wineglass") { MyBarView(model: myBar) }
     }
+    .environment(library)
+    .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
   }
 }

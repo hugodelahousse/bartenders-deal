@@ -21,17 +21,21 @@ public struct BrowseQuery: Hashable, Sendable {
   public var strengths: Set<Strength>
   /// Only recipes in "My book".
   public var savedOnly = false
+  /// Only the user's own recipes (written or remixed).
+  public var onlyMine: Bool
   var interpretation: SearchInterpretation?
 
   public init(
     text: String = "", spirits: Set<BaseSpirit> = [], categories: Set<IBACategory> = [],
-    flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = [], savedOnly: Bool = false
+    flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = [], onlyMine: Bool = false,
+    savedOnly: Bool = false
   ) {
     self.text = text
     self.spirits = spirits
     self.categories = categories
     self.flavors = flavors
     self.strengths = strengths
+    self.onlyMine = onlyMine
     self.savedOnly = savedOnly
   }
 
@@ -41,11 +45,12 @@ public struct BrowseQuery: Hashable, Sendable {
   }
 
   public var hasFilters: Bool {
-    savedOnly || !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty
+    savedOnly || onlyMine || !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty
       || !strengths.isEmpty
   }
 
-  /// Saved is the only thing narrowing the list.
+  /// Saved is the only thing narrowing the list (Mine counts as another filter), so an empty
+  /// result means the book itself is empty.
   var isOnlySaved: Bool {
     var rest = self
     rest.savedOnly = false
@@ -89,6 +94,7 @@ public struct BrowseQuery: Hashable, Sendable {
 
   private func matchesFilters(_ recipe: Recipe, saved: Set<RecipeID>) -> Bool {
     (!savedOnly || saved.contains(recipe.id))
+      && (!onlyMine || recipe.isUserRecipe)
       && (spirits.isEmpty || !spirits.isDisjoint(with: recipe.tags.baseSpirits))
       && (categories.isEmpty || recipe.ibaCategory.map(categories.contains) == true)
       && (flavors.isEmpty || !flavors.isDisjoint(with: recipe.tags.flavors))
@@ -222,5 +228,6 @@ extension BrowseQuery {
   mutating func clearFilters() {
     savedOnly = false
     BrowseFacet.allCases.forEach { clear($0) }
+    onlyMine = false
   }
 }

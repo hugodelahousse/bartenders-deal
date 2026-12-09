@@ -132,4 +132,17 @@ struct BrowseQueryTests {
     model.bookDidChange()
     #expect(model.results.map(\.id) == ["iba.negroni"])
   }
+
+  @Test func savedAndMineCombine() throws {
+    let items = Fixtures.myLibrary.recipes.map(BrowseItem.init)
+    let mine = try #require(items.first { $0.recipe.isUserRecipe })
+    let saved: Set<RecipeID> = [mine.id, "iba.negroni"]
+    let both = BrowseQuery(onlyMine: true, savedOnly: true).apply(to: items, saved: saved)
+    #expect(both.map(\.id) == [mine.id])
+    // Mine is another filter, so an empty result there isn't "your book is empty".
+    #expect(!BrowseQuery(onlyMine: true, savedOnly: true).isOnlySaved)
+    var query = BrowseQuery(onlyMine: true, savedOnly: true)
+    query.clearFilters()
+    #expect(!query.onlyMine && !query.savedOnly)
+  }
 }
