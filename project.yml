@@ -36,6 +36,8 @@ targets:
             CFBundleURLSchemes: [bartendersdeal]
         # iCloud sync (#108): CloudKit pushes wake the app to import other devices' changes.
         UIBackgroundModes: [remote-notification]
+        # Scan your bar (#107): photos of the shelf are read on device, never uploaded.
+        NSCameraUsageDescription: Take a photo of your shelf so the app can read the bottle labels and add them to your bar. The photo stays on this iPhone.
     entitlements:
       path: App/BartendersDeal.entitlements
       properties:
