@@ -166,3 +166,31 @@ extension View {
     }
   }
 }
+
+/// `GlassIconButton`'s look as a plain label, for a `Menu`. `isBusy` swaps the symbol for a spinner.
+public struct GlassIconLabel: View {
+  let systemImage: String
+  var isBusy: Bool
+  var size: CGFloat
+
+  public init(systemImage: String, isBusy: Bool = false, size: CGFloat = Theme.Size.iconButton) {
+    self.systemImage = systemImage
+    self.isBusy = isBusy
+    self.size = size
+  }
+
+  public var body: some View {
+    Group {
+      if isBusy {
+        ProgressView()
+      } else {
+        Image(systemName: systemImage)
+          .font(.system(size: size * 0.42, weight: .semibold))
+          .foregroundStyle(Color.textPrimary)
+      }
+    }
+    .frame(width: size, height: size)
+    .glassControl(in: Circle())
+    .contentShape(Circle())
+  }
+}
