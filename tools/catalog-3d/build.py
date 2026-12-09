@@ -16,7 +16,7 @@ STRAW = os.path.join(HERE, "textures/straw.jpg")
 USDZ_DIR = os.path.join(ROOT, "Assets/catalog-3d")
 RENDERS = os.path.join(ROOT, "artifacts/catalog-3d/renders")
 PAINT_TEX = os.path.join(ROOT, "artifacts/catalog-3d/paint-tex")
-SEGMENTS = 64
+SEGMENTS = 36
 GLASS = 0.0028
 
 CAM_FOCAL = 70.0
@@ -28,7 +28,7 @@ def spec_for(iid, specs):
     return s
 
 
-def catmull(points, n=84):
+def catmull(points, n=40):
     pts = [points[0]] + points + [points[-1]]
     out = []
     for i in range(1, len(pts) - 2):
