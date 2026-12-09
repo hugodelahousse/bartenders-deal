@@ -75,6 +75,29 @@ public enum Routes {
       EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
     },
     Route("procedural") { ProceduralContactSheet() },
+    Route("drink25d/iba.negroni") { PaintedDrinkRoute("iba.negroni") },
+    Route("drink25d/iba.old-fashioned") { PaintedDrinkRoute("iba.old-fashioned") },
+    Route("drink25d/iba.dry-martini") { PaintedDrinkRoute("iba.dry-martini") },
+    Route("drink25d/iba.daiquiri") { PaintedDrinkRoute("iba.daiquiri") },
+    Route("drink25d/iba.french-75") { PaintedDrinkRoute("iba.french-75") },
+    Route("drink25d/iba.mai-tai") { PaintedDrinkRoute("iba.mai-tai") },
+    Route("drink25d/iba.pina-colada") { PaintedDrinkRoute("iba.pina-colada") },
+    Route("drink25d/iba.moscow-mule") { PaintedDrinkRoute("iba.moscow-mule") },
+    Route("drink25d/iba.mint-julep") { PaintedDrinkRoute("iba.mint-julep") },
+    Route("drink25d/iba.irish-coffee") { PaintedDrinkRoute("iba.irish-coffee") },
+    Route("drink25d/iba.spritz") { PaintedDrinkRoute("iba.spritz") },
+    Route("drink25d/iba.pisco-sour") { PaintedDrinkRoute("iba.pisco-sour") },
+    Route("drink25d/iba.iba-tiki") { PaintedDrinkRoute("iba.iba-tiki") },
+    Route("drink25d/iba.espresso-martini") { PaintedDrinkRoute("iba.espresso-martini") },
+    Route("drink25d/iba.mojito") { PaintedDrinkRoute("iba.mojito") },
+    Route("drink25d/iba.tequila-sunrise") { PaintedDrinkRoute("iba.tequila-sunrise") },
+    Route("drink25d/iba.three-dots-and-a-dash") { PaintedDrinkRoute("iba.three-dots-and-a-dash") },
+    Route("drink25d/user.sample") {
+      PaintedDrinkView(recipe: Fixtures.myLibrary.recipe(id: "user.sample")!, immediate: true)
+        .ignoresSafeArea()
+    },
+    Route("drink25d-gallery") { PaintedDrinkGallery() },
+    Route("drink25d-gallery/square") { PaintedDrinkGallery(square: true) },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },
@@ -112,6 +135,18 @@ public enum Routes {
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
+}
+
+/// `drink25d/<recipe>`: the painted drink, full screen.
+struct PaintedDrinkRoute: View {
+  let recipe: String
+
+  init(_ recipe: String) { self.recipe = recipe }
+
+  var body: some View {
+    PaintedDrinkView(recipe: Fixtures.recipe(recipe), immediate: true)
+      .ignoresSafeArea()
+  }
 }
 
 extension BrowseQuery {
