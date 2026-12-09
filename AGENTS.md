@@ -6,7 +6,7 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
 - `project.yml`: XcodeGen spec for the thin app target in `App/`. The `.xcodeproj` is generated and
   gitignored; the scripts regenerate it when needed. Don't edit or commit it.
 - `Packages/AppFeatures`: all app/feature code and its tests (logic + snapshots). It depends on
-  `Packages/RecipeKit` (data model, #3) by path; see the `HOOK(RecipeKit)` note in its `Package.swift`.
+  `Packages/RecipeKit` (data model) by path.
 - `Packages/RecipeKit`: pure-Swift model, tested with `swift test` on macOS.
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
@@ -33,12 +33,24 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 - Register every screen in `Routes.all` (`Packages/AppFeatures/Sources/AppFeatures/Routes.swift`),
   one `Route("id") { … }` per line. The builder must be deterministic: seeded data only, no network,
   clock or device state. That gives you `scripts/shot <id>` and a light + dark snapshot test for free.
+- Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
+  `home`, `home/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
 - Snapshots are pinned to iPhone 17 Pro / iOS 27.2 (`scripts/lib.sh`). A new route fails once and
   records its reference; run again to pass. To accept an intended change: `scripts/test --record`,
   look at the PNGs in `__Snapshots__/`, rerun, commit them. Failure diffs: `artifacts/snapshot-failures/`.
 - Component snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
   so the image doesn't depend on the simulator's appearance.
+
+## Recipe data
+- The app opens `RecipeLibrary.live()` at launch: RecipeKit's on-disk SwiftData store, with the
+  bundled IBA seed imported every launch (idempotent; only new or newer-revision recipes are written).
+  `AppRoot(library:)` shows it on a normal launch; `-route` launches use fixtures instead.
+- Routes, tests and previews use `Fixtures` (the same seed in a shared in-memory store), never the
+  live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (all 102, by name),
+  `Fixtures.stressRecipes(count:)`, `.modelContainer(Fixtures.library.container)` for `@Query` views.
+  Recipe IDs are `iba.<slug>`, listed in `Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json`.
+- `scripts/test` runs RecipeKit's tests with `swift test` (macOS) before the simulator tests.
 
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.
