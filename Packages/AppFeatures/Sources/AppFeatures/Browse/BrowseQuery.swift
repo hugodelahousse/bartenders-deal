@@ -111,15 +111,15 @@ public struct BrowseQuery: Hashable, Sendable {
 /// A recipe with its search keys folded once, so filtering 1000 rows per keystroke stays cheap.
 struct BrowseItem: Identifiable, Sendable {
   let recipe: Recipe
-  let artwork: Artwork
   private let foldedName: String
   private let foldedIngredients: [String]
 
   var id: RecipeID { recipe.id }
+  /// Made when a card shows, not for every row up front: it builds the procedural drink too.
+  var artwork: Artwork { .recipe(recipe) }
 
   init(_ recipe: Recipe) {
     self.recipe = recipe
-    artwork = .recipe(recipe)
     foldedName = Self.fold(recipe.name)
     foldedIngredients = recipe.ingredients.map { Self.fold($0.name) }
   }

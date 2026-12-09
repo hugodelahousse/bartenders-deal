@@ -72,7 +72,7 @@ public final class RecipeLibrary {
     return RecipeLibrary(container: container, sync: sync)
   }
 
-  /// The app's library: the on-disk stores, the bundled seed imported on every launch (the
+  /// The app's library: the on-disk stores, the bundled seed imported when it changed (the
   /// importer only writes new or updated seed recipes), and the user store synced with iCloud.
   ///
   /// If the iCloud store can't be set up (no entitlement, a CloudKit error), the same files open
@@ -103,11 +103,11 @@ public final class RecipeLibrary {
       legacyStore: RecipeStore.legacyStoreURL(in: directory), defaults: defaults,
       into: container.mainContext)
     do {
-      return try seeded(container: container, sync: sync)
+      try SeedImporter.importBundledSeedIfChanged(into: container.mainContext, defaults: defaults)
     } catch {
       log.fault("Importing the seed failed: \(error)")
-      return RecipeLibrary(container: container, sync: sync)
     }
+    return RecipeLibrary(container: container, sync: sync)
   }
 
   /// A fresh in-memory store with the bundled seed. Prefer the shared `Fixtures.library`.
