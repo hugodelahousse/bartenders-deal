@@ -13,7 +13,7 @@ DEFAULT_DEVICE="${BD_DEVICE:-iPhone 17 Pro}"
 SIM_RUNTIME="${BD_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2}"
 SHARED_CACHE="$HOME/Library/Caches/bartenders-deal"   # machine-wide locks
 # Packages tested with `swift test` on macOS (pure logic). Missing ones are skipped.
-SWIFT_TEST_PACKAGES="RecipeKit"
+SWIFT_TEST_PACKAGES="RecipeKit CatalogKit"
 
 die() { echo "error: $*" >&2; exit 1; }
 info() { echo "▸ $*" >&2; }
