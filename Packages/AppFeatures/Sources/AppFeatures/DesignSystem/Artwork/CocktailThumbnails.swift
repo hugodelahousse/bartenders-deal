@@ -38,6 +38,10 @@ enum CocktailThumbnails {
     cache.object(forKey: request.key)
   }
 
+  static func clearCache() {
+    cache.removeAllObjects()
+  }
+
   static func load(_ request: Request) async -> UIImage? {
     guard !Task.isCancelled else { return nil }
     if let image = cached(request) { return image }

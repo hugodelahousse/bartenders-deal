@@ -8,8 +8,16 @@ struct ShareCardView: View {
   let subject: ShareContent.Subject
   var sharedBy: String?
   var volumeUnit: VolumeUnit = .ml
+  private var preparedArt: [RecipeID: PreparedArt]?
 
   static let size = CGSize(width: 1200, height: 630)
+  private static let tileSpacing: CGFloat = 4
+
+  init(subject: ShareContent.Subject, sharedBy: String? = nil, volumeUnit: VolumeUnit = .ml) {
+    self.subject = subject
+    self.sharedBy = sharedBy
+    self.volumeUnit = volumeUnit
+  }
 
   var body: some View {
     HStack(spacing: 0) {
@@ -35,24 +43,56 @@ struct ShareCardView: View {
   }
 
   @ViewBuilder private var art: some View {
-    switch subject {
-    case .recipe(let recipe):
-      ArtworkView(.recipe(recipe))
-    case .book(_, let recipes):
-      let tiles = Array(recipes.prefix(4))
-      let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 2)
-      if tiles.count < 4, let first = tiles.first {
-        ArtworkView(.recipe(first))
-      } else {
-        LazyVGrid(columns: columns, spacing: 4) {
-          ForEach(tiles) { recipe in
-            ArtworkView(.recipe(recipe))
-              .frame(height: (Self.size.height - 4) / 2)
-              .clipped()
-          }
+    let recipes = artRecipes
+    if recipes.count == 1, let recipe = recipes.first {
+      tile(recipe)
+    } else if !recipes.isEmpty {
+      let columns = Array(repeating: GridItem(.flexible(), spacing: Self.tileSpacing), count: 2)
+      LazyVGrid(columns: columns, spacing: Self.tileSpacing) {
+        ForEach(recipes) { recipe in
+          tile(recipe)
+            .frame(height: (Self.size.height - Self.tileSpacing) / 2)
+            .clipped()
         }
       }
     }
+  }
+
+  private var artRecipes: [Recipe] {
+    switch subject {
+    case .recipe(let recipe): [recipe]
+    case .book(_, let recipes): Array(recipes.prefix(recipes.count >= 4 ? 4 : 1))
+    }
+  }
+
+  @ViewBuilder private func tile(_ recipe: Recipe) -> some View {
+    if let preparedArt {
+      switch preparedArt[recipe.id] {
+      case .painted(let image):
+        GeometryReader { proxy in
+          let rect = CocktailIllustration.layout(
+            imageSize: CocktailIllustration.masterSize, in: proxy.size)
+          Color.black.overlay(alignment: .topLeading) {
+            Image(uiImage: image)
+              .resizable()
+              .frame(width: rect.width, height: rect.height)
+              .offset(x: rect.minX, y: rect.minY)
+          }
+        }
+        .clipped()
+      case .fallback(let art):
+        PlaceholderArtView(art: art)
+      case nil:
+        Color.black
+      }
+    } else {
+      ArtworkView(.recipe(recipe))
+    }
+  }
+
+  private enum PreparedArt {
+    case painted(UIImage)
+    case fallback(PlaceholderArt)
   }
 
   @ViewBuilder private var text: some View {
@@ -139,9 +179,28 @@ struct ShareCardView: View {
 
 extension ShareCardView {
   /// The card as JPEG bytes for upload (≈100–200 KB).
-  @MainActor func jpegData() -> Data? {
-    let renderer = ImageRenderer(content: self)
-    renderer.scale = 1
+  @MainActor func jpegData() async -> Data? {
+    let scale: CGFloat = 1
+    let recipes = artRecipes
+    let side = recipes.count == 4 ? (Self.size.height - Self.tileSpacing) / 2 : Self.size.height
+    let crop = CocktailIllustration.layout(
+      imageSize: CocktailIllustration.masterSize, in: CGSize(width: side, height: side))
+    var art: [RecipeID: PreparedArt] = [:]
+    for recipe in recipes where art[recipe.id] == nil {
+      guard case .illustration(let name, let fallback) = Artwork.recipe(recipe) else { continue }
+      if let request = CocktailThumbnails.Request(name: name, drawnSize: crop.size, scale: scale),
+        let image = await CocktailThumbnails.load(request)
+      {
+        art[recipe.id] = .painted(image)
+      } else {
+        art[recipe.id] = .fallback(fallback.art)
+      }
+      guard !Task.isCancelled else { return nil }
+    }
+    var card = self
+    card.preparedArt = art
+    let renderer = ImageRenderer(content: card)
+    renderer.scale = scale
     renderer.proposedSize = .init(Self.size)
     return renderer.uiImage?.jpegData(compressionQuality: 0.82)
   }

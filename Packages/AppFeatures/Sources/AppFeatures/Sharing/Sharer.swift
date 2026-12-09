@@ -124,15 +124,20 @@ final class Sharer {
   }
 
   private func upload(_ request: ShareRequest) async {
+    state = .creating(key: request.key)
     let content = request.content(sharedBy: displayName, volumeUnit: volumeUnit)
-    let card = ShareCardView(
+    let card = await ShareCardView(
       subject: content.subject, sharedBy: content.sharedBy, volumeUnit: volumeUnit
     ).jpegData()
+    guard !Task.isCancelled else {
+      state = .idle
+      return
+    }
     if let cached = links[content.cacheKey], let url = URL(string: cached) {
+      state = .idle
       present(url: url, title: content.title, card: card)
       return
     }
-    state = .creating(key: request.key)
     do {
       let url = try await client.create(
         payload: content.payload, preview: content.preview, card: card)
