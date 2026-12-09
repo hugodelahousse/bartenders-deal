@@ -1,6 +1,6 @@
 {
   "_comment": "Budgets for scripts/perf (simulator, Release build). Regression guards, not device truth.",
   "coldLaunchMs": 600,
-  "scrollRoute": "home",
+  "scrollRoute": "home/stress",
   "scrollHitchRatioMsPerS": 5
 }
