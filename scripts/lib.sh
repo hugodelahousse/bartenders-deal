@@ -12,6 +12,8 @@ ARTIFACTS="$ROOT/artifacts"   # per worktree, gitignored
 DEFAULT_DEVICE="${BD_DEVICE:-iPhone 17 Pro}"
 SIM_RUNTIME="${BD_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2}"
 SHARED_CACHE="$HOME/Library/Caches/bartenders-deal"   # machine-wide locks
+# Simulator locale: snapshots format numbers and units, so every clone is pinned to this.
+SIM_LOCALE="en_US"; SIM_LANGUAGE="en-US"
 # Packages tested with `swift test` on macOS (pure logic). Missing ones are skipped.
 SWIFT_TEST_PACKAGES="RecipeKit"
 
@@ -70,9 +72,11 @@ _ensure_template() { # <device> -> template UDID on stdout. Caller holds sim.loc
     udid="$(xcrun simctl create "$name" "$dev" "$SIM_RUNTIME")"
     xcrun simctl bootstatus "$udid" -b >/dev/null
     xcrun simctl shutdown "$udid"
+    pin_locale "$udid" Shutdown
   else
     udid="${found%% *}"
     [ "${found#* }" = "Shutdown" ] || xcrun simctl shutdown "$udid" 2>/dev/null || true
+    pin_locale "$udid" Shutdown
   fi
   echo "$udid"
 }
@@ -94,10 +98,35 @@ ensure_sim() { # [device] -> sets SIM_UDID, SIM_NAME; clones + boots on first us
   fi
   SIM_UDID="${found%% *}"
   [ -n "$SIM_UDID" ] || die "could not create simulator $SIM_NAME"
+  pin_locale "$SIM_UDID" "${found#* }"  # also fixes clones made before locale pinning
   if [ "${found#* }" != "Booted" ]; then
     info "booting '$SIM_NAME'"
     xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null
   fi
+}
+
+# pin_locale <udid> <state>: AppleLocale/AppleLanguages = en_US, whatever the host's region.
+# A no-op (one plist read) when already pinned. Shutdown devices get their plist edited directly;
+# booted ones go through the simulator's cfprefsd so running processes see the change.
+pin_locale() {
+  local prefs="$HOME/Library/Developer/CoreSimulator/Devices/$1/data/Library/Preferences/.GlobalPreferences.plist"
+  [ "$(plutil -extract AppleLocale raw -o - "$prefs" 2>/dev/null)" = "$SIM_LOCALE" ] && return 0
+  if [ "$2" = Booted ]; then
+    xcrun simctl spawn "$1" defaults write -g AppleLocale -string "$SIM_LOCALE"
+    xcrun simctl spawn "$1" defaults write -g AppleLanguages -array "$SIM_LANGUAGE"
+  else
+    [ -f "$prefs" ] || { mkdir -p "$(dirname "$prefs")"; plutil -create xml1 "$prefs"; }
+    plutil -replace AppleLocale -string "$SIM_LOCALE" "$prefs"
+    plutil -replace AppleLanguages -json "[\"$SIM_LANGUAGE\"]" "$prefs"
+  fi
+}
+
+# ---- swift-format -----------------------------------------------------------------------------
+# swift_sources: every Swift file in the repo (tracked + untracked, minus .gitignored), one per
+# line. scripts/format and scripts/check both use it, so they always cover the same files.
+swift_sources() {
+  git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.swift' |
+    while IFS= read -r f; do [ -f "$ROOT/$f" ] && printf '%s\n' "$f"; done
 }
 
 # ---- build ----------------------------------------------------------------------------------
