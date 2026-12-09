@@ -123,7 +123,7 @@ struct GlassProfile {
         body: RGBA(hex: 0xC0602A), handle: true)
     case .clayCup:
       GlassProfile(
-        aspect: 0.86, height: 0.56, bowl: [p(0.5, 0), p(0.38, 1)], body: RGBA(hex: 0x9A4A26))
+        aspect: 0.86, height: 0.56, bowl: [p(0.5, 0), p(0.38, 1)], body: RGBA(hex: 0xA65C38))
     }
   }
 }

@@ -11,9 +11,7 @@ extension ProceduralDrink.Garnish {
     switch self {
     case .cherry, .olive, .berries, .grapes, .mint, .celery, .coffeeBeans, .nutmeg, .passionFruit:
       true
-    case .twist:
-      !stemmed
-    case .wheel, .wedge, .pineapple, .chili, .cucumber:
+    case .twist, .wheel, .wedge, .pineapple, .chili, .cucumber:
       false
     }
   }
@@ -159,13 +157,15 @@ extension DrinkPainter {
 
   // MARK: Citrus
 
-  /// A citrus wheel slotted onto the rim, facing the camera: rind, pith, segments.
+  /// A citrus wheel slotted onto the rim, facing the camera: a thin rind, a pale pith ring and
+  /// the flesh, softly lit. Small and muted.
   func paintWheel(_ color: RGBA, side: CGFloat, _ context: inout GraphicsContext) {
-    let r = gm * 0.072
+    let tone = color.saturated(0.7)
+    let r = gm * 0.05
     let edge = rimEdge(side)
     let c = CGPoint(x: edge.x - side * r * 0.1, y: edge.y - r * 0.5)
     let squash = CGAffineTransform(translationX: -c.x, y: -c.y)
-      .concatenating(.init(scaleX: 0.82, y: 1))
+      .concatenating(.init(scaleX: 0.8, y: 1))
       .concatenating(.init(rotationAngle: side * 0.25))
       .concatenating(.init(translationX: c.x, y: c.y))
     func disc(_ radius: CGFloat) -> Path {
@@ -174,38 +174,24 @@ extension DrinkPainter {
       )
       .applying(squash)
     }
-    fillLit(disc(r), color.mix(.black, 0.1), &context)
-    context.fill(disc(r * 0.88), with: .color(color.mix(.white, 0.75).color))
-    let flesh = color.mix(.white, 0.25)
-    context.fill(disc(r * 0.8), with: .color(flesh.mix(.black, 0.25).color))
-    var segments = Path()
-    let count = 9
-    for k in 0..<count {
-      let a0 = Double(k) / Double(count) * 2 * .pi + 0.06
-      let a1 = Double(k + 1) / Double(count) * 2 * .pi - 0.06
-      let inner = r * 0.12
-      var seg = Path()
-      seg.move(
-        to: CGPoint(x: c.x + cos((a0 + a1) / 2) * inner, y: c.y + sin((a0 + a1) / 2) * inner))
-      seg.addArc(
-        center: c, radius: r * 0.76, startAngle: .radians(a0), endAngle: .radians(a1),
-        clockwise: false)
-      seg.closeSubpath()
-      segments.addPath(seg.applying(squash))
-    }
-    fillLit(segments, flesh.mix(.white, 0.15), &context)
-    // Juice catching the lamp.
+    fillLit(disc(r), tone.mix(.black, 0.15), &context)
+    context.fill(disc(r * 0.88), with: .color(tone.mix(.white, 0.6).mix(.black, 0.1).color))
+    context.fill(
+      disc(r * 0.8),
+      with: .radialGradient(
+        Gradient(colors: [tone.mix(.white, 0.45).color, tone.mix(.black, 0.2).color]),
+        center: CGPoint(x: c.x - r * 0.25, y: c.y - r * 0.25), startRadius: 0, endRadius: r))
     context.stroke(
       Path { p in
         p.addArc(
-          center: c, radius: r * 0.94, startAngle: .degrees(190), endAngle: .degrees(250),
+          center: c, radius: r * 0.94, startAngle: .degrees(195), endAngle: .degrees(245),
           clockwise: false)
-      }.applying(squash), with: .color(Self.lamp.mix(.white, 0.4).opacity(0.8).color),
-      style: StrokeStyle(lineWidth: line * 1.4, lineCap: .round))
+      }.applying(squash), with: .color(Palette.text.opacity(0.45).color),
+      style: StrokeStyle(lineWidth: 1, lineCap: .round))
   }
 
   func paintCucumber(side: CGFloat, _ context: inout GraphicsContext) {
-    let r = gm * 0.075
+    let r = gm * 0.052
     let edge = rimEdge(side)
     let c = CGPoint(x: edge.x - side * r * 0.1, y: edge.y - r * 0.5)
     let squash = CGAffineTransform(translationX: -c.x, y: -c.y)
@@ -234,9 +220,10 @@ extension DrinkPainter {
     context.fill(seeds, with: .color(RGBA(hex: 0xF0F4D8).opacity(0.9).color))
   }
 
-  /// A wedge perched on the rim, peel down, its cut flesh up, tilted out.
+  /// A wedge perched on the rim, peel down, its cut flesh up, tilted out. Small and muted.
   func paintWedge(_ color: RGBA, side: CGFloat, _ context: inout GraphicsContext) {
-    let r = gm * 0.066
+    let tone = color.saturated(0.7)
+    let r = gm * 0.046
     let edge = rimEdge(side)
     let c = CGPoint(x: edge.x + side * r * 0.15, y: edge.y - r * 0.2)
     let turn = CGAffineTransform(translationX: -c.x, y: -c.y)
@@ -251,67 +238,43 @@ extension DrinkPainter {
       return p.applying(.init(scaleX: 1, y: squash)).applying(.init(translationX: c.x, y: c.y))
         .applying(turn)
     }
-    fillLit(half(r), color.mix(.black, 0.1), &context)
-    let flesh = color.mix(.white, 0.3)
-    context.fill(half(r * 0.86, squash: 0.9), with: .color(color.mix(.white, 0.75).color))
-    fillLit(half(r * 0.8, squash: 0.85), flesh, &context)
-    // Cut face: segments fanning from the core.
-    var cuts = Path()
-    for k in 1..<5 {
-      let a = Double(k) / 5 * .pi
-      cuts.move(to: c)
-      cuts.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.78, y: c.y + sin(a) * r * 0.66))
-    }
-    context.stroke(
-      cuts.applying(turn), with: .color(color.mix(.white, 0.7).opacity(0.7).color),
-      lineWidth: line * 0.8)
-    // Top face of the flesh, catching the lamp.
+    fillLit(half(r), tone.mix(.black, 0.15), &context)
+    context.fill(
+      half(r * 0.86, squash: 0.9), with: .color(tone.mix(.white, 0.6).mix(.black, 0.1).color))
+    fillLit(half(r * 0.8, squash: 0.85), tone.mix(.white, 0.3), &context)
+    // The cut face catching the lamp.
     var cut = Path()
-    cut.move(to: CGPoint(x: c.x - r * 0.95, y: c.y))
-    cut.addLine(to: CGPoint(x: c.x + r * 0.95, y: c.y))
+    cut.move(to: CGPoint(x: c.x - r * 0.9, y: c.y))
+    cut.addLine(to: CGPoint(x: c.x + r * 0.9, y: c.y))
     context.stroke(
-      cut.applying(turn), with: .color(Self.lamp.mix(.white, 0.5).opacity(0.85).color),
-      style: StrokeStyle(lineWidth: line * 1.6, lineCap: .round))
+      cut.applying(turn), with: .color(Palette.text.opacity(0.5).color),
+      style: StrokeStyle(lineWidth: 1, lineCap: .round))
   }
 
-  /// A long, narrow strip of peel draped over the rim: it rests on the drink, crosses the rim
-  /// and hangs down the outside, ending in one curl. The zest faces the camera along the arch
-  /// and turns over in the curl to show the pith; an ivory pith edge gives it thickness.
+  /// A thin strip of peel draped over the rim in one gentle S: tapered at both ends, the zest
+  /// muted, one highlight along its lit edge.
   func paintTwist(_ color: RGBA, side: CGFloat, _ context: inout GraphicsContext) {
-    let inside = CGPoint(x: cx + side * rimHalf * 0.35, y: min(liquidTop, top + gm * 0.05))
-    let rim = CGPoint(x: cx + side * rimHalf, y: top - gm * 0.012)
-    let hang = CGPoint(x: cx + side * (rimHalf + gm * 0.02), y: top + gm * 0.095)
-    var spine = curve(
-      inside, CGPoint(x: cx + side * rimHalf * 0.8, y: top - gm * 0.03), rim, steps: 10)
-    spine += curve(
-      rim, CGPoint(x: rim.x + side * gm * 0.03, y: top + gm * 0.005), hang, steps: 10
-    )
-    .dropFirst()
-    let curlR = gm * 0.012
-    let center = CGPoint(x: hang.x - side * curlR, y: hang.y)
-    for k in 1...12 {
-      let a = Double(k) / 12 * 1.4 * .pi
+    let tone = color.saturated(0.65).mix(.black, 0.1)
+    let a = CGPoint(x: cx + side * rimHalf * 0.45, y: top + gm * 0.006)
+    let b = CGPoint(x: cx + side * (rimHalf + gm * 0.004), y: top - gm * 0.008)
+    let d = CGPoint(x: cx + side * (rimHalf + gm * 0.026), y: top + gm * 0.085)
+    var spine = curve(a, CGPoint(x: (a.x + b.x) / 2, y: top - gm * 0.014), b, steps: 8)
+    // Down the outside wall in an S.
+    for k in 1...14 {
+      let t = CGFloat(k) / 14
+      let sway = sin(t * .pi * 2) * gm * 0.01 * side
       spine.append(
-        CGPoint(x: center.x + side * cos(a) * curlR, y: center.y + sin(a) * curlR * 0.8))
+        CGPoint(
+          x: b.x + (d.x - b.x) * t + sway, y: b.y + (d.y - b.y) * t))
     }
-    let n = spine.count - 1
-    let width = gm * 0.021
-    // The strip turns over once, in the curl.
-    func phase(_ t: CGFloat) -> Double { t < 0.62 ? 0 : Double((t - 0.62) / 0.38) * .pi }
-    func w(_ t: CGFloat) -> CGFloat {
-      width * (0.35 + 0.65 * abs(cos(phase(t)))) * min(1, (1 - t) * 6 + 0.25)
-    }
-    let face = ribbon(spine, width: w)
-    let edge = ribbon(spine.map { CGPoint(x: $0.x, y: $0.y + gm * 0.005) }, width: w)
-    context.fill(edge, with: .color(RGBA(hex: 0xE8DCC0).mix(.black, 0.25).color))
-    fillLit(face, color, &context)
-    // The pith side, where the curl turns over.
-    let back = ribbon(Array(spine[Int(Double(n) * 0.8)...]), width: { _ in width * 0.5 })
-    context.fill(back, with: .color(RGBA(hex: 0xE8DCC0).mix(color, 0.2).mix(.black, 0.2).color))
-    // One crisp highlight along the top of the arch.
+    let width = max(gw * 0.05, line * 2.5)
+    let strip = ribbon(spine) { t in width * sin(.pi * (0.06 + t * 0.88)) }
+    fillLit(strip, tone, &context)
+    let lit = spine.map { CGPoint(x: $0.x - side * width * 0.25, y: $0.y - width * 0.2) }
     context.stroke(
-      polyline(Array(spine[3...12])), with: .color(Self.lamp.mix(.white, 0.4).opacity(0.6).color),
-      style: StrokeStyle(lineWidth: line * 0.8, lineCap: .round))
+      polyline(Array(lit[2..<(lit.count - 3)])),
+      with: .color(Palette.text.opacity(0.35).color),
+      style: StrokeStyle(lineWidth: 0.75, lineCap: .round))
   }
 
   // MARK: Fruit
