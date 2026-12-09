@@ -106,6 +106,12 @@ final class Sharer {
     if let pending { await upload(pending) }
   }
 
+  /// Re-reads the name (it changed on another device).
+  func reloadDisplayName() {
+    let stored = SharePayload.displayName(defaults.string(forKey: Self.nameKey))
+    if stored != displayName { displayName = stored }
+  }
+
   func setDisplayName(_ name: String?) {
     displayName = SharePayload.displayName(name)
     defaults.set(displayName, forKey: Self.nameKey)

@@ -206,7 +206,7 @@ struct BrowseView: View {
       shareBook: { [volumeUnit] in
         Task { await sharer.share(.book(recipes), volumeUnit: volumeUnit) }
       },
-      editName: { sharer.editDisplayName() })
+      editName: { sharer.editDisplayName() }, sync: library?.sync?.status)
   }
 }
 
@@ -243,6 +243,22 @@ private struct BrowseContent: View {
                   systemImage: "person.crop.circle")
               }
               .accessibilityIdentifier("browse.share.name")
+              if let sync = shareMenu.sync {
+                Section {
+                  // A status line, not an action. Menus only render buttons with a subtitle.
+                  Button {
+                  } label: {
+                    Label {
+                      Text(sync.title)
+                      if let detail = sync.detail { Text(detail) }
+                    } icon: {
+                      Image(systemName: sync.systemImage)
+                    }
+                  }
+                  .disabled(true)
+                  .accessibilityIdentifier("browse.sync")
+                }
+              }
             } label: {
               GlassIconLabel(systemImage: "square.and.arrow.up", isBusy: shareMenu.isBusy)
             }
@@ -525,4 +541,6 @@ struct ShareMenu {
   var isBusy: Bool
   var shareBook: () -> Void
   var editName: () -> Void
+  /// iCloud sync, shown at the bottom of the menu (`nil`: not shown, e.g. routes without sync).
+  var sync: CloudSync.Status? = nil
 }
