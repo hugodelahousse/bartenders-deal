@@ -102,7 +102,6 @@ struct CocktailIllustration: View {
               }
           }
         }
-        .onDisappear { result = nil }
         .screenshotPending(request != nil && current == nil && image == nil)
     }
     .clipped()
