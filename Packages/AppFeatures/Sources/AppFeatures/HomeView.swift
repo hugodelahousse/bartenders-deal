@@ -10,7 +10,7 @@ struct HomeView: View {
   private let book: RecipeBook
   @State private var myBar: MyBarModel
   @State private var selection: Destination
-  @State private var sharer = Sharer()
+  @State private var sharer: Sharer
   /// A share link the app was opened with.
   @State private var importRequest: ShareImportRequest?
   /// Units, sharing name and current bar, mirrored with iCloud (when the library syncs).
@@ -21,7 +21,8 @@ struct HomeView: View {
     myBar: MyBarModel? = nil,
     selection: Destination = .recipes,
     searchQuery: BrowseQuery = .init(),
-    interpreter: (any SearchInterpreter)? = nil, book: RecipeBook? = nil
+    interpreter: (any SearchInterpreter)? = nil, book: RecipeBook? = nil,
+    sharer: Sharer? = nil
   ) {
     self.library = library
     self.searchQuery = searchQuery
@@ -31,6 +32,7 @@ struct HomeView: View {
       initialValue: myBar ?? .init(
         recipes: library.recipes, bars: .live(context: library.container.mainContext)))
     _selection = State(initialValue: selection)
+    _sharer = State(initialValue: sharer ?? Sharer())
   }
 
   var body: some View {
