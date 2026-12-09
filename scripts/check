@@ -1,0 +1,13 @@
+#!/bin/bash
+# Pre-push / pre-review gate: lint (swift-format --strict) then all tests. No CI: run this.
+#   scripts/check [--fix]   --fix formats in place first
+source "$(dirname "$0")/lib.sh"
+cd "$ROOT"
+[ "${1:-}" = "--fix" ] && "$ROOT/scripts/format"
+if ! xcrun swift-format lint --strict --parallel --recursive App Packages/*/Package.swift \
+  $(ls -d Packages/*/Sources Packages/*/Tests 2>/dev/null); then
+  die "lint failed — run scripts/format (or scripts/check --fix)"
+fi
+lap lint
+"$ROOT/scripts/test"
+report

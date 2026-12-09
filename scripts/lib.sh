@@ -1,0 +1,163 @@
+# Shared helpers for scripts/*. Sourced, not run. Bash 3.2 compatible (macOS /bin/bash).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+APP_NAME=BartendersDeal
+SCHEME=BartendersDeal
+BUNDLE_ID=com.hugodelahousse.BartendersDeal
+PROJECT="$ROOT/$APP_NAME.xcodeproj"
+DERIVED="$ROOT/DerivedData"   # per worktree, gitignored
+ARTIFACTS="$ROOT/artifacts"   # per worktree, gitignored
+# Pinned simulator: snapshot references are only valid for this device + runtime.
+DEFAULT_DEVICE="${BD_DEVICE:-iPhone 17 Pro}"
+SIM_RUNTIME="${BD_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2}"
+SHARED_CACHE="$HOME/Library/Caches/bartenders-deal"   # machine-wide locks
+# Packages tested with `swift test` on macOS (pure logic). Missing ones are skipped.
+SWIFT_TEST_PACKAGES="RecipeKit"
+
+die() { echo "error: $*" >&2; exit 1; }
+info() { echo "▸ $*" >&2; }
+
+# ---- timing ---------------------------------------------------------------------------------
+now() { perl -MTime::HiRes=time -e 'printf "%.3f", time'; }
+_T0="$(now)"; _TL="$_T0"; _LAPS=""
+lap() { # lap <label> [note]: record time since the previous lap
+  local t; t="$(now)"
+  _LAPS="${_LAPS}$1 $(awk -v a="$_TL" -v b="$t" 'BEGIN{printf "%.1fs", b-a}')${2:+ ($2)} · "
+  _TL="$t"
+}
+report() { echo "⏱  ${_LAPS}total $(awk -v a="$_T0" -v b="$(now)" 'BEGIN{printf "%.1fs", b-a}')"; }
+
+# ---- locks (shlock reclaims locks whose owner pid died) ---------------------------------------
+_LOCKS=""
+lock() {
+  local file="$1" waited=""
+  mkdir -p "$(dirname "$file")"
+  until shlock -f "$file" -p $$ 2>/dev/null; do
+    [ -n "$waited" ] || info "waiting for $(basename "$file") (another script holds it)"
+    waited=1; sleep 0.2
+  done
+  _LOCKS="$_LOCKS $file"
+}
+unlock() { rm -f "$1"; _LOCKS="${_LOCKS/ $1/}"; }
+_release_locks() { local f; for f in $_LOCKS; do rm -f "$f"; done; }
+trap _release_locks EXIT
+
+# ---- simulators -----------------------------------------------------------------------------
+# Every worktree gets its own clone named bd/<branch>/<device>, cloned from a pre-booted template
+# (bd-template/<device>/<runtime>) so boots are fast. Commands always target the UDID.
+branch_key() {
+  local b
+  b="$(git -C "$ROOT" symbolic-ref --short -q HEAD || basename "$ROOT")"
+  printf '%s' "$b" | tr -c 'A-Za-z0-9._-' '-'
+}
+sim_name() { echo "bd/$(branch_key)/${1:-$DEFAULT_DEVICE}"; }
+template_name() { echo "bd-template/$1/${SIM_RUNTIME##*.}"; }
+
+sim_lookup() { # <exact name> -> "UDID State" (empty if none)
+  xcrun simctl list devices | awk -v n="    $1 (" \
+    'index($0, n) == 1 { split(substr($0, length(n) + 1), a, /[()]/); print a[1], a[3]; exit }'
+}
+
+_ensure_template() { # <device> -> template UDID on stdout. Caller holds sim.lock.
+  local dev="$1" name found udid
+  name="$(template_name "$dev")"
+  found="$(sim_lookup "$name")"
+  if [ -z "$found" ]; then
+    xcrun simctl list runtimes | grep -q "$SIM_RUNTIME" ||
+      die "runtime $SIM_RUNTIME not installed (xcodebuild -downloadPlatform iOS, or set BD_RUNTIME)"
+    info "creating template simulator '$name' (one-time, ~30s)"
+    udid="$(xcrun simctl create "$name" "$dev" "$SIM_RUNTIME")"
+    xcrun simctl bootstatus "$udid" -b >/dev/null
+    xcrun simctl shutdown "$udid"
+  else
+    udid="${found%% *}"
+    [ "${found#* }" = "Shutdown" ] || xcrun simctl shutdown "$udid" 2>/dev/null || true
+  fi
+  echo "$udid"
+}
+
+ensure_sim() { # [device] -> sets SIM_UDID, SIM_NAME; clones + boots on first use
+  SIM_NAME="$(sim_name "${1:-}")"
+  local found
+  found="$(sim_lookup "$SIM_NAME")"
+  if [ -z "$found" ]; then
+    lock "$SHARED_CACHE/sim.lock"
+    found="$(sim_lookup "$SIM_NAME")"
+    if [ -z "$found" ]; then
+      local tpl; tpl="$(_ensure_template "${1:-$DEFAULT_DEVICE}")"
+      info "cloning simulator '$SIM_NAME'"
+      xcrun simctl clone "$tpl" "$SIM_NAME" >/dev/null
+      found="$(sim_lookup "$SIM_NAME")"
+    fi
+    unlock "$SHARED_CACHE/sim.lock"
+  fi
+  SIM_UDID="${found%% *}"
+  [ -n "$SIM_UDID" ] || die "could not create simulator $SIM_NAME"
+  if [ "${found#* }" != "Booted" ]; then
+    info "booting '$SIM_NAME'"
+    xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null
+  fi
+}
+
+# ---- build ----------------------------------------------------------------------------------
+generate_project() { # regenerate the .xcodeproj only when project.yml or the App/ file list changed
+  local stamp="$DERIVED/.xcodegen-stamp" sum
+  sum="$(cd "$ROOT" && { cat project.yml; find App -type f | sort; } | shasum | cut -c1-40)"
+  if [ -d "$PROJECT" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$sum" ]; then return 0; fi
+  (cd "$ROOT" && xcodegen generate --quiet >/dev/null) || die "xcodegen failed"
+  mkdir -p "$DERIVED"; echo "$sum" >"$stamp"
+}
+
+# xcb <log-name> <xcodebuild args...>: run xcodebuild against this worktree's DerivedData and
+# simulator, full log in artifacts/logs/<log-name>.log, only errors printed on failure.
+# Holds the worktree build lock (parallel xcodebuilds on one DerivedData corrupt each other).
+xcb() {
+  local name="$1"; shift
+  local log="$ARTIFACTS/logs/$name.log" status=0
+  mkdir -p "$ARTIFACTS/logs"
+  lock "$ARTIFACTS/.build.lock"
+  xcodebuild -project "$PROJECT" -scheme "$SCHEME" -derivedDataPath "$DERIVED" \
+    -destination "id=$SIM_UDID" -skipPackagePluginValidation -skipMacroValidation \
+    COMPILER_INDEX_STORE_ENABLE=NO "$@" >"$log" 2>&1 || status=$?
+  unlock "$ARTIFACTS/.build.lock"
+  if [ $status -ne 0 ]; then
+    local errors
+    errors="$(grep -E "error:|\*\* .* FAILED \*\*" "$log" | awk '!seen[$0]++' | head -40 || true)"
+    if [ -n "$errors" ]; then echo "$errors" >&2; else tail -30 "$log" >&2; fi
+    echo "full log: $log" >&2
+  fi
+  return $status
+}
+
+app_path() { echo "$DERIVED/Build/Products/${1:-Debug}-iphonesimulator/$APP_NAME.app"; }
+
+# build_install [Debug|Release]: incremental build, then install unless the installed copy is
+# already current. Requires ensure_sim.
+build_install() {
+  local config="${1:-Debug}" app stamp
+  generate_project; lap generate
+  xcb "build-$config" build -configuration "$config" || die "build failed"
+  lap build
+  app="$(app_path "$config")"
+  stamp="$DERIVED/.installed-$SIM_UDID"
+  if [ "$(cat "$stamp" 2>/dev/null)" = "$config" ] && [ -z "$(find "$app" -newer "$stamp" -print -quit)" ]; then
+    lap install skipped
+  else
+    xcrun simctl install "$SIM_UDID" "$app"
+    echo "$config" >"$stamp"; lap install
+  fi
+}
+
+# launch_app [simctl launch args...] -- [app args...]
+launch_app() {
+  xcrun simctl launch --terminate-running-process "$SIM_UDID" "$BUNDLE_ID" "$@" >/dev/null
+}
+
+wait_for_file() { # <path> <timeout seconds>
+  local deadline; deadline=$(( $(date +%s) + $2 ))
+  until [ -s "$1" ]; do
+    [ "$(date +%s)" -lt "$deadline" ] || return 1
+    sleep 0.05
+  done
+}

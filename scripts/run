@@ -1,0 +1,31 @@
+#!/bin/bash
+# Incremental build + install + launch on this worktree's simulator. Prints timings.
+#   scripts/run [--route ID] [--release] [--device NAME] [--console] [--no-launch] [-- app args]
+# --console streams the app's stdout/stderr until Ctrl-C.
+source "$(dirname "$0")/lib.sh"
+
+config=Debug; device=""; console=""; launch=1; app_args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --route) app_args+=(-route "$2"); shift 2 ;;
+    --release) config=Release; shift ;;
+    --device) device="$2"; shift 2 ;;
+    --console) console=1; shift ;;
+    --no-launch) launch=""; shift ;;
+    --) shift; app_args+=("$@"); break ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+
+ensure_sim "$device"; lap sim
+build_install "$config"
+if [ -n "$launch" ]; then
+  if [ -n "$console" ]; then
+    report
+    exec xcrun simctl launch --console-pty --terminate-running-process "$SIM_UDID" "$BUNDLE_ID" \
+      ${app_args[@]+"${app_args[@]}"}
+  fi
+  launch_app ${app_args[@]+"${app_args[@]}"}; lap launch
+fi
+report
+echo "simulator: $SIM_NAME ($SIM_UDID) — scripts/sim open to view it"

@@ -1,0 +1,62 @@
+#!/bin/bash
+# On-demand perf check (pre-merge, not every iteration): Release build on this worktree's sim,
+# measures cold launch (median of N, process start → first frame) and scroll hitch ratio on the
+# budget's list route; fails if over perf-budget.json. Results: artifacts/perf/latest.json.
+#   scripts/perf [--iterations N] [--device NAME]
+source "$(dirname "$0")/lib.sh"
+
+iterations=5; device=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --iterations) iterations="$2"; shift 2 ;;
+    --device) device="$2"; shift 2 ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+budget="$ROOT/perf-budget.json"
+get() { plutil -extract "$2" raw -o - "$1"; }
+out_dir="$ARTIFACTS/perf"; rm -rf "$out_dir"; mkdir -p "$out_dir"
+
+ensure_sim "$device"; lap sim
+build_install Release
+
+run_once() { # <name> <launch args...>: launch, wait for the perf JSON
+  local file="$out_dir/$1.json"; shift
+  launch_app "$@" -perf-out "$file"
+  wait_for_file "$file" 30 || die "no perf result for $(basename "$file")"
+  sleep 0.1  # let the write finish
+}
+
+run_once warmup -perf launch   # first launch after install pays one-time costs
+launches=""
+for i in $(seq 1 "$iterations"); do
+  xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+  run_once "launch-$i" -perf launch
+  launches="$launches $(get "$out_dir/launch-$i.json" launchMs)"
+done
+lap launches
+launch_ms="$(printf '%s\n' $launches | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}')"
+
+route="$(get "$budget" scrollRoute)"
+run_once scroll -route "$route" -perf scroll
+xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+hitch="$(get "$out_dir/scroll.json" scroll.hitchRatioMsPerS)"
+frames="$(get "$out_dir/scroll.json" scroll.frames)"
+lap scroll
+
+launch_budget="$(get "$budget" coldLaunchMs)"
+hitch_budget="$(get "$budget" scrollHitchRatioMsPerS)"
+printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "scrollRoute": "%s", "scrollHitchRatioMsPerS": %s, "scrollFrames": %s}\n' \
+  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$route" "$hitch" "$frames" >"$out_dir/latest.json"
+
+fail=""
+check() { # <label> <value> <budget> <unit>
+  if awk -v v="$2" -v b="$3" 'BEGIN{exit !(v <= b)}'; then s="ok  "; else s="OVER"; fail=1; fi
+  printf '%s %-28s %8.1f %-5s (budget %s)\n' "$s" "$1" "$2" "$4" "$3"
+}
+check "cold launch (median of $iterations)" "$launch_ms" "$launch_budget" ms
+check "scroll hitch ratio ($route)" "$hitch" "$hitch_budget" "ms/s"
+echo "launch runs (ms):$launches · scroll frames: $frames"
+report
+echo "note: Release build is now installed; scripts/run reinstalls Debug."
+[ -z "$fail" ] || die "over perf budget"
