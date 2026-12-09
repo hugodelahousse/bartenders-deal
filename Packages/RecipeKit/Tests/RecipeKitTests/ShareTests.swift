@@ -16,13 +16,11 @@ struct ShareTests {
   }
 
   func stored(_ id: RecipeID) throws -> Recipe? {
-    try context.fetch(FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.id == id }))
-      .first?.recipe()
+    try StoredRecipes.all(in: context).first { $0.id == id }
   }
 
   func userRecipes() throws -> [Recipe] {
-    try context.fetch(FetchDescriptor<RecipeRecord>()).map { try $0.recipe() }
-      .filter(\.isUserRecipe)
+    try StoredRecipes.all(in: context).filter(\.isUserRecipe)
   }
 
   /// A recipe as it would arrive from someone else's phone.

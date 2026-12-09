@@ -1,7 +1,9 @@
 import Foundation
 import SwiftData
 
-/// SwiftData row for a `Recipe`.
+/// SwiftData row for a seeded `Recipe` (IBA, and any later bundled seed). Seed rows live in the
+/// local seed store (`RecipeStore.seedConfigurationName`), never in the iCloud-synced user store:
+/// every device imports the bundled seed itself. The user's own recipes are `UserRecipeRecord`s.
 ///
 /// The full recipe is kept as an encoded `Recipe` (`payload`). The columns next
 /// to it are copies of the fields we sort, filter and search on, kept in sync by
@@ -48,15 +50,16 @@ public final class RecipeRecord {
   /// Replaces this row's contents with `recipe`. The ID never changes.
   public func update(from recipe: Recipe, now: Date = .now) throws {
     precondition(recipe.id == id, "A record's recipe ID never changes")
-    name = recipe.name
-    source = recipe.source.rawValue
-    ibaCategory = recipe.ibaCategory?.rawValue
-    remixedFrom = recipe.remixedFrom
-    revision = recipe.revision
-    strength = recipe.tags.strength.rawValue
-    baseSpiritsFacet = Self.facet(recipe.tags.baseSpirits.map(\.rawValue))
-    ingredientsFacet = Self.facet(recipe.mixIngredients.map { $0.name.lowercased() })
-    payload = try Self.encoder.encode(recipe)
+    let columns = try RecipeColumns(recipe)
+    name = columns.name
+    source = columns.source
+    ibaCategory = columns.ibaCategory
+    remixedFrom = columns.remixedFrom
+    revision = columns.revision
+    strength = columns.strength
+    baseSpiritsFacet = columns.baseSpiritsFacet
+    ingredientsFacet = columns.ingredientsFacet
+    payload = columns.payload
     updatedAt = now
   }
 
@@ -67,6 +70,101 @@ public final class RecipeRecord {
 
   /// The token to look for in a facet column, e.g. `facetToken("gin") == "|gin|"`.
   public static func facetToken(_ value: String) -> String { "|\(value)|" }
+}
+
+/// SwiftData row for a recipe the user wrote, remixed or imported (`user.<uuid>`). Lives in the
+/// user store, which syncs through the user's iCloud (CloudKit private database). CloudKit rules
+/// apply: no unique constraints (IDs are UUIDs, and readers keep the newest row if a sync ever
+/// produces two), and every attribute is optional or has a default.
+///
+/// Same columns as `RecipeRecord`, so search and filters work the same on both.
+@Model
+public final class UserRecipeRecord {
+  public private(set) var id: String = ""
+  public private(set) var name: String = ""
+  public private(set) var source: String = RecipeSource.user.rawValue
+  public private(set) var ibaCategory: String?
+  public private(set) var remixedFrom: String?
+  public private(set) var revision: Int = 0
+  public private(set) var strength: String = ""
+  public private(set) var baseSpiritsFacet: String = ""
+  public private(set) var ingredientsFacet: String = ""
+  public private(set) var payload: Data = Data()
+  public private(set) var createdAt: Date = Date.distantPast
+  public private(set) var updatedAt: Date = Date.distantPast
+
+  public init(_ recipe: Recipe, now: Date = .now) throws {
+    id = recipe.id
+    createdAt = now
+    try update(from: recipe, now: now)
+  }
+
+  /// A row copied column for column from an older store (`LegacyStoreMigration`): the payload
+  /// bytes are kept as they are, even if this build can't decode them.
+  init(
+    id: String, name: String, source: String, ibaCategory: String?, remixedFrom: String?,
+    revision: Int, strength: String, baseSpiritsFacet: String, ingredientsFacet: String,
+    payload: Data, createdAt: Date, updatedAt: Date
+  ) {
+    self.id = id
+    self.name = name
+    self.source = source
+    self.ibaCategory = ibaCategory
+    self.remixedFrom = remixedFrom
+    self.revision = revision
+    self.strength = strength
+    self.baseSpiritsFacet = baseSpiritsFacet
+    self.ingredientsFacet = ingredientsFacet
+    self.payload = payload
+    self.createdAt = createdAt
+    self.updatedAt = updatedAt
+  }
+
+  /// Replaces this row's contents with `recipe`. The ID never changes.
+  public func update(from recipe: Recipe, now: Date = .now) throws {
+    precondition(recipe.id == id, "A record's recipe ID never changes")
+    let columns = try RecipeColumns(recipe)
+    name = columns.name
+    source = columns.source
+    ibaCategory = columns.ibaCategory
+    remixedFrom = columns.remixedFrom
+    revision = columns.revision
+    strength = columns.strength
+    baseSpiritsFacet = columns.baseSpiritsFacet
+    ingredientsFacet = columns.ingredientsFacet
+    payload = columns.payload
+    updatedAt = now
+  }
+
+  /// The stored recipe.
+  public func recipe() throws -> Recipe {
+    try JSONDecoder().decode(Recipe.self, from: payload)
+  }
+}
+
+/// The stored columns of a recipe row, shared by `RecipeRecord` and `UserRecipeRecord`.
+struct RecipeColumns {
+  var name: String
+  var source: String
+  var ibaCategory: String?
+  var remixedFrom: String?
+  var revision: Int
+  var strength: String
+  var baseSpiritsFacet: String
+  var ingredientsFacet: String
+  var payload: Data
+
+  init(_ recipe: Recipe) throws {
+    name = recipe.name
+    source = recipe.source.rawValue
+    ibaCategory = recipe.ibaCategory?.rawValue
+    remixedFrom = recipe.remixedFrom
+    revision = recipe.revision
+    strength = recipe.tags.strength.rawValue
+    baseSpiritsFacet = Self.facet(recipe.tags.baseSpirits.map(\.rawValue))
+    ingredientsFacet = Self.facet(recipe.mixIngredients.map { $0.name.lowercased() })
+    payload = try Self.encoder.encode(recipe)
+  }
 
   private static func facet(_ values: [String]) -> String {
     values.isEmpty ? "" : "|" + values.joined(separator: "|") + "|"
@@ -76,23 +174,5 @@ public final class RecipeRecord {
     let e = JSONEncoder()
     e.outputFormatting = .sortedKeys
     return e
-  }
-}
-
-public enum RecipeStore {
-  public static let schema = Schema([RecipeRecord.self, RecipeNoteRecord.self])
-
-  /// Builds the app's model container. Pass `inMemory: true` for tests and previews.
-  public static func makeContainer(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer
-  {
-    let config: ModelConfiguration
-    if inMemory {
-      config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    } else if let url {
-      config = ModelConfiguration(schema: schema, url: url)
-    } else {
-      config = ModelConfiguration(schema: schema)
-    }
-    return try ModelContainer(for: schema, configurations: config)
   }
 }
