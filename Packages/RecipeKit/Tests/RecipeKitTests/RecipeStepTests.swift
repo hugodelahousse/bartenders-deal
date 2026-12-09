@@ -37,4 +37,14 @@ struct RecipeStepTests {
         "Add gin and Campari.",
       ])
   }
+
+  @Test func taggedStepsPreserveStepOrderAndGarnishLabels() {
+    var recipe = recipe
+    recipe.steps = ["Stir {0:dry gin}.", "Garnish with an {3:orange wheel}."]
+    #expect(
+      recipe.taggedSteps == [
+        [.text("Stir "), .ingredient(index: 0, text: "dry gin"), .text(".")],
+        [.text("Garnish with an "), .ingredient(index: 3, text: "orange wheel"), .text(".")],
+      ])
+  }
 }

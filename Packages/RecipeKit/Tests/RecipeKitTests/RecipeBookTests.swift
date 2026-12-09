@@ -11,7 +11,7 @@ struct RecipeBookTests {
   private let userRecipe = "user.12345678-1234-1234-1234-123456789012"
 
   @Test func addRemoveMoveAndPersist() throws {
-    let suite = "RecipeBookTests.(UUID())"
+    let suite = "RecipeBookTests.\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let ids: Set = [negroni, mojito, userRecipe]
@@ -47,7 +47,7 @@ struct RecipeBookTests {
   }
 
   @Test func reimportKeepsTheBook() throws {
-    let suite = "RecipeBookTests.(UUID())"
+    let suite = "RecipeBookTests.\(UUID())"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
     let container = try RecipeStore.makeContainer(inMemory: true)

@@ -12,7 +12,7 @@ public enum Fixtures {
   public static let library = RecipeLibrary.inMemory()
 
   public static func makeBook() -> RecipeBook {
-    let book = RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id)))
+    let book = makeEmptyBook()
     let date = Date(timeIntervalSince1970: 1_700_000_000)
     for id in ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie", "iba.fernandito"] {
       book.add(id, at: date)
@@ -20,11 +20,8 @@ public enum Fixtures {
     return book
   }
 
-  static var zombieMethodSnapshotRecipe: Recipe {
-    var zombie = recipe("iba.zombie")
-    // Keep the original method snapshot's prose while exercising tag stripping on the garnish.
-    zombie.steps[0] = "Put everything in a blender with about 170 g of cracked ice."
-    return zombie
+  static func makeEmptyBook() -> RecipeBook {
+    RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id)))
   }
 
   /// A seeded recipe by ID, e.g. `iba.negroni`. IDs are listed in RecipeKit's `iba-cocktails.json`.
