@@ -15,7 +15,7 @@ SHARED_CACHE="$HOME/Library/Caches/bartenders-deal"   # machine-wide locks
 # Simulator locale: snapshots format numbers and units, so every clone is pinned to this.
 SIM_LOCALE="en_US"; SIM_LANGUAGE="en-US"
 # Packages tested with `swift test` on macOS (pure logic). Missing ones are skipped.
-SWIFT_TEST_PACKAGES="RecipeKit"
+SWIFT_TEST_PACKAGES="RecipeKit CatalogKit"
 
 # Route ids registered in Routes.all (one `Route("id")` per line there).
 list_routes() {
