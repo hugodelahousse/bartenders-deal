@@ -154,6 +154,146 @@
       "source": "cat.juice.lemon.jpg",
       "sha256": "89b77fa128a6f5ec",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.cream",
+      "name": "Cream",
+      "category": "dairy",
+      "source": "cat.cream.jpg",
+      "sha256": "bad9ff1eecbe4956",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.coconut-cream",
+      "name": "Coconut cream",
+      "category": "dairy",
+      "source": "cat.coconut-cream.jpg",
+      "sha256": "c22e8dd381bf5a09",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.egg",
+      "name": "Egg",
+      "category": "dairy",
+      "source": "cat.egg.jpg",
+      "sha256": "35f3fc85e83eea18",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.sugar",
+      "name": "Sugar",
+      "category": "pantry",
+      "source": "cat.sugar.jpg",
+      "sha256": "9cad4c2441e7af5c",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.honey",
+      "name": "Honey",
+      "category": "pantry",
+      "source": "cat.honey.jpg",
+      "sha256": "f1b59832bfe8b818",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.salt",
+      "name": "Salt",
+      "category": "pantry",
+      "source": "cat.salt.jpg",
+      "sha256": "926bbcf442246cb5",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.spices",
+      "name": "Spices",
+      "category": "pantry",
+      "source": "cat.spices.jpg",
+      "sha256": "5063d2f11ab33ac3",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.coffee",
+      "name": "Coffee",
+      "category": "pantry",
+      "source": "cat.coffee.jpg",
+      "sha256": "a8549eeb44820c49",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.worcestershire",
+      "name": "Worcestershire sauce",
+      "category": "pantry",
+      "source": "cat.worcestershire.jpg",
+      "sha256": "256717bd33abfbd9",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.hot-sauce",
+      "name": "Hot sauce",
+      "category": "pantry",
+      "source": "cat.hot-sauce.jpg",
+      "sha256": "7093fcf53dc1a908",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.orange-flower-water",
+      "name": "Orange flower water",
+      "category": "pantry",
+      "source": "cat.orange-flower-water.jpg",
+      "sha256": "95b66cb6fee45be4",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.vanilla-extract",
+      "name": "Vanilla extract",
+      "category": "pantry",
+      "source": "cat.vanilla-extract.jpg",
+      "sha256": "53118c13ff7b56d6",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.cocktail-cherries",
+      "name": "Cocktail cherries",
+      "category": "pantry",
+      "source": "cat.cocktail-cherries.jpg",
+      "sha256": "3ca73646a4ac41eb",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.olives",
+      "name": "Green olives",
+      "category": "pantry",
+      "source": "cat.olives.jpg",
+      "sha256": "3b8335b5b274b876",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
     }
   ]
 }
