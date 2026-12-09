@@ -44,8 +44,14 @@ struct CocktailIllustration: View {
   /// Top of the 1:1 card crop, as a fraction of the image height.
   static let cardCropTop: CGFloat = 0.22
 
+  /// Draw every recipe procedurally and ignore the bundled paintings (#113), for one consistent
+  /// look while the paintings are under review. Launch with `-proceduralArt YES`, or set the
+  /// `proceduralArt` user default on a simulator. Read once, at first use.
+  nonisolated static let paintingsDisabled = UserDefaults.standard.bool(forKey: "proceduralArt")
+
   nonisolated static func image(named name: String) -> UIImage? {
-    UIImage(named: name, in: .module, with: nil)
+    guard !paintingsDisabled else { return nil }
+    return UIImage(named: name, in: .module, with: nil)
   }
 
   /// Whether bundled art exists for a recipe ID.

@@ -53,17 +53,18 @@ struct DrinkPainter {
       imageSize: CGSize(width: 2, height: 3), in: size)
     m = master.width
     // In cards every glass stands on one baseline at 62% of the master: 60% down the 1:1 card
-    // crop, so the whole glass sits above a card's method label and title. One height scale (a highball
-    // is 0.47 of the master width tall) keeps a rocks glass shorter than a highball, and wide
+    // crop, so the whole glass sits above a card's method label and title. The drink is the
+    // hero: a highball is half the master width tall, and the height scale is compressed so
+    // short glasses still fill the card (a rocks glass is 80% of a highball, not 60%). Wide
     // glasses are capped to keep side margins for rim garnishes.
     // Frames taller than square (the Detail hero) have no text over the art until its bottom
-    // edge and app controls at the top, so the glass stands lower there, like the paintings.
+    // edge and app controls at the top, so the glass stands lower there.
     let tall = min(1, max(0, (size.height / max(1, size.width) - 1) / 0.08))
     baseY = master.minY + master.height * (0.62 + 0.16 * tall)
-    var h = m * 0.47 * profile.height
+    var h = m * 0.5 * (0.5 + 0.5 * profile.height)
     var w = h * profile.aspect
-    if w > m * 0.4 {
-      w = m * 0.4
+    if w > m * 0.5 {
+      w = m * 0.5
       h = w / profile.aspect
     }
     gh = h
