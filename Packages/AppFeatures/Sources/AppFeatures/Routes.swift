@@ -50,6 +50,7 @@ public enum Routes {
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
     Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
+    Route("procedural") { ProceduralContactSheet() },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
