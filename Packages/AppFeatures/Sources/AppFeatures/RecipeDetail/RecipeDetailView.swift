@@ -17,6 +17,7 @@ public struct RecipeDetailView: View {
   let recipe: Recipe
 
   @Environment(\.recipeBook) private var book
+  @Environment(\.bars) private var bars
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
@@ -46,6 +47,7 @@ public struct RecipeDetailView: View {
           recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
         ingredients
+        makeableAt
         if !recipe.garnishes.isEmpty { garnish }
         method.id(Section.method)
         footer
@@ -124,6 +126,16 @@ public struct RecipeDetailView: View {
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
+  }
+
+  /// "You can make this at Home, Steven's": the bars that have every required ingredient.
+  @ViewBuilder private var makeableAt: some View {
+    let names = bars?.bars(thatCanMake: recipe).map(\.title) ?? []
+    if !names.isEmpty {
+      MakeableAtHint(names: names)
+        .padding(.horizontal, Theme.Space.textInset)
+        .padding(.top, Theme.Space.l)
+    }
   }
 
   private var garnish: some View {
@@ -208,11 +220,14 @@ struct DetailRoute: View {
   let servings: Int
   let section: RecipeDetailView.Section?
   @State private var book: RecipeBook
+  private let bars: BarStore?
 
   init(
     _ id: RecipeID, unit: VolumeUnit = .ml, servings: Int = 1,
-    startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil
+    startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil,
+    bars: BarStore? = nil
   ) {
+    self.bars = bars
     self.recipe = Fixtures.recipe(id)
     self.unit = unit
     self.servings = servings
@@ -225,6 +240,7 @@ struct DetailRoute: View {
       RecipeDetailView(recipe: recipe, servings: servings, startingAt: section)
     }
     .environment(\.recipeBook, book)
+    .environment(\.bars, bars)
     .defaultAppStorage(Self.defaults(unit: unit))
   }
 

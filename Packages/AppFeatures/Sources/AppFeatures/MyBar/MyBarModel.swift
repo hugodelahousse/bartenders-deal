@@ -21,31 +21,36 @@ final class MyBarModel {
   /// The ingredients the most recipes need, for one-tap stocking.
   let mostUsed: [IngredientKey]
 
+  /// The user's bars; the screen shows and edits the current one.
+  let bars: BarStore
+  /// What's in the current bar. Setting it edits the current bar (and saves).
   var bar: Set<IngredientKey> {
-    didSet {
-      guard bar != oldValue else { return }
-      results = matcher.results(for: recipes, bar: bar)
-      save(bar)
-    }
+    get { bars.currentIngredients }
+    set { bars.currentIngredients = newValue }
   }
   var pane: Pane
   var search = ""
-  private(set) var results: BarResults
 
+  /// Drinks the current bar makes. Recomputed when the bar changes (an edit or a switch), never
+  /// per frame.
+  var results: BarResults {
+    let bar = bar
+    if let cached, cached.bar == bar { return cached.results }
+    let results = matcher.results(for: recipes, bar: bar)
+    cached = (bar, results)
+    return results
+  }
+
+  @ObservationIgnored private var cached: (bar: Set<IngredientKey>, results: BarResults)?
   @ObservationIgnored private let recipes: [Recipe]
-  @ObservationIgnored private let save: (Set<IngredientKey>) -> Void
 
-  /// - Parameter save: called with the new bar after every change (`BarStorage.save` in the app).
   init(
-    recipes: [Recipe], bar: Set<IngredientKey> = [], pane: Pane = .drinks,
-    matcher: BarMatcher = .init(), save: @escaping (Set<IngredientKey>) -> Void = { _ in }
+    recipes: [Recipe], bars: BarStore, pane: Pane = .drinks, matcher: BarMatcher = .init()
   ) {
     self.recipes = recipes
     self.matcher = matcher
-    self.bar = bar
+    self.bars = bars
     self.pane = pane
-    self.save = save
-    results = matcher.results(for: recipes, bar: bar)
 
     let catalog = matcher.catalog
     let byName = { (a: IngredientKey, b: IngredientKey) in
@@ -67,6 +72,20 @@ final class MyBarModel {
     }
     mostUsed = usage.sorted { $0.value != $1.value ? $0.value > $1.value : byName($0.key, $1.key) }
       .prefix(12).map(\.key)
+  }
+
+  /// One bar holding `bar`: the single-bar screen, for routes and tests.
+  convenience init(
+    recipes: [Recipe], bar: Set<IngredientKey> = [], pane: Pane = .drinks,
+    matcher: BarMatcher = .init()
+  ) {
+    self.init(recipes: recipes, bars: BarStore(home: bar), pane: pane, matcher: matcher)
+  }
+
+  /// How many recipes `bar` can make (for the bars manager's rows).
+  func canMakeCount(_ bar: Set<IngredientKey>) -> Int {
+    if bar == self.bar { return results.canMake.count }
+    return recipes.count { matcher.match($0, bar: bar).canMake }
   }
 
   func name(_ key: IngredientKey) -> String { matcher.catalog.displayName(of: key) }
@@ -91,29 +110,6 @@ final class MyBarModel {
       }
       return keys.isEmpty ? nil : Shelf(group: shelf.group, keys: keys)
     }
-  }
-}
-
-extension MyBarModel {
-  /// The app's model: the bar stored on device, saved on every change.
-  static func live(recipes: [Recipe]) -> MyBarModel {
-    MyBarModel(recipes: recipes, bar: BarStorage.load(), save: BarStorage.save)
-  }
-}
-
-/// The bar on device: a list of `IngredientKey` raw values in `UserDefaults`. Small (a few dozen
-/// strings) and per device, so it doesn't need the recipe store.
-enum BarStorage {
-  static let key = "myBar.ingredients"
-
-  static func load(from defaults: UserDefaults = .standard) -> Set<IngredientKey> {
-    Set((defaults.stringArray(forKey: key) ?? []).map { IngredientKey($0) })
-  }
-
-  static func save(_ bar: Set<IngredientKey>) { save(bar, to: .standard) }
-
-  static func save(_ bar: Set<IngredientKey>, to defaults: UserDefaults) {
-    defaults.set(bar.map(\.rawValue).sorted(), forKey: key)
   }
 }
 
