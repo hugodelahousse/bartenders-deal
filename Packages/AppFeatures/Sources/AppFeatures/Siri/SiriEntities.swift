@@ -100,11 +100,12 @@ public struct BarEntity: AppEntity {
       image: emoji == nil ? .init(systemName: "wineglass") : nil)
   }
 
-  init(_ bar: Bar, isCurrent: Bool, catalog: any IngredientCatalog = StarterIngredientCatalog.shared)
-  {
+  init(
+    _ bar: Bar, isCurrent: Bool, catalog: any IngredientCatalog = StarterIngredientCatalog.shared
+  ) {
     id = bar.id
-    name = bar.name
     emoji = bar.emoji
+    name = bar.name
     ingredients = bar.ingredients.map(catalog.displayName(of:)).sorted()
     self.isCurrent = isCurrent
   }

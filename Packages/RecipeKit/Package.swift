@@ -17,7 +17,9 @@ let package = Package(
     ),
     .testTarget(
       name: "RecipeKitTests",
-      dependencies: ["RecipeKit"]
+      dependencies: ["RecipeKit"],
+      // A store written by the app before #108, for the migration test.
+      resources: [.copy("Fixtures")]
     ),
   ]
 )

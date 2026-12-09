@@ -8,12 +8,14 @@ import Testing
 struct RecipeDataTests {
   @Test func fixturesHoldTheWholeSeedSortedByName() throws {
     let recipes = Fixtures.library.recipes
-    #expect(recipes.count == (try SeedCatalog.bundled()).recipes.count)
+    let seeded = try BundledSeed.allCases.map { try SeedCatalog.bundled($0).recipes.count }
+    #expect(recipes.count == seeded.reduce(0, +))
     #expect(recipes.count >= 100)
     #expect(
       recipes.map(\.name)
         == recipes.map(\.name).sorted { $0.localizedStandardCompare($1) == .orderedAscending })
     #expect(Fixtures.recipe("iba.negroni").name == "Negroni")
+    #expect(Fixtures.recipe("common.gin-and-tonic").name == "Gin & Tonic")
   }
 
   @Test func routeRecipeIdsExist() {

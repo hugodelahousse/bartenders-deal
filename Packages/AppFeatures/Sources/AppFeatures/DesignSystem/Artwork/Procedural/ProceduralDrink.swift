@@ -71,7 +71,8 @@ public struct ProceduralDrink: Hashable, Sendable {
       }
     liquid = Self.blend(mix)
     sparkling = has(
-      "champagne", "prosecco", "sparkling", "soda", "tonic", "ginger beer", "ginger ale", "cola")
+      "champagne", "prosecco", "sparkling", "soda", "tonic", "ginger beer", "ginger ale", "cola",
+      "lager")
     if has("egg white") {
       foam = RGBA(hex: 0xF4EEE2)
     } else if has("hot coffee") && has("cream") {
@@ -117,10 +118,14 @@ public struct ProceduralDrink: Hashable, Sendable {
     (["cacao"], 0x4A220E, 0.9),
     (["menthe"], 0x20A040, 1),
     (["green chartreuse"], 0x8CB828, 0.8),
-    (["yellow chartreuse", "galliano"], 0xE8D040, 0.6),
+    (["yellow chartreuse", "galliano", "suze"], 0xE8D040, 0.6),
     (["cherry"], 0x8A1020, 0.8),
     (["maraschino", "triple sec", "cointreau", "curaçao", "falernum", "orgeat"], 0xF0E8D8, 0.15),
-    (["cynar", "fernet"], 0x2A1A0A, 1),
+    (["cynar", "fernet", "averna"], 0x2A1A0A, 1),
+    (["pimm"], 0x8A3A1A, 0.8),
+    (["marmalade"], 0xE89030, 0.3),
+    (["olive brine"], 0xD8D4B0, 0.3),
+    (["lager"], 0xE8C860, 0.7),
     (["absinthe", "pernod"], 0xB8D080, 0.4),
     (["dark rum", "blackstrap", "gosling", "demerara rum", "molasses"], 0x5A2A0A, 0.9),
     (
@@ -136,7 +141,7 @@ public struct ProceduralDrink: Hashable, Sendable {
         "amber", "jamaican", "profundo", "smoky", "nonino",
       ], 0xB8641C, 0.7
     ),
-    (["tabasco", "worcestershire", "chili"], 0x8A1A0A, 1),
+    (["tabasco", "hot sauce", "worcestershire", "chili"], 0x8A1A0A, 1),
   ]
 
   /// Volume-weighted blend. Clear ingredients dilute the color and make the drink more see-through.
@@ -190,6 +195,10 @@ public struct ProceduralDrink: Hashable, Sendable {
         RGBA(hex: 0x8CC63E)
       } else if name.hasPrefix("orange") {
         RGBA(hex: 0xF28A1E)
+      } else if name.hasPrefix("grapefruit") {
+        RGBA(hex: 0xF07A6A)
+      } else if name.hasPrefix("cucumber") {
+        RGBA(hex: 0xA8CC78)
       } else {
         RGBA(hex: 0xF5D63A)
       }

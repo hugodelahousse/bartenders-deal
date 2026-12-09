@@ -7,7 +7,9 @@ struct BartendersDealApp: App {
     AutomationHarness.prepare()
     // Siri phrases name recipes, bars and ingredients: refresh them when those change.
     if LaunchOptions.current.route == nil {
-      AppServices.shared.onEntitiesChange = { BartendersDealShortcuts.updateAppShortcutParameters() }
+      AppServices.shared.onEntitiesChange = {
+        BartendersDealShortcuts.updateAppShortcutParameters()
+      }
     }
   }
 

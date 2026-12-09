@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Imports the bundled seed into SwiftData. Safe to run on every launch: it only
+/// Imports the bundled seeds into SwiftData. Safe to run on every launch: it only
 /// inserts missing seed recipes and updates ones whose seed revision is newer.
 public enum SeedImporter {
   public struct Result: Equatable, Sendable {
@@ -11,12 +11,23 @@ public enum SeedImporter {
     /// Stored seed recipes that the current seed no longer contains (e.g. IBA
     /// retired a drink). They're left in place so nothing a user saved disappears.
     public var orphaned: [RecipeID] = []
+
+    static func += (lhs: inout Result, rhs: Result) {
+      lhs.inserted += rhs.inserted
+      lhs.updated += rhs.updated
+      lhs.unchanged += rhs.unchanged
+      lhs.orphaned = (lhs.orphaned + rhs.orphaned).sorted()
+    }
   }
 
-  /// Imports the IBA seed shipped with RecipeKit.
+  /// Imports every seed shipped with RecipeKit (IBA and common cocktails).
   @discardableResult
   public static func importBundledSeed(into context: ModelContext) throws -> Result {
-    try importSeed(SeedCatalog.bundled(), into: context)
+    var total = Result()
+    for seed in BundledSeed.allCases {
+      total += try importSeed(SeedCatalog.bundled(seed), into: context)
+    }
+    return total
   }
 
   @discardableResult
