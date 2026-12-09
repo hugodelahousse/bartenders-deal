@@ -50,6 +50,19 @@ public enum Routes {
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
     Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
+    Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
+    Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
+    Route("mybar/negroni-trio") {
+      MyBarView(
+        model: .init(recipes: Fixtures.library.recipes, bar: ["gin", "campari", "sweet-vermouth"]))
+    },
+    Route("mybar/stocked") {
+      MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .wellStocked))
+    },
+    Route("mybar/ingredients") {
+      MyBarView(
+        model: .init(recipes: Fixtures.library.recipes, bar: .homeBar, pane: .ingredients))
+    },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
