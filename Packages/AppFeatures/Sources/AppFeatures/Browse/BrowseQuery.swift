@@ -9,12 +9,16 @@ import RecipeKit
 ///   matches come before ingredient-only matches; each group keeps the library order.
 /// - Within a facet, selected values are OR-ed (Gin or Rum); across facets they're AND-ed
 ///   (Gin or Rum, and Strong).
+/// - When `interpretation` is set (the text was a sentence the model turned into filters), the
+///   text isn't keyword-matched; the interpretation's filters apply on top of the facets instead,
+///   and better fits come first.
 public struct BrowseQuery: Hashable, Sendable {
   public var text: String
   public var spirits: Set<BaseSpirit>
   public var categories: Set<IBACategory>
   public var flavors: Set<FlavorProfile>
   public var strengths: Set<Strength>
+  var interpretation: SearchInterpretation?
 
   public init(
     text: String = "", spirits: Set<BaseSpirit> = [], categories: Set<IBACategory> = [],
@@ -27,18 +31,35 @@ public struct BrowseQuery: Hashable, Sendable {
     self.strengths = strengths
   }
 
+  init(text: String, interpretation: SearchInterpretation) {
+    self.init(text: text)
+    self.interpretation = interpretation
+  }
+
   public var hasFilters: Bool {
     !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty || !strengths.isEmpty
   }
 
-  public var isEmpty: Bool { !hasFilters && searchTerms.isEmpty }
+  public var isEmpty: Bool {
+    !hasFilters && searchTerms.isEmpty && interpretation?.isEmpty != false
+  }
 
   var searchTerms: [String] {
-    BrowseItem.fold(text).split(whereSeparator: \.isWhitespace).map(String.init)
+    guard interpretation == nil else { return [] }
+    return BrowseItem.fold(text).split(whereSeparator: \.isWhitespace).map(String.init)
   }
 
   /// The items that match, name matches first.
   func apply(to items: [BrowseItem]) -> [BrowseItem] {
+    if let interpretation {
+      let matched = items.filter { matchesFilters($0.recipe) && interpretation.matches($0) }
+      let scored = matched.enumerated().map {
+        (score: interpretation.score($1), index: $0, item: $1)
+      }
+      // Best fit first; equal scores keep library order.
+      return scored.sorted { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
+        .map(\.item)
+    }
     let terms = searchTerms
     var nameMatches: [BrowseItem] = []
     var ingredientMatches: [BrowseItem] = []
@@ -86,6 +107,9 @@ struct BrowseItem: Identifiable, Sendable {
     }
     return all ? .ingredient : nil
   }
+
+  /// Some ingredient name contains `term` (already folded).
+  func hasIngredient(_ term: String) -> Bool { foldedIngredients.contains { $0.contains(term) } }
 
   static func fold(_ text: String) -> String {
     text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
