@@ -31,5 +31,45 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.vermouth.dry": {
+    "size": "1024x1536",
+    "refs": ["https://www.premierwines.com/products/dolin-vermouth-de-chambery-dry-2794"],
+    "prompt": "Recreate the paper labels of Dolin Dry Vermouth de Chambéry as one flat, edge-to-edge print texture, front-on and unwrapped, without a bottle, glass, background, perspective, shadow, or glare. Use the product photo for layout. Cream paper and deep forest-green ink; a narrow green top panel reading DRY, fine ornamental botanical scrollwork, centered DOLIN above VERMOUTH DE CHAMBÉRY, and a slim ivory signature band across the foot separated by deep green rules. Spell exactly: \"DRY\", \"DOLIN\", \"VERMOUTH DE CHAMBÉRY\". Warm ivory paper, fine tactile letterpress, crisp readable focal type."
+  },
+  "cat.lillet-blanc": {
+    "size": "1024x1536",
+    "refs": ["https://www.licorea.com/lillet-blanc-en-p-1661.html"],
+    "prompt": "Recreate the front paper label of Lillet Blanc from the product photo as a flat edge-to-edge unwrapped print texture, without a bottle, glass, perspective, shadow, or glare. Put the light ivory oval cartouche inside a muted golden cream rectangular field so it reads as one printable label. Use a fine gold double rule, discreet gold crest and fine decorative type, prominent rich red LILLET, darker small APÉRITIF, and a small red curved banner with BLANC near the bottom. Spell exactly: \"LILLET\", \"APÉRITIF\", \"BLANC\". Restrained antique paper and crisp letterpress."
+  },
+  "cat.sherry": {
+    "size": "1024x1536",
+    "refs": ["https://lustau.es/en/shop/sherry-wines/solera-familiar-en/lustau-amontillado-los-arcos/"],
+    "prompt": "Recreate the front Lustau Amontillado Los Arcos label from the product photo as one flat edge-to-edge print texture, unwrapped and face-on, no bottle, glass, perspective, shadow, or glare. Print the small engraved gold crest and large ivory LUSTAU in a charcoal-brown upper panel, joined to a warm parchment rectangle with a fine golden border; put AMONTILLADO and LOS ARCOS on separate centered serif lines above restrained dark sepia fine print and a discreet small seal. Spell exactly: \"LUSTAU\", \"AMONTILLADO\", \"LOS ARCOS\". Fine paper fiber, clean letterpress, no new wording."
+  },
+  "cat.port.tawny": {
+    "size": "1024x1536",
+    "refs": ["https://www.totalwine.com/wine/dessert-fortified-wine/port/tawny-port/taylor-fladgate-10-yr-tawny/p/9724750"],
+    "prompt": "Recreate the stacked front artwork of Taylor Fladgate 10 Year Old Tawny Porto from the product photo as one flat edge-to-edge print texture, unwrapped and face-on, no bottle, glass, perspective, shadow, or glare. Upper panel: deep warm charcoal field, centered engraved silver heraldic crest with a small dark red center. Lower panel: aged pale parchment, dark TAYLOR FLADGATE above a large muted terracotta 10, then YEAR OLD TAWNY and PORTO in serif capitals, fine subdued print, and the small burgundy seal on the lower left. Spell exactly: \"TAYLOR FLADGATE\", \"10\", \"YEAR OLD TAWNY\", \"PORTO\". Crisp letterpress and quiet matte paper."
+  },
+  "cat.champagne": {
+    "size": "1536x1024",
+    "refs": ["https://www.thebottleshoppe.com/product/moet-chandon-brut-imperial-champagne-750ml/2327"],
+    "prompt": "Recreate only the main front cream label of Moët & Chandon Brut Impérial Champagne from the product photo as a flat edge-to-edge wide print texture. No bottle, glass, foil, neck emblem, perspective, shadows, or glare. Soft warm ivory paper with fine aged-gold edging, a small refined crown centered at top, large near-black MOËT & CHANDON serif lettering, smaller IMPÉRIAL and BRUT, and discreet CHAMPAGNE typography as in the reference. Spell exactly: \"MOËT & CHANDON\", \"IMPÉRIAL\", \"BRUT\", \"CHAMPAGNE\". Matte stock with delicate letterpress, no extra text."
+  },
+  "cat.prosecco": {
+    "size": "1024x1024",
+    "refs": ["https://www.marquis-wines.com/lamarca-prosecco-750ml/"],
+    "prompt": "Recreate only the main blue front paper label of La Marca Prosecco from the product photo as a flat edge-to-edge print texture, unwrapped and face-on, no bottle, glass, neck band, foil, perspective, shadow, or glare. Dusty pale turquoise-blue matte stock, a thin ivory and muted silver double frame, small centered emblem, near-black LA MARCA in elegant high-contrast lettering, then PROSECCO and small D.O.C. typography. Spell exactly: \"LA MARCA\", \"PROSECCO\", \"D.O.C.\". Fine letterpress and softly varied blue paper, with sharp type and no extra wording."
+  },
+  "cat.wine.white": {
+    "size": "1024x1536",
+    "refs": ["https://www.marquis-wines.com/kim-crawford-sauvignon-blanc-750ml/"],
+    "prompt": "Recreate the front artwork of Kim Crawford Marlborough Sauvignon Blanc from the product photo as a flat edge-to-edge print texture, unwrapped and face-on, no bottle, glass, perspective, shadow, or glare. The lower label is warm black with a slender antique gold rule; at the top center, a circular ivory and gold-rimmed black medallion carries KIM CRAWFORD in fine readable capitals. Below, stack pale gold Sauvignon Blanc and smaller MARLBOROUGH with the reference's deliberate spacing. Blend the medallion into the charcoal paper field. Spell exactly: \"KIM CRAWFORD\", \"Sauvignon Blanc\", \"MARLBOROUGH\". Matte black paper, subtle old gold ink, no gratuitous graphics."
+  },
+  "cat.wine.red": {
+    "size": "1024x1536",
+    "refs": ["https://www.totalwine.com/wine/red-wine/malbec/alamos-malbec/p/93187750"],
+    "prompt": "Recreate the front Alamos Malbec paper label from the product photo as a flat edge-to-edge unwrapped print texture. No bottle, glass, background, perspective, shadow, or glare. Warm off-white paper with large black ALAMOS across the top; a finely engraved charcoal landscape of Andes peaks receding behind hillside vines and poplars dominates the middle; a restrained brick-red MALBEC and small dark MENDOZA near the bottom. Spell exactly: \"ALAMOS\", \"MALBEC\", \"MENDOZA\". Clear hierarchy, tactile letterpress and a calm warm paper tone; no random vintage or added text."
   }
 }
