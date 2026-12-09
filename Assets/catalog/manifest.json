@@ -12,12 +12,220 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.vodka.citrus",
+      "name": "Citrus vodka",
+      "category": "spirit",
+      "source": "cat.vodka.citrus.jpg",
+      "sha256": "0115e4f2982675b4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.vodka.vanilla",
+      "name": "Vanilla vodka",
+      "category": "spirit",
+      "source": "cat.vodka.vanilla.jpg",
+      "sha256": "45eec6b59d94cce8",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.gin.london-dry",
       "name": "London dry gin",
       "category": "spirit",
       "source": "cat.gin.london-dry.jpg",
       "sha256": "022592bd18cf64a7",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.gin.old-tom",
+      "name": "Old Tom gin",
+      "category": "spirit",
+      "source": "cat.gin.old-tom.jpg",
+      "sha256": "e2eba37716475b60",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.white",
+      "name": "White rum",
+      "category": "spirit",
+      "source": "cat.rum.white.jpg",
+      "sha256": "b3ea09de0ff4f2b4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.gold",
+      "name": "Gold rum",
+      "category": "spirit",
+      "source": "cat.rum.gold.jpg",
+      "sha256": "8247e06530ed858f",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.aged",
+      "name": "Aged rum",
+      "category": "spirit",
+      "source": "cat.rum.aged.jpg",
+      "sha256": "257a5d57931b5b42",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.dark",
+      "name": "Dark rum",
+      "category": "spirit",
+      "source": "cat.rum.dark.jpg",
+      "sha256": "eeb63d5f28c29797",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.overproof",
+      "name": "Overproof white rum",
+      "category": "spirit",
+      "source": "cat.rum.overproof.jpg",
+      "sha256": "adfb36f494e4d15d",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rhum-agricole",
+      "name": "Rhum agricole",
+      "category": "spirit",
+      "source": "cat.rhum-agricole.jpg",
+      "sha256": "dd8dd1cad9634307",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cachaca",
+      "name": "Cachaça",
+      "category": "spirit",
+      "source": "cat.cachaca.jpg",
+      "sha256": "82268a95276de0ce",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.aguardiente",
+      "name": "Aguardiente de caña",
+      "category": "spirit",
+      "source": "cat.aguardiente.jpg",
+      "sha256": "73012c132463f7db",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.tequila",
+      "name": "Tequila blanco",
+      "category": "spirit",
+      "source": "cat.tequila.jpg",
+      "sha256": "12d51780d50243d4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.mezcal",
+      "name": "Mezcal",
+      "category": "spirit",
+      "source": "cat.mezcal.jpg",
+      "sha256": "20d67f6892fbe268",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whiskey.bourbon",
+      "name": "Bourbon",
+      "category": "spirit",
+      "source": "cat.whiskey.bourbon.jpg",
+      "sha256": "dacfe905468981d3",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whiskey.rye",
+      "name": "Rye whiskey",
+      "category": "spirit",
+      "source": "cat.whiskey.rye.jpg",
+      "sha256": "2e322d48ca069886",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whisky.scotch",
+      "name": "Blended Scotch",
+      "category": "spirit",
+      "source": "cat.whisky.scotch.jpg",
+      "sha256": "aac054be2988f88c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whisky.islay",
+      "name": "Islay single malt",
+      "category": "spirit",
+      "source": "cat.whisky.islay.jpg",
+      "sha256": "5debb9ce2ea5d41a",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whiskey.irish",
+      "name": "Irish whiskey",
+      "category": "spirit",
+      "source": "cat.whiskey.irish.jpg",
+      "sha256": "52239bbea9bdab2e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cognac",
+      "name": "Cognac",
+      "category": "spirit",
+      "source": "cat.cognac.jpg",
+      "sha256": "0b9f00acf28a943c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.calvados",
+      "name": "Calvados",
+      "category": "spirit",
+      "source": "cat.calvados.jpg",
+      "sha256": "c3140bfe801cf2f9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.pisco",
+      "name": "Pisco",
+      "category": "spirit",
+      "source": "cat.pisco.jpg",
+      "sha256": "7f3241712c103c59",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.grappa",
+      "name": "Grappa",
+      "category": "spirit",
+      "source": "cat.grappa.jpg",
+      "sha256": "15930e4e25c6cea2",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.absinthe",
+      "name": "Absinthe",
+      "category": "spirit",
+      "source": "cat.absinthe.jpg",
+      "sha256": "3c7ab3b06bc9b712",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.pastis",
+      "name": "Pastis",
+      "category": "spirit",
+      "source": "cat.pastis.jpg",
+      "sha256": "6393ccc45ffb23b5",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.triple-sec",
+      "name": "Triple sec",
+      "category": "liqueur",
+      "source": "cat.triple-sec.jpg",
+      "sha256": "35c624140c9b3f8c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.curacao",
+      "name": "Orange curaçao",
+      "category": "liqueur",
+      "source": "cat.curacao.jpg",
+      "sha256": "f97b150688cf5c86",
+      "added": "2026-12-08"
     },
     {
       "id": "cat.maraschino",
@@ -28,12 +236,188 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.cherry-liqueur",
+      "name": "Cherry liqueur",
+      "category": "liqueur",
+      "source": "cat.cherry-liqueur.jpg",
+      "sha256": "492b1b4699a1da2c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.apricot-liqueur",
+      "name": "Apricot liqueur",
+      "category": "liqueur",
+      "source": "cat.apricot-liqueur.jpg",
+      "sha256": "4dac2e1dfcf5654e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.peach-liqueur",
+      "name": "Peach liqueur",
+      "category": "liqueur",
+      "source": "cat.peach-liqueur.jpg",
+      "sha256": "5a083ed0f6b0f2a9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.raspberry-liqueur",
+      "name": "Raspberry liqueur",
+      "category": "liqueur",
+      "source": "cat.raspberry-liqueur.jpg",
+      "sha256": "a63f87419d8ca368",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.passion-fruit-liqueur",
+      "name": "Passion fruit liqueur",
+      "category": "liqueur",
+      "source": "cat.passion-fruit-liqueur.jpg",
+      "sha256": "c8c895661ac7cfc9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.chartreuse.green",
+      "name": "Green Chartreuse",
+      "category": "liqueur",
+      "source": "cat.chartreuse.green.jpg",
+      "sha256": "d523e9ea71e07f47",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.chartreuse.yellow",
+      "name": "Yellow Chartreuse",
+      "category": "liqueur",
+      "source": "cat.chartreuse.yellow.jpg",
+      "sha256": "4f36ea11cc28aa48",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.benedictine",
+      "name": "Bénédictine",
+      "category": "liqueur",
+      "source": "cat.benedictine.jpg",
+      "sha256": "e122830156f0e548",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.drambuie",
+      "name": "Drambuie",
+      "category": "liqueur",
+      "source": "cat.drambuie.jpg",
+      "sha256": "6fb0ad60f1d36e26",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.coffee-liqueur",
+      "name": "Coffee liqueur",
+      "category": "liqueur",
+      "source": "cat.coffee-liqueur.jpg",
+      "sha256": "8b00d2a73f340e0d",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.amaretto",
+      "name": "Amaretto",
+      "category": "liqueur",
+      "source": "cat.amaretto.jpg",
+      "sha256": "c51dd0a7a75b1d91",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.hazelnut-liqueur",
+      "name": "Hazelnut liqueur",
+      "category": "liqueur",
+      "source": "cat.hazelnut-liqueur.jpg",
+      "sha256": "ffdc0dfd12d1c1ca",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-cacao",
+      "name": "Crème de cacao",
+      "category": "liqueur",
+      "source": "cat.creme-de-cacao.jpg",
+      "sha256": "f4c8e7fabe522053",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-menthe",
+      "name": "Crème de menthe",
+      "category": "liqueur",
+      "source": "cat.creme-de-menthe.jpg",
+      "sha256": "b430fcd1aa28a148",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-violette",
+      "name": "Crème de violette",
+      "category": "liqueur",
+      "source": "cat.creme-de-violette.jpg",
+      "sha256": "7a40d7c327cf7fd9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-cassis",
+      "name": "Crème de cassis",
+      "category": "liqueur",
+      "source": "cat.creme-de-cassis.jpg",
+      "sha256": "1686deed8db1971e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-mure",
+      "name": "Crème de mûre",
+      "category": "liqueur",
+      "source": "cat.creme-de-mure.jpg",
+      "sha256": "f469c9ed20d4b88c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.falernum",
+      "name": "Falernum",
+      "category": "liqueur",
+      "source": "cat.falernum.jpg",
+      "sha256": "1c469572ce37fbcb",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.allspice-dram",
+      "name": "Allspice dram",
+      "category": "liqueur",
+      "source": "cat.allspice-dram.jpg",
+      "sha256": "d457091752857415",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.bitters.aromatic",
       "name": "Aromatic bitters",
       "category": "bitters",
       "source": "cat.bitters.aromatic.jpg",
       "sha256": "2eaebd37c3147ce7",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.bitters.amargo",
+      "name": "Amargo bitters",
+      "category": "bitters",
+      "source": "cat.bitters.amargo.jpg",
+      "sha256": "c7f16a3ba96d210f",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.bitters.orange",
+      "name": "Orange bitters",
+      "category": "bitters",
+      "source": "cat.bitters.orange.jpg",
+      "sha256": "daea871fc2bdef4e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.bitters.peychauds",
+      "name": "Peychaud's bitters",
+      "category": "bitters",
+      "source": "cat.bitters.peychauds.jpg",
+      "sha256": "4c80a49d6167a0d2",
+      "added": "2026-12-08"
     },
     {
       "id": "cat.campari",
@@ -52,6 +436,30 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.fernet",
+      "name": "Fernet-Branca",
+      "category": "amaro",
+      "source": "cat.fernet.jpg",
+      "sha256": "cf88446a04638944",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.amaro-nonino",
+      "name": "Amaro Nonino",
+      "category": "amaro",
+      "source": "cat.amaro-nonino.jpg",
+      "sha256": "ef7ce0aa1bf68025",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cynar",
+      "name": "Cynar",
+      "category": "amaro",
+      "source": "cat.cynar.jpg",
+      "sha256": "0cc0d1f18538e60d",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.vermouth.sweet",
       "name": "Sweet vermouth",
       "category": "fortified",
@@ -60,12 +468,262 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.syrup.simple",
+      "name": "Simple syrup",
+      "category": "syrup",
+      "source": "cat.syrup.simple.jpg",
+      "sha256": "482382e92137b427",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.demerara",
+      "name": "Demerara syrup",
+      "category": "syrup",
+      "source": "cat.syrup.demerara.jpg",
+      "sha256": "802e77359fd0123a",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.honey",
+      "name": "Honey syrup",
+      "category": "syrup",
+      "source": "cat.syrup.honey.jpg",
+      "sha256": "a3ead689093fc3bc",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.agave-nectar",
+      "name": "Agave nectar",
+      "category": "syrup",
+      "source": "cat.agave-nectar.jpg",
+      "sha256": "e456fd251df59f05",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.grenadine",
+      "name": "Grenadine",
+      "category": "syrup",
+      "source": "cat.grenadine.jpg",
+      "sha256": "def30130eb92fc33",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.orgeat",
+      "name": "Orgeat",
+      "category": "syrup",
+      "source": "cat.orgeat.jpg",
+      "sha256": "3ac36a98fbb05933",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.raspberry",
+      "name": "Raspberry syrup",
+      "category": "syrup",
+      "source": "cat.syrup.raspberry.jpg",
+      "sha256": "fef6cf3c25aefc81",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.passion-fruit",
+      "name": "Passion fruit syrup",
+      "category": "syrup",
+      "source": "cat.syrup.passion-fruit.jpg",
+      "sha256": "f76bad97b54db9b5",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.donns-mix",
+      "name": "Donn's mix",
+      "category": "syrup",
+      "source": "cat.donns-mix.jpg",
+      "sha256": "631c1c38f6529db5",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.cordial.elderflower",
+      "name": "Elderflower cordial",
+      "category": "syrup",
+      "source": "cat.cordial.elderflower.jpg",
+      "sha256": "52217f0ced278b1d",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.cordial.chamomile",
+      "name": "Chamomile cordial",
+      "category": "syrup",
+      "source": "cat.cordial.chamomile.jpg",
+      "sha256": "d5b8b843d3d683d4",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
       "id": "cat.juice.lemon",
       "name": "Lemon juice",
       "category": "juice",
       "source": "cat.juice.lemon.jpg",
       "sha256": "89b77fa128a6f5ec",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.cream",
+      "name": "Cream",
+      "category": "dairy",
+      "source": "cat.cream.jpg",
+      "sha256": "a02fa94e6cd08108",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.coconut-cream",
+      "name": "Coconut cream",
+      "category": "dairy",
+      "source": "cat.coconut-cream.jpg",
+      "sha256": "f0b843d49ae1946f",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.egg",
+      "name": "Egg",
+      "category": "dairy",
+      "source": "cat.egg.jpg",
+      "sha256": "83613d89438f8078",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.sugar",
+      "name": "Sugar",
+      "category": "pantry",
+      "source": "cat.sugar.jpg",
+      "sha256": "c9b87644d646b096",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.honey",
+      "name": "Honey",
+      "category": "pantry",
+      "source": "cat.honey.jpg",
+      "sha256": "ba13bd399cff4087",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.salt",
+      "name": "Salt",
+      "category": "pantry",
+      "source": "cat.salt.jpg",
+      "sha256": "a6bd5f8a894e5549",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.spices",
+      "name": "Spices",
+      "category": "pantry",
+      "source": "cat.spices.jpg",
+      "sha256": "ddfd81db853d7c16",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.coffee",
+      "name": "Coffee",
+      "category": "pantry",
+      "source": "cat.coffee.jpg",
+      "sha256": "442358a2a5985dd4",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.worcestershire",
+      "name": "Worcestershire sauce",
+      "category": "pantry",
+      "source": "cat.worcestershire.jpg",
+      "sha256": "565cdf92326badab",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.hot-sauce",
+      "name": "Hot sauce",
+      "category": "pantry",
+      "source": "cat.hot-sauce.jpg",
+      "sha256": "0a71299d56fb65ab",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.orange-flower-water",
+      "name": "Orange flower water",
+      "category": "pantry",
+      "source": "cat.orange-flower-water.jpg",
+      "sha256": "062b4ae5cc4d9af4",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.vanilla-extract",
+      "name": "Vanilla extract",
+      "category": "pantry",
+      "source": "cat.vanilla-extract.jpg",
+      "sha256": "97366680c5676caa",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.cocktail-cherries",
+      "name": "Cocktail cherries",
+      "category": "pantry",
+      "source": "cat.cocktail-cherries.jpg",
+      "sha256": "d05c67b5de1e8a1c",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.olives",
+      "name": "Green olives",
+      "category": "pantry",
+      "source": "cat.olives.jpg",
+      "sha256": "ff328775cb7ec1da",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
     }
   ]
 }
