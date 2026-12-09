@@ -92,6 +92,7 @@ public struct RecipeDetailView: View {
             }
           }
           .accessibilityIdentifier("detail.book-toggle")
+          .sensoryFeedback(.selection, trigger: isInBook)
         }
       }
       ToolbarItem(placement: .topBarTrailing) {
@@ -206,25 +207,17 @@ struct DetailRoute: View {
   let unit: VolumeUnit
   let servings: Int
   let section: RecipeDetailView.Section?
-  @State private var book: RecipeBook?
+  @State private var book: RecipeBook
 
   init(
     _ id: RecipeID, unit: VolumeUnit = .ml, servings: Int = 1,
     startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil
   ) {
-    self.init(
-      recipe: Fixtures.recipe(id), unit: unit, servings: servings, startingAt: section, book: book)
-  }
-
-  init(
-    recipe: Recipe, unit: VolumeUnit = .ml, servings: Int = 1,
-    startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil
-  ) {
-    self.recipe = recipe
+    self.recipe = Fixtures.recipe(id)
     self.unit = unit
     self.servings = servings
     self.section = section
-    _book = State(initialValue: book)
+    _book = State(initialValue: book ?? Fixtures.makeEmptyBook())
   }
 
   var body: some View {
