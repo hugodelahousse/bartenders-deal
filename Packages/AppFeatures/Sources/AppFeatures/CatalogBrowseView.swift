@@ -1,4 +1,5 @@
 import CatalogKit
+import RecipeKit
 import SwiftUI
 
 struct CatalogShelf: Identifiable {
@@ -16,14 +17,16 @@ struct CatalogShelf: Identifiable {
 }
 
 struct CatalogBrowseView: View {
-  private static let bundledCatalog = try? Catalog.bundled()
-
   let catalog: Catalog?
-  var category: CatalogCategory?
+  let category: CatalogCategory?
+  let recipes: [Recipe]
 
-  init(catalog: Catalog? = Self.bundledCatalog, category: CatalogCategory? = nil) {
+  init(
+    catalog: Catalog? = CatalogData.bundled, category: CatalogCategory? = nil, recipes: [Recipe]
+  ) {
     self.catalog = catalog
     self.category = category
+    self.recipes = recipes
   }
 
   var body: some View {
@@ -33,6 +36,7 @@ struct CatalogBrowseView: View {
           .navigationDestination(for: CatalogCategory.self) { category in
             CatalogShelves(catalog: catalog, category: category)
           }
+          .catalogRecipeDestinations(catalog: catalog, recipes: recipes)
       } else {
         ContentUnavailableView("Catalog unavailable", systemImage: "shippingbox")
           .navigationTitle("Catalog")
@@ -58,7 +62,9 @@ private struct CatalogShelves: View {
         ForEach(CatalogShelf.shelves(in: catalog, category: category)) { shelf in
           Section {
             ForEach(shelf.items) { item in
-              catalogCard(item)
+              NavigationLink(value: item) { catalogCard(item) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("catalog.item.\(item.id)")
             }
           } header: {
             shelfHeader(shelf.category)
@@ -108,6 +114,7 @@ private struct CatalogShelves: View {
     }
     .background(Color.dsSurface, in: .rect(cornerRadius: Theme.Radius.surface))
     .clipShape(.rect(cornerRadius: Theme.Radius.surface))
+    .contentShape(.rect(cornerRadius: Theme.Radius.surface))
     .accessibilityElement(children: .combine)
   }
 }

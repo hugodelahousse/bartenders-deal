@@ -1,3 +1,4 @@
+import CatalogKit
 import MakeItKit
 import RecipeKit
 import SwiftUI
@@ -20,12 +21,14 @@ public struct RecipeDetailView: View {
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
   @Environment(\.recipeBook) private var book
+  @Environment(\.catalogRecipeContext) private var catalogContext
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
   private let initialSection: Section?
   private let initialNoteDraft: RecipeNotesSection.Draft?
   @State private var showsTitle = false
+  @State private var selectedIngredientItem: CatalogItem?
   @State private var isMaking = false
   @State private var editorDraft: RecipeDraft?
   /// A remix just saved from this screen, pushed on top of it.
@@ -109,6 +112,7 @@ public struct RecipeDetailView: View {
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
     .navigationTitle(recipe.name)
+    .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
     // The art is the top of the page: no edge blur over it until content scrolls under the bar.
@@ -186,7 +190,10 @@ public struct RecipeDetailView: View {
         }
         .lowLightTheme()
       }
-      .navigationDestination(item: $pushedRemix) { RecipeDetailView(recipe: $0) }
+      .navigationDestination(item: $pushedRemix) {
+        RecipeDetailView(recipe: $0)
+          .environment(\.catalogRecipeContext, catalogContext)
+      }
       .confirmationDialog(
         "Delete “\(recipe.name)”?", isPresented: $confirmsDelete, titleVisibility: .visible
       ) {
@@ -232,9 +239,41 @@ public struct RecipeDetailView: View {
 
   private func row(_ ingredient: RecipeIngredient, isLast: Bool) -> some View {
     let quantity = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
-    return IngredientRow(
+    let row = IngredientRow(
       ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
       note: RecipeDetailText.note(ingredient), showsDivider: !isLast)
+    let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
+    return Group {
+      switch items.count {
+      case 0:
+        row
+      case 1:
+        NavigationLink(value: items[0]) { ingredientLink(row) }
+          .buttonStyle(.plain)
+          .accessibilityIdentifier("ingredient.\(ingredient.name)")
+      default:
+        Menu {
+          ForEach(items) { item in
+            Button(item.name) { selectedIngredientItem = item }
+          }
+        } label: {
+          ingredientLink(row, symbol: "chevron.up.chevron.down")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ingredient.\(ingredient.name)")
+      }
+    }
+  }
+
+  private func ingredientLink(_ row: IngredientRow, symbol: String = "chevron.right") -> some View {
+    HStack(spacing: Theme.Space.s) {
+      row
+      Image(systemName: symbol)
+        .font(.footnote)
+        .foregroundStyle(Color.textSecondary)
+        .accessibilityHidden(true)
+    }
+    .contentShape(.rect)
   }
 
   // MARK: Method
@@ -286,9 +325,7 @@ public struct RecipeDetailView: View {
 }
 
 #Preview {
-  NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mai-tai")) }
-    .environment(\.recipeBook, Fixtures.makeBook())
-    .lowLightTheme()
+  DetailRoute("iba.mai-tai", book: Fixtures.makeBook()).lowLightTheme()
 }
 
 /// A detail screen for `Routes`: in a `NavigationStack`, with the ml/oz preference read from a
@@ -324,7 +361,7 @@ struct DetailRoute: View {
       RecipeDetailView(
         recipe: recipe, servings: servings, startingAt: section, noteDraft: noteDraft
       )
-      .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+      .catalogRecipeDestinations(catalog: Fixtures.catalog, recipes: library.recipes)
     }
     .environment(library)
     .environment(\.recipeBook, book)
