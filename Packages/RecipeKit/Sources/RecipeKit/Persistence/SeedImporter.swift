@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 
@@ -28,6 +29,43 @@ public enum SeedImporter {
       total += try importSeed(SeedCatalog.bundled(seed), into: context)
     }
     return total
+  }
+
+  /// `importBundledSeed`, skipped when nothing changed since the last import recorded in
+  /// `defaults`: the same bundled seed files, and the store still holds the seed recipes that
+  /// import left (a deleted or recreated store imports again). Skipping saves decoding the seeds
+  /// and comparing every recipe on each launch. Returns `nil` when it skipped.
+  @discardableResult
+  public static func importBundledSeedIfChanged(
+    into context: ModelContext, defaults: UserDefaults
+  ) throws -> Result? {
+    let fingerprint = try bundledSeedFingerprint()
+    let stored = try context.fetchCount(FetchDescriptor<RecipeRecord>())
+    if stored > 0, defaults.string(forKey: importedSeedKey) == "\(fingerprint):\(stored)" {
+      return nil
+    }
+    let result = try importBundledSeed(into: context)
+    let imported = try context.fetchCount(FetchDescriptor<RecipeRecord>())
+    defaults.set("\(fingerprint):\(imported)", forKey: importedSeedKey)
+    return result
+  }
+
+  /// The bundled seed files and the import rules at the last `importBundledSeedIfChanged`, with
+  /// the number of stored seed recipes after it.
+  static let importedSeedKey = "seed.lastImport"
+
+  /// Bump when the import itself changes what it writes for the same seed files.
+  static let importVersion = 1
+
+  /// A hash of every bundled seed file's bytes (no decoding) and `importVersion`.
+  static func bundledSeedFingerprint() throws -> String {
+    var hash = SHA256()
+    hash.update(data: Data("import \(importVersion)".utf8))
+    for seed in BundledSeed.allCases {
+      hash.update(data: Data(seed.rawValue.utf8))
+      hash.update(data: try Data(contentsOf: SeedCatalog.bundledURL(seed)))
+    }
+    return hash.finalize().map { String(format: "%02x", $0) }.joined()
   }
 
   @discardableResult
