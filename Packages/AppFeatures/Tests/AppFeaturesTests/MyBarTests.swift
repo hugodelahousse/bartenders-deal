@@ -142,6 +142,17 @@ struct StarterIngredientCatalogTests {
 
 @MainActor
 struct MyBarModelTests {
+  @Test func ingredientArtworkUsesCatalogAliasesAndTheBundledPainting() async throws {
+    let items = IngredientArtworkIndex.bundled.items
+    let gin = try #require(items["gin"])
+    #expect(gin.id == "cat.gin.london-dry")
+    #expect(items["lemon"]?.id == "cat.juice.lemon")
+    #expect(items["other ingredient not in the catalog"] == nil)
+    let url = try #require(CatalogThumbnails.url(for: gin))
+    let thumbnail = await CatalogThumbnails.load(url, height: IngredientArtworkIndex.height)
+    #expect(thumbnail != nil)
+  }
+
   @Test func togglingRecomputesAndSaves() {
     var saved: [BarStore.Snapshot] = []
     let model = MyBarModel(
@@ -182,9 +193,10 @@ struct MyBarModelTests {
     let recipe = Fixtures.recipe("iba.negroni")
 
     func makeModel() -> MyBarModel {
-      MyBarModel(recipes: [recipe], bar: BarStorage.load(from: defaults)) {
+      let bars = BarStore(BarStorage.load(from: defaults)) {
         BarStorage.save($0, to: defaults)
       }
+      return MyBarModel(recipes: [recipe], bars: bars)
     }
 
     let first = makeModel()
