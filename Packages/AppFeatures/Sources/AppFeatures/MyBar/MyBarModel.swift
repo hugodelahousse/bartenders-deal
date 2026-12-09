@@ -17,9 +17,9 @@ final class MyBarModel {
 
   let matcher: BarMatcher
   /// Every ingredient the recipes use, by group, sorted by name.
-  let shelves: [Shelf]
+  private(set) var shelves: [Shelf] = []
   /// The ingredients the most recipes need, for one-tap stocking.
-  let mostUsed: [IngredientKey]
+  private(set) var mostUsed: [IngredientKey] = []
 
   var bar: Set<IngredientKey> {
     didSet {
@@ -32,7 +32,7 @@ final class MyBarModel {
   var search = ""
   private(set) var results: BarResults
 
-  @ObservationIgnored private let recipes: [Recipe]
+  @ObservationIgnored private var recipes: [Recipe]
   @ObservationIgnored private let save: (Set<IngredientKey>) -> Void
 
   /// - Parameter save: called with the new bar after every change (`BarStorage.save` in the app).
@@ -46,7 +46,18 @@ final class MyBarModel {
     self.pane = pane
     self.save = save
     results = matcher.results(for: recipes, bar: bar)
+    rebuildShelves()
+  }
 
+  /// Swaps in the library's current recipes (after the user adds, edits or deletes one).
+  func update(recipes: [Recipe]) {
+    guard recipes != self.recipes else { return }
+    self.recipes = recipes
+    results = matcher.results(for: recipes, bar: bar)
+    rebuildShelves()
+  }
+
+  private func rebuildShelves() {
     let catalog = matcher.catalog
     let byName = { (a: IngredientKey, b: IngredientKey) in
       catalog.displayName(of: a).localizedStandardCompare(catalog.displayName(of: b))
