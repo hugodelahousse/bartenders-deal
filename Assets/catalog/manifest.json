@@ -196,6 +196,116 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.syrup.simple",
+      "name": "Simple syrup",
+      "category": "syrup",
+      "source": "cat.syrup.simple.jpg",
+      "sha256": "482382e92137b427",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.demerara",
+      "name": "Demerara syrup",
+      "category": "syrup",
+      "source": "cat.syrup.demerara.jpg",
+      "sha256": "802e77359fd0123a",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.honey",
+      "name": "Honey syrup",
+      "category": "syrup",
+      "source": "cat.syrup.honey.jpg",
+      "sha256": "a3ead689093fc3bc",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.agave-nectar",
+      "name": "Agave nectar",
+      "category": "syrup",
+      "source": "cat.agave-nectar.jpg",
+      "sha256": "e456fd251df59f05",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.grenadine",
+      "name": "Grenadine",
+      "category": "syrup",
+      "source": "cat.grenadine.jpg",
+      "sha256": "def30130eb92fc33",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.orgeat",
+      "name": "Orgeat",
+      "category": "syrup",
+      "source": "cat.orgeat.jpg",
+      "sha256": "3ac36a98fbb05933",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.raspberry",
+      "name": "Raspberry syrup",
+      "category": "syrup",
+      "source": "cat.syrup.raspberry.jpg",
+      "sha256": "fef6cf3c25aefc81",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.syrup.passion-fruit",
+      "name": "Passion fruit syrup",
+      "category": "syrup",
+      "source": "cat.syrup.passion-fruit.jpg",
+      "sha256": "f76bad97b54db9b5",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.donns-mix",
+      "name": "Donn's mix",
+      "category": "syrup",
+      "source": "cat.donns-mix.jpg",
+      "sha256": "631c1c38f6529db5",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.cordial.elderflower",
+      "name": "Elderflower cordial",
+      "category": "syrup",
+      "source": "cat.cordial.elderflower.jpg",
+      "sha256": "52217f0ced278b1d",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
+      "id": "cat.cordial.chamomile",
+      "name": "Chamomile cordial",
+      "category": "syrup",
+      "source": "cat.cordial.chamomile.jpg",
+      "sha256": "d5b8b843d3d683d4",
+      "added": "2026-12-08",
+      "origin": "Devin generate_image",
+      "edges": "ok"
+    },
+    {
       "id": "cat.juice.lemon",
       "name": "Lemon juice",
       "category": "juice",
