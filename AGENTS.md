@@ -1,0 +1,57 @@
+# AGENTS.md
+
+Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (strict concurrency).
+
+## Layout
+- `project.yml`: XcodeGen spec for the thin app target in `App/`. The `.xcodeproj` is generated and
+  gitignored; the scripts regenerate it when needed. Don't edit or commit it.
+- `Packages/AppFeatures`: all app/feature code and its tests (logic + snapshots). It depends on
+  `Packages/RecipeKit` (data model, #3) by path; see the `HOOK(RecipeKit)` note in its `Package.swift`.
+- `Packages/RecipeKit`: pure-Swift model, tested with `swift test` on macOS.
+- `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
+
+## Dev loop
+Every script targets **this worktree's own simulator** (`bd/<branch>/<device>`, cloned from a shared
+template) by UDID, and builds into this worktree's `DerivedData/`. Never use `booted`, the default
+simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
+
+| Command | What it does | Typical time |
+|---|---|---|
+| `scripts/run [--route ID] [--console]` | incremental build, install, launch | ~4s |
+| `scripts/shot <route> [--dark] [--device "iPhone 17 Pro Max"]` | build, launch into route with seeded data, wait for idle, PNG in `artifacts/screenshots/` | ~4s |
+| `scripts/shot --list` | list routes | |
+| `scripts/test [--only AppFeaturesTests/Suite] [--record]` | `swift test` on logic packages + AppFeatures tests on the sim | ~4s |
+| `scripts/check [--fix]` | swift-format lint, then all tests. Run before pushing (there is no CI). | ~5s |
+| `scripts/format` | swift-format in place (`.swift-format`) | |
+| `scripts/perf` | Release build: cold launch + scroll hitch ratio vs `perf-budget.json`. Before merging perf-sensitive work. | ~20s |
+| `scripts/sim [open\|list\|delete\|clean [--all]]` | print UDID / show in Simulator.app / manage clones | |
+
+First run in a new worktree takes ~1 min (clone + boot + cold build); later runs are incremental.
+Build output goes to `artifacts/logs/*.log`; on failure the scripts print only the errors.
+
+## Screens, routes, snapshots
+- Register every screen in `Routes.all` (`Packages/AppFeatures/Sources/AppFeatures/Routes.swift`),
+  one `Route("id") { … }` per line. The builder must be deterministic: seeded data only, no network,
+  clock or device state. That gives you `scripts/shot <id>` and a light + dark snapshot test for free.
+- If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
+- Snapshots are pinned to iPhone 17 Pro / iOS 27.2 (`scripts/lib.sh`). A new route fails once and
+  records its reference; run again to pass. To accept an intended change: `scripts/test --record`,
+  look at the PNGs in `__Snapshots__/`, rerun, commit them. Failure diffs: `artifacts/snapshot-failures/`.
+- Component snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
+  so the image doesn't depend on the simulator's appearance.
+
+## Conventions
+- New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.
+- Swift Testing (`@Test`, `#expect`) for new tests.
+- Keep `scripts/check` green; format with `scripts/format`.
+- No new dependencies without saying why in the PR.
+
+## Issue workflow
+1. Work on a branch `issue-<n>-<slug>` in its own worktree. Stay within the issue's scope.
+2. Open a PR early with `Closes #<n>` in the body; commit in small steps and push as you go.
+3. When done, commit screenshots of what you built to `docs/screenshots/issue-<n>/` on your branch,
+   then comment on the issue with a short summary and the images embedded from
+   `https://raw.githubusercontent.com/hugodelahousse/bartenders-deal/<branch>/docs/screenshots/issue-<n>/<file>.png`.
+   Then `gh issue edit <n> --remove-label status:working --add-label status:review`.
+4. Feedback arrives as issue/PR comments. Address it, then repeat step 3.
+5. Don't merge your own PR. Delete simulator clones you no longer need (`scripts/sim delete`).

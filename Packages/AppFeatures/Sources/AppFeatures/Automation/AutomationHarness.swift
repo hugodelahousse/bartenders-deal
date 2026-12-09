@@ -1,0 +1,88 @@
+import SwiftUI
+import UIKit
+
+/// Hooks for scripts/shot and scripts/perf. Inert unless launched with their arguments.
+@MainActor
+public enum AutomationHarness {
+  /// Call from `App.init`.
+  public static func prepare(_ options: LaunchOptions = .current) {
+    if options.isScreenshot {
+      UIView.setAnimationsEnabled(false)
+    }
+  }
+}
+
+extension View {
+  func automationHarness(_ options: LaunchOptions) -> some View {
+    transaction { transaction in
+      if options.isScreenshot { transaction.disablesAnimations = true }
+    }
+    .onAppear {
+      if let file = options.readyFile {
+        ScreenshotReadiness.shared.start(writingTo: file)
+      }
+      if let mode = options.perf {
+        PerfHarness.start(mode, output: options.perfOutput)
+      }
+    }
+  }
+
+  /// Holds `scripts/shot` until `pending` is false, e.g. `.screenshotPending(isLoading)`.
+  public func screenshotPending(_ pending: Bool) -> some View {
+    modifier(ScreenshotPendingModifier(pending: pending))
+  }
+}
+
+private struct ScreenshotPendingModifier: ViewModifier {
+  let pending: Bool
+  @State private var token = UUID()
+
+  func body(content: Content) -> some View {
+    content
+      .onAppear { ScreenshotReadiness.shared.set(token, pending: pending) }
+      .onChange(of: pending) { _, pending in ScreenshotReadiness.shared.set(token, pending: pending)
+      }
+      .onDisappear { ScreenshotReadiness.shared.set(token, pending: false) }
+  }
+}
+
+/// Touches the ready file once nothing is pending and a few frames have rendered.
+@MainActor
+final class ScreenshotReadiness {
+  static let shared = ScreenshotReadiness()
+  private var pending: Set<UUID> = []
+  private var ticker: FrameTicker?
+
+  func set(_ token: UUID, pending isPending: Bool) {
+    if isPending { pending.insert(token) } else { pending.remove(token) }
+  }
+
+  func start(writingTo path: String) {
+    guard ticker == nil else { return }
+    var idleFrames = 0
+    ticker = FrameTicker { [weak self] _ in
+      guard let self else { return false }
+      idleFrames = pending.isEmpty ? idleFrames + 1 : 0
+      guard idleFrames >= 3 else { return true }
+      FileManager.default.createFile(atPath: path, contents: Data("ready\n".utf8))
+      ticker = nil
+      return false
+    }
+  }
+}
+
+/// Calls `onFrame` on every display refresh until it returns false.
+@MainActor
+final class FrameTicker: NSObject {
+  private let onFrame: @MainActor (CADisplayLink) -> Bool
+
+  init(onFrame: @escaping @MainActor (CADisplayLink) -> Bool) {
+    self.onFrame = onFrame
+    super.init()
+    CADisplayLink(target: self, selector: #selector(tick)).add(to: .main, forMode: .common)
+  }
+
+  @objc private func tick(_ link: CADisplayLink) {
+    if !onFrame(link) { link.invalidate() }
+  }
+}
