@@ -57,6 +57,15 @@ import Testing
       })
   }
 
+  @Test func menuChips() {
+    snap(
+      HStack(spacing: Theme.Space.s) {
+        MenuChip("Spirit") { Button("Gin") {} }
+        MenuChip("Gin +1", isSelected: true) { Button("Gin") {} }
+        Button("Clear filters") {}.buttonStyle(.textAction)
+      })
+  }
+
   @Test func stepperAndSegmented() {
     snap(
       HStack {

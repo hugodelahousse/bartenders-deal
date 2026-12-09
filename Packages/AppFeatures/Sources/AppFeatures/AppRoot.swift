@@ -24,7 +24,7 @@ public struct AppRoot: View {
           )
         }
       } else {
-        LibraryHomeView(library: library)
+        HomeView(library: library)
       }
     }
     .lowLightTheme()

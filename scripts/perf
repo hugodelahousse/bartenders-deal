@@ -1,7 +1,8 @@
 #!/bin/bash
 # On-demand perf check (pre-merge, not every iteration): Release build on this worktree's sim,
-# measures cold launch (median of N, process start → first frame) and scroll hitch ratio on the
-# budget's list route; fails if over perf-budget.json. Results: artifacts/perf/latest.json.
+# measures cold launch (median of N, process start → first frame) and the scroll hitch ratio of
+# every route in the budget's "scroll" list; fails if any is over perf-budget.json.
+# Results: artifacts/perf/latest.json.
 #   scripts/perf [--iterations N] [--device NAME]
 source "$(dirname "$0")/lib.sh"
 
@@ -17,8 +18,15 @@ budget="$ROOT/perf-budget.json"
 get() { plutil -extract "$2" raw -o - "$1"; }
 out_dir="$ARTIFACTS/perf"; rm -rf "$out_dir"; mkdir -p "$out_dir"
 
-ensure_sim "$device"; lap sim
+scroll_count="$(get "$budget" scroll)"  # raw on an array prints its length
+for i in $(seq 0 $((scroll_count - 1))); do  # fail before the Release build, not after
+  route="$(get "$budget" "scroll.$i.route")"
+  list_routes | grep -qxF "$route" || die "perf-budget.json: scroll route '$route' isn't in Routes.all"
+done
+
+ensure_sim "$device" --async; lap sim
 build_install Release
+sim_accessibility off  # scripts/shot --do turns it on; it slows SwiftUI down
 
 run_once() { # <name> <launch args...>: launch, wait for the perf JSON
   local file="$out_dir/$1.json"; shift
@@ -37,26 +45,37 @@ done
 lap launches
 launch_ms="$(printf '%s\n' $launches | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}')"
 
-route="$(get "$budget" scrollRoute)"
-run_once scroll -route "$route" -perf scroll
-xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
-hitch="$(get "$out_dir/scroll.json" scroll.hitchRatioMsPerS)"
-frames="$(get "$out_dir/scroll.json" scroll.frames)"
-lap scroll
-
 launch_budget="$(get "$budget" coldLaunchMs)"
-hitch_budget="$(get "$budget" scrollHitchRatioMsPerS)"
-printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "scrollRoute": "%s", "scrollHitchRatioMsPerS": %s, "scrollFrames": %s}\n' \
-  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$route" "$hitch" "$frames" >"$out_dir/latest.json"
+scroll_json=""; scroll_lines=""
+for i in $(seq 0 $((scroll_count - 1))); do
+  route="$(get "$budget" "scroll.$i.route")"
+  name="scroll-$(printf '%s' "$route" | tr -c 'A-Za-z0-9' '-')"
+  run_once "$name" -route "$route" -perf scroll
+  xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" 2>/dev/null || true
+  hitch="$(get "$out_dir/$name.json" scroll.hitchRatioMsPerS 2>/dev/null)" ||
+    die "no scroll result for '$route' (no scroll view taller than 2 screens?)"
+  frames="$(get "$out_dir/$name.json" scroll.frames)"
+  scroll_json="$scroll_json${scroll_json:+, }{\"route\": \"$route\", \"hitchRatioMsPerS\": $hitch, \"frames\": $frames}"
+  scroll_lines="$scroll_lines$route $hitch $(get "$budget" "scroll.$i.hitchRatioMsPerS") $frames
+"
+  lap "scroll $route"
+done
+printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "scroll": [%s]}\n' \
+  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$scroll_json" >"$out_dir/latest.json"
 
 fail=""
 check() { # <label> <value> <budget> <unit>
   if awk -v v="$2" -v b="$3" 'BEGIN{exit !(v <= b)}'; then s="ok  "; else s="OVER"; fail=1; fi
-  printf '%s %-28s %8.1f %-5s (budget %s)\n' "$s" "$1" "$2" "$4" "$3"
+  printf '%s %-34s %8.1f %-5s (budget %s)\n' "$s" "$1" "$2" "$4" "$3"
 }
 check "cold launch (median of $iterations)" "$launch_ms" "$launch_budget" ms
-check "scroll hitch ratio ($route)" "$hitch" "$hitch_budget" "ms/s"
-echo "launch runs (ms):$launches · scroll frames: $frames"
+while read -r route hitch hitch_budget frames; do
+  [ -n "$route" ] || continue
+  check "scroll hitch ($route, $frames frames)" "$hitch" "$hitch_budget" "ms/s"
+done <<EOF2
+$scroll_lines
+EOF2
+echo "launch runs (ms):$launches"
 report
 echo "note: Release build is now installed; scripts/run reinstalls Debug."
 [ -z "$fail" ] || die "over perf budget"
