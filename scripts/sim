@@ -1,0 +1,54 @@
+#!/bin/bash
+# Per-worktree simulator. Usage:
+#   scripts/sim [udid] [--device NAME]  ensure this worktree's clone exists + is booted; print UDID
+#   scripts/sim open [--device NAME]    show it in Simulator.app
+#   scripts/sim list                    all bd/ clones and templates
+#   scripts/sim shutdown | delete       this worktree's clones
+#   scripts/sim clean [--all]           delete clones whose branch has no worktree (--all: every
+#                                       bd/ clone and template)
+source "$(dirname "$0")/lib.sh"
+
+cmd="${1:-udid}"; [ $# -gt 0 ] && shift
+device=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --device) device="$2"; shift 2 ;;
+    --all) ALL=1; shift ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+
+bd_devices() { # "UDID<TAB>name" for every bd/ (and bd-template/) device
+  xcrun simctl list devices | sed -n -E 's/^ +(bd(-template)?\/.*) \(([0-9A-F-]{36})\) \(.*$/\3	\1/p'
+}
+
+case "$cmd" in
+  udid | ensure) ensure_sim "$device"; echo "$SIM_UDID" ;;
+  open)
+    ensure_sim "$device"
+    open -a Simulator --args -CurrentDeviceUDID "$SIM_UDID"
+    echo "$SIM_UDID" ;;
+  list) xcrun simctl list devices | grep -E '^ +bd(-template)?/' | sed 's/^ *//' || echo "(none)" ;;
+  shutdown | delete)
+    prefix="bd/$(branch_key)/"
+    bd_devices | while IFS="$(printf '\t')" read -r udid name; do
+      case "$name" in "$prefix"*)
+        xcrun simctl shutdown "$udid" 2>/dev/null || true
+        [ "$cmd" = delete ] && xcrun simctl delete "$udid"
+        echo "$cmd: $name" ;;
+      esac
+    done ;;
+  clean)
+    live="$(git -C "$ROOT" worktree list --porcelain | sed -n 's|^branch refs/heads/||p' |
+      while read -r b; do printf '%s\n' "$b" | tr -c 'A-Za-z0-9._-\n' '-'; done)"
+    bd_devices | while IFS="$(printf '\t')" read -r udid name; do
+      if [ -z "${ALL:-}" ]; then
+        case "$name" in bd-template/*) continue ;; esac
+        key="${name#bd/}"; key="${key%%/*}"
+        printf '%s\n' "$live" | grep -qxF "$key" && continue
+      fi
+      xcrun simctl shutdown "$udid" 2>/dev/null || true
+      xcrun simctl delete "$udid" && echo "deleted: $name"
+    done ;;
+  *) die "unknown command $cmd (udid|open|list|shutdown|delete|clean)" ;;
+esac

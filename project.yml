@@ -1,0 +1,45 @@
+# XcodeGen spec. The .xcodeproj is generated (gitignored): scripts/* regenerate it when this file
+# or the App/ file list changes. Feature code lives in Packages/, not here.
+name: BartendersDeal
+options:
+  bundleIdPrefix: com.hugodelahousse
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+packages:
+  AppFeatures:
+    path: Packages/AppFeatures
+targets:
+  BartendersDeal:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: AppFeatures
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Bartenders Deal
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  BartendersDeal:
+    build:
+      targets:
+        BartendersDeal: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - package: AppFeatures/AppFeaturesTests
