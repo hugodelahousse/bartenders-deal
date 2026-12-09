@@ -5,7 +5,7 @@ import Testing
 @testable import AppFeatures
 
 /// One snapshot per design-system component (and per art key where artwork is involved).
-/// Record with `scripts/test --record`.
+/// Renders to `artifacts/snapshots/` (see `renderSnapshot`).
 @MainActor
 @Suite struct DesignSystemSnapshotTests {
   private func snap(
@@ -18,7 +18,7 @@ import Testing
       .frame(width: width)
       .lowLightTheme()
       .dynamicTypeSize(size)
-    assertSnapshot(
+    renderSnapshot(
       of: content,
       as: .image(
         precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
