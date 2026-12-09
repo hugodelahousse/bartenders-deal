@@ -31,5 +31,60 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.syrup.simple": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"SIMPLE SYRUP\". For the vignette, two small ivory sugar cubes, shaded in muted blue-gray; no string hole. Spell exactly \"SIMPLE SYRUP\". No other text, brand, logos or marks."
+  },
+  "cat.syrup.demerara": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"DEMERARA SYRUP\". For the vignette, a small pair of warm umber raw sugar crystals; no string hole. Spell exactly \"DEMERARA SYRUP\". No other text, brand, logos or marks."
+  },
+  "cat.syrup.honey": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper hang-tag label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"HONEY SYRUP\". For the vignette, a small ochre honeycomb; add one small punched string hole at the left edge, like the reference. Spell exactly \"HONEY SYRUP\". No other text, brand, logos or marks."
+  },
+  "cat.agave-nectar": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"AGAVE NECTAR\". For the vignette, a small muted blue-green agave rosette; no string hole. Spell exactly \"AGAVE NECTAR\". No other text, brand, logos or marks."
+  },
+  "cat.grenadine": {
+    "size": "1024x1024",
+    "refs": ["https://www.webstaurantstore.com/images/products/extra_large/862648/3024936.jpg","https://www.webstaurantstore.com/images/products/extra_large/862648/3024937.jpg","https://www.webstaurantstore.com/images/products/extra_large/862648/3062066.jpg"],
+    "prompt": "Using the attached product photos as reference, recreate the front paper label of Liber & Co. Real Grenadine 750 mL as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no cap or neck strip, no background, no shadows; fill the entire canvas edge to edge. Dusty rose paper, a small antique gold and deep navy round medallion near the top, large dark serif \"LIBER\" with small \"& CO\" below, centered smaller \"REAL GRENADINE\", delicate dark rules and a patterned gold-on-navy lower band. Use the front photo for layout; do not reproduce back-panel nutrition or barcodes. Spell exactly \"LIBER & CO\" and \"REAL GRENADINE\". Keep the real layout and recognizable product typography, with restrained letterpress paper texture."
+  },
+  "cat.orgeat": {
+    "size": "1024x1024",
+    "refs": ["https://cdn.shoplightspeed.com/shops/620662/files/14130946/small-hand-foods-small-hand-foods-orgeat-175-oz.jpg"],
+    "prompt": "Using the attached product photos as reference, recreate the front paper label of Small Hand Foods Orgeat 17.5 oz as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no cap or neck strip, no background, no shadows; fill the entire canvas edge to edge. An ivory vertical field with a narrow burgundy masthead reading \"small hand foods\" in white lowercase, understated lowercase black \"orgeat\" low in the ivory field and a small faded almond blossom accent below. Spell exactly \"small hand foods\" and \"orgeat\". Keep the real layout and recognizable product typography, with restrained letterpress paper texture. No other text at all: no volume, no fluid ounces, no milliliters, no storage instructions, no small print."
+  },
+  "cat.syrup.raspberry": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"RASPBERRY SYRUP\". For the vignette, a single muted raspberry cluster with one olive leaf; no string hole. Spell exactly \"RASPBERRY SYRUP\". No other text, brand, logos or marks."
+  },
+  "cat.syrup.passion-fruit": {
+    "size": "1024x1024",
+    "refs": ["https://www.giffard.com/298-large_default/passion-fruit-syrup.jpg"],
+    "prompt": "Using the attached product photos as reference, recreate the front paper label of Giffard Passion Fruit Syrup 1 L as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no cap or neck strip, no background, no shadows; fill the entire canvas edge to edge. A pale dusty-blue field with etched dark foliage and passion fruit, a central ivory diamond with \"1885\" above large black serif \"GIFFARD\", then \"SIROP\" and \"FRUIT DE LA PASSION\". Keep a few muted copper and golden fruit details at the sides. Spell exactly \"1885\", \"GIFFARD\", \"SIROP\" and \"FRUIT DE LA PASSION\". Keep the real layout and recognizable product typography, with restrained letterpress paper texture."
+  },
+  "cat.donns-mix": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper hang-tag label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"DONN'S MIX\". For the vignette, one dusty grapefruit wedge and one umber cinnamon quill; add one small punched string hole at the left edge, like the reference. Spell exactly \"DONN'S MIX\". No other text, brand, logos or marks."
+  },
+  "cat.cordial.elderflower": {
+    "size": "1024x1536",
+    "refs": ["https://belvoirfarm.co.uk/wp-content/uploads/2025/11/Belvoir_Elderflower_Cordial-e1781081085998.png"],
+    "prompt": "Using the attached product photos as reference, recreate the front paper label of Belvoir Farm Elderflower Cordial 500 mL as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no cap or neck strip, no background, no shadows; fill the entire canvas edge to edge. Ivory paper with black handwritten \"Belvoir Farm\" high in the center and \"Elderflower Cordial\" underneath. Follow the front photo for the upward sweep of small yellow elderflower florets across the upper right and yellow florets with soft olive-green leaves across the lower third. Spell exactly \"Belvoir Farm\" and \"Elderflower Cordial\". Keep the real layout and recognizable product typography, with restrained letterpress paper texture."
+  },
+  "cat.cordial.chamomile": {
+    "size": "1536x1024",
+    "refs": ["tools/catalog-3d/labels/cat.juice.lemon.jpg"],
+    "prompt": "Use the attached lemon tag only as a house-style reference, not for its text or artwork. Paint a flat, front-on rectangular kraft-paper hang-tag label, fully unwrapped, filling the entire canvas edge to edge, no perspective, no bottle, no shadows or external background. Warm kraft paper, a thin dark-brown inset border, subtle letterpress texture and one small hand-painted ingredient vignette above large dark-brown wood-type capitals reading \"CHAMOMILE CORDIAL\". For the vignette, one small cream-and-ochre chamomile blossom on a dusty olive stem; add one small punched string hole at the left edge, like the reference. Spell exactly \"CHAMOMILE CORDIAL\". No other text, brand, logos or marks."
   }
 }
