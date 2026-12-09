@@ -20,6 +20,20 @@ targets:
     sources: [App]
     dependencies:
       - package: AppFeatures
+    # Share links (#54): https://<share service>/r/<id> opens the app (universal links, served by
+    # web/share-worker's apple-app-site-association), and bartendersdeal://r/<id> as a fallback.
+    # Keep the domain in sync with ShareLinks.baseURL.
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hugodelahousse.BartendersDeal.share
+            CFBundleURLSchemes: [bartendersdeal]
+    entitlements:
+      path: App/BartendersDeal.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:bartenders-deal-share.delaho-h.workers.dev
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
@@ -34,6 +48,8 @@ targets:
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+        # The team in the share service's apple-app-site-association (C5NKXRU3RV.<bundle id>).
+        DEVELOPMENT_TEAM: C5NKXRU3RV
 schemes:
   BartendersDeal:
     build:
