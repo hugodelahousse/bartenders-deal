@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="_phone.css">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,100,1&family=Barlow+Semi+Condensed:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+:root{--shadow:#0D131A;--teal:#173A43;--amber:#F2A541;--rose:#FF3D7F;--verd:#3FB8A6;--bone:#EADBC8;--mute:#8FA3A8}
+body{background:var(--shadow);color:var(--bone);font-family:"Barlow Semi Condensed",sans-serif}
+.hero{position:absolute;top:0;left:0;right:0;height:430px;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,14,19,.55) 0,transparent 22%,transparent 60%,var(--shadow) 100%)}
+.nav{position:absolute;top:58px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:30}
+.btn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:rgba(14,24,30,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(234,219,200,.18);color:var(--bone)}
+.btn.rose{color:var(--rose);box-shadow:0 0 14px rgba(255,61,127,.35)}
+/* the sheet has a torn, painted top edge */
+.sheet{position:absolute;top:356px;left:-30px;right:-30px;bottom:-40px;background:linear-gradient(180deg,#132730,#0D131A 40%);filter:url(#rough)}
+.body{position:absolute;top:372px;left:20px;right:20px;bottom:0}
+.kicker{font:700 12px/1 "Barlow Semi Condensed";letter-spacing:.22em;text-transform:uppercase;color:var(--verd)}
+h1{font:900 54px/.95 Fraunces;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;margin:6px 0 10px;text-shadow:0 3px 0 #000}
+.meta{display:flex;gap:14px;color:#C9BBA8;font:600 15px/1 "Barlow Semi Condensed"}
+.meta i{color:var(--amber);font-style:normal}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}
+.stepper{display:flex;align-items:center;gap:0;border-radius:14px 16px 13px 15px;background:rgba(23,58,67,.65);border:1.5px solid rgba(63,184,166,.35)}
+.stepper b{width:40px;height:38px;display:grid;place-items:center;font:700 22px/1 "Barlow Semi Condensed";color:var(--verd)}
+.stepper span{font:700 16px/1 "Barlow Semi Condensed";padding:0 8px;letter-spacing:.04em}
+.seg{display:flex;padding:3px;border-radius:13px;background:rgba(8,14,18,.8);border:1.5px solid rgba(234,219,200,.15)}
+.seg span{padding:8px 14px;border-radius:10px;font:700 15px/1 "Barlow Semi Condensed";color:var(--mute)}
+.seg .on{background:var(--amber);color:#1B1206}
+.ing{list-style:none;margin-top:8px}
+.ing li{display:flex;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1.5px dashed rgba(234,219,200,.13)}
+.ing .q{width:72px;font:800 26px/1 Fraunces;font-variation-settings:"SOFT" 100;color:var(--amber);text-shadow:0 0 14px rgba(242,165,65,.4)}
+.ing .q small{font:700 14px/1 "Barlow Semi Condensed";margin-left:2px;color:#C99044;text-shadow:none}
+.ing .n{font:600 20px/1.1 "Barlow Semi Condensed"}
+.ing .n em{display:block;font-style:normal;font-size:14px;color:var(--mute);font-weight:500;margin-top:2px}
+h3{font:700 12px/1 "Barlow Semi Condensed";letter-spacing:.22em;text-transform:uppercase;color:var(--rose);margin:20px 0 10px;text-shadow:0 0 10px rgba(255,61,127,.5)}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step .no{flex:none;width:34px;height:34px;border-radius:12px 15px 11px 14px;background:var(--rose);color:#1A0710;display:grid;place-items:center;font:900 19px/1 Fraunces;box-shadow:0 0 16px rgba(255,61,127,.5)}
+.step p{font:600 21px/1.25 "Barlow Semi Condensed";color:var(--bone)}
+.cta{position:absolute;left:20px;right:20px;bottom:30px;height:58px;border-radius:18px 22px 17px 20px;background:var(--amber);color:#1B1206;display:flex;align-items:center;justify-content:center;gap:10px;font:800 20px/1 Fraunces;font-variation-settings:"SOFT" 100;box-shadow:0 0 28px rgba(242,165,65,.45),0 12px 24px rgba(0,0,0,.5);z-index:45}
+.fade{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,transparent,var(--shadow) 55%);z-index:44}
+.grain{position:absolute;inset:0;opacity:.2;mix-blend-mode:overlay;pointer-events:none;z-index:40}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".02 .06" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="26"/></filter>
+<filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 -.1"/></filter></svg>
+<div class="hero"><img src="../assets/a_negroni.jpg"></div>
+<div class="nav"><span class="btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span><span class="btn rose"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></span></div>
+<div class="sheet"></div>
+<div class="body">
+  <div class="kicker">IBA · Unforgettables</div>
+  <h1>Negroni</h1>
+  <div class="meta"><span><i>◆</i> Stirred</span><span><i>◆</i> Rocks glass</span><span><i>◆</i> Big cube</span><span><i>◆</i> Strong</span></div>
+  <div class="controls"><div class="stepper"><b>−</b><span>2 drinks</span><b>+</b></div><div class="seg"><span class="on">ml</span><span>oz</span></div></div>
+  <ul class="ing">
+    <li><span class="q">60<small>ml</small></span><span class="n">Gin<em>London dry</em></span></li>
+    <li><span class="q">60<small>ml</small></span><span class="n">Campari</span></li>
+    <li><span class="q">60<small>ml</small></span><span class="n">Sweet vermouth<em>Red, Italian</em></span></li>
+  </ul>
+  <h3>Method</h3>
+  <div class="step"><span class="no">1</span><p>Stir everything over ice in a mixing glass for 20 seconds.</p></div>
+</div>
+<div class="fade"></div>
+<div class="cta"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start mixing</div>
+<svg class="grain" width="402" height="874"><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
+<!--STATUS-->
+</body></html>
