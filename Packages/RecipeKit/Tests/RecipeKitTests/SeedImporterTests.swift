@@ -106,6 +106,26 @@ struct SeedImporterTests {
     #expect(record.revision == seed.recipes[index].revision)
   }
 
+  @Test func unchangedSeedIsSkippedUntilTheStoreLosesIt() throws {
+    let defaults = try #require(UserDefaults(suiteName: "SeedImporterTests.\(UUID())"))
+    let first = try SeedImporter.importBundledSeedIfChanged(into: context, defaults: defaults)
+    #expect(first?.inserted == (try seedCount))
+    // Same seed files, same stored rows: skipped.
+    #expect(try SeedImporter.importBundledSeedIfChanged(into: context, defaults: defaults) == nil)
+
+    // A store that lost seed rows (deleted or recreated) imports again.
+    let negroni: RecipeID = "iba.negroni"
+    try context.delete(model: RecipeRecord.self, where: #Predicate { $0.id == negroni })
+    try context.save()
+    let again = try SeedImporter.importBundledSeedIfChanged(into: context, defaults: defaults)
+    #expect(again?.inserted == 1)
+    #expect(try count() == (try seedCount))
+
+    // So does a different seed (or import version).
+    defaults.set("other:\(try count())", forKey: SeedImporter.importedSeedKey)
+    #expect(try SeedImporter.importBundledSeedIfChanged(into: context, defaults: defaults) != nil)
+  }
+
   @Test func retiredSeedRecipesAreReportedNotDeleted() throws {
     var seed = try SeedCatalog.bundled()
     try SeedImporter.importSeed(seed, into: context)

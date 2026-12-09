@@ -23,7 +23,11 @@ final class BrowseModel {
       if !isInterpreting { results = query.apply(to: items, saved: savedIDs) }
     }
   }
-  private(set) var results: [BrowseItem]
+  private(set) var results: [BrowseItem] {
+    didSet { resultIndex = nil }
+  }
+  /// Position of each result, built on first use after `results` changes (for art prefetch).
+  @ObservationIgnored private var resultIndex: [RecipeID: Int]?
   /// "My book", shared with Recipe detail's bookmark. `nil` hides the Saved chip and markers.
   let book: RecipeBook?
   /// The book's recipe IDs, mirrored so the filter and card markers don't scan entries per row.
@@ -57,6 +61,18 @@ final class BrowseModel {
   }
 
   func isSaved(_ id: RecipeID) -> Bool { savedIDs.contains(id) }
+
+  /// A card appeared: decode the art of the next few results in the background, so scrolling
+  /// to them doesn't decode it on the main thread.
+  func prefetchArt(after id: RecipeID) {
+    if resultIndex == nil {
+      resultIndex = Dictionary(
+        results.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+    guard let index = resultIndex?[id] else { return }
+    let upcoming = results[(index + 1)...].prefix(IllustrationCache.lookahead)
+    IllustrationCache.prefetch(upcoming.lazy.map(\.recipe))
+  }
 
   /// Adds the recipe to the book, or removes it.
   func toggleSaved(_ id: RecipeID) {
@@ -343,6 +359,7 @@ private struct BrowseContent: View {
       SaveMenu(isEnabled: model.book != nil, isSaved: isSaved) {
         withAnimation(motion) { model.toggleSaved(item.id) }
       })
+    .onAppear { model.prefetchArt(after: item.id) }
   }
 
   /// Search, filter chips and the result count; pinned while the cards scroll under it.
