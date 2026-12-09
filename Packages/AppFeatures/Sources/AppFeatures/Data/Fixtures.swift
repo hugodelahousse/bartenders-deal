@@ -24,6 +24,68 @@ public enum Fixtures {
     RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id)))
   }
 
+  /// The seed plus a few user recipes and notes, for the My Recipes screens:
+  /// - `user.sample`: "Mezcal Negroni", a remix of the Negroni, with two notes
+  /// - `user.garden-collins`: an original recipe
+  /// - two notes on `iba.negroni`
+  /// Separate from `library` so the seed-only routes don't change.
+  public static let myLibrary: RecipeLibrary = {
+    let library = RecipeLibrary.inMemory()
+    do {
+      try seedMyRecipes(into: library)
+    } catch {
+      fatalError("Fixture user recipes failed to save: \(error)")
+    }
+    return library
+  }()
+
+  /// Noon UTC on Dec 1, 2026, then one day per step: dates that print the same in any time zone.
+  static func day(_ offset: Int) -> Date {
+    Date(timeIntervalSince1970: 1_796_126_400 + Double(offset) * 86_400)
+  }
+
+  private static func seedMyRecipes(into library: RecipeLibrary) throws {
+    var mezcal = library.recipe(id: "iba.negroni")!.remix(id: "user.sample", name: "Mezcal Negroni")
+    mezcal.summary = "The Negroni with smoke: mezcal for gin, and a grapefruit twist."
+    mezcal.ingredients[0] = RecipeIngredient(name: "Mezcal", amount: .ml(30))
+    if let garnish = mezcal.ingredients.firstIndex(where: \.isGarnish) {
+      mezcal.ingredients[garnish] = RecipeIngredient(name: "Grapefruit peel", isGarnish: true)
+    }
+    mezcal.tags.baseSpirits = [.mezcal, .bitterOrLiqueur]
+    mezcal.tags.flavors.append(.smoky)
+    try library.save(mezcal, now: day(1))
+
+    var collins = Recipe.newUserRecipe(id: "user.garden-collins")
+    collins.name = "Garden Collins"
+    collins.summary = "A long, green gin sour with cucumber and basil."
+    collins.technique = .shake
+    collins.glass = .highball
+    collins.ice = .cubes
+    collins.ingredients = [
+      RecipeIngredient(name: "Gin", amount: .ml(50)),
+      RecipeIngredient(name: "Fresh lemon juice", amount: .ml(25)),
+      RecipeIngredient(name: "Sugar syrup", amount: .ml(15)),
+      RecipeIngredient(name: "Basil", amount: .measured(Measure(4, .leaf))),
+      RecipeIngredient(name: "Soda water", amount: .approximate(.topUp)),
+      RecipeIngredient(name: "Cucumber slice", isGarnish: true),
+    ]
+    collins.steps = [
+      "Shake gin, lemon, syrup and basil hard with ice.",
+      "Strain into a highball over fresh ice and top with soda.",
+    ]
+    collins.tags = RecipeTags(
+      baseSpirits: [.gin], flavors: [.herbal, .refreshing], strength: .light)
+    try library.save(collins, now: day(2))
+
+    try library.addNote("Use Cocchi di Torino instead of Carpano.", to: "iba.negroni", now: day(3))
+    try library.addNote(
+      "Stir 30 seconds longer when the vermouth is straight from the fridge.", to: "iba.negroni",
+      now: day(5))
+    try library.addNote(
+      "Del Maguey Vida works; Montelobos was too smoky.", to: "user.sample", now: day(2))
+    try library.addNote("Half an orange slice in the glass too.", to: "user.sample", now: day(4))
+  }
+
   /// A seeded recipe by ID, e.g. `iba.negroni`. IDs are listed in RecipeKit's `iba-cocktails.json`.
   public static func recipe(_ id: RecipeID) -> Recipe {
     guard let recipe = library.recipe(id: id) else {
