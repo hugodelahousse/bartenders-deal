@@ -19,7 +19,7 @@ struct RecipeEditorView: View {
   @Environment(\.scenePhase) private var scenePhase
   @State private var voice: RecipeVoiceSession
   @State private var showsTranscript = false
-  @State private var parseTask: Task<Void, Never>?
+  @State private var parsing = RecipeVoiceParsing()
   @State private var editedServing: Set<RecipeDraft.SpokenServingField> = []
   @State private var picking: PickerTarget?
   @State private var confirmsDiscard = false
@@ -68,21 +68,21 @@ struct RecipeEditorView: View {
         Form {
           preview
           if voice.allowsVoice, voice.transcript == nil { voiceSection }
-          if parseTask != nil {
+          if parsing.isRunning {
             Section {
               ProgressView("Filling recipe fields…")
-              Button("Keep typing instead", action: cancelParsing)
+              Button("Keep typing instead", action: parsing.cancel)
             }
           }
           reviewNotice
           Section {
-            TextField("Name", text: $draft.name)
+            TextField("Name", text: manualDraft.name)
               .textStyle(.ingredient)
               .focused($focus, equals: .name)
               .submitLabel(.next)
               .accessibilityIdentifier("editor.name")
               .reviewHighlight(draft.uncertain.contains(.name))
-            TextField("Short description (optional)", text: $draft.summary, axis: .vertical)
+            TextField("Short description (optional)", text: manualDraft.summary, axis: .vertical)
               .lineLimit(1...4)
               .accessibilityIdentifier("editor.summary")
           }
@@ -114,7 +114,7 @@ struct RecipeEditorView: View {
         }
         ToolbarItem(placement: .confirmationAction) {
           Button("Save", action: save)
-            .disabled(!draft.canSave || library == nil || parseTask != nil)
+            .disabled(!draft.canSave || library == nil || parsing.isRunning)
             .accessibilityIdentifier("editor.save")
         }
       }
@@ -148,16 +148,16 @@ struct RecipeEditorView: View {
       }
     }
     .interactiveDismissDisabled(draft != initial || draft.sourceText != nil || voice.phase != .form)
-    .screenshotPending(parseTask != nil)
+    .screenshotPending(parsing.isRunning)
     .onChange(of: voice.transcriptRevision) { fillFromTranscript() }
     .onDisappear {
       voice.stop()
-      cancelParsing()
+      parsing.cancel()
     }
     .onChange(of: scenePhase) { _, phase in
       if phase == .background {
         voice.stop()
-        cancelParsing()
+        parsing.cancel()
       }
     }
     .onChange(of: draft.name) { draft.uncertain.remove(.name) }
@@ -204,7 +204,8 @@ struct RecipeEditorView: View {
     if let note = draft.pendingNote {
       Section {
         TextField(
-          "Note", text: Binding(get: { note }, set: { draft.pendingNote = $0 }), axis: .vertical)
+          "Note", text: Binding(get: { note }, set: { manualDraft.wrappedValue.pendingNote = $0 }),
+          axis: .vertical)
       } header: {
         Text("From your text")
       } footer: {
@@ -237,7 +238,7 @@ struct RecipeEditorView: View {
       }
       Button {
         focus = nil
-        cancelParsing()
+        parsing.cancel()
         voice.offerAgain()
       } label: {
         Label("Read recipe aloud", systemImage: "mic")
@@ -287,13 +288,17 @@ struct RecipeEditorView: View {
 
   private var ingredientsSection: some View {
     Section {
-      ForEach($draft.ingredients) { $line in
-        IngredientLineRow(line: $line, focus: $focus) { picking = .line(line.id) }
-          .reviewHighlight(draft.uncertain.contains(.line(line.id)))
+      ForEach(manualDraft.ingredients) { $line in
+        IngredientLineRow(line: $line, focus: $focus) {
+          parsing.cancel()
+          picking = .line(line.id)
+        }
+        .reviewHighlight(draft.uncertain.contains(.line(line.id)))
       }
-      .onMove { draft.ingredients.move(fromOffsets: $0, toOffset: $1) }
-      .onDelete { draft.ingredients.remove(atOffsets: $0) }
+      .onMove { manualDraft.wrappedValue.ingredients.move(fromOffsets: $0, toOffset: $1) }
+      .onDelete { manualDraft.wrappedValue.ingredients.remove(atOffsets: $0) }
       Button {
+        parsing.cancel()
         picking = .newIngredient
       } label: {
         Label("Add ingredient", systemImage: "plus")
@@ -307,16 +312,16 @@ struct RecipeEditorView: View {
 
   private var garnishSection: some View {
     Section("Garnish") {
-      ForEach($draft.garnishes) { $line in
+      ForEach(manualDraft.garnishes) { $line in
         TextField("Garnish, e.g. Orange peel", text: $line.name)
           .focused($focus, equals: .garnish(line.id))
           .reviewHighlight(draft.uncertain.contains(.line(line.id)))
       }
-      .onMove { draft.garnishes.move(fromOffsets: $0, toOffset: $1) }
-      .onDelete { draft.garnishes.remove(atOffsets: $0) }
+      .onMove { manualDraft.wrappedValue.garnishes.move(fromOffsets: $0, toOffset: $1) }
+      .onDelete { manualDraft.wrappedValue.garnishes.remove(atOffsets: $0) }
       Button {
         let line = RecipeDraft.Line(unit: .none)
-        draft.garnishes.append(line)
+        manualDraft.wrappedValue.garnishes.append(line)
         focus = .garnish(line.id)
       } label: {
         Label("Add garnish", systemImage: "plus")
@@ -326,7 +331,7 @@ struct RecipeEditorView: View {
 
   private var stepsSection: some View {
     Section("Method") {
-      ForEach(Array($draft.steps.enumerated()), id: \.element.id) { index, $step in
+      ForEach(Array(manualDraft.steps.enumerated()), id: \.element.id) { index, $step in
         HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
           Text("\(index + 1)")
             .textStyle(.quantity)
@@ -337,11 +342,11 @@ struct RecipeEditorView: View {
         }
         .reviewHighlight(draft.uncertain.contains(.steps))
       }
-      .onMove { draft.steps.move(fromOffsets: $0, toOffset: $1) }
-      .onDelete { draft.steps.remove(atOffsets: $0) }
+      .onMove { manualDraft.wrappedValue.steps.move(fromOffsets: $0, toOffset: $1) }
+      .onDelete { manualDraft.wrappedValue.steps.remove(atOffsets: $0) }
       Button {
         let step = RecipeDraft.Step()
-        draft.steps.append(step)
+        manualDraft.wrappedValue.steps.append(step)
         focus = .step(step.id)
       } label: {
         Label("Add step", systemImage: "plus")
@@ -351,6 +356,8 @@ struct RecipeEditorView: View {
 
   // MARK: Actions
 
+  private var manualDraft: Binding<RecipeDraft> { parsing.editing($draft) }
+
   private func servingBinding<Value>(
     _ keyPath: WritableKeyPath<RecipeDraft, Value>, field: RecipeDraft.SpokenServingField
   ) -> Binding<Value> {
@@ -358,24 +365,15 @@ struct RecipeEditorView: View {
       get: { draft[keyPath: keyPath] },
       set: { value in
         if voice.allowsVoice { editedServing.insert(field) }
-        draft[keyPath: keyPath] = value
+        manualDraft.wrappedValue[keyPath: keyPath] = value
       })
   }
 
   private func fillFromTranscript() {
     guard voice.allowsVoice, let transcript = voice.transcript else { return }
-    cancelParsing()
-    parseTask = Task {
-      let spoken = await transcriptParser.parse(transcript)
-      guard !Task.isCancelled else { return }
+    parsing.start(transcript, using: transcriptParser) { spoken in
       draft.apply(spoken, keeping: editedServing)
-      parseTask = nil
     }
-  }
-
-  private func cancelParsing() {
-    parseTask?.cancel()
-    parseTask = nil
   }
 
   private func pickerText(for target: PickerTarget) -> String {
@@ -387,15 +385,15 @@ struct RecipeEditorView: View {
     switch target {
     case .line(let id):
       if let index = draft.ingredients.firstIndex(where: { $0.id == id }) {
-        draft.ingredients[index].name = name
+        manualDraft.wrappedValue.ingredients[index].name = name
       }
     case .newIngredient:
       if let index = draft.ingredients.firstIndex(where: { $0.trimmedName.isEmpty }) {
-        draft.ingredients[index].name = name
+        manualDraft.wrappedValue.ingredients[index].name = name
         focus = .quantity(draft.ingredients[index].id)
       } else {
         let line = RecipeDraft.Line(name: name)
-        draft.ingredients.append(line)
+        manualDraft.wrappedValue.ingredients.append(line)
         focus = .quantity(line.id)
       }
     }

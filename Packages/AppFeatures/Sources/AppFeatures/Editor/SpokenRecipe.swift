@@ -6,8 +6,28 @@ protocol RecipeTranscriptParser: Sendable {
   func parse(_ transcript: String) async -> SpokenRecipe
 }
 
+enum RecipeTranscriptLimits {
+  static let inputLength = 4_000
+  static let nameLength = 120
+  static let notesLength = 600
+  static let stepLength = 400
+  static let quantityLength = 32
+  static let ingredientCount = 24
+  static let garnishCount = 8
+  static let stepCount = 24
+
+  static func input(_ text: String) -> String {
+    String(text.unicodeScalars.prefix(inputLength))
+  }
+
+  static func text(_ text: String, length: Int) -> String? {
+    String(text.unicodeScalars.prefix(length)).spokenValue
+  }
+}
+
 struct OnDeviceRecipeTranscriptParser: RecipeTranscriptParser {
   @concurrent func parse(_ transcript: String) async -> SpokenRecipe {
+    let transcript = RecipeTranscriptLimits.input(transcript)
     if #available(iOS 26.0, *), !Task.isCancelled, SystemLanguageModel.default.isAvailable {
       let session = LanguageModelSession(
         instructions: """
@@ -59,8 +79,12 @@ struct SpokenRecipe: Equatable, Sendable {
     var unit: String? = nil
 
     var line: RecipeDraft.Line? {
-      guard let name = name.spokenValue else { return nil }
-      if let quantity = quantity?.spokenValue, QuantityText.parse(quantity) != nil,
+      guard let name = RecipeTranscriptLimits.text(name, length: RecipeTranscriptLimits.nameLength)
+      else { return nil }
+      if let quantity,
+        quantity.unicodeScalars.prefix(RecipeTranscriptLimits.quantityLength + 1).count
+          <= RecipeTranscriptLimits.quantityLength,
+        let quantity = quantity.spokenValue, QuantityText.parse(quantity) != nil,
         let unit = unit.flatMap(SpokenRecipe.unitAliases.subscriptValue)
       {
         return RecipeDraft.Line(name: name, quantity: quantity, unit: .measure(unit))
@@ -113,7 +137,10 @@ struct SpokenRecipe: Equatable, Sendable {
 }
 
 private extension Dictionary where Key == String {
-  func subscriptValue(_ key: String) -> Value? { key.spokenValue.flatMap { self[$0.lowercased()] } }
+  func subscriptValue(_ key: String) -> Value? {
+    guard key.unicodeScalars.prefix(41).count <= 40 else { return nil }
+    return key.spokenValue.flatMap { self[$0.lowercased()] }
+  }
 }
 
 extension String {
@@ -130,8 +157,16 @@ extension RecipeDraft {
 
   mutating func apply(_ spoken: SpokenRecipe, keeping serving: Set<SpokenServingField> = []) {
     guard mode == .new else { return }
-    if trimmedName.isEmpty, let name = spoken.name?.spokenValue { self.name = name }
-    if summary.spokenValue == nil, let notes = spoken.notes?.spokenValue { summary = notes }
+    if trimmedName.isEmpty, let name = spoken.name,
+      let name = RecipeTranscriptLimits.text(name, length: RecipeTranscriptLimits.nameLength)
+    {
+      self.name = name
+    }
+    if summary.spokenValue == nil, let notes = spoken.notes,
+      let notes = RecipeTranscriptLimits.text(notes, length: RecipeTranscriptLimits.notesLength)
+    {
+      summary = notes
+    }
     if !serving.contains(.technique), technique == base.technique,
       let value = spoken.technique.flatMap(SpokenRecipe.techniqueAliases.subscriptValue)
     {
@@ -148,7 +183,7 @@ extension RecipeDraft {
       ice = value
     }
 
-    let lines = spoken.ingredients.compactMap(\.line)
+    let lines = spoken.ingredients.prefix(RecipeTranscriptLimits.ingredientCount).compactMap(\.line)
     if !lines.isEmpty,
       ingredients.allSatisfy({
         $0.trimmedName.isEmpty && $0.quantity.spokenValue == nil && $0.unit == .measure(.ml)
@@ -157,11 +192,15 @@ extension RecipeDraft {
     {
       ingredients = lines
     }
-    let garnishes = spoken.garnishes.compactMap(\.spokenValue)
+    let garnishes = spoken.garnishes.prefix(RecipeTranscriptLimits.garnishCount).compactMap {
+      RecipeTranscriptLimits.text($0, length: RecipeTranscriptLimits.nameLength)
+    }
     if !garnishes.isEmpty, self.garnishes.allSatisfy({ $0.trimmedName.isEmpty }) {
       self.garnishes = garnishes.map { Line(name: $0, unit: .none) }
     }
-    let steps = spoken.steps.compactMap(\.spokenValue)
+    let steps = spoken.steps.prefix(RecipeTranscriptLimits.stepCount).compactMap {
+      RecipeTranscriptLimits.text($0, length: RecipeTranscriptLimits.stepLength)
+    }
     if !steps.isEmpty, self.steps.allSatisfy({ $0.text.spokenValue == nil }) {
       self.steps = steps.map { Step(text: $0) }
     }
