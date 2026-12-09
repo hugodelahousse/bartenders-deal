@@ -235,16 +235,10 @@ private struct BrowseContent: View {
       }
     }
     .accessibilityValue(isSaved ? "In my book" : "")
-    .contextMenu {
-      if model.book != nil {
-        Button(
-          isSaved ? "Remove from my book" : "Save to my book",
-          systemImage: isSaved ? "bookmark.slash" : "bookmark"
-        ) {
-          withAnimation(motion) { model.toggleSaved(item.id) }
-        }
-      }
-    }
+    .modifier(
+      SaveMenu(isEnabled: model.book != nil, isSaved: isSaved) {
+        withAnimation(motion) { model.toggleSaved(item.id) }
+      })
   }
 
   /// Search, filter chips and the result count; pinned while the cards scroll under it.
@@ -330,6 +324,26 @@ private struct BrowseContent: View {
 
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
+  }
+}
+
+/// Long-press "Save / Remove from my book" on a card. Skipped without a book (`browse/stress`), so
+/// cards there pay for no context-menu interaction.
+private struct SaveMenu: ViewModifier {
+  let isEnabled: Bool
+  let isSaved: Bool
+  let toggle: () -> Void
+
+  func body(content: Content) -> some View {
+    if isEnabled {
+      content.contextMenu {
+        Button(
+          isSaved ? "Remove from my book" : "Save to my book",
+          systemImage: isSaved ? "bookmark.slash" : "bookmark", action: toggle)
+      }
+    } else {
+      content
+    }
   }
 }
 
