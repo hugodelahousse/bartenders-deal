@@ -47,7 +47,7 @@ public enum Routes {
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/in-book") {
-      DetailRoute("iba.negroni").environment(\.recipeBook, Fixtures.makeBook())
+      DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
