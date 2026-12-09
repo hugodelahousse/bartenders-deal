@@ -8,80 +8,64 @@
       "name": "Vodka",
       "category": "spirit",
       "source": "cat.vodka.jpg",
-      "sha256": "b7f619612a0d24fb",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 1 4 1 2"
+      "sha256": "828f121fb6cae1ff",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.gin.london-dry",
       "name": "London dry gin",
       "category": "spirit",
       "source": "cat.gin.london-dry.jpg",
-      "sha256": "673135d7429c7f36",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 4 9 4 4"
+      "sha256": "022592bd18cf64a7",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.maraschino",
       "name": "Maraschino liqueur",
       "category": "liqueur",
       "source": "cat.maraschino.jpg",
-      "sha256": "78a545936f11ffae",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 1 4 1 1"
+      "sha256": "017c08348243fa41",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.bitters.aromatic",
       "name": "Aromatic bitters",
       "category": "bitters",
       "source": "cat.bitters.aromatic.jpg",
-      "sha256": "438ff61b42fe2120",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 2 6 2 2"
+      "sha256": "2eaebd37c3147ce7",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.campari",
       "name": "Campari",
       "category": "amaro",
       "source": "cat.campari.jpg",
-      "sha256": "2c509877f5baf161",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 4 8 4 3"
+      "sha256": "68ccd071704bb41c",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.aperol",
       "name": "Aperol",
       "category": "amaro",
       "source": "cat.aperol.jpg",
-      "sha256": "c02578904580f1e0",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 2 7 2 2"
+      "sha256": "9678c5fdafe37347",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.vermouth.sweet",
       "name": "Sweet vermouth",
       "category": "fortified",
       "source": "cat.vermouth.sweet.jpg",
-      "sha256": "dc2b953007236aed",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 4 9 5 4"
+      "sha256": "f483faefb2f20446",
+      "added": "2026-12-09"
     },
     {
       "id": "cat.juice.lemon",
       "name": "Lemon juice",
       "category": "juice",
       "source": "cat.juice.lemon.jpg",
-      "sha256": "a713fc951018b709",
-      "added": "2026-12-09",
-      "origin": "generated (shots.json, real label names)",
-      "edges": "ok   top/bottom/left/right: 2 4 4 3"
+      "sha256": "89b77fa128a6f5ec",
+      "added": "2026-12-09"
     }
   ]
 }
