@@ -3,110 +3,110 @@ import Foundation
 /// A cocktail recipe as a plain value. This is the canonical shape used by the
 /// UI, the seed file and tests. Persistence (`RecipeRecord`) wraps it.
 public struct Recipe: Codable, Hashable, Sendable, Identifiable {
-    /// Stable identifier. Seeded recipes use `iba.<slug>` (e.g. `iba.negroni`) so
-    /// they keep the same ID across app versions and re-imports. User recipes will
-    /// use `user.<uuid>`.
-    public var id: RecipeID
-    public var name: String
-    /// Where the recipe came from. Only `.iba` exists today.
-    public var source: RecipeSource
-    /// IBA category. `nil` for anything that isn't an IBA official cocktail.
-    public var ibaCategory: IBACategory?
-    /// The recipe this one was remixed from, if any. Unused by the seed; reserved
-    /// so a remix can point at its parent without a schema migration.
-    public var remixedFrom: RecipeID?
-    /// Content revision of this recipe. Bump when the recipe's content changes.
-    /// The importer only overwrites a stored seed recipe when the seed's revision
-    /// is higher, and user edits will bump it too.
-    public var revision: Int
+  /// Stable identifier. Seeded recipes use `iba.<slug>` (e.g. `iba.negroni`) so
+  /// they keep the same ID across app versions and re-imports. User recipes will
+  /// use `user.<uuid>`.
+  public var id: RecipeID
+  public var name: String
+  /// Where the recipe came from. Only `.iba` exists today.
+  public var source: RecipeSource
+  /// IBA category. `nil` for anything that isn't an IBA official cocktail.
+  public var ibaCategory: IBACategory?
+  /// The recipe this one was remixed from, if any. Unused by the seed; reserved
+  /// so a remix can point at its parent without a schema migration.
+  public var remixedFrom: RecipeID?
+  /// Content revision of this recipe. Bump when the recipe's content changes.
+  /// The importer only overwrites a stored seed recipe when the seed's revision
+  /// is higher, and user edits will bump it too.
+  public var revision: Int
 
-    /// One or two sentences, written by us.
-    public var summary: String
-    public var ingredients: [RecipeIngredient]
-    /// Preparation steps, written by us.
-    public var steps: [String]
-    public var technique: Technique
-    public var glass: Glass
-    /// Ice the drink is served on. `.none` means served "up".
-    public var ice: Ice
-    public var tags: RecipeTags
-    /// Image slot. `nil` until art lands.
-    public var image: ImageReference?
-    /// Where the spec came from (the IBA page for seeded recipes).
-    public var sourceURL: URL?
+  /// One or two sentences, written by us.
+  public var summary: String
+  public var ingredients: [RecipeIngredient]
+  /// Preparation steps, written by us.
+  public var steps: [String]
+  public var technique: Technique
+  public var glass: Glass
+  /// Ice the drink is served on. `.none` means served "up".
+  public var ice: Ice
+  public var tags: RecipeTags
+  /// Image slot. `nil` until art lands.
+  public var image: ImageReference?
+  /// Where the spec came from (the IBA page for seeded recipes).
+  public var sourceURL: URL?
 
-    public init(
-        id: RecipeID,
-        name: String,
-        source: RecipeSource,
-        ibaCategory: IBACategory? = nil,
-        remixedFrom: RecipeID? = nil,
-        revision: Int = 1,
-        summary: String,
-        ingredients: [RecipeIngredient],
-        steps: [String],
-        technique: Technique,
-        glass: Glass,
-        ice: Ice,
-        tags: RecipeTags,
-        image: ImageReference? = nil,
-        sourceURL: URL? = nil
-    ) {
-        self.id = id
-        self.name = name
-        self.source = source
-        self.ibaCategory = ibaCategory
-        self.remixedFrom = remixedFrom
-        self.revision = revision
-        self.summary = summary
-        self.ingredients = ingredients
-        self.steps = steps
-        self.technique = technique
-        self.glass = glass
-        self.ice = ice
-        self.tags = tags
-        self.image = image
-        self.sourceURL = sourceURL
-    }
+  public init(
+    id: RecipeID,
+    name: String,
+    source: RecipeSource,
+    ibaCategory: IBACategory? = nil,
+    remixedFrom: RecipeID? = nil,
+    revision: Int = 1,
+    summary: String,
+    ingredients: [RecipeIngredient],
+    steps: [String],
+    technique: Technique,
+    glass: Glass,
+    ice: Ice,
+    tags: RecipeTags,
+    image: ImageReference? = nil,
+    sourceURL: URL? = nil
+  ) {
+    self.id = id
+    self.name = name
+    self.source = source
+    self.ibaCategory = ibaCategory
+    self.remixedFrom = remixedFrom
+    self.revision = revision
+    self.summary = summary
+    self.ingredients = ingredients
+    self.steps = steps
+    self.technique = technique
+    self.glass = glass
+    self.ice = ice
+    self.tags = tags
+    self.image = image
+    self.sourceURL = sourceURL
+  }
 
-    /// Ingredients that go into the drink (everything that isn't a garnish).
-    public var mixIngredients: [RecipeIngredient] { ingredients.filter { !$0.isGarnish } }
+  /// Ingredients that go into the drink (everything that isn't a garnish).
+  public var mixIngredients: [RecipeIngredient] { ingredients.filter { !$0.isGarnish } }
 
-    /// Garnishes, kept in `ingredients` with `isGarnish == true`.
-    public var garnishes: [RecipeIngredient] { ingredients.filter(\.isGarnish) }
+  /// Garnishes, kept in `ingredients` with `isGarnish == true`.
+  public var garnishes: [RecipeIngredient] { ingredients.filter(\.isGarnish) }
 
-    /// A copy with every measured amount multiplied by `factor` (e.g. 2 for two servings).
-    public func scaled(by factor: Double) -> Recipe {
-        var copy = self
-        copy.ingredients = ingredients.map { $0.scaled(by: factor) }
-        return copy
-    }
+  /// A copy with every measured amount multiplied by `factor` (e.g. 2 for two servings).
+  public func scaled(by factor: Double) -> Recipe {
+    var copy = self
+    copy.ingredients = ingredients.map { $0.scaled(by: factor) }
+    return copy
+  }
 }
 
 public typealias RecipeID = String
 
 public enum RecipeSource: String, Codable, Hashable, Sendable, CaseIterable {
-    case iba
-    case user
+  case iba
+  case user
 }
 
 public enum IBACategory: String, Codable, Hashable, Sendable, CaseIterable {
-    case unforgettables
-    case contemporaryClassics
-    case newEra
+  case unforgettables
+  case contemporaryClassics
+  case newEra
 
-    public var displayName: String {
-        switch self {
-        case .unforgettables: "The Unforgettables"
-        case .contemporaryClassics: "Contemporary Classics"
-        case .newEra: "New Era"
-        }
+  public var displayName: String {
+    switch self {
+    case .unforgettables: "The Unforgettables"
+    case .contemporaryClassics: "Contemporary Classics"
+    case .newEra: "New Era"
     }
+  }
 }
 
 public enum ImageReference: Codable, Hashable, Sendable {
-    /// Asset catalog name shipped with the app.
-    case asset(String)
-    /// File stored by the app (e.g. a photo a user took), relative to its container.
-    case file(String)
+  /// Asset catalog name shipped with the app.
+  case asset(String)
+  /// File stored by the app (e.g. a photo a user took), relative to its container.
+  case file(String)
 }
