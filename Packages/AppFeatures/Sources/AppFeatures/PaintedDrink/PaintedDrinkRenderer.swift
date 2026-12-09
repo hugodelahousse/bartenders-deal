@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 @MainActor
 enum PaintedDrinkRenderer {
   /// Bump when the painting changes, so disk caches from older builds are ignored.
-  nonisolated static let kitVersion = 2
+  nonisolated static let kitVersion = 4
   nonisolated static let scale: CGFloat = 2
 
   nonisolated static func key(_ drink: PaintedDrink, size: CGSize, framing: DrinkStage.Framing)
@@ -31,6 +31,13 @@ enum PaintedDrinkRenderer {
     guard size.width >= 1, size.height >= 1 else { return nil }
     let key = key(drink, size: size, framing: framing)
     if let image = PaintedDrinkCache.shared.image(key) { return image }
+    if !DrinkKit.manifest.bases.isEmpty,
+      let image = DrinkKit.render(drink, size: size, scale: scale, framing: framing)
+    {
+      PaintedDrinkCache.shared.store(image, key)
+      Task.detached(priority: .utility) { PaintedDrinkDisk.write(image, key) }
+      return image
+    }
     let stage = DrinkStage(drink: drink, size: size, framing: framing)
     let view = Canvas(opaque: true) { context, _ in paint(stage, into: context) }
       .frame(width: size.width, height: size.height)

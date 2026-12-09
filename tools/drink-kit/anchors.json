@@ -1,0 +1,21 @@
+{
+"coupe-none": {"rim": [0.26, 0.735, 0.45], "surface": 0.47, "foot": 0.815},
+"coupe-foam": {"rim": [0.24, 0.735, 0.42], "surface": 0.43, "foot": 0.80},
+"copo-crushed": {"rim": [0.24, 0.74, 0.36], "surface": 0.31, "foot": 0.80},
+"copperMug-cubes": {"rim": [0.265, 0.68, 0.50], "surface": 0.455, "foot": 0.795},
+"doubleRocks-cracked": {"rim": [0.27, 0.71, 0.50], "surface": 0.53, "foot": 0.795},
+"flute-none": {"rim": [0.40, 0.60, 0.27], "surface": 0.285, "foot": 0.83},
+"goblet-none": {"rim": [0.285, 0.71, 0.46], "surface": 0.475, "foot": 0.795},
+"highball-cubes": {"rim": [0.345, 0.64, 0.37], "surface": 0.40, "foot": 0.795},
+"highball-none": {"rim": [0.345, 0.655, 0.37], "surface": 0.41, "foot": 0.80},
+"hurricane-crushed": {"rim": [0.31, 0.68, 0.29], "surface": 0.21, "foot": 0.815},
+"irishCoffee-none": {"rim": [0.315, 0.58, 0.405], "surface": 0.35, "foot": 0.80, "fixed": true},
+"julepCup-crushed": {"rim": [0.295, 0.685, 0.515], "surface": 0.40, "foot": 0.815},
+"martini-none": {"rim": [0.255, 0.73, 0.38], "surface": 0.40, "foot": 0.795},
+"oldFashioned-bigCube": {"rim": [0.205, 0.77, 0.475], "surface": 0.48, "foot": 0.76},
+"oldFashioned-crushed": {"rim": [0.24, 0.73, 0.50], "surface": 0.455, "foot": 0.775},
+"oldFashioned-cubes": {"rim": [0.235, 0.75, 0.45], "surface": 0.46, "foot": 0.785},
+"oldFashioned-none": {"rim": [0.24, 0.75, 0.50], "surface": 0.60, "foot": 0.795},
+"tiki-crushed": {"rim": [0.325, 0.655, 0.395], "surface": 0.30, "foot": 0.835},
+"wine-none": {"rim": [0.325, 0.665, 0.325], "surface": 0.435, "foot": 0.785}
+}
