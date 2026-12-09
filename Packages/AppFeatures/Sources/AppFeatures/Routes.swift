@@ -60,6 +60,17 @@ public enum Routes {
       DetailRoute("iba.zombie", startingAt: .method)
     },
     Route("procedural") { ProceduralContactSheet() },
+    Route("book/empty") { BookView(recipes: [], animatesGlow: false) },
+    Route("book/cover") { BookView(recipes: Fixtures.bookRecipes, animatesGlow: false) },
+    Route("book") {
+      BookView(recipes: Fixtures.bookRecipes, start: .firstPage, animatesGlow: false)
+    },
+    Route("book/iba.mai-tai") {
+      BookView(recipes: Fixtures.bookRecipes, start: .recipe("iba.mai-tai"), animatesGlow: false)
+    },
+    Route("book/stress") {
+      BookView(recipes: Fixtures.stressRecipes(count: 100), start: .firstPage, animatesGlow: false)
+    },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },

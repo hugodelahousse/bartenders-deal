@@ -65,10 +65,8 @@ public struct BookPageView: View {
       .padding(.vertical, Theme.Space.xxxl)
       .frame(maxWidth: .infinity)
     }
-    .background { pageSurface.ignoresSafeArea() }
+    .background { BookMaterials.paper.ignoresSafeArea() }
   }
-
-  private var pageSurface: some View { Color.dsSurface }
 
   private func heading(_ title: LocalizedStringKey) -> some View {
     Text(title)
