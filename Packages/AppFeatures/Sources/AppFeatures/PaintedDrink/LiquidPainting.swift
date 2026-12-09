@@ -20,7 +20,7 @@ enum LiquidPainting {
     let luma = c.red * 0.3 + c.green * 0.59 + c.blue * 0.11
     let lift = max(clear, luma)
     return Tones(
-      deep: c.scaled(0.3 + 0.4 * lift).mixed(Ink.violet, 0.2 * (1 - lift)),
+      deep: c.scaled(0.2 + 0.45 * lift).mixed(Ink.violet, 0.2 * (1 - lift)),
       body: c.scaled(0.66 + 0.2 * clear),
       glow: c.mixed(Ink.ember, 0.2 * density).scaled(1.08).saturated(1.12),
       lit: c.mixed(Ink.tungsten, 0.45),
@@ -64,13 +64,14 @@ enum LiquidPainting {
       let unitY = (pt.y - s.top) / s.h
       let depth = Double((pt.y - s.fillY) / max(1, bottom - s.fillY))
       let u = Double((pt.x - s.cx) / max(1, s.innerHalf(unitY)))
-      // Lamp side lit, the middle deep, the light that came through glowing low on the right.
-      let lit = s.cylinderLight(x: pt.x, at: unitY) * (1 - 0.3 * depth)
-      let through = max(0, u) * depth * 1.3
-      if through > 0.5 + rng.signed() * 0.06 {
-        return (rng.unit() < 0.2 ? t.lit : t.glow, 0.85 * opacity)
+      // Lit like the illustrated drinks: the lamp passes through the drink, so it glows in a
+      // core low and a little left of center; the surface, the walls and the far side go deep.
+      let core = max(0, 1 - hypot((u + 0.15) * 1.1, (depth - 0.65) * 1.6))
+      let lit = 0.25 * s.cylinderLight(x: pt.x, at: unitY) + 0.9 * core
+      if core > 0.82 + rng.signed() * 0.05 {
+        return (rng.unit() < 0.3 ? t.lit : t.glow, 0.85 * opacity)
       }
-      let tone = band(lit, [0.28, 0.68], wobble: 0.05, rng: &rng)
+      let tone = band(lit, [0.3, 0.62], wobble: 0.05, rng: &rng)
       return ([t.deep, t.body, t.glow][tone], 0.85 * opacity)
     }
     // A lost edge on the shadow side: the right wall dissolves into the dark.

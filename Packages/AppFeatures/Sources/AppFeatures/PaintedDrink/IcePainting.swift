@@ -35,7 +35,7 @@ enum IcePainting {
     guard inner > 8, depth > 4 else { return [] }
     switch s.base.ice {
     case .bigCube:
-      let size = min(inner * 0.55, depth * 0.9)
+      let size = min(inner * 0.6, depth * 0.95)
       return [
         Cube(x: -inner * 0.04, z: -inner * 0.03, y: -size * 0.18, size: size, turn: 0.42, tip: 0.06)
       ]
@@ -130,22 +130,31 @@ enum IcePainting {
               color: t.lit.mixed(Ink.ivory, 0.3), opacity: 0.45, stamp: 5)
           }
         } else {
+          // Clear ice: the drink and the dark show through; light lives in the edges.
           let tones = [
-            Ink.ivory.mixed(Ink.blueGray, 0.55), Ink.ivory.mixed(Ink.tungsten, 0.45).scaled(0.9),
-            Ink.ivory,
+            t.body.mixed(Ink.blueGray, 0.5), t.glow.mixed(Ink.ivory, 0.45),
+            Ink.ivory.mixed(t.glow, 0.15),
           ]
           var c = p.context
-          c.fill(path, with: .color(tones[0].opacity(0.9).color))
+          c.fill(path, with: .color(tones[0].opacity(0.35).color))
+          // Each face a soft sheet of light, brightest toward the lamp, then a couple of long
+          // glassy streaks; no stroke texture, so it stays clear.
           let box = path.boundingRect
+          let lit = tones[face.light > 0.8 ? 2 : face.light > 0.5 ? 1 : 0]
+          c.fill(
+            path,
+            with: .linearGradient(
+              Gradient(colors: [
+                lit.opacity(0.25 + 0.35 * face.light).color, lit.opacity(0.08).color,
+              ]), startPoint: CGPoint(x: box.minX, y: box.minY),
+              endPoint: CGPoint(x: box.maxX, y: box.maxY)))
           var faceRNG = rng
-          Painter(context: c, stamps: p.stamps).fill(
-            path, spacing: cube.size * 0.1, length: cube.size * 0.45, width: cube.size * 0.15,
-            angle: face.light > 0.8 ? 0.15 : (face.light > 0.5 ? 0.5 : -0.5), angleJitter: 0.08,
-            stamps: [0, 2, 3], rng: &faceRNG
-          ) { pt, rng in
-            let shade = face.light + Double((box.midX - pt.x) / max(1, box.width)) * 0.3
-            let tone = band(shade, [0.3, 0.68], wobble: 0.1, rng: &rng)
-            return (tones[tone], 0.92)
+          if face.light > 0.5 {
+            let a = CGPoint(x: box.minX + box.width * 0.25, y: box.minY + box.height * 0.2)
+            let b = CGPoint(x: box.minX + box.width * 0.6, y: box.maxY - box.height * 0.2)
+            Painter(context: c, stamps: p.stamps).stroke(
+              a, b, width: max(1, cube.size * 0.06), color: Ink.ivory,
+              opacity: 0.35 * faceRNG.range(0.6...1), stamp: 2)
           }
           rng = faceRNG
         }

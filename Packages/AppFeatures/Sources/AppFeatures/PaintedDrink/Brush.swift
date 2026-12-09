@@ -78,6 +78,9 @@ struct Painter {
     self.stamps = stamps
   }
 
+  /// Scale of filled strokes relative to what each painter asks for.
+  static let grain: CGFloat = 0.55
+
   /// One stroke from `a` to `b`, `width` wide, using stamp `stamp` (an index into BrushStamps).
   func stroke(
     _ a: CGPoint, _ b: CGPoint, width: CGFloat, color: RGBA, opacity: Double = 1,
@@ -134,6 +137,11 @@ struct Painter {
     angleJitter: Double = 0.12, stamps: [Int] = BrushStamps.any, clip: Bool = true,
     rng: inout PaintRNG, shade: (CGPoint, inout PaintRNG) -> (RGBA, Double)?
   ) {
+    // Finer, denser strokes than the callers ask for: the oil-on-canvas texture of the
+    // illustrated drinks (Steven's set), where no single stroke reads as a block.
+    let spacing = spacing * Self.grain
+    let length = length * Self.grain
+    let width = width * Self.grain
     var c = context
     if clip { c.clip(to: region) }
     let box = region.boundingRect.insetBy(dx: -length / 2, dy: -width)
@@ -147,8 +155,8 @@ struct Painter {
     while v <= reach {
       var u = -reach + (row.isMultiple(of: 2) ? 0 : length * 0.45)
       while u <= reach {
-        let ju = u + CGFloat(rng.signed()) * length * 0.25
-        let jv = v + CGFloat(rng.signed()) * spacing * 0.35
+        let ju = u + CGFloat(rng.signed()) * length * 0.45
+        let jv = v + CGFloat(rng.signed()) * spacing * 0.6
         let p = CGPoint(x: center.x + ju * cosA - jv * sinA, y: center.y + ju * sinA + jv * cosA)
         if box.contains(p), let (color, opacity) = shade(p, &rng) {
           dab(

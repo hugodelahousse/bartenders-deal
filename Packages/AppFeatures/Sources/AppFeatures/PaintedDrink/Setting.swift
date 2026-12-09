@@ -1,37 +1,8 @@
 import SwiftUI
 
-/// The painted layers of a drink, back to front, painted in one pass into one bitmap
-/// (`PaintedDrinkRenderer`). Layers seen through the glass are clipped to it.
-enum DrinkLayer: Int, CaseIterable, Identifiable {
-  case backdrop, floor, backGlass, liquid, garnishIn, ice, frontGlass, garnishTop
-
-  var id: Int { rawValue }
-
-  enum Mask { case none, glass, glassAndAbove }
-
-  /// Layers seen through the glass are masked to its silhouette (ice may heap above the rim).
-  var mask: Mask {
-    switch self {
-    case .backGlass, .liquid: .glass
-    case .ice: .glassAndAbove
-    default: .none
-    }
-  }
-
-  @MainActor func paint(_ painter: Painter, _ s: DrinkStage) {
-    var rng = PaintRNG(seed: s.seed, salt: UInt64(rawValue + 1))
-    switch self {
-    case .backdrop: Self.backdrop(painter, s, &rng)
-    case .floor: Self.floor(painter, s, &rng)
-    case .backGlass: GlassPainting.back(painter, s, &rng)
-    case .liquid: LiquidPainting.paint(painter, s, &rng)
-    case .garnishIn: GarnishPainting.paint(painter, s, inDrink: true, &rng)
-    case .ice: IcePainting.paint(painter, s, &rng)
-    case .frontGlass: GlassPainting.front(painter, s, &rng)
-    case .garnishTop: GarnishPainting.paint(painter, s, inDrink: false, &rng)
-    }
-  }
-
+/// Where the drink stands: the dark bar, a warm haze behind the lamp side, a lit pool on the
+/// bar top under the glass.
+enum Setting {
   // MARK: Backdrop: the void, a warm haze behind the lamp side.
 
   static func backdrop(_ p: Painter, _ s: DrinkStage, _ rng: inout PaintRNG) {
@@ -83,7 +54,8 @@ enum DrinkLayer: Int, CaseIterable, Identifiable {
           height: r * 2.8)),
       with: .radialGradient(
         Gradient(colors: [
-          Ink.umber.mixed(Ink.ember, 0.35).opacity(0.75).color, Ink.umber.opacity(0.35).color,
+          Ink.umber.mixed(Ink.ember, 0.6).opacity(0.9).color,
+          Ink.umber.mixed(Ink.ember, 0.2).opacity(0.45).color,
           .clear,
         ]), center: CGPoint(x: center.x, y: center.y / 0.22), startRadius: 0, endRadius: r * 1.25))
     // Long, level strokes: the grain of the bar top, catching the lamp near the glass.
@@ -100,7 +72,7 @@ enum DrinkLayer: Int, CaseIterable, Identifiable {
       let color =
         light > 0.5
         ? Ink.ember.mixed(Ink.tungsten, 0.3).scaled(0.7) : Ink.umber.mixed(Ink.ember, 0.2)
-      return (color, 0.35 * pow(light, 1.2))
+      return (color, 0.5 * pow(light, 1.1))
     }
     // Light through the drink, thrown onto the bar to the right of the glass.
     if !s.vessel.isOpaque {

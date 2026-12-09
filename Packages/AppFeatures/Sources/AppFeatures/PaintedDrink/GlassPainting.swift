@@ -8,7 +8,7 @@ enum GlassPainting {
 
   static func back(_ p: Painter, _ s: DrinkStage, _ rng: inout PaintRNG) {
     let v = s.vessel
-    let rimW = max(1.2, s.w * 0.016)
+    let rimW = max(0.8, s.w * 0.01)
     if v.isOpaque {
       // The dark inside of the cup, seen over the front rim.
       let inside = body(v.finish).scaled(0.28).mixed(Ink.teal, 0.2)
@@ -16,7 +16,16 @@ enum GlassPainting {
     } else {
       var c = p.context
       c.clip(to: s.silhouette)
-      c.fill(s.silhouette, with: .color(Ink.teal.opacity(0.07).color))
+      // Clear glass still has a body: a faint sheen, brighter on the lamp side.
+      let box = s.silhouette.boundingRect
+      c.fill(
+        s.silhouette,
+        with: .linearGradient(
+          Gradient(colors: [
+            Ink.ivory.opacity(0.1).color, Ink.teal.opacity(0.06).color,
+            Ink.ivory.opacity(0.05).color,
+          ]), startPoint: CGPoint(x: box.minX, y: box.midY),
+          endPoint: CGPoint(x: box.maxX, y: box.midY)))
       // Faint reflections on the inside of the far wall.
       let bowl = min(s.bowlBottom, 0.9)
       for (x, a) in [(-0.62, 0.12), (0.5, 0.08)] as [(CGFloat, Double)] {
@@ -29,10 +38,11 @@ enum GlassPainting {
     }
     // Far rim: the back half of the rim ellipse, dim, warm on the lamp side.
     let back = s.arc(0, from: .pi, to: 2 * .pi, steps: 22)
-    let rim = v.isOpaque ? body(v.finish).mixed(Ink.tungsten, 0.3) : Ink.tungsten
+    let rim =
+      v.isOpaque ? body(v.finish).mixed(Ink.tungsten, 0.3) : Ink.ivory.mixed(Ink.tungsten, 0.3)
     p.strokeAlong(
       back, width: { _ in rimW }, color: { t in rim.mixed(Ink.blueGray, t) },
-      opacity: { t in 0.75 - 0.45 * t }, rng: &rng)
+      opacity: { t in 0.6 - 0.35 * t }, rng: &rng)
     if s.base.rim { saltRim(p, s, from: .pi, to: 2 * .pi, &rng) }
   }
 
@@ -104,8 +114,8 @@ enum GlassPainting {
     let r = s.half(1)
     let foot = s.arc(1, inset: r * 0.02, from: .pi * 0.98, to: .pi * 0.35, steps: 14)
     p.strokeAlong(
-      foot, width: { t in max(1.2, r * (0.06 - 0.04 * t)) },
-      color: { t in Ink.tungsten.mixed(Ink.ember, t) }, opacity: { t in 0.95 - 0.5 * t },
+      foot, width: { t in max(1, r * (0.04 - 0.025 * t)) },
+      color: { t in Ink.ivory.mixed(Ink.tungsten, 0.3 + 0.5 * t) }, opacity: { t in 0.9 - 0.5 * t },
       rng: &rng)
   }
 
@@ -128,11 +138,11 @@ enum GlassPainting {
     p.stroke(
       CGPoint(x: s.cx - x * 0.3, y: s.y(stemTop)),
       CGPoint(x: s.cx - x * 0.3, y: s.y(footTop + 0.02)),
-      width: max(1.2, x * 0.9), color: Ink.tungsten.mixed(Ink.ivory, 0.3), opacity: 0.85, stamp: 2)
+      width: max(1, x * 0.6), color: Ink.ivory.mixed(Ink.tungsten, 0.35), opacity: 0.75, stamp: 2)
     p.stroke(
       CGPoint(x: s.cx + x * 0.5, y: s.y(stemTop + 0.02)),
       CGPoint(x: s.cx + x * 0.5, y: s.y(footTop)),
-      width: max(1, x * 0.6), color: Ink.blueGray, opacity: 0.6, stamp: 5)
+      width: max(1, x * 0.45), color: Ink.ember.mixed(Ink.blueGray, 0.4), opacity: 0.5, stamp: 5)
     // The drink glows in the joint where the bowl meets the stem.
     let t = LiquidPainting.tones(s)
     let joint = CGPoint(x: s.cx, y: s.y(stemTop))
@@ -191,12 +201,12 @@ enum GlassPainting {
         return CGPoint(x: s.cx + x * s.half(yy) / 0.5, y: s.y(yy))
       }
     }
-    let big = max(2, s.w * 0.05)
+    let big = max(1.5, s.w * 0.032)
     p.strokeAlong(
       flank(-0.4, from: 0.05, to: bowl * 0.9), width: { t in big * (1 - 0.5 * t) },
-      color: { t in Ink.tungsten.mixed(Ink.ivory, 0.3 - 0.3 * t) },
-      opacity: { t in 0.9 - 0.35 * t },
-      stamps: BrushStamps.opaque, overlap: 1.3, rng: &rng)
+      color: { t in Ink.ivory.mixed(Ink.tungsten, 0.25 + 0.3 * t) },
+      opacity: { t in 0.7 - 0.4 * t },
+      stamps: BrushStamps.tapered, overlap: 1.3, rng: &rng)
     p.strokeAlong(
       flank(-0.31, from: 0.08, to: bowl * 0.5), width: { _ in big * 0.36 },
       color: { _ in Ink.ivory }, opacity: { t in 0.7 - 0.4 * t }, stamps: BrushStamps.tapered,
@@ -211,32 +221,33 @@ enum GlassPainting {
       CGPoint(x: s.cx + s.half(CGFloat(y)) - s.wall * 0.4, y: s.y(CGFloat(y)))
     }
     p.strokeAlong(
-      right, width: { _ in max(1, s.w * 0.012) },
-      color: { _ in Ink.ember.mixed(Ink.blueGray, 0.35) },
-      opacity: { t in 0.65 - 0.3 * t }, stamps: BrushStamps.tapered, rng: &rng)
+      right, width: { _ in max(0.8, s.w * 0.009) },
+      color: { _ in Ink.ember.mixed(Ink.ivory, 0.3) },
+      opacity: { t in 0.55 - 0.25 * t }, stamps: BrushStamps.tapered, rng: &rng)
     let left = stride(from: 0.02, through: Double(end), by: Double(end) / 6).map { y in
       CGPoint(x: s.cx - s.half(CGFloat(y)) + s.wall * 0.4, y: s.y(CGFloat(y)))
     }
     p.strokeAlong(
-      left, width: { _ in max(1, s.w * 0.01) }, color: { _ in Ink.tungsten },
-      opacity: { t in 0.5 - 0.35 * t }, stamps: BrushStamps.dry, rng: &rng)
+      left, width: { _ in max(0.8, s.w * 0.008) },
+      color: { _ in Ink.ivory.mixed(Ink.tungsten, 0.4) },
+      opacity: { t in 0.45 - 0.3 * t }, stamps: BrushStamps.dry, rng: &rng)
   }
 
   /// Front rim: the near half of the rim ellipse, hot on the lamp side, lost toward the right.
   static func frontRim(_ p: Painter, _ s: DrinkStage, _ rng: inout PaintRNG) {
-    let w = max(1.5, s.w * 0.024)
+    let w = max(1, s.w * 0.013)
     let rim = s.arc(0, from: .pi, to: 0, steps: 26)
     let cool = s.vessel.isOpaque ? body(s.vessel.finish) : Ink.ember
     p.strokeAlong(
       rim, width: { t in w * (1 - 0.5 * t) },
       color: { t in
-        t < 0.4 ? Ink.tungsten.mixed(Ink.ivory, 0.3) : Ink.tungsten.mixed(cool, (t - 0.4) * 1.6)
+        t < 0.4 ? Ink.ivory.mixed(Ink.tungsten, 0.3) : Ink.ivory.mixed(cool, (t - 0.4) * 1.2)
       },
-      opacity: { t in t < 0.55 ? 0.95 : max(0.25, 0.95 - (t - 0.55) * 1.8) },
+      opacity: { t in t < 0.25 || t > 0.85 ? 0.95 : 0.6 },
       stamps: BrushStamps.opaque, overlap: 1.4, rng: &rng)
     // The glint where the rim turns toward the lamp.
     let glint = s.arc(0, from: .pi * 0.86, to: .pi * 0.7, steps: 1)
-    p.stroke(glint[0], glint[1], width: w * 1.2, color: Ink.ivory, opacity: 1, stamp: 2)
+    p.stroke(glint[0], glint[1], width: w * 1.6, color: Ink.ivory, opacity: 1, stamp: 2)
   }
 
   /// Salt or sugar: a broken line of ivory dabs around the rim.
