@@ -1,0 +1,55 @@
+public enum RecipeStepSegment: Equatable, Sendable {
+  case text(String)
+  case ingredient(index: Int, text: String)
+}
+
+extension Recipe {
+  /// Parses `{index:label}` tags against this recipe's ingredient order.
+  /// Invalid tags fall back to their readable text without markup.
+  public func stepSegments(_ step: String) -> [RecipeStepSegment] {
+    var segments: [RecipeStepSegment] = []
+    var text = ""
+    var cursor = step.startIndex
+    while cursor < step.endIndex {
+      let character = step[cursor]
+      step.formIndex(after: &cursor)
+      if character == "}" { continue }
+      guard character == "{" else {
+        text.append(character)
+        continue
+      }
+
+      let remainder = step[cursor...]
+      let end = remainder.firstIndex { $0 == "}" || $0 == "{" } ?? step.endIndex
+      let closed = end < step.endIndex && step[end] == "}"
+      let parts = step[cursor..<end].split(
+        separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+      cursor = closed ? step.index(after: end) : end
+      guard parts.count == 2 else {
+        text += parts.first ?? ""
+        continue
+      }
+
+      let label = String(parts[1])
+      if closed, let index = Int(parts[0]), ingredients.indices.contains(index), !label.isEmpty {
+        if !text.isEmpty { segments.append(.text(text)) }
+        text = ""
+        segments.append(.ingredient(index: index, text: label))
+      } else {
+        text += label
+      }
+    }
+    if !text.isEmpty { segments.append(.text(text)) }
+    return segments
+  }
+
+  public var plainTextSteps: [String] {
+    steps.map { step in
+      stepSegments(step).map {
+        switch $0 {
+        case .text(let text), .ingredient(_, let text): text
+        }
+      }.joined()
+    }
+  }
+}
