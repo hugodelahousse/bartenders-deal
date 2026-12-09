@@ -228,57 +228,71 @@ struct EngravedPainter {
     min(1, max(0, 0.18 + 0.55 * u + 0.25 * u * u))
   }
 
-  /// Vertical hatching clipped to `path`, heavier toward the shadow side.
+  /// Parallel hatching clipped to `path`, heavier toward the shadow side. `angle` 0 is
+  /// vertical; tone comes from line weight, as in an engraving.
   func hatch(
     _ path: Path, color: RGBA, alpha: Double, weight: CGFloat, spacing: CGFloat,
-    _ context: inout GraphicsContext
+    angle: CGFloat = 0, from: CGFloat = -2, _ context: inout GraphicsContext
   ) {
     var inside = context
     inside.clip(to: path)
     let box = path.boundingRect
     let half = max(1, g.halfWidth(g.bowlBottom * 0.5))
-    var x = box.minX + spacing / 2
-    while x < box.maxX {
-      let u = (x - cx) / half
-      let w = spacing * weight * shade(u)
-      if w > hair * 0.35 {
-        inside.stroke(
-          Path { p in
-            p.move(to: CGPoint(x: x, y: box.minY))
-            p.addLine(to: CGPoint(x: x, y: box.maxY))
-          }, with: .color(color.opacity(alpha).color), lineWidth: w)
+    let slant = tan(angle) * box.height
+    // Lines are grouped into a few weights so each group is one stroke.
+    let buckets = 5
+    var groups = [Path](repeating: Path(), count: buckets)
+    var x = box.minX - abs(slant) + spacing / 2
+    while x < box.maxX + abs(slant) {
+      let mid = x + slant / 2
+      let u = (mid - cx) / half
+      let tone = shade(u)
+      if u > from, spacing * weight * tone > hair * 0.35 {
+        let b = min(buckets - 1, Int(tone * CGFloat(buckets)))
+        groups[b].move(to: CGPoint(x: x, y: box.minY))
+        groups[b].addLine(to: CGPoint(x: x + slant, y: box.maxY))
       }
       x += spacing
     }
+    for (b, lines) in groups.enumerated() where !lines.isEmpty {
+      let w = spacing * weight * (CGFloat(b) + 0.5) / CGFloat(buckets)
+      inside.stroke(lines, with: .color(color.opacity(alpha).color), lineWidth: w)
+    }
   }
 
+  /// The drink: dark at the walls, glowing toward the middle, vertical hatching that thickens
+  /// into the shadow and a second, crossing hatch on the shadow side.
   func paintLiquid(_ context: inout GraphicsContext) {
     let liquid = g.liquidPath
     let box = liquid.boundingRect
-    let a = max(0.55, drink.liquid.alpha)
-    context.fill(
-      liquid,
-      with: .linearGradient(
-        Gradient(colors: [
-          ink.mix(.white, 0.12).opacity(a).color, ink.mix(.black, 0.35).opacity(a).color,
-        ]), startPoint: CGPoint(x: 0, y: box.minY), endPoint: CGPoint(x: 0, y: box.maxY)))
+    let a = max(0.6, drink.liquid.alpha)
+    context.fill(liquid, with: .color(ink.mix(.black, 0.5).opacity(a).color))
     context.fill(
       liquid,
       with: .radialGradient(
-        Gradient(colors: [ink.mix(.white, 0.35).opacity(0.55).color, .clear]),
-        center: CGPoint(x: cx - box.width * 0.28, y: box.minY + box.height * 0.3), startRadius: 0,
-        endRadius: box.width * 0.55))
-    hatch(liquid, color: .black, alpha: 0.7, weight: 0.6, spacing: s, &context)
+        Gradient(colors: [
+          ink.saturated(1.2).mix(.white, 0.12).opacity(0.95).color, ink.opacity(0.6).color,
+          .clear,
+        ]),
+        center: CGPoint(x: cx - box.width * 0.08, y: box.midY - box.height * 0.05),
+        startRadius: 0, endRadius: max(box.width, box.height) * 0.62))
+    hatch(liquid, color: .black, alpha: 0.6, weight: 0.55, spacing: s, &context)
+    hatch(
+      liquid, color: .black, alpha: 0.45, weight: 0.45, spacing: s * 1.15, angle: 0.6, from: 0.15,
+      &context)
+    hatch(
+      liquid, color: .black, alpha: 0.4, weight: 0.4, spacing: s * 1.15, angle: -0.6, from: 0.55,
+      &context)
     // Contour lines near the bottom: the curve of the glass.
     var inside = context
     inside.clip(to: liquid)
     let v0 = g.liquidTopUnit
     let v1 = g.innerBottomUnit
     for k in 0..<4 {
-      let v = v1 - (v1 - v0) * (0.06 + 0.07 * CGFloat(k))
+      let v = v1 - (v1 - v0) * (0.05 + 0.06 * CGFloat(k))
       inside.stroke(
         g.polyline(g.arc(g.ring(v, inset: g.wall), 0.1, .pi - 0.1, steps: 18)),
-        with: .color(RGBA.black.opacity(0.45 - 0.08 * Double(k)).color),
+        with: .color(RGBA.black.opacity(0.5 - 0.1 * Double(k)).color),
         lineWidth: hair * (1.4 - 0.2 * CGFloat(k)))
     }
     if drink.sparkling { paintBubbles(&inside) }
@@ -331,16 +345,14 @@ struct EngravedPainter {
       let a = inner * 0.95
       cubes = [(CGPoint(x: cx - inner * 0.05, y: topY + a * 0.35), a, -0.12)]
     case .cubes:
-      let a = inner * 0.78
-      var y = topY - a * 0.15
+      var rng = SeededRandom(drink.seed &+ 11)
+      var y = topY - inner * 0.12
       var k = 0
-      while y + a * 0.6 < bottom {
-        cubes.append(
-          (
-            CGPoint(x: cx + (k % 2 == 0 ? -1 : 1) * inner * 0.12, y: y + a * 0.5), a,
-            k % 2 == 0 ? -0.2 : 0.15
-          ))
-        y += a * 0.82
+      while y + inner * 0.45 < bottom {
+        let a = inner * CGFloat(0.66 + rng.next() * 0.16)
+        let x = cx + inner * CGFloat((k % 2 == 0 ? -0.14 : 0.1) + rng.next() * 0.12 - 0.06)
+        cubes.append((CGPoint(x: x, y: y + a * 0.5), a, rng.next() * 0.7 - 0.35))
+        y += a * CGFloat(0.78 + rng.next() * 0.12)
         k += 1
       }
     case .crushed, .cracked:
@@ -361,50 +373,82 @@ struct EngravedPainter {
     for (c, a, turn) in cubes { paintCube(at: c, size: a, turn: turn, &inside) }
   }
 
-  /// A cube seen a little from above: top face, front face, side face, each its own tone,
-  /// outlined with cream hairlines and hatched on the shadow side.
+  /// An engraved cube, seen a little from above. Each face is hatched at its own density (the
+  /// top lightest, the shadow side densest) over the drink, which shows through dimmed. Only
+  /// the visible edges are drawn: a bright one on the lit side, faint ones elsewhere.
   func paintCube(at c: CGPoint, size a: CGFloat, turn: Double, _ context: inout GraphicsContext) {
     let h = a * 0.5
-    let dx = CGFloat(turn) * a * 0.35
-    let depth = a * 0.28
+    let dx = CGFloat(turn) * a * 0.3
+    let depth = a * 0.26
     let tl = CGPoint(x: c.x - h + dx, y: c.y - h)
-    let tr = CGPoint(x: c.x + h + dx, y: c.y - h)
-    let bl = CGPoint(x: c.x - h + dx, y: c.y + h * 0.9)
-    let br = CGPoint(x: c.x + h + dx, y: c.y + h * 0.9)
-    let back = CGPoint(x: depth * 0.9, y: -depth)
+    let tr = CGPoint(x: c.x + h * 0.8 + dx, y: c.y - h * 1.05)
+    let bl = CGPoint(x: c.x - h * 0.95 + dx, y: c.y + h * 0.85)
+    let br = CGPoint(x: c.x + h * 0.82 + dx, y: c.y + h * 0.8)
+    let back = CGPoint(x: depth * 0.95, y: -depth * 0.85)
     let tl2 = CGPoint(x: tl.x + back.x, y: tl.y + back.y)
     let tr2 = CGPoint(x: tr.x + back.x, y: tr.y + back.y)
     let br2 = CGPoint(x: br.x + back.x, y: br.y + back.y)
     let front = Path { p in
-      p.addLines([tl, tr, br, bl]); p.closeSubpath()
+      p.addLines([tl, tr, br, bl])
+      p.closeSubpath()
     }
     let top = Path { p in
-      p.addLines([tl, tl2, tr2, tr]); p.closeSubpath()
+      p.addLines([tl, tl2, tr2, tr])
+      p.closeSubpath()
     }
     let side = Path { p in
-      p.addLines([tr, tr2, br2, br]); p.closeSubpath()
+      p.addLines([tr, tr2, br2, br])
+      p.closeSubpath()
     }
-    context.fill(front, with: .color(ink.mix(.white, 0.4).opacity(0.35).color))
-    context.fill(top, with: .color(Self.cream.mix(ink, 0.2).opacity(0.22).color))
-    context.fill(side, with: .color(ink.mix(.black, 0.3).opacity(0.6).color))
-    hatch(side, color: .black, alpha: 0.5, weight: 0.5, spacing: s * 0.8, &context)
-    let edges = Path { p in
-      p.addLines([bl, tl, tr, br, bl])
-      p.move(to: tl)
-      p.addLine(to: tl2)
-      p.addLine(to: tr2)
-      p.addLine(to: tr)
-      p.move(to: tr2)
-      p.addLine(to: br2)
-      p.addLine(to: br)
+    let whole = Path { p in
+      p.addLines([tl, tl2, tr2, br2, br, bl])
+      p.closeSubpath()
     }
-    context.stroke(edges, with: .color(Self.cream.opacity(0.6).color), lineWidth: hair * 0.9)
-    // A glint on the lit edge.
+    // The cube dims the drink behind it and occludes cubes further back.
+    // Clear ice: paler than the drink, which shows through it, tinted and dimmed.
+    context.fill(whole, with: .color(ink.mix(Self.cream, 0.45).opacity(0.4).color))
+    context.fill(
+      front,
+      with: .linearGradient(
+        Gradient(colors: [
+          Self.cream.mix(ink, 0.3).opacity(0.35).color, ink.mix(Self.cream, 0.2).opacity(0.1).color,
+        ]), startPoint: tl, endPoint: br))
+    context.fill(top, with: .color(Self.cream.opacity(0.5).color))
+    context.fill(side, with: .color(ink.mix(.black, 0.45).opacity(0.55).color))
+    var faces = context
+    faces.clip(to: top)
+    var lines = Path()
+    var y = min(tl2.y, tr2.y)
+    while y < max(tl.y, tr.y) {
+      lines.move(to: CGPoint(x: tl.x - a, y: y))
+      lines.addLine(to: CGPoint(x: tr2.x + a, y: y - a * 0.1))
+      y += s * 0.9
+    }
+    faces.stroke(lines, with: .color(Self.cream.opacity(0.45).color), lineWidth: hair * 0.6)
+    hatch(
+      front, color: .black, alpha: 0.2, weight: 0.22, spacing: s * 1.3, angle: 0.25, from: 0.1,
+      &context)
+    hatch(side, color: .black, alpha: 0.6, weight: 0.8, spacing: s * 0.75, &context)
+    // Edges: bright on the lit side and the top, faint on the shadow side, no back edges.
+    context.stroke(
+      Path { p in
+        p.move(to: bl)
+        p.addLine(to: tl)
+        p.addLine(to: tl2)
+      }, with: .color(Self.cream.opacity(0.95).color),
+      style: StrokeStyle(lineWidth: hair * 1.5, lineCap: .round))
     context.stroke(
       Path { p in
         p.move(to: tl)
-        p.addLine(to: CGPoint(x: (tl.x + bl.x) / 2, y: (tl.y + bl.y) / 2))
-      }, with: .color(Self.cream.opacity(0.9).color), lineWidth: hair * 1.6)
+        p.addLine(to: tr)
+        p.addLine(to: tr2)
+      }, with: .color(Self.cream.opacity(0.6).color), lineWidth: hair)
+    context.stroke(
+      Path { p in
+        p.move(to: tr)
+        p.addLine(to: br)
+        p.addLine(to: bl)
+      }, with: .color(Self.cream.opacity(0.25).color), lineWidth: hair * 0.8)
   }
 
   // MARK: Glass front
@@ -439,14 +483,16 @@ struct EngravedPainter {
         let p = CGPoint(x: cx + sign * (g.halfWidth(v) - g.wall), y: g.y(v))
         if k == 0 { inner.move(to: p) } else { inner.addLine(to: p) }
       }
-      context.stroke(inner, with: .color(Self.cream.opacity(0.22).color), lineWidth: hair * 0.7)
+      context.stroke(
+        inner, with: .color(Self.cream.opacity(sign < 0 ? 0.45 : 0.25).color),
+        lineWidth: hair * 0.9)
     }
     context.stroke(
       g.wallLine(-1), with: .color(Self.cream.opacity(0.95).color),
-      style: StrokeStyle(lineWidth: hair * 1.5, lineCap: .round))
+      style: StrokeStyle(lineWidth: hair * 2.1, lineCap: .round))
     context.stroke(
-      g.wallLine(1), with: .color(Self.cream.opacity(0.55).color),
-      style: StrokeStyle(lineWidth: hair * 1.1, lineCap: .round))
+      g.wallLine(1), with: .color(Self.cream.opacity(0.6).color),
+      style: StrokeStyle(lineWidth: hair * 1.6, lineCap: .round))
     context.stroke(
       g.polyline(g.arc(g.ring(g.bowlBottom), 0, .pi, steps: 24)),
       with: .color(Self.cream.opacity(0.7).color), lineWidth: hair * 1.2)
@@ -466,30 +512,54 @@ struct EngravedPainter {
     let rim = g.ring(0)
     context.stroke(
       g.polyline(g.arc(rim, 0, .pi, steps: 28)), with: .color(Self.cream.opacity(0.95).color),
-      lineWidth: hair * 1.3)
+      lineWidth: hair * 1.8)
     _ = bowl
   }
 
-  /// Cut-glass flutes around the front of a tumbler's base.
+  /// A cut-crystal base: the solid glass under the drink, faceted into tall prisms around the
+  /// front, alternately catching the light and falling into shadow.
   func paintFlutes(_ context: inout GraphicsContext) {
     let v1 = g.bowlBottom
-    let v0 = v1 - g.bowlBottom * 0.26
-    let ring = g.ring(v1)
-    let count = 11
-    var flutes = Path()
-    for k in 1..<count {
-      let a = Double(k) / Double(count) * .pi
-      let x = ring.midX + cos(a) * ring.width / 2
-      let yb = ring.midY + sin(a) * ring.height / 2
-      let half = g.halfWidth(v0)
-      let xt = cx + (x - cx) * half / max(1, ring.width / 2)
-      flutes.move(to: CGPoint(x: x, y: yb))
-      flutes.addLine(to: CGPoint(x: xt, y: g.y(v0) + sin(a) * ring.height / 2 * 0.6))
+    let v0 = g.innerBottomUnit
+    let bottom = g.ring(v1)
+    let count = 12
+    var base = context
+    base.clip(to: g.vessel(from: v0, to: v1))
+    base.fill(g.vessel(from: g.innerBottomUnit, to: v1), with: .color(.black.opacity(0.6)))
+    for k in 0..<count {
+      let a0 = Double(k) / Double(count) * .pi
+      let a1 = Double(k + 1) / Double(count) * .pi
+      func at(_ a: Double, _ v: CGFloat, _ rect: CGRect) -> CGPoint {
+        CGPoint(x: rect.midX + cos(a) * rect.width / 2, y: rect.midY + sin(a) * rect.height / 2)
+      }
+      let topRing = g.ring(v0)
+      let facet = Path { p in
+        p.addLines([
+          at(a0, v1, bottom), at(a1, v1, bottom), at(a1, v0, topRing), at(a0, v0, topRing),
+        ])
+        p.closeSubpath()
+      }
+      // Lit facets face the lamp (left), dark ones turn away.
+      let facing = cos((a0 + a1) / 2)
+      let lit = k % 2 == 0
+      base.fill(
+        facet,
+        with: .color(
+          (lit
+            ? Self.cream.opacity(0.08 + 0.2 * max(0, -facing))
+            : RGBA.black.opacity(0.35 + 0.2 * max(0, facing))).color))
+      if lit {
+        base.stroke(
+          Path { p in
+            p.move(to: at(a0, v1, bottom))
+            p.addLine(to: at(a0, v0, topRing))
+          }, with: .color(Self.cream.opacity(0.4 * max(0.3, -facing + 0.5)).color),
+          lineWidth: hair * 0.8)
+      }
     }
-    context.stroke(flutes, with: .color(Self.cream.opacity(0.35).color), lineWidth: hair * 0.8)
     context.stroke(
       g.polyline(g.arc(g.ring(g.innerBottomUnit, inset: g.wall), 0, .pi, steps: 20)),
-      with: .color(Self.cream.opacity(0.4).color), lineWidth: hair)
+      with: .color(Self.cream.opacity(0.55).color), lineWidth: hair)
   }
 
   // MARK: Garnishes
@@ -507,15 +577,16 @@ struct EngravedPainter {
     }
   }
 
-  /// A citrus wheel (or half wheel) notched onto the rim: rind, pith ring, segments, hatched
-  /// on its shadow half; the rim's front line crosses it so it reads as sitting on the glass.
+  /// A citrus wheel (or half wheel) slotted onto the rim: the cut sits on the glass so the rim
+  /// passes in front of its lower part, and the part inside the glass is seen through it,
+  /// dimmed. Rind, pith ring, fine segments, hatched on its shadow half.
   func paintWheel(_ color: RGBA, side: CGFloat, wedge: Bool, _ context: inout GraphicsContext) {
-    let r = m * 0.07
+    let r = m * 0.05
     let edge = g.rimEdge(side)
-    let c = CGPoint(x: edge.x - side * r * 0.15, y: edge.y - r * (wedge ? 0.05 : 0.55))
+    let c = CGPoint(x: edge.x - side * r * 0.2, y: edge.y - r * (wedge ? -0.05 : 0.3))
     let squash = CGAffineTransform(translationX: -c.x, y: -c.y)
-      .concatenating(.init(scaleX: 0.78, y: 1))
-      .concatenating(.init(rotationAngle: side * 0.22))
+      .concatenating(.init(scaleX: 0.8, y: 1))
+      .concatenating(.init(rotationAngle: side * 0.12))
       .concatenating(.init(translationX: c.x, y: c.y))
     func disc(_ radius: CGFloat) -> Path {
       if wedge {
@@ -529,107 +600,127 @@ struct EngravedPainter {
       }
       return Path(
         ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
-      )
-      .applying(squash)
+      ).applying(squash)
     }
     let tone = color.saturated(0.85)
-    context.fill(disc(r), with: .color(tone.mix(.black, 0.25).color))
-    context.fill(disc(r * 0.86), with: .color(Self.cream.mix(tone, 0.25).color))
-    context.fill(disc(r * 0.78), with: .color(tone.mix(.white, 0.1).color))
+    context.fill(disc(r), with: .color(tone.mix(.black, 0.2).color))
+    context.fill(disc(r * 0.88), with: .color(Self.cream.mix(tone, 0.2).color))
+    context.fill(
+      disc(r * 0.8),
+      with: .radialGradient(
+        Gradient(colors: [tone.mix(.white, 0.3).color, tone.color]), center: c, startRadius: 0,
+        endRadius: r * 0.8))
     var segments = Path()
-    let start = wedge ? 180.0 : 0
-    let count = wedge ? 5 : 10
+    let count = wedge ? 4 : 8
     for k in 0..<count {
       let deg =
-        wedge
-        ? start + 180 * (Double(k) + 0.5) / Double(count) : 360 * Double(k) / Double(count) + 8
+        wedge ? 180 + 180 * (Double(k) + 0.5) / Double(count) : 360 * Double(k) / Double(count) + 10
       let a = deg * .pi / 180
-      segments.move(to: CGPoint(x: c.x + cos(a) * r * 0.1, y: c.y + sin(a) * r * 0.1))
-      segments.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.76, y: c.y + sin(a) * r * 0.76))
+      segments.move(to: CGPoint(x: c.x + cos(a) * r * 0.14, y: c.y + sin(a) * r * 0.14))
+      segments.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.74, y: c.y + sin(a) * r * 0.74))
     }
     context.stroke(
-      segments.applying(squash), with: .color(Self.cream.opacity(0.75).color), lineWidth: hair)
+      segments.applying(squash), with: .color(Self.cream.opacity(0.55).color),
+      lineWidth: hair * 0.6)
     var shaded = context
     shaded.clip(to: disc(r))
+    shaded.clip(
+      to: Path(CGRect(x: c.x - r * 0.05, y: c.y - r * 0.1, width: r * 1.2, height: r * 1.2)))
     var lines = Path()
     var x = c.x - r
     while x < c.x + r * 1.2 {
       lines.move(to: CGPoint(x: x, y: c.y - r))
       lines.addLine(to: CGPoint(x: x + r * 0.5, y: c.y + r))
-      x += s * 0.9
+      x += s * 0.8
     }
-    shaded.clip(
-      to: Path(CGRect(x: c.x - r * 0.1, y: c.y - r * 0.2, width: r * 1.3, height: r * 1.3)))
-    shaded.stroke(lines, with: .color(RGBA.black.opacity(0.35).color), lineWidth: hair * 0.8)
-    context.stroke(disc(r), with: .color(Self.cream.opacity(0.85).color), lineWidth: hair * 1.1)
-    // The rim passes in front of the part inside the glass.
+    shaded.stroke(lines, with: .color(RGBA.black.opacity(0.35).color), lineWidth: hair * 0.7)
+    context.stroke(disc(r), with: .color(Self.cream.opacity(0.8).color), lineWidth: hair)
+    // Seen through the glass: the part inside the bowl, below the rim, is dimmed.
+    var through = context
+    through.clip(to: disc(r))
+    through.clip(to: g.vessel(from: 0, to: g.bowlBottom))
+    through.fill(disc(r), with: .color(.black.opacity(0.35)))
+    // The rim crosses the wheel where it's slotted on.
     let rim = g.ring(0)
-    var notch = context
-    notch.clip(to: disc(r * 1.05))
-    notch.stroke(
-      g.polyline(g.arc(rim, side > 0 ? 0 : .pi * 0.75, side > 0 ? .pi * 0.25 : .pi, steps: 8)),
-      with: .color(Self.cream.opacity(0.95).color), lineWidth: hair * 2)
+    through = context
+    through.clip(to: disc(r * 1.02))
+    through.stroke(
+      g.polyline(g.arc(rim, side > 0 ? 0 : .pi * 0.7, side > 0 ? .pi * 0.3 : .pi, steps: 10)),
+      with: .color(Self.cream.opacity(0.95).color), lineWidth: hair * 1.8)
+    through.stroke(
+      g.wallLine(side, from: 0, to: g.bowlBottom * 0.3),
+      with: .color(Self.cream.opacity(0.8).color),
+      lineWidth: hair * 1.6)
   }
 
-  /// A corkscrew peel hooked over the rim and hanging down the outside of the glass: a ribbon
-  /// that turns as it spirals, wide where its face is toward us and thin where it's edge-on,
-  /// contour-hatched on the back-facing turns.
+  /// A wide, flat peel draped over the rim in a gentle S: it starts inside the glass, crosses
+  /// the rim and hangs down the outside. Contour-hatched across its width, with a cream pith
+  /// edge along the top and the rim passing in front of the part inside the glass.
   func paintTwist(_ color: RGBA, side: CGFloat, _ context: inout GraphicsContext) {
     let edge = g.rimEdge(side)
-    let drop = min(m * 0.2, g.gh * 0.55)
-    let amp = m * 0.022
-    let turns = 2.2
-    let n = 40
-    let tone = color.saturated(0.9)
+    let p0 = CGPoint(x: edge.x - side * m * 0.06, y: edge.y + m * 0.03)
+    let p1 = CGPoint(x: edge.x - side * m * 0.012, y: edge.y - m * 0.05)
+    let p2 = CGPoint(x: edge.x + side * m * 0.08, y: edge.y - m * 0.01)
+    let p3 = CGPoint(x: edge.x + side * m * 0.025, y: edge.y + min(m * 0.17, g.gh * 0.6))
+    let n = 28
     var pts: [CGPoint] = []
-    var faces: [CGFloat] = []
-    // The hook over the rim, then the spiral.
     for k in 0...n {
       let t = CGFloat(k) / CGFloat(n)
-      let phase = Double(t) * turns * 2 * .pi
-      let x = edge.x + side * (amp * 0.6 + amp * CGFloat(sin(phase)))
-      let y = edge.y - m * 0.012 + drop * t
-      pts.append(CGPoint(x: x, y: y))
-      faces.append(CGFloat(cos(phase)))
+      let u = 1 - t
+      pts.append(
+        CGPoint(
+          x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+          y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y))
     }
-    let hook = Path { p in
-      p.move(to: CGPoint(x: edge.x - side * m * 0.03, y: edge.y + m * 0.004))
-      p.addQuadCurve(
-        to: pts[0], control: CGPoint(x: edge.x - side * m * 0.005, y: edge.y - m * 0.03))
-    }
-    context.stroke(
-      hook, with: .color(tone.color), style: StrokeStyle(lineWidth: m * 0.012, lineCap: .round))
-    context.stroke(hook, with: .color(Self.cream.opacity(0.7).color), lineWidth: hair * 0.8)
-    let width = m * 0.016
-    for i in 0..<(pts.count - 1) {
-      let a = pts[i]
-      let b = pts[i + 1]
+    let width = m * 0.0125
+    var upper: [CGPoint] = []
+    var lower: [CGPoint] = []
+    for i in pts.indices {
+      let a = pts[max(0, i - 1)]
+      let b = pts[min(pts.count - 1, i + 1)]
       let d = CGPoint(x: b.x - a.x, y: b.y - a.y)
       let l = max(0.001, hypot(d.x, d.y))
-      let nrm = CGPoint(x: -d.y / l, y: d.x / l)
-      let taper = 1 - 0.55 * CGFloat(i) / CGFloat(pts.count)
-      let wa = width * taper * (0.2 + 0.8 * abs(faces[i]))
-      let wb = width * taper * (0.2 + 0.8 * abs(faces[i + 1]))
-      let quad = Path { p in
-        p.move(to: CGPoint(x: a.x + nrm.x * wa, y: a.y + nrm.y * wa))
-        p.addLine(to: CGPoint(x: b.x + nrm.x * wb, y: b.y + nrm.y * wb))
-        p.addLine(to: CGPoint(x: b.x - nrm.x * wb, y: b.y - nrm.y * wb))
-        p.addLine(to: CGPoint(x: a.x - nrm.x * wa, y: a.y - nrm.y * wa))
-        p.closeSubpath()
-      }
-      // The pith side faces us on half the turns.
-      let front = faces[i] >= 0
-      context.fill(quad, with: .color((front ? tone : Self.cream.mix(tone, 0.3)).color))
-      if !front {
-        context.stroke(
-          Path { p in
-            p.move(to: CGPoint(x: a.x + nrm.x * wa, y: a.y + nrm.y * wa))
-            p.addLine(to: CGPoint(x: a.x - nrm.x * wa, y: a.y - nrm.y * wa))
-          }, with: .color(RGBA.black.opacity(0.35).color), lineWidth: hair * 0.7)
-      }
+      var nrm = CGPoint(x: -d.y / l, y: d.x / l)
+      if nrm.y > 0 || (abs(nrm.y) < 0.2 && nrm.x * side < 0) { nrm = CGPoint(x: -nrm.x, y: -nrm.y) }
+      let t = CGFloat(i) / CGFloat(n)
+      let w = width * (0.3 + 0.7 * sin(min(1, t * 1.15) * .pi))
+      upper.append(CGPoint(x: pts[i].x + nrm.x * w, y: pts[i].y + nrm.y * w))
+      lower.append(CGPoint(x: pts[i].x - nrm.x * w, y: pts[i].y - nrm.y * w))
     }
-    // Hairline edges.
-    let edgeA = g.polyline(pts.map { CGPoint(x: $0.x - width * 0.9, y: $0.y) })
-    _ = edgeA
+    let ribbon = Path { p in
+      p.addLines(upper + lower.reversed())
+      p.closeSubpath()
+    }
+    let tone = color.saturated(0.85)
+    context.fill(ribbon, with: .color(tone.mix(.black, 0.1).color))
+    var inside = context
+    inside.clip(to: ribbon)
+    // Contour hatching across the peel, heavier toward its lower edge.
+    for i in stride(from: 1, to: pts.count - 1, by: 1) {
+      let mid = CGPoint(x: (upper[i].x + lower[i].x) / 2, y: (upper[i].y + lower[i].y) / 2)
+      inside.stroke(
+        Path { p in
+          p.move(to: mid)
+          p.addLine(to: lower[i])
+        }, with: .color(RGBA.black.opacity(0.4).color), lineWidth: hair * 0.75)
+    }
+    inside.stroke(
+      g.polyline(pts), with: .color(tone.mix(.white, 0.35).opacity(0.6).color),
+      lineWidth: hair * 0.6)
+    // Pith edge along the top, rind edge below.
+    context.stroke(
+      g.polyline(upper), with: .color(Self.cream.opacity(0.9).color), lineWidth: hair * 1.3)
+    context.stroke(
+      g.polyline(lower), with: .color(tone.mix(.black, 0.45).color), lineWidth: hair)
+    // Inside the glass the peel is behind the front of the rim and seen through the glass.
+    var through = context
+    through.clip(to: ribbon)
+    through.clip(to: g.vessel(from: 0, to: g.bowlBottom))
+    through.fill(ribbon, with: .color(.black.opacity(0.35)))
+    through = context
+    through.clip(to: ribbon)
+    through.stroke(
+      g.polyline(g.arc(g.ring(0), side > 0 ? 0 : .pi * 0.6, side > 0 ? .pi * 0.4 : .pi, steps: 12)),
+      with: .color(Self.cream.opacity(0.95).color), lineWidth: hair * 1.8)
   }
 }
