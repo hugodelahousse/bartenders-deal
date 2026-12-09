@@ -1,3 +1,4 @@
+import MakeItKit
 import RecipeKit
 import SwiftUI
 
@@ -26,6 +27,7 @@ public struct RecipeDetailView: View {
   private let initialSection: Section?
   private let initialNoteDraft: RecipeNotesSection.Draft?
   @State private var showsTitle = false
+  @State private var isMaking = false
   @State private var editorDraft: RecipeDraft?
   /// A remix just saved from this screen, pushed on top of it.
   @State private var pushedRemix: Recipe?
@@ -86,6 +88,15 @@ public struct RecipeDetailView: View {
       .padding(.bottom, Theme.Space.xxl)
     }
     .scrollPosition($position)
+    .primaryActionBar("Make it", systemImage: "wineglass") { isMaking = true }
+    .fullScreenCover(isPresented: $isMaking) {
+      MakeItView(
+        recipe: recipe, servings: servings, volumeUnit: volumeUnit, center: .shared,
+        gathering: MakeItCenter.shared.session.map { $0.recipeID != recipe.id || $0.isFinished }
+          ?? true
+      )
+      .lowLightTheme()
+    }
     .onAppear {
       if let initialSection { position.scrollTo(id: initialSection, anchor: .top) }
     }
