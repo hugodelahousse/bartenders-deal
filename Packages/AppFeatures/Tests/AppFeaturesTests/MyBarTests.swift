@@ -143,11 +143,13 @@ struct StarterIngredientCatalogTests {
 @MainActor
 struct MyBarModelTests {
   @Test func ingredientArtworkUsesCatalogAliasesAndTheBundledPainting() async throws {
-    let items = IngredientArtworkIndex.bundled.items
-    let gin = try #require(items["gin"])
+    let artwork = IngredientArtworkIndex.bundled
+    let gin = try #require(artwork.items["gin"])
     #expect(gin.id == "cat.gin.london-dry")
-    #expect(items["lemon"]?.id == "cat.juice.lemon")
-    #expect(items["other ingredient not in the catalog"] == nil)
+    #expect(artwork.items["lemon"]?.id == "cat.juice.lemon")
+    #expect(artwork.item(named: "Limes")?.id == "cat.juice.lime")
+    #expect(artwork.item(named: "Fresh lime juice")?.id == "cat.juice.lime")
+    #expect(artwork.item(named: "other ingredient not in the catalog") == nil)
     let url = try #require(CatalogThumbnails.url(for: gin))
     let thumbnail = await CatalogThumbnails.load(url, height: IngredientArtworkIndex.height)
     #expect(thumbnail != nil)
