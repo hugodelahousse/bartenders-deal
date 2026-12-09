@@ -39,6 +39,7 @@ public struct RecipeDetailView: View {
   }
 
   public var body: some View {
+    let isInBook = book?.contains(recipe.id) ?? false
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(
@@ -80,12 +81,11 @@ public struct RecipeDetailView: View {
       }
       if let book {
         ToolbarItem(placement: .topBarTrailing) {
-          let isInBook = book.contains(recipe.id)
           GlassIconButton(
             isInBook ? "Remove from my book" : "Add to my book",
             systemImage: "bookmark", isOn: isInBook
           ) {
-            if isInBook {
+            if book.contains(recipe.id) {
               book.remove(recipe.id)
             } else {
               book.add(recipe.id)
@@ -206,28 +206,32 @@ struct DetailRoute: View {
   let unit: VolumeUnit
   let servings: Int
   let section: RecipeDetailView.Section?
+  @State private var book: RecipeBook?
 
   init(
     _ id: RecipeID, unit: VolumeUnit = .ml, servings: Int = 1,
-    startingAt section: RecipeDetailView.Section? = nil
+    startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil
   ) {
-    self.init(recipe: Fixtures.recipe(id), unit: unit, servings: servings, startingAt: section)
+    self.init(
+      recipe: Fixtures.recipe(id), unit: unit, servings: servings, startingAt: section, book: book)
   }
 
   init(
     recipe: Recipe, unit: VolumeUnit = .ml, servings: Int = 1,
-    startingAt section: RecipeDetailView.Section? = nil
+    startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil
   ) {
     self.recipe = recipe
     self.unit = unit
     self.servings = servings
     self.section = section
+    _book = State(initialValue: book)
   }
 
   var body: some View {
     NavigationStack {
       RecipeDetailView(recipe: recipe, servings: servings, startingAt: section)
     }
+    .environment(\.recipeBook, book)
     .defaultAppStorage(Self.defaults(unit: unit))
   }
 
