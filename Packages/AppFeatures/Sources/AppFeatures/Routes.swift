@@ -7,7 +7,7 @@ import SwiftUI
 /// in-memory store), never from the network, the clock, or on-device state.
 ///
 /// Naming: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID (`detail/iba.negroni`)
-/// or a data shape (`home/stress`).
+/// or a data shape (`browse/stress`).
 public struct Route: Identifiable, Sendable {
   public let id: String
   private let build: @MainActor @Sendable () -> AnyView
@@ -26,8 +26,17 @@ public struct Route: Identifiable, Sendable {
 public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
-    Route("home") { HomeView(recipes: Fixtures.library.recipes) },
-    Route("home/stress") { HomeView(recipes: Fixtures.stressRecipes()) },
+    Route("browse") { BrowseView(recipes: Fixtures.library.recipes) },
+    Route("browse/searching") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
+    },
+    Route("browse/filtered") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .browseFiltered)
+    },
+    Route("browse/empty") {
+      BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
+    },
+    Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("detail/iba.negroni") {
       NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.negroni")) }
     },
@@ -45,4 +54,9 @@ public enum Routes {
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
+}
+
+extension BrowseQuery {
+  /// `browse/filtered`: gin or rum, and strong.
+  static let browseFiltered = BrowseQuery(spirits: [.gin, .rum], strengths: [.strong])
 }
