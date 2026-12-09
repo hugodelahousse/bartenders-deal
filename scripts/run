@@ -17,7 +17,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-ensure_sim "$device"; lap sim
+ensure_sim "$device" --async; lap sim
 build_install "$config"
 if [ -n "$launch" ]; then
   if [ -n "$console" ]; then

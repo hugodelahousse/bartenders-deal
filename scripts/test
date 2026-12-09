@@ -17,6 +17,15 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# only_new_references <log>: true when the run's only issues are "No reference was found on
+# disk" (SnapshotTesting recorded a missing reference), i.e. nothing actually mismatched.
+only_new_references() {
+  local issues missing
+  issues="$(sed -n -E 's/.*✘ Test run with .* with ([0-9]+) issues?\..*/\1/p' "$1" | tail -1)"
+  missing="$(grep -c '↳ No reference was found on disk' "$1" || true)"
+  [ -n "$issues" ] && [ "$issues" = "$missing" ] && ! grep -q 'error: -\[' "$1"
+}
+
 failed=""
 if [ -n "$swift" ]; then
   for pkg in $SWIFT_TEST_PACKAGES; do
@@ -53,6 +62,10 @@ if [ -n "$sim" ]; then
       echo "  suites take no suffix: AppFeaturesTests/RouteSnapshotTests" >&2
       failed=1
     fi
+  elif only_new_references "$ARTIFACTS/logs/test.log"; then
+    # A new snapshot's first run records its reference: that's not a failure. Mismatches are.
+    info "tests passed, except snapshots with no reference yet: recorded them. Look, then commit:"
+    git -C "$ROOT" ls-files --others --exclude-standard -- '*/__Snapshots__/*' | sed 's/^/    /' >&2
   else
     grep -E "✘ Test .*recorded an issue|↳ (Snapshot|No reference)|error: -\[" \
       "$ARTIFACTS/logs/test.log" | awk '!seen[$0]++' | head -40 >&2 || true
