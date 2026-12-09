@@ -72,12 +72,15 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 
 ## Recipe data
 - The app opens `RecipeLibrary.live()` at launch: RecipeKit's on-disk SwiftData store, with the
-  bundled IBA seed imported every launch (idempotent; only new or newer-revision recipes are written).
+  bundled seeds (IBA + common classics) imported every launch (idempotent; only new or newer-revision recipes are written).
   `AppRoot(library:)` shows it on a normal launch; `-route` launches use fixtures instead.
 - Routes, tests and previews use `Fixtures` (the same seed in a shared in-memory store), never the
-  live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (all 102, by name),
+  live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (IBA + classics, by name),
   `Fixtures.stressRecipes(count:)`, `.modelContainer(Fixtures.library.container)` for `@Query` views.
-  Recipe IDs are `iba.<slug>`, listed in `Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json`.
+  Recipe IDs are `iba.<slug>` (`Resources/iba-cocktails.json`) or `common.<slug>` for classics that
+  aren't on the IBA list (`Resources/common-cocktails.json`, `source: "classic"`), both in
+  `Packages/RecipeKit/Sources/RecipeKit/`. A new classic must not duplicate an IBA drink, and every
+  ingredient must map to a CatalogKit item (the seed tests check both).
 - `scripts/test` runs RecipeKit's and CatalogKit's tests with `swift test` (macOS) before the simulator tests.
 
 ## Sharing

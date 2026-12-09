@@ -154,7 +154,7 @@ final class BrowseModel {
 }
 
 /// The library: every recipe as a two-column grid of cards, with search (name, ingredient) and
-/// filter chips (spirit, IBA category, flavor, strength) pinned above it.
+/// filter chips (spirit, source, IBA category, flavor, strength) pinned above it.
 struct BrowseView: View {
   let recipes: [Recipe]
   @State private var model: BrowseModel

@@ -118,6 +118,7 @@ struct BrowseMineTests {
   @Test func browseUpdatesWhenTheLibraryChanges() throws {
     let library = RecipeLibrary.inMemory()
     let model = BrowseModel(recipes: library.recipes)
+    let seeded = model.items.count
     #expect(!model.hasMine)
     var recipe = Recipe.newUserRecipe()
     recipe.name = "Zzz Nightcap"
@@ -125,7 +126,7 @@ struct BrowseMineTests {
     try library.save(recipe)
     model.update(recipes: library.recipes)
     #expect(model.hasMine)
-    #expect(model.items.count == 103)
+    #expect(model.items.count == seeded + 1)
     model.query.text = "nightcap"
     #expect(model.results.map(\.recipe.name) == ["Zzz Nightcap"])
   }

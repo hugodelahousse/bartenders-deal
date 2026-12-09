@@ -57,9 +57,10 @@ struct RecipeDetailTests {
       quantity(tbsp, servings: 4, unit: .oz, name: "Absinthe") == .init(quantity: "2", unit: "oz"))
   }
 
-  /// Every teaspoon and tablespoon in the IBA seed: liquids convert, sugars stay in spoons.
+  /// Every teaspoon and tablespoon in the seeds: liquids convert, sugars stay in spoons.
   @Test(arguments: [
     ("iba.bees-knees", "Honey syrup", "10 ml", "⅜ oz"),
+    ("common.hot-toddy", "Raw honey", "10 ml", "⅜ oz"),
     ("iba.caipirinha", "White cane sugar", "4 tsp", "4 tsp"),
     ("iba.irish-coffee", "Sugar", "1 tsp", "1 tsp"),
     ("iba.mint-julep", "Powdered sugar", "1 tsp", "1 tsp"),
@@ -89,7 +90,7 @@ struct RecipeDetailTests {
         return "\(recipe.id)/\(ingredient.name)"
       }
     }
-    #expect(spoons.count == 10, "New tsp/tbsp in the seed: add them to seedSpoons \(spoons)")
+    #expect(spoons.count == 11, "New tsp/tbsp in the seed: add them to seedSpoons \(spoons)")
   }
 
   @Test func rangesScaleBothEnds() {
