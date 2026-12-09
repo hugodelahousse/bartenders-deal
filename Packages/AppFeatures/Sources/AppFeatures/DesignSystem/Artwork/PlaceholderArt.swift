@@ -62,7 +62,11 @@ struct PlaceholderArtView: View {
 
   var body: some View {
     if let drink = art.drink, art.key == .low {
-      ProceduralDrinkView(drink: drink)
+      if CocktailIllustration.engraved {
+        EngravedDrinkView(drink: drink)
+      } else {
+        ProceduralDrinkView(drink: drink)
+      }
     } else {
       symbolArt
     }
