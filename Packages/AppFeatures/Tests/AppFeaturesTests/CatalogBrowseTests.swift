@@ -1,4 +1,5 @@
 import CatalogKit
+import Foundation
 import Testing
 
 @testable import AppFeatures
@@ -27,6 +28,22 @@ import Testing
     var missingArt = campari
     missingArt.id = "cat.test-missing-art"
     #expect(CatalogThumbnails.url(for: missingArt) == nil)
+  }
+
+  @Test func everyBundledCatalogJPEGResolvesForItsItem() throws {
+    let catalog = try #require(Fixtures.catalog)
+    let resources = try #require(Bundle.module.resourceURL)
+    let directory = resources.appending(path: "Catalog", directoryHint: .isDirectory)
+    let images = try FileManager.default.contentsOfDirectory(
+      at: directory, includingPropertiesForKeys: nil
+    ).filter { $0.pathExtension.lowercased() == "jpg" }
+    try #require(!images.isEmpty)
+
+    for image in images {
+      let id = image.deletingPathExtension().lastPathComponent
+      let item = try #require(catalog.item(id), "No catalog item for \(image.lastPathComponent)")
+      #expect(CatalogThumbnails.url(for: item)?.standardizedFileURL == image.standardizedFileURL)
+    }
   }
 
   @Test func recipesLinkBackToNormalizedIngredientsAndAllAlternatives() throws {
