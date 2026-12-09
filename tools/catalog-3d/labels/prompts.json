@@ -31,5 +31,35 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.bitters.amargo": {
+    "size": "1536x1024",
+    "refs": ["https://amargochuncho.com/", "https://www.onlybitters.com/amargo-chuncho-bitters-75ml/"],
+    "prompt": "Using the attached Amargo Chuncho 75 ml product photos, recreate the large body label as one fully unrolled paper wrap, flat and front-on, filling the landscape canvas edge to edge. No bottle, neck label, cap, perspective, background, or shadows. Use warm pale ivory paper with fine black letterpress, thin engraved borders and small geometric ornaments. Center the front panel on the horizontal midpoint: 'BITTERS' above a curved banner reading 'AMARGO', then 'Chuncho' in bold black print; below, a dense, finely engraved figure and forest scene from the first photo. Repeat restrained black ornaments and small print toward the side thirds, but do not repeat the centered product name. Include '40% Vol' and '75 ml' in the small bottom/side information. Spell exactly: 'BITTERS', 'AMARGO', 'Chuncho', '40% Vol', '75 ml'. Keep the main letters crisp and high contrast, with no imitation of glass lighting."
+  },
+  "cat.bitters.orange": {
+    "size": "1024x1024",
+    "refs": ["https://www.drinksdirect.com/regans-orange-bitters-no-6-148ml-2300", "https://evillespirits.com/spirits/specialty-spirits/bitters/regans-orange-bitters-no-6-148ml"],
+    "prompt": "Using the first product photo for the portrait-label Regans' Orange Bitters 148 ml design, flatten only the red body label into one edge-to-edge square print artwork. Use the second photo only for the bottle family; do not use its alternate script-R label. Front-on, unwrapped, no bottle, cap, perspective, glass, background, or shadows. Warm vermilion paper with a narrow ochre-gold top and bottom rule. Arch gold serif 'REGANS\u0027' over the centered engraved black-and-cream oval portrait, with small culinary flourishes at both sides. Below the portrait set 'Orange Bitters' in gold serif lettering and a large '6' with smaller 'No.' to its left. Put '5 FL OZ (148 mL)' in very small type near the bottom. Spell exactly: 'REGANS\u0027', 'Orange Bitters', 'No. 6', '5 FL OZ (148 mL)'. Muted ink and clean letterpress, no decoration from the closure."
+  },
+  "cat.bitters.peychauds": {
+    "size": "1536x1024",
+    "refs": ["https://www.onlybitters.com/peychauds-bitters-148ml/", "https://peychauds.net/bitters/aromatic-bitters-5-oz"],
+    "prompt": "Recreate the body label on the attached 5 fl oz Peychaud's bottles as one fully unrolled antique apothecary print. Flat front-on artwork, no bottle, closure, glass, perspective, background, or shadows; fill all of the landscape canvas edge to edge. Warm ivory paper, dark burgundy engraved ink, two thin horizontal bands across the top and bottom. Center the large decorative serif 'PEYCHAUD\u0027S' and a burgundy banner with 'AROMATIC COCKTAIL BITTERS'; keep the name and banner in the middle third across the wrap. Below are finer award typography, an engraved medal at each side and closely set side columns, faithful to the product photos. Include 'DIPLOMA OF HONOR', 'GOLD MEDAL', and 'CONTENTS 5 FL. OZS. (148 mL)' in the lower print. Spell exactly: 'PEYCHAUD\u0027S', 'AROMATIC COCKTAIL BITTERS', 'DIPLOMA OF HONOR', 'GOLD MEDAL', 'CONTENTS 5 FL. OZS. (148 mL)'. Keep the main name clean and easily readable."
+  },
+  "cat.fernet": {
+    "size": "1024x1024",
+    "refs": ["https://continentalfinewines.com/product/fernet-branca-amaro-750ml/", "https://commons.wikimedia.org/wiki/File:Fernet-Branca_2.jpg"],
+    "prompt": "Recreate the two front graphics of the attached Fernet-Branca 750 ml bottle as one flat square texture for its cylindrical body. No bottle, neck collar, cap, perspective, background outside the artwork, highlights or shadows. Fill the canvas. Upper third is a uniform very dark green-black ink field with the centered round eagle-over-globe badge: wings in dark ink, blue-green sky, amber horizon, globe with a small vermilion sash reading 'BRANCA', and a small ivory ribbon reading 'CASA FONDATA NEL 1845'. The lower two-thirds is the original full-width antique ochre paper band: large condensed black serif 'FERNET-BRANCA', then 'LIQUEUR' and smaller 'FRATELLI BRANCA DISTILLERIE', with fine dark linework and sepia microtype below. Keep the paper and badge clearly separated as in the references. Spell exactly: 'BRANCA', 'CASA FONDATA NEL 1845', 'FERNET-BRANCA', 'LIQUEUR', 'FRATELLI BRANCA DISTILLERIE'."
+  },
+  "cat.amaro-nonino": {
+    "size": "1024x1536",
+    "refs": ["https://www.marquis-wines.com/nonino-quintessentia-amaro-700ml/", "https://www.grappanonino.it/en/amaro-and-liqueurs/amaro-nonino-quintessentia/"],
+    "prompt": "Use the attached Nonino 700 ml product photos to recreate the front label as flat tall portrait print artwork. No bottle, glass, stopper, reflections, perspective, shadows, or exterior background. The label fills the canvas: use warm aged parchment, an oval laurel frame in muted slate-blue and ochre running close to the edges, tiny rust seals to either side, and a small amber chalice above the oval. Keep only a thin flat muted amber print margin beyond the ornamental border. In the center place 'QUINTESSENTIA' in a small arc and large elegant dark serif 'AMARO' over 'NONINO', then small centered 'NONINO DISTILLATORI', 'PERCOTO-UDINE', and 'ITALIA'. Spell exactly: 'QUINTESSENTIA', 'AMARO NONINO', 'NONINO DISTILLATORI', 'PERCOTO-UDINE', 'ITALIA'. Preserve the readable fine letterpress and quiet colors from the photos."
+  },
+  "cat.cynar": {
+    "size": "1024x1536",
+    "refs": ["https://www.drinks.ch/de/cynar-kraeuterlikoer-100cl.html", "https://kegncork.com/cynar-750-ml/"],
+    "prompt": "Using the attached Cynar Ricetta Originale bottle photos, recreate the original red diamond body label as a single flat, front-on portrait print texture. No bottle, cap, glass highlights, perspective, reflection or cast shadow. A tall saturated red diamond with a thin double aged-gold keyline nearly touches the canvas top, bottom and sides; leave only flat near-black green ink in the four corner fields around the diamond so it reads like the dark bottle. Paint the green artichoke above and behind the large rising diagonal ivory word 'CYNAR'; put the small ivory phrase 'RICETTA ORIGINALE' below it on a red sash. Keep the typography readable, with the confident dark shading that gives the letters depth in the product label. Spell exactly: 'CYNAR', 'RICETTA ORIGINALE'. No additional typography, no different Cynar proof variant."
   }
 }
