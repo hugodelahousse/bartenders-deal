@@ -6,9 +6,8 @@ import UIKit
 @MainActor
 enum CatalogThumbnails {
   static let height: CGFloat = 210
-  private static let pixelLimit = Int(height * 3)
-  private static let cache: NSCache<NSURL, UIImage> = {
-    let cache = NSCache<NSURL, UIImage>()
+  private static let cache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
     cache.totalCostLimit = 12 * 1024 * 1024
     return cache
   }()
@@ -17,18 +16,24 @@ enum CatalogThumbnails {
     Bundle.module.url(forResource: item.imageName, withExtension: "jpg", subdirectory: "Catalog")
   }
 
-  static func cached(_ url: URL) -> UIImage? {
-    cache.object(forKey: url as NSURL)
+  static func cached(_ url: URL, height: CGFloat = height) -> UIImage? {
+    cache.object(forKey: cacheKey(url, pixelLimit: Int(height * 3)))
   }
 
-  static func load(_ url: URL) async -> UIImage? {
-    if let image = cached(url) { return image }
+  static func load(_ url: URL, height: CGFloat = height) async -> UIImage? {
+    let pixelLimit = Int(height * 3)
+    let key = cacheKey(url, pixelLimit: pixelLimit)
+    if let image = cache.object(forKey: key) { return image }
     guard let cgImage = await decode(url, maxPixelSize: pixelLimit), !Task.isCancelled else {
       return nil
     }
     let image = UIImage(cgImage: cgImage)
-    cache.setObject(image, forKey: url as NSURL, cost: cgImage.bytesPerRow * cgImage.height)
+    cache.setObject(image, forKey: key, cost: cgImage.bytesPerRow * cgImage.height)
     return image
+  }
+
+  private static func cacheKey(_ url: URL, pixelLimit: Int) -> NSString {
+    "\(url.absoluteString)#\(pixelLimit)" as NSString
   }
 
   @concurrent private static func decode(_ url: URL, maxPixelSize: Int) async -> CGImage? {
@@ -48,12 +53,13 @@ enum CatalogThumbnails {
 
 struct CatalogThumbnailView: View {
   let item: CatalogItem
+  var height = CatalogThumbnails.height
   @State private var image: UIImage?
   @State private var finished = false
 
   var body: some View {
     let url = CatalogThumbnails.url(for: item)
-    let thumbnail = image ?? url.flatMap(CatalogThumbnails.cached)
+    let thumbnail = image ?? url.flatMap { CatalogThumbnails.cached($0, height: height) }
     Group {
       if let thumbnail {
         Image(uiImage: thumbnail)
@@ -61,17 +67,17 @@ struct CatalogThumbnailView: View {
           .scaledToFit()
       } else {
         Image(systemName: item.category.isAlcoholic ? "wineglass" : "shippingbox")
-          .font(.largeTitle)
+          .font(height < CatalogThumbnails.height ? .title2 : .largeTitle)
           .foregroundStyle(Color.textSecondary)
       }
     }
     .frame(maxWidth: .infinity)
-    .frame(height: CatalogThumbnails.height)
+    .frame(height: height)
     .background(Color.dsBackground)
     .accessibilityHidden(true)
     .task(id: url) {
       guard let url else { return }
-      let loaded = await CatalogThumbnails.load(url)
+      let loaded = await CatalogThumbnails.load(url, height: height)
       guard !Task.isCancelled else { return }
       image = loaded
       finished = true

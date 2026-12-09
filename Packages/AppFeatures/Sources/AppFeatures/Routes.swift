@@ -42,6 +42,9 @@ public enum Routes {
       RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
     },
     Route("ingredients") { navigationFixture(selection: .ingredients) },
+    Route("ingredients/search") {
+      navigationFixture(selection: .ingredients, ingredientSearch: "rum")
+    },
     Route("search") { navigationFixture(selection: .search, query: .init(text: "lime")) },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
@@ -252,12 +255,15 @@ public enum Routes {
   @MainActor
   private static func navigationFixture(
     selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
-    bars: BarStore = BarStore(home: .homeBar)
+    ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar)
   ) -> some View {
     let library = Fixtures.library
+    let myBar = MyBarModel(recipes: library.recipes, bars: bars)
+    myBar.search = ingredientSearch
     return HomeView(
-      library: library, myBar: .init(recipes: library.recipes, bar: .homeBar),
-      selection: selection, searchQuery: query, interpreter: NoSearchInterpreter()
+      library: library, myBar: myBar,
+      selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
+      book: Fixtures.makeEmptyBook()
     )
     .environment(\.recipeBook, Fixtures.makeEmptyBook())
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
