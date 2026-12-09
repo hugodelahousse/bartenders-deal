@@ -68,10 +68,12 @@ final class RecipeVoiceSession {
   init(
     mode: RecipeDraft.Mode, preference: any RecipeVoicePreference,
     permissions: any RecipeVoicePermissions, capture: any RecipeVoiceCapture,
-    transcript: String? = nil
+    transcript: String? = nil, offersAutomatically: Bool = true
   ) {
     allowsVoice = mode == .new
-    phase = allowsVoice && preference.automaticallyOffersVoice ? .offer : .form
+    phase =
+      allowsVoice && offersAutomatically && preference.automaticallyOffersVoice
+      ? .offer : .form
     self.preference = preference
     self.permissions = permissions
     self.capture = capture

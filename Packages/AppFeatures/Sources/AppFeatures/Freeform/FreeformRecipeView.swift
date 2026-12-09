@@ -14,27 +14,31 @@ struct FreeformRecipeView: View {
   @State private var text: String
   @State private var phase = Phase.writing
   @State private var problem: String?
+  @State private var voice: RecipeVoiceSession?
   @FocusState private var focused: Bool
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.scenePhase) private var scenePhase
 
   enum Phase {
     case writing, reading
-    case editing(RecipeDraft)
+    case editing(RecipeDraft, RecipeVoiceSession? = nil)
   }
 
   init(
     parser: RecipeDraftParser, text: String = "", recipeID: RecipeID? = nil,
+    voice: RecipeVoiceSession? = nil,
     onSave: @escaping (Recipe) -> Void = { _ in }
   ) {
     self.parser = parser
     self.recipeID = recipeID
     self.onSave = onSave
     _text = State(initialValue: text)
+    _voice = State(initialValue: voice)
   }
 
   var body: some View {
-    if case .editing(let draft) = phase {
-      RecipeEditorView(draft: draft, onSave: onSave)
+    if case .editing(let draft, let voice) = phase {
+      RecipeEditorView(draft: draft, voice: voice, transcriptParser: parser, onSave: onSave)
     } else {
       NavigationStack {
         form
@@ -46,12 +50,30 @@ struct FreeformRecipeView: View {
             }
           }
       }
-      .interactiveDismissDisabled(!trimmed.isEmpty)
-      .onAppear { parser.prepare() }
+      .disabled(offersVoice)
+      .accessibilityHidden(offersVoice)
+      .overlay {
+        if let voice, offersVoice { RecipeVoiceOverlay(voice: voice) }
+      }
+      .interactiveDismissDisabled(!trimmed.isEmpty || offersVoice)
+      .onAppear { if !offersVoice { parser.prepare() } }
+      .onChange(of: voice?.phase) { _, phase in
+        if phase == .form, voice?.transcriptRevision == nil { parser.prepare() }
+      }
+      .onChange(of: voice?.transcriptRevision) {
+        if let voice, voice.transcriptRevision != nil {
+          phase = .editing(recipeID.map { RecipeDraft.new(id: $0) } ?? .new(), voice)
+        }
+      }
+      .onDisappear { voice?.stop() }
+      .onChange(of: scenePhase) { _, phase in
+        if phase == .background { voice?.stop() }
+      }
     }
   }
 
   private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+  private var offersVoice: Bool { voice.map { $0.phase != .form } ?? false }
 
   private var unavailableReason: String? {
     if case .unavailable(let reason) = parser.availability { reason } else { nil }
@@ -93,6 +115,15 @@ struct FreeformRecipeView: View {
           }
           .buttonBorderShape(.capsule)
           .labelStyle(.titleAndIcon)
+          if let voice {
+            Button {
+              focused = false
+              voice.offerAgain()
+            } label: {
+              Label("Read recipe aloud", systemImage: "mic")
+            }
+            .accessibilityIdentifier("editor.voice.offer")
+          }
         }
 
         if let unavailableReason {

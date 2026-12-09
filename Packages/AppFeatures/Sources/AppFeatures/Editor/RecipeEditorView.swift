@@ -12,7 +12,7 @@ struct RecipeEditorView: View {
   private let onSave: (Recipe) -> Void
   /// Routes: open scrolled to the ingredients.
   var startsAtIngredients = false
-  private let transcriptParser: any RecipeTranscriptParser
+  private let transcriptParser: (any RecipeTranscriptParser)?
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.dismiss) private var dismiss
@@ -20,7 +20,7 @@ struct RecipeEditorView: View {
   @State private var voice: RecipeVoiceSession
   @State private var showsTranscript = false
   @State private var parsing = RecipeVoiceParsing()
-  @State private var editedServing: Set<RecipeDraft.SpokenServingField> = []
+  @State private var editedServing: Set<RecipeDraft.UncertainField> = []
   @State private var picking: PickerTarget?
   @State private var confirmsDiscard = false
   @State private var saveError: String?
@@ -47,7 +47,7 @@ struct RecipeEditorView: View {
 
   init(
     draft: RecipeDraft, startsAtIngredients: Bool = false, voice: RecipeVoiceSession? = nil,
-    transcriptParser: any RecipeTranscriptParser = OnDeviceRecipeTranscriptParser(),
+    transcriptParser: (any RecipeTranscriptParser)? = nil,
     onSave: @escaping (Recipe) -> Void = { _ in }
   ) {
     self.startsAtIngredients = startsAtIngredients
@@ -56,7 +56,8 @@ struct RecipeEditorView: View {
       initialValue: voice
         ?? RecipeVoiceSession(
           mode: draft.mode, preference: StoredRecipeVoicePreference(),
-          permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture()))
+          permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture(),
+          offersAutomatically: false))
     initial = draft
     self.transcriptParser = transcriptParser
     self.onSave = onSave
@@ -149,7 +150,9 @@ struct RecipeEditorView: View {
     }
     .interactiveDismissDisabled(draft != initial || draft.sourceText != nil || voice.phase != .form)
     .screenshotPending(parsing.isRunning)
-    .onChange(of: voice.transcriptRevision) { fillFromTranscript() }
+    .onChange(of: voice.transcriptRevision, initial: true) {
+      if voice.transcriptRevision != nil { fillFromTranscript() }
+    }
     .onDisappear {
       voice.stop()
       parsing.cancel()
@@ -359,7 +362,7 @@ struct RecipeEditorView: View {
   private var manualDraft: Binding<RecipeDraft> { parsing.editing($draft) }
 
   private func servingBinding<Value>(
-    _ keyPath: WritableKeyPath<RecipeDraft, Value>, field: RecipeDraft.SpokenServingField
+    _ keyPath: WritableKeyPath<RecipeDraft, Value>, field: RecipeDraft.UncertainField
   ) -> Binding<Value> {
     Binding(
       get: { draft[keyPath: keyPath] },
@@ -371,8 +374,8 @@ struct RecipeEditorView: View {
 
   private func fillFromTranscript() {
     guard voice.allowsVoice, let transcript = voice.transcript else { return }
-    parsing.start(transcript, using: transcriptParser) { spoken in
-      draft.apply(spoken, keeping: editedServing)
+    parsing.start(transcript, using: transcriptParser ?? RecipeDraftParser()) { parsed in
+      draft.applyVoice(parsed, keeping: editedServing)
     }
   }
 
@@ -472,13 +475,13 @@ private struct IngredientLineRow: View {
 struct EditorRoute: View {
   let draft: RecipeDraft
   var startsAtIngredients = false
-  var offersVoice: Bool
   var transcript: String?
 
-  init(_ draft: RecipeDraft, startsAtIngredients: Bool = false, offersVoice: Bool = false, transcript: String? = nil) {
+  init(
+    _ draft: RecipeDraft, startsAtIngredients: Bool = false, transcript: String? = nil
+  ) {
     self.draft = draft
     self.startsAtIngredients = startsAtIngredients
-    self.offersVoice = offersVoice
     self.transcript = transcript
   }
 
@@ -486,16 +489,27 @@ struct EditorRoute: View {
     RecipeEditorView(
       draft: populatedDraft, startsAtIngredients: startsAtIngredients,
       voice: RecipeVoiceSession(
-        mode: draft.mode, preference: Preference(offersVoice), permissions: Permissions(),
+        mode: draft.mode, preference: Preference(false), permissions: Permissions(),
         capture: Capture(), transcript: transcript),
-      transcriptParser: DeterministicRecipeTranscriptParser()
+      transcriptParser: RecipeDraftParser.heuristicOnly()
+    )
+    .environment(Fixtures.myLibrary)
+  }
+
+  static func voiceEntry() -> some View {
+    FreeformRecipeView(
+      parser: .heuristicOnly(), recipeID: "user.new",
+      voice: RecipeVoiceSession(
+        mode: .new, preference: Preference(true), permissions: Permissions(), capture: Capture())
     )
     .environment(Fixtures.myLibrary)
   }
 
   private var populatedDraft: RecipeDraft {
     var draft = draft
-    if let transcript { draft.apply(DeterministicRecipeTranscriptParser.extract(transcript)) }
+    if let transcript {
+      draft.applyVoice(RecipeDraftParser.heuristicOnly().parseTranscriptWithoutModel(transcript))
+    }
     return draft
   }
 
@@ -523,8 +537,8 @@ struct EditorRoute: View {
 
     static let transcript =
       "This is called Orange Negroni. Notes: Bright and bittersweet. "
-      + "Stir 30 milliliters each of gin, Campari, and sweet vermouth with ice. "
-      + "Strain into a rocks glass over an ice cube. Garnish with an orange twist."
+      + "30 milliliters gin, 30 milliliters Campari, 30 milliliters sweet vermouth. "
+      + "Stir with ice. Strain into a rocks glass over an ice cube. Garnish with an orange twist."
   }
 
   static var sampleTranscript: String { Capture.transcript }

@@ -191,8 +191,13 @@ struct BrowseView: View {
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
     .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(parser: makeParser()) { saved in path.append(saved) }
-        .lowLightTheme()
+      FreeformRecipeView(
+        parser: makeParser(),
+        voice: RecipeVoiceSession(
+          mode: .new, preference: StoredRecipeVoicePreference(),
+          permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture())
+      ) { saved in path.append(saved) }
+      .lowLightTheme()
     }
   }
 
