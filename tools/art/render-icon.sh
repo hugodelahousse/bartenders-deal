@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Render Assets/AppIcon.icon in every iOS appearance with Icon Composer's ictool, plus a preview strip.
+# Render App/AppIcon.icon in every iOS appearance with Icon Composer's ictool, plus a preview strip.
 # Usage: tools/art/render-icon.sh [out-dir]   (default docs/screenshots/issue-8)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -10,7 +10,7 @@ renditions=(Default Dark TintedLight TintedDark ClearLight ClearDark)
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 cells=""
 for r in "${renditions[@]}"; do
-  "$ictool" "$root/Assets/AppIcon.icon" --export-image --output-file "$tmp/$r.png" \
+  "$ictool" "$root/App/AppIcon.icon" --export-image --output-file "$tmp/$r.png" \
     --platform iOS --rendition "$r" --width 256 --height 256 --scale 2 >/dev/null
   cells+="<figure><img src=\"$r.png\"><figcaption>$r</figcaption></figure>"
 done

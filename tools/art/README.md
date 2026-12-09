@@ -4,6 +4,8 @@ Asset pipeline for #8: cocktail illustrations and the app icon.
 
 ## Cocktail illustrations
 
+> **Status:** 20 drinks are bundled; the full 102 run is cancelled (drinks will probably go procedural). Recipes without art show placeholder art via `Artwork.cocktail(recipe)`. The pipeline stays as is for one-off additions.
+
 The style, prompts and generation scripts belong to the illustration style guide, [`docs/illustration-style.md`](../../docs/illustration-style.md) (#13). This pipeline reuses them as they are:
 
 | Step | Owner |
@@ -33,6 +35,6 @@ To add a drink: add the recipe in RecipeKit, add its line to `shots.json`, then 
 
 ## App icon
 
-`Assets/AppIcon.icon` is an Icon Composer document (layered SVGs + `icon.json`; Liquid Glass, with Default/Dark/Tinted/Clear appearances). Edit it in Icon Composer (Xcode ▸ Open Developer Tool) or by hand.
+`App/AppIcon.icon` is an Icon Composer document: layered SVGs (a coupe glyph with ember liquid on a warm black gradient) + `icon.json`, with Liquid Glass and Default/Dark/Tinted/Clear appearances. The app target compiles it through `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml`. Edit it in Icon Composer (Xcode ▸ Open Developer Tool) or by hand.
 
 `render-icon.sh [out-dir]` renders every appearance with Icon Composer's `ictool` into a preview strip (`docs/screenshots/issue-8/app-icon.png` by default).
