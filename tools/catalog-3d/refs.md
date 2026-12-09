@@ -24,5 +24,5 @@ Shapes, closures and label layouts in `models.json` and `labels/*.jpg` were trac
 | `cat.cocktail-cherries` | Luxardo Maraschino Cherries 400 g jar (≈0.12 m × 0.076 m) | [Commons](https://commons.wikimedia.org/wiki/File:Real_maraschino_cherries.jpg) |
 | `cat.olives` | generic (no brand), straight-sided olive jar | none |
 | `cat.cream` | generic (no brand), 1 pint gable-top carton (≈0.16 m × 0.07 m) | none |
-| `cat.coconut-cream` | Coco López Cream of Coconut 15 oz can (≈0.117 m × 0.066 m) | [WebstaurantStore](https://www.webstaurantstore.com/coco-lopez-15-oz-cream-of-coconut-case/68270.html) |
+| `cat.coconut-cream` | Coco López Cream of Coconut 15 oz can (≈0.117 m × 0.066 m) | [WebstaurantStore](https://www.webstaurantstore.com/images/products/extra_large/68270/3214276.jpg) |
 | `cat.egg` | generic large brown hen's egg (0.057 m × 0.043 m) | none |
