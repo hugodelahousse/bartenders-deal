@@ -27,6 +27,11 @@ public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
     Route("home") { navigationFixture() },
+    Route("recipes/shortcut") {
+      let navigator = AppNavigator()
+      navigator.open(.recipe("iba.negroni"))
+      return navigationFixture(selection: .ingredients, navigator: navigator)
+    },
     Route("recipes") {
       let recipes = Fixtures.groupedRecipes
       RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
@@ -260,7 +265,8 @@ public enum Routes {
   @MainActor
   private static func navigationFixture(
     selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
-    ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar)
+    ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar),
+    navigator: AppNavigator? = nil
   ) -> some View {
     let library = Fixtures.library
     let myBar = MyBarModel(recipes: library.recipes, bars: bars)
@@ -272,7 +278,8 @@ public enum Routes {
       library: library, myBar: myBar,
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
       book: Fixtures.makeEmptyBook(),
-      sharer: Sharer(client: OfflineShareClient(), defaults: defaults)
+      sharer: Sharer(client: OfflineShareClient(), defaults: defaults),
+      navigator: navigator
     )
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }

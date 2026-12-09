@@ -181,8 +181,6 @@ struct BrowseView: View {
   @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
-  /// Siri's "open this recipe" (normal launch only).
-  @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.recipeBook) private var book
   @Environment(\.sharer) private var sharer
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
@@ -210,20 +208,9 @@ struct BrowseView: View {
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
-    .onChange(of: navigator?.pending, initial: true) { _, pending in
-      guard case .recipe(let id) = pending, let recipe = recipes.first(where: { $0.id == id })
-      else { return }
-      path = NavigationPath([recipe])
-      navigator?.pending = nil
-    }
     .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(
-        parser: RecipeDraftParser(recipes: recipes),
-        voice: RecipeVoiceSession(
-          mode: .new, preference: StoredRecipeVoicePreference(),
-          permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture())
-      ) { saved in path.append(saved) }
-      .lowLightTheme()
+      FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
+        .lowLightTheme()
     }
   }
 

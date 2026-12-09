@@ -9,9 +9,12 @@ struct RecipesView: View {
 
   let recipes: [Recipe]
   let model: MyBarModel
+  var isSelected = true
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
+  @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var cardNamespace
   @State private var path = NavigationPath()
   @State private var creatingRecipe = false
 
@@ -31,10 +34,16 @@ struct RecipesView: View {
       .toolbar(.hidden, for: .navigationBar)
       .catalogRecipeDestinations(recipes: recipes)
     }
-    .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(parser: RecipeDraftParser(recipes: recipes)) { saved in path.append(saved)
+    .onChange(of: isSelected ? navigator?.pending : nil, initial: true) { _, pending in
+      guard case .recipe(let id) = pending else { return }
+      if let recipe = recipes.first(where: { $0.id == id }) {
+        path = NavigationPath([recipe])
       }
-      .lowLightTheme()
+      navigator?.pending = nil
+    }
+    .sheet(isPresented: $creatingRecipe) {
+      FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
+        .lowLightTheme()
     }
   }
 
@@ -107,7 +116,7 @@ struct RecipesView: View {
       ? match.missingExtras.first.map { "No \($0.line.lowercased())" }
       : "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
     return HStack(spacing: Theme.Space.s) {
-      NavigationLink(value: match.recipe) {
+      CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
         HStack(spacing: Theme.Space.m) {
           ArtworkView(.cocktail(match.recipe))
             .frame(width: 52, height: 60)
