@@ -1,0 +1,74 @@
+import RecipeKit
+import SnapshotTesting
+import SwiftUI
+import Testing
+
+@testable import AppFeatures
+
+@MainActor
+@Suite struct CocktailIllustrationTests {
+  private let master = CGSize(width: 1024, height: 1536)
+
+  @Test func heroShowsTheWholeImage() {
+    let rect = CocktailIllustration.layout(imageSize: master, in: .init(width: 402, height: 603))
+    #expect(rect == CGRect(x: 0, y: 0, width: 402, height: 603))
+  }
+
+  @Test func squareUsesTheCardCropAt22Percent() {
+    let rect = CocktailIllustration.layout(imageSize: master, in: .init(width: 200, height: 200))
+    #expect(rect.width == 200)
+    #expect(abs(rect.minY + 0.22 * 300) < 0.001)
+  }
+
+  @Test func wideFrameCentersTheSquareCropOnBlack() {
+    let rect = CocktailIllustration.layout(imageSize: master, in: .init(width: 400, height: 200))
+    #expect(rect.width == 200)
+    #expect(rect.minX == 100)
+    #expect(abs(rect.minY + 0.22 * 300) < 0.001)
+  }
+
+  @Test func inBetweenSlidesTowardTheCardCrop() {
+    // 4:5: visible fraction 0.833 of the height, halfway between 2:3 (top 0) and 1:1 (top 0.22).
+    let rect = CocktailIllustration.layout(imageSize: master, in: .init(width: 240, height: 300))
+    #expect(abs(rect.minY + 0.11 * 360) < 0.001)
+  }
+
+  @Test func seededRecipesFindTheirBundledArt() {
+    for id in ["iba.negroni", "iba.daiquiri", "iba.espresso-martini"] {
+      #expect(CocktailIllustration.hasArt(for: id), "\(id)")
+    }
+    #expect(!CocktailIllustration.hasArt(for: "iba.does-not-exist"))
+  }
+
+  @Test func artworkForRecipeUsesItsID() {
+    let negroni = Fixtures.recipe("iba.negroni")
+    guard case .illustration(let name, let fallback) = Artwork.cocktail(negroni) else {
+      Issue.record("expected .illustration")
+      return
+    }
+    #expect(name == "iba.negroni")
+    #expect(fallback.glass == .rocks)
+  }
+
+  /// Hero, card, wide card and the placeholder fallback, side by side.
+  @Test func slots() {
+    let view = VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .top, spacing: 12) {
+        ArtworkView(.cocktail(id: "iba.negroni")).frame(width: 160, height: 240)
+        VStack(spacing: 12) {
+          ArtworkView(.cocktail(id: "iba.espresso-martini")).frame(width: 114, height: 114)
+          ArtworkView(.cocktail(id: "iba.not-yet-painted")).frame(width: 114, height: 114)
+        }
+        ArtworkView(.cocktail(id: "iba.french-75")).frame(width: 90, height: 135)
+      }
+      ArtworkView(.cocktail(id: "iba.john-collins")).frame(width: 378, height: 140)
+    }
+    .padding(12)
+    .background(.black)
+    assertSnapshot(
+      of: view,
+      as: .image(
+        precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
+        traits: .init(userInterfaceStyle: .dark)))
+  }
+}

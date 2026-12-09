@@ -41,7 +41,9 @@ public enum Routes {
     },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
     Route("browse/iba.mai-tai") {
+      // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
       BrowseView(recipes: Fixtures.library.recipes, path: [Fixtures.recipe("iba.mai-tai")])
+        .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
