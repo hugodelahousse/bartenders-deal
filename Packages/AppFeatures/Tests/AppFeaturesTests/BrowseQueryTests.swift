@@ -59,6 +59,36 @@ struct BrowseQueryTests {
     #expect(bitter.map(\.recipe.name).contains("Negroni"))
   }
 
+  /// Classics are everywhere IBA drinks are: the full list, search, and spirit filters.
+  @Test func classicsAreSearchableAndFilterable() {
+    #expect(names(.init()).contains("Gin & Tonic"))
+    #expect(names(.init(text: "tonic")).prefix(2).contains("Gin & Tonic"))
+    #expect(names(.init(spirits: [.gin])).contains("Gin & Tonic"))
+  }
+
+  @Test func sourceFilter() {
+    let classics = BrowseQuery(sources: [.classic]).apply(to: items)
+    #expect(!classics.isEmpty)
+    #expect(classics.allSatisfy { $0.recipe.source == .classic })
+    #expect(classics.map(\.recipe.name).contains("Gin & Tonic"))
+
+    let iba = BrowseQuery(sources: [.iba]).apply(to: items)
+    #expect(iba.count == 102)
+    #expect(BrowseQuery(sources: [.iba, .classic]).apply(to: items).count == items.count)
+    // An IBA category only matches IBA drinks, so it and Classic together match nothing.
+    #expect(BrowseQuery(sources: [.classic], categories: [.newEra]).apply(to: items).isEmpty)
+
+    #expect(
+      BrowseFacet.source.options(in: Fixtures.myLibrary.recipes) == [
+        .source(.iba), .source(.classic),
+      ])
+    var query = BrowseQuery()
+    query.toggle(.source(.classic))
+    #expect(query.hasFilters && query.selection(.source) == [.source(.classic)])
+    query.clearFilters()
+    #expect(query.sources.isEmpty)
+  }
+
   @Test func noResults() {
     #expect(names(.init(text: "unicorn")).isEmpty)
   }
