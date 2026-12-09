@@ -20,6 +20,11 @@ public struct RecipeDetailView: View {
   private let initialSection: Section?
   private let initialNoteDraft: RecipeNotesSection.Draft?
   @State private var showsTitle = false
+  @State private var editorDraft: RecipeDraft?
+  /// A remix just saved from this screen, pushed on top of it.
+  @State private var pushedRemix: Recipe?
+  @State private var confirmsDelete = false
+  @Environment(\.dismiss) private var dismiss
 
   /// The library's current copy, so edits to a user recipe show up here.
   private var recipe: Recipe { library?.recipe(id: initialRecipe.id) ?? initialRecipe }
@@ -45,14 +50,24 @@ public struct RecipeDetailView: View {
   }
 
   public var body: some View {
+    presentEditor(page)
+  }
+
+  private var page: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(
           recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
+        if let library, let parent = library.parent(of: recipe) {
+          RemixLineage(parent: parent)
+        }
         ingredients
         if !recipe.garnishes.isEmpty { garnish }
         method.id(Section.method)
+        if let library, !library.remixes(of: recipe.id).isEmpty {
+          RemixList(remixes: library.remixes(of: recipe.id))
+        }
         if let library {
           RecipeNotesSection(recipeID: recipe.id, library: library, startEditing: initialNoteDraft)
             .id(Section.notes)
@@ -88,6 +103,9 @@ public struct RecipeDetailView: View {
           .opacity(showsTitle ? 1 : 0)
           .accessibilityHidden(!showsTitle)
       }
+      if library != nil {
+        ToolbarItem(placement: .topBarTrailing) { editActions }
+      }
       ToolbarItem(placement: .topBarTrailing) {
         ShareLink(
           item: RecipeDetailText.shareText(recipe, servings: servings, volumeUnit: volumeUnit),
@@ -98,6 +116,53 @@ public struct RecipeDetailView: View {
         .accessibilityLabel("Share recipe")
       }
     }
+  }
+
+  // MARK: Remix, edit, delete
+
+  /// Remix for every recipe; user recipes also get Edit and Delete.
+  @ViewBuilder private var editActions: some View {
+    if recipe.isUserRecipe {
+      Menu {
+        Button("Edit", systemImage: "pencil") { editorDraft = .edit(recipe) }
+        Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
+        Divider()
+        Button("Delete Recipe", systemImage: "trash", role: .destructive) {
+          confirmsDelete = true
+        }
+      } label: {
+        Image(systemName: "ellipsis")
+      }
+      .accessibilityLabel("Recipe actions")
+    } else {
+      Button {
+        editorDraft = .remix(of: recipe)
+      } label: {
+        Image(systemName: "arrow.triangle.branch")
+      }
+      .accessibilityLabel("Remix")
+    }
+  }
+
+  private func presentEditor<Content: View>(_ content: Content) -> some View {
+    content
+      .sheet(item: $editorDraft) { draft in
+        RecipeEditorView(draft: draft) { saved in
+          if case .remix = draft.mode { pushedRemix = saved }
+        }
+        .lowLightTheme()
+      }
+      .navigationDestination(item: $pushedRemix) { RecipeDetailView(recipe: $0) }
+      .confirmationDialog(
+        "Delete “\(recipe.name)”?", isPresented: $confirmsDelete, titleVisibility: .visible
+      ) {
+        Button("Delete Recipe", role: .destructive) {
+          try? library?.delete(recipe.id)
+          dismiss()
+        }
+      } message: {
+        Text("Its notes are deleted too. This can't be undone.")
+      }
   }
 
   // MARK: Ingredients
