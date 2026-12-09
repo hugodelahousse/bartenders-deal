@@ -129,13 +129,13 @@ public struct RecipeDetailView: View {
         ToolbarItem(placement: .topBarTrailing) { editActions }
       }
       ToolbarItem(placement: .topBarTrailing) {
-        ShareLink(
-          item: RecipeDetailText.shareText(recipe, servings: servings, volumeUnit: volumeUnit),
-          subject: Text(recipe.name)
+        ShareButton(
+          content: { .recipe(recipe, volumeUnit: volumeUnit) }, volumeUnit: volumeUnit
         ) {
           Image(systemName: "square.and.arrow.up")
         }
         .accessibilityLabel("Share recipe")
+        .accessibilityIdentifier("detail.share")
       }
     }
   }

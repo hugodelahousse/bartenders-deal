@@ -74,6 +74,33 @@ public enum Routes {
     Route("editor/user.sample") {
       EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
     },
+    Route("share-card/iba.negroni") { ShareCardRoute(.recipe(Fixtures.recipe("iba.negroni"))) },
+    Route("share-card/user.sample") {
+      ShareCardRoute(.recipe(Fixtures.myLibrary.recipe(id: "user.sample")!))
+    },
+    Route("share-card/iba.zombie") { ShareCardRoute(.recipe(Fixtures.recipe("iba.zombie"))) },
+    Route("share-card/book") {
+      ShareCardRoute(
+        .book(title: ShareText.bookTitle, recipes: Fixtures.friendsBookPayload.recipes))
+    },
+    Route("import/recipe") {
+      ShareImportView(
+        model: .init(payload: .recipe(Fixtures.friendsRecipe()), library: Fixtures.library))
+    },
+    Route("import/recipe/in-library") {
+      ShareImportView(
+        model: .init(payload: .recipe(Fixtures.recipe("iba.negroni")), library: Fixtures.library))
+    },
+    Route("import/recipe/update") {
+      ShareImportView(
+        model: .init(
+          payload: .recipe(Fixtures.friendsRecipe(revision: 2)),
+          library: Fixtures.libraryWithOlderImport()))
+    },
+    Route("import/book") {
+      ShareImportView(model: .init(payload: Fixtures.friendsBookPayload, library: Fixtures.library))
+    },
+    Route("import/book/added") { ShareImportView(model: .importedBook()) },
     Route("procedural") { ProceduralContactSheet() },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)

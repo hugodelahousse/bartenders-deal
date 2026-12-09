@@ -134,6 +134,9 @@ struct BrowseView: View {
   @State private var newRecipe: RecipeDraft?
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
+  @Environment(\.recipeBook) private var book
+  @Environment(\.sharer) private var sharer
+  @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), path: [Recipe] = [],
@@ -147,14 +150,26 @@ struct BrowseView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      BrowseContent(model: model, create: library == nil ? nil : { newRecipe = .new() })
-        .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+      BrowseContent(
+        model: model, create: library == nil ? nil : { newRecipe = .new() },
+        shareBook: shareBook, isSharing: sharer?.isCreatingAnything ?? false
+      )
+      .toolbar(.hidden, for: .navigationBar)
+      .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
     }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
     .sheet(item: $newRecipe) { draft in
       RecipeEditorView(draft: draft) { saved in path.append(saved) }
         .lowLightTheme()
+    }
+  }
+
+  /// Shares My book as a link; `nil` (no menu) while the book is empty or there's no sharer.
+  private var shareBook: (() -> Void)? {
+    guard let sharer, let library, let book, !book.entries.isEmpty else { return nil }
+    return { [volumeUnit] in
+      let recipes = book.entries.compactMap { library.recipe(id: $0.recipeID) }
+      Task { await sharer.share(.book(recipes, volumeUnit: volumeUnit), volumeUnit: volumeUnit) }
     }
   }
 }
@@ -163,6 +178,9 @@ private struct BrowseContent: View {
   @Bindable var model: BrowseModel
   /// Opens the editor for a new recipe; `nil` hides the "+".
   var create: (() -> Void)?
+  /// Shares My book; `nil` hides the share menu.
+  var shareBook: (() -> Void)?
+  var isSharing = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private let columns = Array(
@@ -176,6 +194,15 @@ private struct BrowseContent: View {
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.m)
+          if let shareBook {
+            Menu {
+              Button("Share My Book", systemImage: "bookmark", action: shareBook)
+            } label: {
+              GlassIconLabel(systemImage: "square.and.arrow.up", isBusy: isSharing)
+            }
+            .accessibilityLabel("Share")
+            .accessibilityIdentifier("browse.share")
+          }
           if let create {
             GlassIconButton("New recipe", systemImage: "plus", action: create)
           }
