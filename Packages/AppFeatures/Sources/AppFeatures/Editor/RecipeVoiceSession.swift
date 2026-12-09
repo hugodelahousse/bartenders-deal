@@ -63,6 +63,7 @@ final class RecipeVoiceSession {
   let allowsVoice: Bool
   private(set) var phase: Phase
   private(set) var transcript: String?
+  private(set) var transcriptRevision: UUID?
 
   init(
     mode: RecipeDraft.Mode, preference: any RecipeVoicePreference,
@@ -147,6 +148,7 @@ final class RecipeVoiceSession {
       useForm()
     } else {
       transcript = text
+      transcriptRevision = UUID()
       stop()
     }
   }
