@@ -19,7 +19,20 @@ extension View {
     }
     .onAppear {
       if let file = options.readyFile {
-        ScreenshotReadiness.shared.start(writingTo: file)
+        if options.actions.isEmpty {
+          ScreenshotReadiness.shared.start(writingTo: file)
+        } else {
+          Task { @MainActor in
+            await ScreenshotReadiness.shared.idle()
+            do {
+              try await UIDriver.run(options.actions)
+              ScreenshotReadiness.shared.start(writingTo: file)
+            } catch {
+              // scripts/shot prints this instead of a screenshot.
+              FileManager.default.createFile(atPath: file, contents: Data("error: \(error)\n".utf8))
+            }
+          }
+        }
       }
       if let mode = options.perf {
         PerfHarness.start(mode, output: options.perfOutput)
@@ -55,6 +68,19 @@ final class ScreenshotReadiness {
 
   func set(_ token: UUID, pending isPending: Bool) {
     if isPending { pending.insert(token) } else { pending.remove(token) }
+  }
+
+  /// Returns once nothing is pending and a few frames have rendered.
+  func idle() async {
+    await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+      var idleFrames = 0
+      _ = FrameTicker { [weak self] _ in  // the display link retains the ticker until false
+        idleFrames = self?.pending.isEmpty ?? true ? idleFrames + 1 : 0
+        guard idleFrames >= 3 else { return true }
+        done.resume()
+        return false
+      }
+    }
   }
 
   func start(writingTo path: String) {
