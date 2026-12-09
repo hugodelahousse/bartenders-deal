@@ -128,11 +128,20 @@ extension Fixtures {
     return recipe
   }
 
-  /// A friend's book: their remix plus four classics.
+  /// The friend's display name on shares.
+  static let friendsName = "Sam"
+
+  /// A friend's recipe share.
+  static func friendsRecipePayload(revision: Int = 2) -> SharePayload {
+    .recipe(friendsRecipe(revision: revision), sharedBy: friendsName, sharedAt: day(6))
+  }
+
+  /// A friend's book ("Sam's Cocktail Book"): their remix plus four classics.
   static var friendsBookPayload: SharePayload {
     let classics = ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie"].map(recipe)
     return .book(
-      title: ShareText.bookTitle, recipes: [friendsRecipe()] + classics, sharedAt: day(6))
+      title: ShareText.bookTitle(by: friendsName), recipes: [friendsRecipe()] + classics,
+      sharedBy: friendsName, sharedAt: day(6))
   }
 
   /// A fresh seeded library (never the shared ones) for screens that write to it.
@@ -141,7 +150,8 @@ extension Fixtures {
   /// A scratch library that imported `friendsRecipe(revision: 1)` earlier.
   static func libraryWithOlderImport() -> RecipeLibrary {
     let library = scratchLibrary()
-    let older = SharePayload.recipe(friendsRecipe(revision: 1), sharedAt: day(1))
+    let older = SharePayload.recipe(
+      friendsRecipe(revision: 1), sharedBy: friendsName, sharedAt: day(1))
     do {
       let plan = try ShareImporter.plan(older, in: library.container.mainContext)
       try ShareImporter.apply(plan, in: library.container.mainContext, now: day(1))
@@ -150,5 +160,14 @@ extension Fixtures {
     }
     library.reload()
     return library
+  }
+
+  /// `libraryWithOlderImport()`, shared by the routes that only read it.
+  static let importedLibrary = libraryWithOlderImport()
+
+  /// The friend's recipe as imported into `importedLibrary` ("From Sam" on detail, route `import/recipe/opened`).
+  static var importedRecipe: Recipe {
+    guard let recipe = importedLibrary.userRecipes.first else { fatalError("No imported recipe") }
+    return recipe
   }
 }

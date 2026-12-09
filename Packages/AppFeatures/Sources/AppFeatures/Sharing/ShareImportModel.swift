@@ -79,6 +79,14 @@ final class ShareImportModel {
     }
   }
 
+  /// The share being opened, once downloaded.
+  var payload: SharePayload? {
+    switch phase {
+    case .ready(let plan), .imported(let plan, _): plan.payload
+    case .loading, .failed: nil
+    }
+  }
+
   /// The library's copy of a shared recipe, once it has one.
   func localRecipe(for item: ShareImportPlan.Item) -> Recipe? {
     let id: RecipeID? =

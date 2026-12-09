@@ -67,6 +67,9 @@ public struct RecipeDetailView: View {
         RecipeHeader(
           recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
+        if let name = recipe.importedFrom?.sharedBy {
+          SharedByLine(name: name)
+        }
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
@@ -140,9 +143,7 @@ public struct RecipeDetailView: View {
         ToolbarItem(placement: .topBarTrailing) { editActions }
       }
       ToolbarItem(placement: .topBarTrailing) {
-        ShareButton(
-          content: { .recipe(recipe, volumeUnit: volumeUnit) }, volumeUnit: volumeUnit
-        ) {
+        ShareButton(request: { .recipe(recipe) }, volumeUnit: volumeUnit) {
           Image(systemName: "square.and.arrow.up")
         }
         .accessibilityLabel("Share recipe")

@@ -55,6 +55,30 @@ struct ShareTests {
     #expect(decoded.recipes.map(\.id) == ["user.friend-1", "iba.mojito"])
   }
 
+  @Test func senderNameIsTrimmedAndCarriedIntoTheCopy() throws {
+    let payload = SharePayload.recipe(try friendsRecipe(), sharedBy: "  Sam  ", sharedAt: date)
+    #expect(payload.sharedBy == "Sam")
+    let decoded = try roundTrip(payload)
+    #expect(decoded.sharedBy == "Sam")
+    let ids = try ShareImporter.apply(try ShareImporter.plan(decoded, in: context), in: context)
+    #expect(try stored(ids["user.friend-1"]!)?.importedFrom?.sharedBy == "Sam")
+
+    #expect(SharePayload.recipe(try friendsRecipe(), sharedBy: "   ").sharedBy == nil)
+    let long = String(repeating: "x", count: 100)
+    #expect(SharePayload.recipe(try friendsRecipe(), sharedBy: long).sharedBy?.count == 40)
+
+    var forged = payload
+    forged.sharedBy = long
+    #expect(throws: ShareError.self) { try roundTrip(forged) }
+  }
+
+  @Test func sharesWithoutANameStillDecode() throws {
+    var json = String(
+      decoding: try SharePayload.recipe(try friendsRecipe()).encoded(), as: UTF8.self)
+    json = json.replacingOccurrences(of: #","sharedBy":null"#, with: "")
+    #expect(try SharePayload.decode(Data(json.utf8)).sharedBy == nil)
+  }
+
   @Test func sharingDropsLocalImagesAndOrigin() throws {
     var recipe = try friendsRecipe()
     recipe.image = .file("photos/mine.jpg")

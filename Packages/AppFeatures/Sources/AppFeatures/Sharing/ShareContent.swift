@@ -16,23 +16,32 @@ struct ShareContent {
   /// Plain text, for sharing without a link when the share service can't be reached.
   let plainText: String
 
-  static func recipe(_ recipe: Recipe, volumeUnit: VolumeUnit, now: Date = .now) -> ShareContent {
+  static func recipe(
+    _ recipe: Recipe, sharedBy: String? = nil, volumeUnit: VolumeUnit, now: Date = .now
+  ) -> ShareContent {
     ShareContent(
-      subject: .recipe(recipe), payload: .recipe(recipe, sharedAt: now),
+      subject: .recipe(recipe),
+      payload: .recipe(recipe, sharedBy: sharedBy, sharedAt: now),
       preview: .recipe(recipe, volumeUnit: volumeUnit),
       plainText: RecipeDetailText.shareText(recipe, servings: 1, volumeUnit: volumeUnit))
   }
 
+  /// A book titled after the sender ("Hugo's Cocktail Book").
   static func book(
-    _ recipes: [Recipe], title: String = ShareText.bookTitle, volumeUnit: VolumeUnit,
-    now: Date = .now
+    _ recipes: [Recipe], sharedBy: String? = nil, volumeUnit: VolumeUnit, now: Date = .now
   ) -> ShareContent {
+    let payload = SharePayload.book(
+      title: ShareText.bookTitle(by: sharedBy), recipes: recipes, sharedBy: sharedBy,
+      sharedAt: now)
+    let title = payload.book?.title ?? ShareText.bookTitle(by: nil)
     let names = recipes.map { "• \($0.name)" }.joined(separator: "\n")
     return ShareContent(
-      subject: .book(title: title, recipes: recipes),
-      payload: .book(title: title, recipes: recipes, sharedAt: now),
+      subject: .book(title: title, recipes: recipes), payload: payload,
       preview: .book(title: title, recipes: recipes), plainText: "\(title)\n\n\(names)")
   }
+
+  /// The sender's display name, if they set one.
+  var sharedBy: String? { payload.sharedBy }
 
   var title: String { preview.title }
 
@@ -91,7 +100,16 @@ struct SharePreviewText: Codable, Hashable {
 
 /// Words for sharing.
 enum ShareText {
-  static let bookTitle = "Cocktail Book"
+  /// "Hugo's Cocktail Book", or "Cocktail Book" without a name.
+  static func bookTitle(by name: String?) -> String {
+    guard let name = SharePayload.displayName(name) else { return "Cocktail Book" }
+    return "\(name)’s Cocktail Book"
+  }
+
+  /// "Shared by Hugo", or "Shared with you".
+  static func sharedBy(_ name: String?) -> String {
+    SharePayload.displayName(name).map { "Shared by \($0)" } ?? "Shared with you"
+  }
 
   static func count(_ count: Int) -> String { "\(count) \(count == 1 ? "cocktail" : "cocktails")" }
 

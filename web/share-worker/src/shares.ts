@@ -17,6 +17,8 @@ export interface SharePayload {
   kind: "recipe" | "book";
   recipes: unknown[];
   book?: { title: string; entries: string[] };
+  /** The sender's display name, if they set one. A label, not an account. */
+  sharedBy?: string;
   sharedAt: string;
 }
 
@@ -41,6 +43,7 @@ export const limits = {
   payloadBytes: 512 * 1024,
   cardBytes: 800_000,
   shortText: 200,
+  name: 40,
   longText: 2_000,
   sections: 12,
   lines: 400,
@@ -75,6 +78,7 @@ export function parseUpload(body: string): { share: Omit<StoredShare, "createdAt
   check(Array.isArray(payload.recipes) && payload.recipes.length > 0, "no recipes");
   check(payload.kind !== "recipe" || payload.recipes.length === 1, "recipe share has one recipe");
   check(payload.kind !== "book" || (payload.book && Array.isArray(payload.book.entries)), "missing book");
+  check(payload.sharedBy === undefined || payload.sharedBy === null || isText(payload.sharedBy, limits.name), "bad sharedBy");
   check(new TextEncoder().encode(JSON.stringify(payload)).length <= limits.payloadBytes, "payload too large");
 
   check(preview && typeof preview === "object", "missing preview");
