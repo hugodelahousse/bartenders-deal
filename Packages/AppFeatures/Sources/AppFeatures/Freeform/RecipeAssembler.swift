@@ -32,8 +32,14 @@ struct RecipeAssembler {
       var isUncertain = line.isUncertain || !grounded
       let (amount, amountGuessed) = resolve(line.amount, name: line.name, context: context)
       isUncertain = isUncertain || amountGuessed || amount == nil
+      let poured: Bool =
+        switch amount {
+        case .measured(let measure)?: measure.unit.isVolume
+        case .approximate?: true
+        case nil: false
+        }
       let (name, itemID, nameGuessed) = resolveName(
-        written: line.name, hint: hint, isVolume: amount?.measure?.unit.isVolume ?? false)
+        written: line.name, hint: hint, isVolume: poured)
       isUncertain = isUncertain || nameGuessed
       if isUncertain { uncertain.insert(.ingredient(ingredients.count)) }
       ingredients.append(
@@ -135,7 +141,11 @@ struct RecipeAssembler {
     case .measured(let value, let upTo, let unit):
       return (.measured(convert(Measure(value, upTo: upTo, unit))), false)
     case .bare(let value, let upTo):
-      if Self.isCounted(name) { return (.measured(Measure(value, upTo: upTo, .piece)), false) }
+      // "¾ lime" next to ounces is lime juice; "1 lime" on its own is a lime.
+      let citrus = Self.isCitrus(name) && (context != nil || value != value.rounded())
+      if Self.isCounted(name) && !citrus {
+        return (.measured(Measure(value, upTo: upTo, .piece)), false)
+      }
       let unit = context ?? (value <= 4 ? .oz : .ml)
       return (.measured(convert(Measure(value, upTo: upTo, unit))), context == nil)
     }
@@ -151,6 +161,11 @@ struct RecipeAssembler {
       converted.upTo = converted.upTo.map { ($0 * 2).rounded() / 2 }
     }
     return converted
+  }
+
+  private static func isCitrus(_ name: String) -> Bool {
+    let words = IngredientMatcher.words(name)
+    return words.count == 1 && ["lime", "lemon", "orange", "grapefruit"].contains(words[0])
   }
 
   /// Things counted rather than poured: "1 egg white", "2 strawberries", "3 cherries".
@@ -328,9 +343,11 @@ struct RecipeAssembler {
     return String(first).uppercased() + text.dropFirst()
   }
 
-  private static func titleCased(_ text: String) -> String {
-    // Leave names that already have capitals ("McKenzie's Sour") alone.
-    guard text == text.lowercased() else { return text }
-    return text.split(separator: " ").map { capitalized(String($0)) }.joined(separator: " ")
+  /// "piña colada" → "Piña Colada"; small words stay lowercase, capitals already there stay.
+  static func titleCased(_ text: String) -> String {
+    let small: Set<String> = ["a", "an", "and", "of", "the", "de", "la", "le", "in", "on", "with"]
+    return text.split(separator: " ").enumerated().map { index, word in
+      index > 0 && small.contains(String(word)) ? String(word) : capitalized(String(word))
+    }.joined(separator: " ")
   }
 }

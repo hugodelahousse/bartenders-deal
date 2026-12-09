@@ -38,17 +38,33 @@ extension RecipeSketch {
       .filter { !$0.isEmpty }
     guard !lines.isEmpty else { return sketch }
 
-    // "Manhattan: 2oz rye, …" or a first line that is only a name.
-    if let colon = lines[0].firstIndex(of: ":") {
-      let head = lines[0][..<colon].trimmingCharacters(in: .whitespaces)
-      let tail = lines[0][lines[0].index(after: colon)...].trimmingCharacters(in: .whitespaces)
-      if looksLikeName(head, matcher: matcher), !head.lowercased().hasPrefix("garnish") {
-        sketch.name = head
-        lines[0] = tail
-        if tail.isEmpty { lines.removeFirst() }
-      }
-    } else if lines.count > 1, looksLikeName(lines[0], matcher: matcher) {
+    // "Manhattan: 2oz rye, …", "Mojito. 6-8 mint…", "Moscow mule — 2 oz vodka…", or a first
+    // line that is only a name.
+    if lines.count > 1, looksLikeName(lines[0], matcher: matcher) {
       sketch.name = lines.removeFirst()
+    } else if let regex = try? NSRegularExpression(pattern: #"^(.+?)(:|\.|\s[—–-])\s+(.+)$"#),
+      let match = regex.firstMatch(
+        in: lines[0], range: NSRange(lines[0].startIndex..., in: lines[0])),
+      let headRange = Range(match.range(at: 1), in: lines[0]),
+      let tailRange = Range(match.range(at: 3), in: lines[0])
+    {
+      let head = lines[0][headRange].trimmingCharacters(in: .whitespaces)
+      if looksLikeName(head, matcher: matcher) {
+        sketch.name = head
+        lines[0] = String(lines[0][tailRange])
+      }
+    }
+    // "Espresso martini 50ml vodka 30ml espresso": a name run into the first amount.
+    if sketch.name == nil, let first = lines.first,
+      let start = first.range(
+        of: Self.amountStart, options: [.regularExpression, .caseInsensitive]),
+      start.lowerBound > first.startIndex
+    {
+      let head = first[..<start.lowerBound].trimmingCharacters(in: .whitespaces)
+      if looksLikeName(head, matcher: matcher) {
+        sketch.name = head
+        lines[0] = String(first[start.lowerBound...])
+      }
     }
 
     for line in lines {
@@ -67,11 +83,15 @@ extension RecipeSketch {
     }
     let line = LineAmount(chunk)
     let startsWithVerb = Self.startsWithMethodVerb(lower)
-    if line.amount != nil, !line.name.isEmpty,
-      !startsWithVerb || lower.hasPrefix("top")
-        || lower.hasPrefix("fill")
+    if line.amount != nil, !line.name.isEmpty, line.name.split(separator: " ").count <= 5,
+      !startsWithVerb || lower.hasPrefix("top") || lower.hasPrefix("fill")
     {
-      ingredients.append(Line(text: chunk))
+      // "3 coffee beans", "2 cherries": counted garnishes, not ingredients.
+      if Self.isCountedGarnish(line) {
+        garnishes.append(chunk)
+      } else {
+        ingredients.append(Line(text: chunk))
+      }
       return
     }
     if Self.isOnlyKeywords(lower) { return }  // "stir", "coupe", "over ice", "served up"
@@ -80,10 +100,10 @@ extension RecipeSketch {
       return
     }
     if Self.isGarnishWord(lower) {
-      garnishes.append(chunk)
+      garnishes += Self.splitList(chunk)
       return
     }
-    if lower.split(separator: " ").count <= 4, matcher.match(chunk) != nil {
+    if lower.split(separator: " ").count <= 4, matcher.match(LineAmount.cleanName(lower)) != nil {
       ingredients.append(Line(text: chunk))
       return
     }
@@ -93,6 +113,10 @@ extension RecipeSketch {
   /// Splits a line at sentence ends, semicolons and commas. A comma part that is only an amount
   /// ("rye, 2 oz") or only a qualifier ("lime juice, fresh") stays with the part before it.
   static func chunks(_ line: String, matcher: IngredientMatcher) -> [String] {
+    // "50ml vodka 30ml espresso": a break before every amount after the first.
+    let line = line.replacingOccurrences(
+      of: #"(?<=[a-z])\s+(?="# + amountStart.dropFirst(2) + ")", with: ", ",
+      options: [.regularExpression, .caseInsensitive])
     let sentences = line.replacingOccurrences(
       of: #"(?<!\d)\.(\s+|$)|;|\bthen\b"#, with: "\u{1}",
       options: [.regularExpression, .caseInsensitive])
@@ -126,6 +150,10 @@ extension RecipeSketch {
     guard previousLine.amount != nil, !previousLine.name.isEmpty else { return false }
     return qualifiers.contains { lower.hasPrefix($0) }
   }
+
+  /// The start of a written amount with a unit: "50ml", "1 1/2 oz", "2 parts", "3 dashes".
+  static let amountStart =
+    #"\b\d+([.,/]\d+)?(\s\d/\d)?\s?(ml|oz|cl|ounces?|parts?|dash(es)?|drops?|tsp|tbsp|barspoons?|bsp)\b"#
 
   private static let qualifiers = [
     "fresh", "chilled", "cold", "homemade", "strained", "cut", "muddled", "preferably", "ideally",
@@ -178,6 +206,11 @@ extension RecipeSketch {
 
   /// Chunks that only say the method, glass or ice: they set those fields and aren't steps.
   private static func isOnlyKeywords(_ lower: String) -> Bool {
+    var lower = " " + lower + " "
+    // Multi-word glass names count as one keyword; their words alone ("old fashioned") don't.
+    for phrase in KeywordReader.glassWords.flatMap(\.words) where phrase.contains(" ") {
+      lower = lower.replacingOccurrences(of: " \(phrase) ", with: " glass ")
+    }
     let words = lower.split(whereSeparator: { !$0.isLetter && $0 != "&" }).map(String.init)
     guard !words.isEmpty, words.count <= 5 else { return false }
     let filler: Set<String> = [
@@ -187,18 +220,32 @@ extension RecipeSketch {
     ]
     let keywords: Set<String> = Set(
       KeywordReader.techniqueWords.flatMap(\.words)
-        + KeywordReader.glassWords.flatMap(\.words)
-        .flatMap { $0.split(separator: " ").map(String.init) }
-        + ["crushed", "pebble", "cracked", "rocks"])
+        + KeywordReader.glassWords.flatMap(\.words).filter { !$0.contains(" ") }
+        + ["crushed", "pebble", "cracked", "rocks", "glass"])
     return words.allSatisfy { filler.contains($0) || keywords.contains($0) }
-      && words.contains { keywords.contains($0) || $0 == "up" || $0 == "ice" }
+      && words.contains { keywords.contains($0) || ["up", "ice", "cube", "cubes"].contains($0) }
   }
 
   private static let garnishWords: Set<String> = [
     "cherry", "cherries", "twist", "peel", "zest", "wheel", "olive", "olives", "sprig", "nutmeg",
+    "slice",
     "cinnamon", "wedge", "umbrella", "flag", "skewer", "rim", "rimmed", "onion", "cucumber",
     "basil", "mint", "beans",
   ]
+
+  private static func isCountedGarnish(_ line: LineAmount) -> Bool {
+    switch line.amount {
+    case .bare?, .measured(_, _, .piece)?, .measured(_, _, .slice)?, .measured(_, _, .wedge)?:
+      let words = line.name.split(whereSeparator: { !$0.isLetter }).map(String.init)
+      let garnishes: Set<String> = [
+        "cherry", "cherries", "twist", "peel", "zest", "wheel", "olive", "olives", "beans", "bean",
+        "onion", "onions", "nutmeg",
+      ]
+      return words.contains { garnishes.contains($0) }
+    default:
+      return false
+    }
+  }
 
   private static func isGarnishWord(_ lower: String) -> Bool {
     let words = lower.split(whereSeparator: { !$0.isLetter }).map(String.init)
@@ -208,9 +255,14 @@ extension RecipeSketch {
   private static func looksLikeName(_ text: String, matcher: IngredientMatcher) -> Bool {
     let lower = text.lowercased()
     let words = lower.split(separator: " ")
-    return !words.isEmpty && words.count <= 6 && !lower.contains(where: \.isNumber)
-      && !startsWithMethodVerb(lower) && !isOnlyKeywords(lower) && garnishPhrase(lower) == nil
-      && matcher.match(text) == nil && LineAmount(text).amount == nil
+    // "French 75" is a name; "75 ml" isn't.
+    let amount = LineAmount(text).amount
+    let numberIsPartOfName: Bool =
+      if case .bare? = amount { !(lower.first?.isNumber ?? true) } else { amount == nil }
+    return !words.isEmpty && words.count <= 6 && numberIsPartOfName
+      && !text.contains(",") && !startsWithMethodVerb(lower) && !isOnlyKeywords(lower)
+      && garnishPhrase(lower) == nil && matcher.match(text) == nil
+      && !isGarnishWord(lower)
   }
 
   private static func stripListMarker(_ line: String) -> String {

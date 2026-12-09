@@ -10,6 +10,8 @@ struct RecipeEditorView: View {
   @State private var draft: RecipeDraft
   private let initial: RecipeDraft
   private let onSave: (Recipe) -> Void
+  /// Routes: open scrolled to the ingredients.
+  var startsAtIngredients = false
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.dismiss) private var dismiss
@@ -37,7 +39,11 @@ struct RecipeEditorView: View {
     }
   }
 
-  init(draft: RecipeDraft, onSave: @escaping (Recipe) -> Void = { _ in }) {
+  init(
+    draft: RecipeDraft, startsAtIngredients: Bool = false,
+    onSave: @escaping (Recipe) -> Void = { _ in }
+  ) {
+    self.startsAtIngredients = startsAtIngredients
     _draft = State(initialValue: draft)
     initial = draft
     self.onSave = onSave
@@ -45,22 +51,30 @@ struct RecipeEditorView: View {
 
   var body: some View {
     NavigationStack {
-      Form {
-        preview
-        Section {
-          TextField("Name", text: $draft.name)
-            .textStyle(.ingredient)
-            .focused($focus, equals: .name)
-            .submitLabel(.next)
-            .accessibilityIdentifier("editor.name")
-          TextField("Short description (optional)", text: $draft.summary, axis: .vertical)
-            .lineLimit(1...4)
-            .accessibilityIdentifier("editor.summary")
+      ScrollViewReader { proxy in
+        Form {
+          preview
+          reviewNotice
+          Section {
+            TextField("Name", text: $draft.name)
+              .textStyle(.ingredient)
+              .focused($focus, equals: .name)
+              .submitLabel(.next)
+              .accessibilityIdentifier("editor.name")
+              .reviewHighlight(draft.uncertain.contains(.name))
+            TextField("Short description (optional)", text: $draft.summary, axis: .vertical)
+              .lineLimit(1...4)
+              .accessibilityIdentifier("editor.summary")
+          }
+          drinkSection
+          ingredientsSection
+          garnishSection
+          stepsSection
+          leftoversSection
         }
-        drinkSection
-        ingredientsSection
-        garnishSection
-        stepsSection
+        .onAppear {
+          if startsAtIngredients { proxy.scrollTo("ingredients", anchor: .top) }
+        }
       }
       .scrollContentBackground(.hidden)
       .background(Color.dsBackground)
@@ -70,7 +84,11 @@ struct RecipeEditorView: View {
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
           Button("Cancel") {
-            if draft != initial { confirmsDiscard = true } else { dismiss() }
+            if draft != initial || draft.sourceText != nil {
+              confirmsDiscard = true
+            } else {
+              dismiss()
+            }
           }
         }
         ToolbarItem(placement: .confirmationAction) {
@@ -101,7 +119,58 @@ struct RecipeEditorView: View {
         }
       }
     }
-    .interactiveDismissDisabled(draft != initial)
+    .interactiveDismissDisabled(draft != initial || draft.sourceText != nil)
+    .onChange(of: draft.name) { draft.uncertain.remove(.name) }
+    .onChange(of: draft.technique) { draft.uncertain.remove(.technique) }
+    .onChange(of: draft.glass) { draft.uncertain.remove(.glass) }
+    .onChange(of: draft.ice) { draft.uncertain.remove(.ice) }
+    .onChange(of: draft.steps) { draft.uncertain.remove(.steps) }
+    .onChange(of: draft.ingredients + draft.garnishes) { old, new in
+      // A line the user touched has been reviewed.
+      let before = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+      for line in new where before[line.id].map({ $0 != line }) ?? false {
+        draft.uncertain.remove(.line(line.id))
+      }
+    }
+  }
+
+  // MARK: Free-text review
+
+  /// Why the text wasn't filled in, or a reminder to check the highlighted guesses.
+  @ViewBuilder private var reviewNotice: some View {
+    if let notice = draft.notice {
+      Section {
+        Label(notice, systemImage: "exclamationmark.bubble")
+          .textStyle(.meta)
+          .foregroundStyle(.textSecondary)
+          .accessibilityIdentifier("editor.notice")
+      }
+    } else if !draft.uncertain.isEmpty {
+      Section {
+        Label {
+          Text("Filled in from your text. Check the highlighted fields before saving.")
+        } icon: {
+          Image(systemName: "sparkles").foregroundStyle(.accent)
+        }
+        .textStyle(.meta)
+        .foregroundStyle(.textSecondary)
+        .accessibilityIdentifier("editor.review")
+      }
+    }
+  }
+
+  /// Text the parser couldn't place, saved as a note so nothing is lost.
+  @ViewBuilder private var leftoversSection: some View {
+    if let note = draft.pendingNote {
+      Section {
+        TextField(
+          "Note", text: Binding(get: { note }, set: { draft.pendingNote = $0 }), axis: .vertical)
+      } header: {
+        Text("From your text")
+      } footer: {
+        Text("Didn't fit a field. Saved as a note with the recipe; clear it to drop it.")
+      }
+    }
   }
 
   private var title: String {
@@ -140,12 +209,15 @@ struct RecipeEditorView: View {
           Text(RecipeFormatting.participle($0)).tag($0)
         }
       }
+      .reviewHighlight(draft.uncertain.contains(.technique))
       Picker("Glass", selection: $draft.glass) {
         ForEach(Glass.allCases, id: \.self) { Text(RecipeDetailText.glass($0)).tag($0) }
       }
+      .reviewHighlight(draft.uncertain.contains(.glass))
       Picker("Ice", selection: $draft.ice) {
         ForEach(Ice.allCases, id: \.self) { Text(RecipeDetailText.ice($0)).tag($0) }
       }
+      .reviewHighlight(draft.uncertain.contains(.ice))
     }
   }
 
@@ -153,6 +225,7 @@ struct RecipeEditorView: View {
     Section {
       ForEach($draft.ingredients) { $line in
         IngredientLineRow(line: $line, focus: $focus) { picking = .line(line.id) }
+          .reviewHighlight(draft.uncertain.contains(.line(line.id)))
       }
       .onMove { draft.ingredients.move(fromOffsets: $0, toOffset: $1) }
       .onDelete { draft.ingredients.remove(atOffsets: $0) }
@@ -162,7 +235,7 @@ struct RecipeEditorView: View {
         Label("Add ingredient", systemImage: "plus")
       }
     } header: {
-      Text("Ingredients")
+      Text("Ingredients").id("ingredients")
     } footer: {
       Text("Hold and drag to reorder. Swipe to delete.")
     }
@@ -173,6 +246,7 @@ struct RecipeEditorView: View {
       ForEach($draft.garnishes) { $line in
         TextField("Garnish, e.g. Orange peel", text: $line.name)
           .focused($focus, equals: .garnish(line.id))
+          .reviewHighlight(draft.uncertain.contains(.line(line.id)))
       }
       .onMove { draft.garnishes.move(fromOffsets: $0, toOffset: $1) }
       .onDelete { draft.garnishes.remove(atOffsets: $0) }
@@ -197,6 +271,7 @@ struct RecipeEditorView: View {
           TextField("Step", text: $step.text, axis: .vertical)
             .focused($focus, equals: .step(step.id))
         }
+        .reviewHighlight(draft.uncertain.contains(.steps))
       }
       .onMove { draft.steps.move(fromOffsets: $0, toOffset: $1) }
       .onDelete { draft.steps.remove(atOffsets: $0) }
@@ -239,6 +314,11 @@ struct RecipeEditorView: View {
     guard let library else { return }
     do {
       let saved = try library.save(draft.recipe())
+      if let note = draft.pendingNote?.trimmingCharacters(in: .whitespacesAndNewlines),
+        !note.isEmpty
+      {
+        _ = try? library.addNote(note, to: saved.id)
+      }
       dismiss()
       onSave(saved)
     } catch {
@@ -302,10 +382,23 @@ private struct IngredientLineRow: View {
 /// Drafts get fixed IDs so the procedural art is the same every run.
 struct EditorRoute: View {
   let draft: RecipeDraft
+  var startsAtIngredients = false
 
-  init(_ draft: RecipeDraft) { self.draft = draft }
+  init(_ draft: RecipeDraft, startsAtIngredients: Bool = false) {
+    self.draft = draft
+    self.startsAtIngredients = startsAtIngredients
+  }
 
   var body: some View {
-    RecipeEditorView(draft: draft).environment(Fixtures.myLibrary)
+    RecipeEditorView(draft: draft, startsAtIngredients: startsAtIngredients)
+      .environment(Fixtures.myLibrary)
+  }
+}
+
+extension View {
+  /// Tints a form row that the free-text parser guessed, until the user edits it.
+  func reviewHighlight(_ isOn: Bool) -> some View {
+    listRowBackground(isOn ? Color.accent.opacity(0.2) : nil)
+      .accessibilityHint(isOn ? Text("Filled in automatically; check it") : Text(""))
   }
 }

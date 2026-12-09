@@ -121,6 +121,16 @@ public enum Routes {
     Route("editor/remix/iba.negroni") {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
     },
+    Route("editor/freeform") { FreeformRoute() },
+    Route("editor/freeform/typed") { FreeformRoute(text: FreeformRoute.sample) },
+    Route("editor/freeform/unavailable") {
+      FreeformRoute(text: FreeformRoute.sample, unavailable: true)
+    },
+    Route("editor/freeform/parsed") { EditorRoute(FreeformRoute.parsedDraft()) },
+    Route("editor/freeform/parsed/ingredients") {
+      EditorRoute(FreeformRoute.parsedDraft(), startsAtIngredients: true)
+    },
+    Route("editor/freeform/fallback") { EditorRoute(FreeformRoute.fallbackDraft()) },
     Route("editor/user.sample") {
       EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
     },
