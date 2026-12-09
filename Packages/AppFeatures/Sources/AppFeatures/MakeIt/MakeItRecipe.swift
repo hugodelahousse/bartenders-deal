@@ -8,27 +8,9 @@ public struct AppFeaturesIntents: AppIntentsPackage {
   public static var includedPackages: [any AppIntentsPackage.Type] { [MakeItKitIntents.self] }
 }
 
-/// Step text for places that can't render markup (Live Activity, make-it mode).
-///
-/// #38 adds inline ingredient markup to seed steps (`Stir {0:gin} and {1:Campari}`). Everything
-/// here goes through `plain(_:)` so braces never show, whichever seed is bundled.
-/// Once `Recipe.plainTextSteps` (#38) is on main this can delegate to it.
-enum RecipeStepText {
-  /// `{index:label}` tags become `label`; stray braces are dropped.
-  static func plain(_ step: String) -> String {
-    let tag = /\{\s*\d+\s*:([^{}]*)\}/
-    return step.replacing(tag) { String($0.output.1) }
-      .replacing(/[{}]/, with: "")
-  }
-
-  static func plainSteps(_ recipe: Recipe) -> [String] {
-    recipe.steps.map(plain)
-  }
-}
-
 /// Which ingredients a step uses, so make-it mode can show their quantities next to it.
 ///
-/// Steps tagged with #38's markup (`{0:gin}`) say so exactly. Untagged steps are matched by name:
+/// Steps tagged with #38's markup (`{0:gin}`, parsed by `Recipe.stepSegments`) say so exactly. Untagged steps are matched by name:
 /// "Add the Campari and vermouth" finds Campari and Sweet vermouth (any run of words from the
 /// name, longest first, skipping words another ingredient shares), and "Add everything…" means
 /// every mix ingredient. Garnishes and ingredients without an amount are left out.
@@ -37,11 +19,12 @@ enum StepIngredients {
     let measured = recipe.ingredients.indices.filter {
       !recipe.ingredients[$0].isGarnish && recipe.ingredients[$0].amount != nil
     }
+    let segments = recipe.stepSegments(step)
     let tagged = Set(
-      step.matches(of: /\{\s*(\d+)\s*:/).compactMap { Int($0.output.1) })
+      segments.compactMap { if case .ingredient(let index, _) = $0 { index } else { nil } })
     if !tagged.isEmpty { return measured.filter(tagged.contains) }
 
-    let text = normalized(RecipeStepText.plain(step))
+    let text = normalized(segments.plainText)
     if text.contains(" everything ") || text.contains(" all ingredients ")
       || text.contains(" all the ingredients ")
     {
@@ -104,7 +87,7 @@ extension MakeItActivityAttributes {
   /// chosen servings and unit, and a glyph of its glass and color.
   init(recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit = .ml) {
     self.init(
-      recipeID: recipe.id, name: recipe.name, steps: RecipeStepText.plainSteps(recipe),
+      recipeID: recipe.id, name: recipe.name, steps: recipe.plainTextSteps,
       quantities: StepIngredients.quantities(recipe, servings: servings, volumeUnit: volumeUnit),
       glyph: DrinkGlyph(recipe: recipe))
   }
@@ -140,5 +123,15 @@ extension RGBA {
   var hex: UInt32 {
     func byte(_ c: Double) -> UInt32 { UInt32((min(max(c, 0), 1) * 255).rounded()) }
     return byte(red) << 16 | byte(green) << 8 | byte(blue)
+  }
+}
+
+extension [RecipeStepSegment] {
+  fileprivate var plainText: String {
+    map {
+      switch $0 {
+      case .text(let text), .ingredient(_, let text): text
+      }
+    }.joined()
   }
 }
