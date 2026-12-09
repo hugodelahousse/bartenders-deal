@@ -70,6 +70,11 @@ final class BarStore {
     set { update(currentID) { $0.ingredients = newValue } }
   }
 
+  /// Replaces what's in one bar (Siri edits a bar by name, not only the current one).
+  func setIngredients(_ ingredients: Set<IngredientKey>, of id: Bar.ID) {
+    update(id) { $0.ingredients = ingredients }
+  }
+
   func select(_ id: Bar.ID) {
     guard bars.contains(where: { $0.id == id }) else { return }
     currentID = id

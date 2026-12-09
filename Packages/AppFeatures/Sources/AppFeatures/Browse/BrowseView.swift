@@ -163,6 +163,8 @@ struct BrowseView: View {
   @State private var newRecipe: RecipeDraft?
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
+  /// Siri's "open this recipe" (normal launch only).
+  @Environment(AppNavigator.self) private var navigator: AppNavigator?
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
@@ -184,6 +186,12 @@ struct BrowseView: View {
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
+    .onChange(of: navigator?.pending, initial: true) { _, pending in
+      guard case .recipe(let id) = pending, let recipe = recipes.first(where: { $0.id == id })
+      else { return }
+      path = NavigationPath([recipe])
+      navigator?.pending = nil
+    }
     .sheet(item: $newRecipe) { draft in
       RecipeEditorView(draft: draft) { saved in path.append(saved) }
         .lowLightTheme()
