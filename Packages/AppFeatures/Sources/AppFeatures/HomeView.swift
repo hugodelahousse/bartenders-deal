@@ -15,6 +15,8 @@ struct HomeView: View {
     _myBar = State(
       initialValue: MyBarModel(
         recipes: library.recipes, bars: .live(context: library.container.mainContext)))
+    // The Library tab opens first: decode its first screen of art while the rest launches.
+    IllustrationCache.prefetch(library.recipes.prefix(IllustrationCache.lookahead))
   }
 
   var body: some View {
@@ -30,8 +32,11 @@ struct HomeView: View {
     .environment(\.sharer, sharer)
     .shareAlerts(sharer)
     .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
-    // After the first frame: iCloud never delays launch.
-    .task { startSync() }
+    // After the first frame: iCloud never delays launch. (`.task` alone runs before it.)
+    .task {
+      await FirstFrame.presented()
+      startSync()
+    }
     .onChange(of: library.remoteChanges) { reloadFromStore() }
     .onOpenURL { url in
       if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }
@@ -56,5 +61,18 @@ struct HomeView: View {
   private func reloadFromStore() {
     myBar.bars.apply(BarStorage.load(from: library.container.mainContext, defaults: .standard))
     sharer.reloadDisplayName()
+  }
+}
+
+/// Waits for the display refresh after the current frame, for work that shouldn't delay it.
+@MainActor
+private enum FirstFrame {
+  static func presented() async {
+    await withCheckedContinuation { continuation in
+      _ = FrameTicker { _ in
+        continuation.resume()
+        return false
+      }
+    }
   }
 }
