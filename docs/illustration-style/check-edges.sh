@@ -8,10 +8,11 @@ if [ "${1:-}" = "--max" ]; then max="$2"; shift 2; fi
 status=0
 for f in "$@"; do
   read -r w h < <(magick identify -format '%w %h\n' "$f" | head -1)
-  b=$((h / 25))
+  bx=$((w / 25))
+  by=$((h / 25))
   vals=""
   worst=0
-  for g in "${w}x${b}+0+0" "${w}x${b}+0+$((h - b))" "${b}x${h}+0+0" "${b}x${h}+$((w - b))+0"; do
+  for g in "${w}x${by}+0+0" "${w}x${by}+0+$((h - by))" "${bx}x${h}+0+0" "${bx}x${h}+$((w - bx))+0"; do
     v=$(magick "$f" -colorspace Gray -crop "$g" +repage -format '%[fx:round(mean*255)]' info:)
     vals="$vals $v"
     [ "$v" -gt "$worst" ] && worst=$v
