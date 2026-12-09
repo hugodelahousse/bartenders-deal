@@ -8,6 +8,8 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
 - `Packages/AppFeatures`: all app/feature code and its tests (logic + snapshots). It depends on
   `Packages/RecipeKit` (data model) by path.
 - `Packages/RecipeKit`: pure-Swift model, tested with `swift test` on macOS.
+- `Packages/CatalogKit`: the liquor/ingredient catalog (categories, items, recipe-ingredient mapping),
+  pure Foundation, tested with `swift test` (also runs on Linux). Bottle art: `Assets/catalog/`.
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
 ## Dev loop
@@ -74,7 +76,7 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   live store: `Fixtures.recipe("iba.negroni")`, `Fixtures.library.recipes` (all 102, by name),
   `Fixtures.stressRecipes(count:)`, `.modelContainer(Fixtures.library.container)` for `@Query` views.
   Recipe IDs are `iba.<slug>`, listed in `Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json`.
-- `scripts/test` runs RecipeKit's tests with `swift test` (macOS) before the simulator tests.
+- `scripts/test` runs RecipeKit's and CatalogKit's tests with `swift test` (macOS) before the simulator tests.
 
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.

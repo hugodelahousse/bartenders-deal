@@ -12,8 +12,10 @@ import SwiftUI
 @MainActor
 @Observable
 final class BrowseModel {
-  let items: [BrowseItem]
-  let facetOptions: [BrowseFacet: [BrowseFilterValue]]
+  private(set) var items: [BrowseItem]
+  private(set) var facetOptions: [BrowseFacet: [BrowseFilterValue]]
+  /// The library has user recipes, so the "Mine" chip is worth showing.
+  private(set) var hasMine: Bool
   var query: BrowseQuery {
     didSet {
       guard query != oldValue else { return }
@@ -26,7 +28,7 @@ final class BrowseModel {
   private(set) var isInterpreting = false
 
   @ObservationIgnored private let interpreter: any SearchInterpreter
-  @ObservationIgnored private let vocabulary: IngredientVocabulary
+  @ObservationIgnored private var vocabulary: IngredientVocabulary
   @ObservationIgnored private var interpretTask: Task<Void, Never>?
   /// Text the user asked to search as keywords although it reads as a sentence.
   @ObservationIgnored private var keywordText: String?
@@ -37,13 +39,28 @@ final class BrowseModel {
     recipes: [Recipe], query: BrowseQuery = .init(),
     interpreter: any SearchInterpreter = NoSearchInterpreter()
   ) {
-    items = recipes.map(BrowseItem.init)
-    facetOptions = Dictionary(
-      uniqueKeysWithValues: BrowseFacet.allCases.map { ($0, $0.options(in: recipes)) })
+    let items = recipes.map(BrowseItem.init)
+    self.items = items
+    facetOptions = Self.facetOptions(recipes)
+    hasMine = recipes.contains(where: \.isUserRecipe)
     vocabulary = IngredientVocabulary(recipes: recipes)
     self.interpreter = interpreter
     self.query = query
     results = query.apply(to: items)
+  }
+
+  /// Swaps in the library's current recipes (after the user adds, edits or deletes one).
+  func update(recipes: [Recipe]) {
+    items = recipes.map(BrowseItem.init)
+    facetOptions = Self.facetOptions(recipes)
+    hasMine = recipes.contains(where: \.isUserRecipe)
+    if !hasMine { query.onlyMine = false }
+    vocabulary = IngredientVocabulary(recipes: recipes)
+    if !isInterpreting { results = query.apply(to: items) }
+  }
+
+  private static func facetOptions(_ recipes: [Recipe]) -> [BrowseFacet: [BrowseFilterValue]] {
+    Dictionary(uniqueKeysWithValues: BrowseFacet.allCases.map { ($0, $0.options(in: recipes)) })
   }
 
   /// Drops one interpreted filter; dropping the last one goes back to keyword search.
@@ -110,14 +127,19 @@ final class BrowseModel {
 /// The library: every recipe as a two-column grid of cards, with search (name, ingredient) and
 /// filter chips (spirit, IBA category, flavor, strength) pinned above it.
 struct BrowseView: View {
+  let recipes: [Recipe]
   @State private var model: BrowseModel
   /// Value-based so a route can open Browse with a recipe already pushed.
   @State private var path: [Recipe]
+  @State private var newRecipe: RecipeDraft?
+  /// Creating recipes needs the library; routes without one show no "+".
+  @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), path: [Recipe] = [],
     interpreter: any SearchInterpreter = NoSearchInterpreter()
   ) {
+    self.recipes = recipes
     _model = State(
       initialValue: BrowseModel(recipes: recipes, query: query, interpreter: interpreter))
     _path = State(initialValue: path)
@@ -125,15 +147,22 @@ struct BrowseView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      BrowseContent(model: model)
+      BrowseContent(model: model, create: library == nil ? nil : { newRecipe = .new() })
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+    }
+    .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
+    .sheet(item: $newRecipe) { draft in
+      RecipeEditorView(draft: draft) { saved in path.append(saved) }
+        .lowLightTheme()
     }
   }
 }
 
 private struct BrowseContent: View {
   @Bindable var model: BrowseModel
+  /// Opens the editor for a new recipe; `nil` hides the "+".
+  var create: (() -> Void)?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private let columns = Array(
@@ -142,18 +171,28 @@ private struct BrowseContent: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
-        Text("Library")
-          .textStyle(.display)
-          .accessibilityAddTraits(.isHeader)
-          .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
-          .padding(.top, Theme.Space.s)
+        HStack(alignment: .center) {
+          Text("Library")
+            .textStyle(.display)
+            .accessibilityAddTraits(.isHeader)
+          Spacer(minLength: Theme.Space.m)
+          if let create {
+            GlassIconButton("New recipe", systemImage: "plus", action: create)
+          }
+        }
+        .padding(.leading, Theme.Space.gutter + Theme.Space.xs)
+        .padding(.trailing, Theme.Space.gutter)
+        .padding(.top, Theme.Space.s)
         LazyVGrid(columns: columns, spacing: Theme.Space.cardGap, pinnedViews: .sectionHeaders) {
           Section {
             ForEach(model.results) { item in
               NavigationLink(value: item.recipe) {
                 RecipeCard(
                   item.recipe.name, artwork: item.artwork,
-                  eyebrow: RecipeFormatting.participle(item.recipe.technique))
+                  eyebrow: RecipeFormatting.participle(item.recipe.technique)
+                ) {
+                  if item.recipe.isUserRecipe { MineMarker() }
+                }
               }
               .buttonStyle(.plain)
             }
@@ -191,6 +230,13 @@ private struct BrowseContent: View {
         .transition(.opacity)
       }
       ChipRow {
+        if model.hasMine {
+          TagChip("Mine", systemImage: "person.fill", isSelected: model.query.onlyMine) {
+            withAnimation(motion) { model.query.onlyMine.toggle() }
+          }
+          .accessibilityLabel("Mine")
+          .accessibilityHint("Shows only recipes you wrote or remixed")
+        }
         ForEach(BrowseFacet.allCases) { facet in
           FacetChip(
             facet: facet, options: model.facetOptions[facet] ?? [], query: $model.query,
@@ -251,6 +297,18 @@ private struct BrowseContent: View {
 
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
+  }
+}
+
+/// The corner mark on a card for a recipe the user wrote or remixed.
+private struct MineMarker: View {
+  var body: some View {
+    Image(systemName: "person.fill")
+      .font(.system(size: 11, weight: .semibold))
+      .foregroundStyle(.accent)
+      .frame(width: 24, height: 24)
+      .background(Circle().fill(Color.dsBackground.opacity(0.55)))
+      .accessibilityLabel("My recipe")
   }
 }
 

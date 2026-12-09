@@ -1,0 +1,35 @@
+{
+  "_doc": "Label textures for tools/catalog-3d/build.py. Each <id>.jpg was generated with an image model from 'prompt' plus the reference photos listed in ../refs.md as input images ('size' is the output size). To change a label: edit its prompt, regenerate with the same refs, save as <id>.jpg (max 1536 px, JPEG q90), and rebuild the item.",
+  "cat.vodka": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Tito's Handmade Vodka bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: warm tan/kraft-brown paper with a thin copper border, large dark brown script \"Tito's\" at the top, a dark oval emblem with a copper pot still in the middle, script \"Handmade\" below it, then \"VODKA\" in spaced serif capitals, small lines of fine print, and \"AUSTIN ★ TEXAS\" near the bottom with a copper band at the very bottom. Spell exactly: \"Tito's\", \"Handmade\", \"VODKA\", \"AUSTIN\", \"TEXAS\". Subtle letterpress texture on slightly aged paper."
+  },
+  "cat.gin.london-dry": {
+    "size": "1536x1024",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the St. George Botanivore Gin bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: bright white paper, a deep navy-blue horizontal band near the top with \"ST. GEORGE\" in white wide slab-serif capitals, below it \"BOTANIVORE\" in navy serif capitals and \"GIN\" in smaller navy capitals on the left, a few lines of small italic navy fine print on the left, and on the right a fine navy line-engraving of a cocktail glass inside an ornamental oval frame. Thin navy rules framing the top and bottom edges. Spell exactly: \"ST. GEORGE\", \"BOTANIVORE\", \"GIN\". Crisp letterpress print on cotton paper."
+  },
+  "cat.campari": {
+    "size": "1536x1024",
+    "prompt": "Using the attached product photos only as reference, recreate the front labels of the Campari bottle as one flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no red liquid, no background, no shadows. The artwork fills the entire canvas edge to edge. Top 40%: a deep navy-blue band with a thin white inner border and \"CAMPARI\" in large white condensed serif capitals. Bottom 60%: an off-white paper label with small navy text \"DAVIDE CAMPARI\", a large flowing red script \"Milano\", a small round coat-of-arms seal in the center, and two short lines of tiny fine print. Spell exactly: \"CAMPARI\", \"Milano\". Crisp print on paper."
+  },
+  "cat.aperol": {
+    "size": "1024x1024",
+    "prompt": "Using the attached product photo only as reference, recreate the front labels of the Aperol bottle as one flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The artwork fills the entire canvas edge to edge. Top 45%: a black band with a thin gold border and \"APEROL\" in large bold orange-yellow serif capitals with a dark outline. Bottom 55%: a cream paper label with a green border, flowing green script \"Aperitivo\", a small line \"POCO ALCOOLICO\", a few lines of tiny green fine print and a small \"BARBIERI\" banner at the bottom. Spell exactly: \"APEROL\", \"Aperitivo\", \"BARBIERI\". Crisp print on paper."
+  },
+  "cat.bitters.aromatic": {
+    "size": "1536x1024",
+    "prompt": "Using the attached product photos only as reference, recreate the oversized wrap-around paper label of the Angostura Aromatic Bitters 200 ml bottle as one flat, fully unrolled print artwork: front-on, no perspective, no bottle, no background, no shadows, filling the entire canvas edge to edge. White paper printed in black: in the center front a round engraved medallion, the word \"ANGOSTURA\" in bold black slab capitals, \"aromatic bitters\" below in smaller type, then dense columns of tiny black fine-print text filling the left and right thirds like a newspaper, thin black rules separating columns, and \"200 ml\" near the bottom center. Spell exactly: \"ANGOSTURA\", \"aromatic bitters\", \"200 ml\". Crisp letterpress on slightly creamy paper."
+  },
+  "cat.maraschino": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Luxardo Maraschino Originale bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no straw, no background, no shadows, filling the entire canvas edge to edge. White paper with a thin red border; \"LUXARDO\" in bold red capitals across the top; below it a dense, ornate black line-engraved pattern of medals and coats of arms in rows; \"MARASCHINO\" in black capitals; small fine print and \"GIROLAMO LUXARDO\" with \"TORREGLIA\" near the bottom. Spell exactly: \"LUXARDO\", \"MARASCHINO\", \"GIROLAMO LUXARDO\". Crisp letterpress print."
+  },
+  "cat.vermouth.sweet": {
+    "size": "1024x1024",
+    "prompt": "Using the attached photo only as reference (the large dark bottle in the center with the cream label), recreate the front paper label of Carpano Antica Formula vermouth as flat print artwork: front-on, unwrapped, no perspective, no bottle, no background, no shadows, filling the entire canvas edge to edge. Aged cream parchment paper; an ornate 18th-century style engraving in dark sepia and muted red: scrolling acanthus borders, a crowned coat of arms at the top center, \"ANTICA FORMULA\" in classical red capitals in the middle, \"1786\" below, \"CARPANO\" and \"TORINO\" in small sepia capitals, a numbered line \"Nº\" and dense fine print at the bottom. Spell exactly: \"ANTICA FORMULA\", \"CARPANO\", \"1786\", \"TORINO\". Antique letterpress look."
+  },
+  "cat.juice.lemon": {
+    "size": "1536x1024",
+    "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  }
+}
