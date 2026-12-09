@@ -52,19 +52,15 @@ struct DrinkPainter {
     let master = CocktailIllustration.layout(
       imageSize: CGSize(width: 2, height: 3), in: size)
     m = master.width
-    // Same box as the painted art: base at ~82% of the master, the glass and its garnish
-    // inside 24–82%, as large as its weight allows.
+    // Same box as the painted art: base at ~82% of the master. Every glass is on one height
+    // scale (a highball is 0.6 of the master width tall), so a rocks glass stays shorter than a
+    // highball, and the rim of even the shortest glass lands in the top ~60% of the card crop.
+    // Wide glasses are capped to keep side margins for rim garnishes.
     baseY = master.minY + master.height * 0.815
-    let maxH = m * 0.62
-    let maxW = m * 0.6
-    var h = (m * m * 0.31 * profile.weight / profile.aspect).squareRoot()
+    var h = m * 0.6 * profile.height
     var w = h * profile.aspect
-    if h > maxH {
-      h = maxH
-      w = h * profile.aspect
-    }
-    if w > maxW {
-      w = maxW
+    if w > m * 0.48 {
+      w = m * 0.48
       h = w / profile.aspect
     }
     gh = h
@@ -180,6 +176,16 @@ struct DrinkPainter {
     if profile.handle { paintHandle(&context) }
     if drink.rim { paintRim(&context) }
     paintRimGarnishes(&context)
+    // The foot and the pool of light dissolve into black, as in the paintings, so the title
+    // over the bottom of a card stays clean.
+    context.fill(
+      Path(frame),
+      with: .linearGradient(
+        Gradient(stops: [
+          .init(color: .clear, location: 0), .init(color: .black.opacity(0.55), location: 0.55),
+          .init(color: .black.opacity(0.92), location: 1),
+        ]), startPoint: CGPoint(x: 0, y: baseY - gh * 0.3),
+        endPoint: CGPoint(x: 0, y: baseY + m * 0.04)))
     // Edges fall off to black.
     context.fill(
       Path(frame),
@@ -189,25 +195,31 @@ struct DrinkPainter {
         startRadius: m * 0.42, endRadius: max(size.width, size.height, m) * 0.85))
   }
 
-  /// A pool of warm light on the bar where the glass stands, tinted by the drink, and a
-  /// contact shadow under the base.
+  /// A soft pool of warm light on the bar where the glass stands, tinted by the drink, and a
+  /// contact shadow under the base. Both are radial gradients squashed into ellipses, so they
+  /// have no edge.
   func paintFloor(_ context: inout GraphicsContext) {
-    let reach = max(gw, (profile.foot ?? 0) * gw * 2) * 1.25
-    let pool = CGRect(
-      x: cx - reach, y: baseY - reach * 0.2, width: reach * 2, height: reach * 0.4)
-    let glow = (profile.body ?? drink.liquid).mix(Self.lamp, 0.45)
-    context.fill(
-      Path(ellipseIn: pool),
+    let reach = max(gw, (profile.foot ?? 0) * gw * 2) * 1.3
+    let glow = (profile.body ?? drink.liquid).mix(Self.lamp, 0.5)
+    var pool = context
+    pool.translateBy(x: cx - reach * 0.1, y: baseY)
+    pool.scaleBy(x: 1, y: 0.22)
+    pool.fill(
+      Path(CGRect(x: -reach * 1.5, y: -reach * 1.5, width: reach * 3, height: reach * 3)),
       with: .radialGradient(
-        Gradient(colors: [glow.opacity(0.3).color, glow.opacity(0.08).color, .clear]),
-        center: CGPoint(x: cx - reach * 0.1, y: baseY), startRadius: 0, endRadius: reach))
+        Gradient(colors: [glow.opacity(0.22).color, glow.opacity(0.06).color, .clear]),
+        center: .zero, startRadius: 0, endRadius: reach))
     let footR = profile.foot.map { $0 * gw } ?? halfWidth(bowlBottom)
-    context.fill(
+    var shadow = context
+    shadow.translateBy(x: cx, y: baseY - footR * Self.tilt * 0.4)
+    shadow.scaleBy(x: 1, y: Self.tilt)
+    shadow.fill(
       Path(
-        ellipseIn: CGRect(
-          x: cx - footR * 1.05, y: baseY - footR * Self.tilt * 0.9, width: footR * 2.1,
-          height: footR * Self.tilt * 2.1)),
-      with: .color(.black.opacity(0.55)))
+        ellipseIn: CGRect(x: -footR * 1.4, y: -footR * 1.4, width: footR * 2.8, height: footR * 2.8)
+      ),
+      with: .radialGradient(
+        Gradient(colors: [.black.opacity(0.6), .clear]), center: .zero, startRadius: footR * 0.7,
+        endRadius: footR * 1.4))
   }
 
   /// Lit from the left: warmer and brighter on the left, cool teal and dark on the right.
@@ -318,40 +330,37 @@ struct DrinkPainter {
       style: StrokeStyle(lineWidth: line * 1.3, lineCap: .round))
     context.stroke(
       polyline(arc(rim, .pi * 0.62, .pi * 0.95, steps: 8)),
-      with: .color(Palette.text.opacity(0.7).color),
-      style: StrokeStyle(lineWidth: line * 1.5, lineCap: .round))
+      with: .color(Palette.text.opacity(0.5).color),
+      style: StrokeStyle(lineWidth: line * 1.1, lineCap: .round))
   }
 
-  /// Two reflections of the lamp: a long one on the lit side, a short one on the far side.
+  /// One reflection of the lamp on the lit side, and a warm band along the inside of that wall.
+  /// The far side only gets the cool fill.
   func paintHighlights(_ context: inout GraphicsContext) {
     let v0 = bowlBottom * 0.1
-    let v1 = bowlBottom * (profile.foot == nil ? 0.78 : 0.62)
-    func streak(_ sign: CGFloat, _ inset: CGFloat, _ a: CGFloat, _ b: CGFloat, _ width: CGFloat)
-      -> Path
-    {
-      var path = Path()
-      let steps = 10
-      let left = (0...steps).map { k -> CGPoint in
-        let v = a + (b - a) * CGFloat(k) / CGFloat(steps)
-        return CGPoint(x: cx + sign * halfWidth(v) * inset, y: y(v))
-      }
-      let right = left.enumerated().map { k, p in
-        let taper = sin(Double(k) / Double(steps) * .pi)
-        return CGPoint(x: p.x + width * taper, y: p.y)
-      }
-      path.addLines(left)
-      right.reversed().forEach { path.addLine(to: $0) }
-      path.closeSubpath()
-      return path
+    let v1 = bowlBottom * (profile.foot == nil ? 0.75 : 0.6)
+    var band = context
+    band.clip(to: bowlPath)
+    band.stroke(
+      wallLine(-1), with: .color(Self.lamp.opacity(0.1).color),
+      style: StrokeStyle(lineWidth: wall * 4, lineCap: .round))
+    var streak = Path()
+    let steps = 10
+    let left = (0...steps).map { k -> CGPoint in
+      let v = v0 + (v1 - v0) * CGFloat(k) / CGFloat(steps)
+      return CGPoint(x: cx - halfWidth(v) * 0.74, y: y(v))
     }
+    streak.addLines(left)
+    for (k, p) in left.enumerated().reversed() {
+      let taper = sin(Double(k) / Double(steps) * .pi)
+      streak.addLine(to: CGPoint(x: p.x + m * 0.016 * taper, y: p.y))
+    }
+    streak.closeSubpath()
     context.fill(
-      streak(-1, 0.72, v0, v1, m * 0.022),
+      streak,
       with: .linearGradient(
-        Gradient(colors: [Palette.text.opacity(0.5).color, Self.lamp.opacity(0.12).color]),
+        Gradient(colors: [Palette.text.opacity(0.28).color, Self.lamp.opacity(0.04).color]),
         startPoint: CGPoint(x: 0, y: y(v0)), endPoint: CGPoint(x: 0, y: y(v1))))
-    context.fill(
-      streak(1, 0.8, v0 + (v1 - v0) * 0.1, v0 + (v1 - v0) * 0.45, -m * 0.01),
-      with: .color(RGBA.white.opacity(0.16).color))
   }
 
   // MARK: Contents
@@ -370,7 +379,8 @@ struct DrinkPainter {
       liquidShape,
       with: .linearGradient(
         Gradient(colors: [
-          .clear, drink.liquid.mix(.black, 0.7).opacity(0.25 + 0.3 * alpha).color,
+          .clear,
+          drink.liquid.mix(.black, 0.6).mix(Self.teal, 0.25).opacity(0.25 + 0.3 * alpha).color,
         ]), startPoint: CGPoint(x: 0, y: liquidTop), endPoint: CGPoint(x: 0, y: innerBottom)))
     if let sink = drink.sink {
       liquid.fill(
@@ -389,6 +399,22 @@ struct DrinkPainter {
     plane.addLine(to: CGPoint(x: cx - gw * 0.42, y: liquidTop + depth * 0.7))
     plane.closeSubpath()
     liquid.fill(plane, with: .color(Self.lamp.opacity(0.1 + 0.08 * alpha).color))
+    // A few broad, faint brush strokes so the liquid isn't a flat fill.
+    var random = SeededRandom(drink.seed &+ 9)
+    var light = Path()
+    var dark = Path()
+    for k in 0..<6 {
+      let y0 = liquidTop + depth * random.in(0.1...0.9)
+      let x0 = cx + gw * random.in(-0.45...0.2)
+      var stroke = Path()
+      stroke.move(to: CGPoint(x: x0, y: y0))
+      stroke.addLine(
+        to: CGPoint(x: x0 + gw * random.in(0.15...0.35), y: y0 - depth * random.in(0.05...0.2)))
+      if k.isMultiple(of: 2) { light.addPath(stroke) } else { dark.addPath(stroke) }
+    }
+    let brush = StrokeStyle(lineWidth: m * 0.025, lineCap: .round)
+    liquid.stroke(light, with: .color(Self.lamp.opacity(0.07).color), style: brush)
+    liquid.stroke(dark, with: .color(RGBA.black.opacity(0.1).color), style: brush)
     if drink.sparkling { paintBubbles(&liquid) }
     // Surface: lighter, catching the lamp at its far edge (the meniscus).
     let top = drink.float ?? drink.liquid
@@ -484,38 +510,51 @@ struct DrinkPainter {
       style: StrokeStyle(lineWidth: line * 0.7, lineJoin: .round))
   }
 
-  /// Irregular pale chips, in three tones, as three paths.
-  func paintChips(
-    count: Int, radius: ClosedRange<CGFloat>, seed: UInt64, _ context: inout GraphicsContext,
-    position: (inout SeededRandom) -> CGPoint
+  /// A chunk of ice cut into a few planes: pale where it faces the lamp, teal-grey in shadow,
+  /// tinted by the drink when submerged, with one crisp lit edge.
+  func paintChunk(
+    center c: CGPoint, radius r: CGFloat, _ random: inout SeededRandom,
+    _ context: inout GraphicsContext
   ) {
-    var random = SeededRandom(seed)
-    var tones = [Path(), Path(), Path()]
-    var edges = Path()
-    for i in 0..<count {
-      let c = position(&random)
-      let r = random.in(radius)
-      var chip = Path()
-      let start = random.in(0...1.0)
-      for k in 0..<5 {
-        let a = (Double(k) + start) / 5 * 2 * .pi
-        let d = r * random.in(0.65...1.1)
-        let p = CGPoint(x: c.x + cos(a) * d, y: c.y + sin(a) * d * 0.85)
-        if k == 0 { chip.move(to: p) } else { chip.addLine(to: p) }
-        if k == 3 && i.isMultiple(of: 3) {
-          edges.move(to: p)
-          edges.addLine(to: CGPoint(x: c.x - r * 0.7, y: c.y - r * 0.4))
-        }
-      }
-      chip.closeSubpath()
-      tones[i % 3].addPath(chip)
+    let start = random.in(0...1.0)
+    let points = (0..<6).map { k -> CGPoint in
+      let a = (Double(k) + start) / 6 * 2 * .pi
+      let d = r * random.in(0.72...1.0)
+      return CGPoint(x: c.x + cos(a) * d, y: c.y + sin(a) * d * 0.82)
     }
-    context.fill(tones[0], with: .color(RGBA(hex: 0xE8EEEC, alpha: 0.42).color))
-    context.fill(tones[1], with: .color(Self.teal.mix(.white, 0.55).opacity(0.3).color))
-    context.fill(tones[2], with: .color(RGBA(hex: 0xC8C0D8, alpha: 0.24).color))
+    let q = CGPoint(x: c.x - r * 0.18, y: c.y - r * 0.22)
+    let submerged = c.y > liquidTop
+    let base = submerged ? drink.liquid.mix(.white, 0.5) : RGBA(hex: 0xDDE4E2)
+    let a = submerged ? 0.28 + 0.12 * drink.liquid.alpha : 0.4
+    var lit = Path()
+    var mid = Path()
+    var dark = Path()
+    var litEdge = Path()
+    for k in 0..<6 {
+      let p0 = points[k]
+      let p1 = points[(k + 1) % 6]
+      var facet = Path()
+      facet.addLines([q, p0, p1])
+      facet.closeSubpath()
+      let mx = (p0.x + p1.x) / 2 - c.x
+      let my = (p0.y + p1.y) / 2 - c.y
+      if mx < 0 && my < r * 0.1 {
+        lit.addPath(facet)
+        litEdge.move(to: p0)
+        litEdge.addLine(to: p1)
+      } else if mx > r * 0.2 {
+        dark.addPath(facet)
+      } else {
+        mid.addPath(facet)
+      }
+    }
+    context.fill(mid, with: .color(base.opacity(a).color))
+    context.fill(
+      lit, with: .color(base.mix(.white, 0.45).mix(Self.lamp, 0.1).opacity(a + 0.1).color))
+    context.fill(dark, with: .color(Self.teal.mix(base, 0.35).opacity(a).color))
     context.stroke(
-      edges, with: .color(Self.lamp.mix(.white, 0.5).opacity(0.7).color),
-      style: StrokeStyle(lineWidth: line, lineCap: .round))
+      litEdge, with: .color(Self.lamp.mix(.white, 0.5).opacity(0.65).color),
+      style: StrokeStyle(lineWidth: line * 0.9, lineCap: .round))
   }
 
   func paintIce(_ context: inout GraphicsContext) {
@@ -541,63 +580,39 @@ struct DrinkPainter {
         flip = -flip
       }
       for (c, a) in cubes.reversed() { paintCube(center: c, side: s, angle: a, &context) }
-    case .crushed:
-      let area = inner * 2 * depth
-      let r = m * 0.022
-      paintChips(
-        count: min(70, max(14, Int(area / (r * r * 2.2)))), radius: (r * 0.6)...r,
-        seed: drink.seed &+ 1, &context
-      ) { random in
-        let v = random.in(liquidTopUnit...innerBottomUnit)
-        let w = halfWidth(v) - wall
-        return CGPoint(x: cx + random.in(-1.0...1.0) * w * 0.9, y: y(v))
+    case .crushed, .cracked:
+      // A few large faceted pieces, not speckle.
+      let r = min(inner * (drink.ice == .crushed ? 0.5 : 0.6), depth * 0.3)
+      let count = min(6, max(3, Int(depth / (r * 1.3))))
+      for k in 0..<count {
+        let t = (CGFloat(k) + 0.5) / CGFloat(count)
+        let v = innerBottomUnit - (innerBottomUnit - liquidTopUnit) * t
+        let w = halfWidth(v) - wall - r * 0.6
+        let x = (k.isMultiple(of: 2) ? -1 : 1) * max(0, w) * random.in(0.2...0.6)
+        paintChunk(center: CGPoint(x: cx + x, y: y(v)), radius: r, &random, &context)
       }
-      paintIceMound(&context)
-    case .cracked:
-      let count = max(4, Int(depth / (inner * 0.55)) * 2)
-      var shards = [Path(), Path()]
-      var edges = Path()
-      for i in 0..<count {
-        let r = inner * random.in(0.32...0.45)
-        let c = CGPoint(
-          x: cx + (i.isMultiple(of: 2) ? -1 : 1) * inner * random.in(0.15...0.45),
-          y: innerBottom - r * 0.8 - CGFloat(i / 2) * depth / CGFloat(max(1, count / 2)))
-        var shard = Path()
-        var points: [CGPoint] = []
-        for k in 0..<5 {
-          let a = Double(k) / 5 * 2 * .pi + random.in(-0.3...0.3)
-          let d = r * random.in(0.7...1.1)
-          points.append(CGPoint(x: c.x + cos(a) * d, y: c.y + sin(a) * d))
-        }
-        shard.addLines(points)
-        shard.closeSubpath()
-        shards[i % 2].addPath(shard)
-        edges.addLines([points[2], points[3], points[4]])
-      }
-      context.fill(shards[0], with: .color(drink.liquid.mix(.white, 0.5).opacity(0.3).color))
-      context.fill(shards[1], with: .color(Self.teal.mix(.white, 0.5).opacity(0.24).color))
-      context.stroke(
-        edges, with: .color(Self.lamp.mix(.white, 0.4).opacity(0.6).color),
-        style: StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round))
+      if drink.ice == .crushed { paintIceMound(&context) }
     }
   }
 
-  /// Crushed ice heaped in a dome just above the rim.
+  /// Crushed ice heaped above the rim: a low pale dome with a few large pieces on it.
   func paintIceMound(_ context: inout GraphicsContext) {
     let rim = ring(0, inset: wall)
-    let height = m * 0.05
+    let height = min(m * 0.06, rim.width * 0.22)
     var dome = Path()
     dome.addLines(arc(rim, 0, .pi, steps: 10))
     dome.addQuadCurve(
       to: CGPoint(x: rim.maxX, y: rim.midY),
       control: CGPoint(x: rim.midX, y: rim.minY - height * 2))
     dome.closeSubpath()
-    context.fill(dome, with: shaded(RGBA(hex: 0xC8D2D0), alpha: 0.45, across: rim.width / 2))
-    let r = m * 0.022
-    paintChips(count: 22, radius: (r * 0.6)...r, seed: drink.seed &+ 7, &context) { random in
-      let x = random.in(-0.9...0.9)
-      let lift = (1 - x * x) * height * random.in(0.2...1.0)
-      return CGPoint(x: rim.midX + x * rim.width / 2, y: rim.midY - lift)
+    context.fill(dome, with: shaded(RGBA(hex: 0xB8C4C2), alpha: 0.5, across: rim.width / 2))
+    var random = SeededRandom(drink.seed &+ 7)
+    let r = rim.width * 0.15
+    for x in [-0.55, 0.5, -0.1, 0.2] as [CGFloat] {
+      let lift = (1 - x * x) * height * 0.8
+      paintChunk(
+        center: CGPoint(x: rim.midX + x * rim.width / 2, y: rim.midY - lift), radius: r,
+        &random, &context)
     }
   }
 
@@ -636,82 +651,64 @@ struct DrinkPainter {
     inside.clip(to: bowl)
     switch drink.glass {
     case .tiki:
-      // Carved bands and a face.
-      for v in [0.2, 0.8] {
+      // Carved bands and a low relief, read from the light alone.
+      for v in [0.16, 0.84] {
         inside.fill(
-          Path(CGRect(x: cx - gw, y: y(v), width: gw * 2, height: gh * 0.035)),
-          with: .color(.black.opacity(0.35)))
+          Path(CGRect(x: cx - gw, y: y(v), width: gw * 2, height: gh * 0.02)),
+          with: .color(.black.opacity(0.3)))
         inside.fill(
-          Path(CGRect(x: cx - gw, y: y(v) - gh * 0.008, width: gw * 2, height: gh * 0.01)),
-          with: .color(Self.lamp.opacity(0.25).color))
+          Path(CGRect(x: cx - gw, y: y(v) - gh * 0.006, width: gw * 2, height: gh * 0.006)),
+          with: .color(Self.lamp.opacity(0.18).color))
       }
-      for side in [-1.0, 1.0] {
-        let eye = CGRect(
-          x: cx + side * gw * 0.15 - gw * 0.08, y: y(0.4), width: gw * 0.16, height: gh * 0.06)
-        inside.fill(Path(ellipseIn: eye), with: .color(.black.opacity(0.5)))
-        inside.fill(
-          Path(ellipseIn: eye.insetBy(dx: eye.width * 0.3, dy: eye.height * 0.25)),
-          with: .color(Self.lamp.opacity(0.25).color))
+      // Carved vertical grooves between the bands.
+      var grooves = Path()
+      for x in [-0.28, -0.1, 0.08, 0.26] as [CGFloat] {
+        grooves.move(to: point(x, 0.24))
+        grooves.addLine(to: point(x, 0.8))
       }
-      inside.fill(
-        Path(
-          roundedRect: CGRect(x: cx - gw * 0.2, y: y(0.58), width: gw * 0.4, height: gh * 0.07),
-          cornerRadius: gh * 0.03),
-        with: .color(.black.opacity(0.45)))
-      inside.fill(
-        Path(CGRect(x: cx - gw * 0.04, y: y(0.43), width: gw * 0.08, height: gh * 0.12)),
-        with: .color(body.mix(Self.lamp, 0.3).opacity(0.5).color))
+      inside.stroke(grooves, with: .color(.black.opacity(0.22)), lineWidth: line * 1.6)
+      inside.stroke(
+        grooves.offsetBy(dx: -line * 1.4, dy: 0), with: .color(Self.lamp.opacity(0.1).color),
+        lineWidth: line * 0.8)
     case .julepCup:
       // Polished silver in long vertical bands.
-      for (x, a) in [(-0.34, 0.5), (-0.18, 0.18), (0.12, 0.12), (0.3, 0.2)] as [(CGFloat, Double)] {
+      for (x, a) in [(-0.34, 0.4), (-0.18, 0.14), (0.12, 0.08), (0.3, 0.14)] as [(CGFloat, Double)]
+      {
         inside.fill(
           Path(CGRect(x: cx + x * gw, y: top, width: gw * 0.07, height: gh)),
           with: .color(Palette.text.opacity(a).color))
       }
-      // Beaded foot.
       inside.fill(
-        Path(CGRect(x: cx - gw, y: y(0.88), width: gw * 2, height: gh * 0.025)),
-        with: .color(.black.opacity(0.3)))
+        Path(CGRect(x: cx - gw, y: y(0.88), width: gw * 2, height: gh * 0.02)),
+        with: .color(.black.opacity(0.25)))
     case .copperMug:
-      // Hammered copper: small facets catching the lamp.
+      // Hammered copper: faint facets catching the lamp on the lit side.
       var random = SeededRandom(drink.seed &+ 13)
       var facets = Path()
-      for _ in 0..<16 {
-        let p = point(random.in(-0.45...0.15), random.in(0.08...0.92))
-        let r = gw * random.in(0.04...0.07)
+      for _ in 0..<12 {
+        let p = point(random.in(-0.42...0.05), random.in(0.1...0.9))
+        let r = gw * random.in(0.035...0.055)
         facets.addEllipse(in: CGRect(x: p.x - r, y: p.y - r * 0.8, width: r * 2, height: r * 1.6))
       }
-      inside.fill(facets, with: .color(Self.lamp.opacity(0.16).color))
+      inside.fill(facets, with: .color(Self.lamp.opacity(0.07).color))
     default:
       break
     }
     // Specular streak.
     inside.fill(
-      Path(CGRect(x: cx - gw * 0.3, y: top + gh * 0.06, width: gw * 0.06, height: gh * 0.8)),
+      Path(CGRect(x: cx - gw * 0.3, y: top + gh * 0.06, width: gw * 0.05, height: gh * 0.8)),
       with: .linearGradient(
-        Gradient(colors: [.white.opacity(0.4), .clear]), startPoint: CGPoint(x: 0, y: top),
+        Gradient(colors: [.white.opacity(0.28), .clear]), startPoint: CGPoint(x: 0, y: top),
         endPoint: CGPoint(x: 0, y: top + gh * 0.9)))
-    // Bottom edge in shadow, lip lit.
-    context.stroke(
-      polyline(arc(ring(bowlBottom), 0, .pi)), with: .color(.black.opacity(0.5)),
-      lineWidth: line * 1.5)
-    // The opening: the drink, mostly hidden, then the ice.
+    // The opening: the drink, mostly hidden, and crushed ice heaped above it.
     let opening = ring(0, inset: wall)
     context.fill(Path(ellipseIn: ring(0)), with: .color(body.mix(.black, 0.5).color))
     context.fill(
       Path(ellipseIn: opening),
       with: shaded(drink.liquid.mix(.black, 0.45), alpha: 1, across: opening.width / 2))
     context.stroke(
-      Path(ellipseIn: ring(0)), with: lightAcross(0.9),
-      style: StrokeStyle(lineWidth: line * 1.5))
-    if drink.ice == .crushed {
-      paintIceMound(&context)
-    } else if drink.ice != .none {
-      let s = opening.width * 0.32
-      paintCube(
-        center: CGPoint(x: opening.midX - s * 0.3, y: opening.midY - s * 0.15), side: s,
-        angle: -0.2, &context)
-    }
+      Path(ellipseIn: ring(0)), with: lightAcross(0.8), style: StrokeStyle(lineWidth: line * 1.2))
+    if drink.ice == .crushed { paintIceMound(&context) }
   }
 
   func paintHandle(_ context: inout GraphicsContext) {
@@ -739,26 +736,27 @@ struct DrinkPainter {
     }
   }
 
-  /// Salt or sugar crusted on the outside of the rim: a broken band of ivory grains.
+  /// Salt or sugar crusted on the outside of the rim: a broken ivory band.
   func paintRim(_ context: inout GraphicsContext) {
     let rim = ring(0)
-    let band = m * 0.018
-    var random = SeededRandom(drink.seed &+ 17)
-    var grains = Path()
-    var back = Path()
-    for k in 0..<110 {
-      let a = Double(k) / 110 * 2 * .pi + random.in(-0.02...0.02)
-      let drop = random.in(0...1.0) * band
-      let p = CGPoint(
-        x: rim.midX + cos(a) * rim.width / 2, y: rim.midY + sin(a) * rim.height / 2 + drop)
-      let r = m * random.in(0.003...0.006)
-      let grain = CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)
-      if sin(a) >= 0 { grains.addEllipse(in: grain) } else { back.addEllipse(in: grain) }
-    }
-    context.fill(back, with: .color(Palette.text.opacity(0.35).color))
-    context.fill(grains, with: lightAcross(1, half: rim.width / 2))
-    context.fill(grains, with: .color(Palette.text.opacity(0.4).color))
+    let band = m * 0.016
+    let lower = rim.offsetBy(dx: 0, dy: band * 0.5)
+    context.stroke(
+      polyline(arc(lower, .pi * 1.05, .pi * 1.95, steps: 20)),
+      with: .color(Palette.text.opacity(0.25).color),
+      style: StrokeStyle(lineWidth: band * 0.7, lineCap: .round, dash: [m * 0.03, m * 0.012]))
+    context.stroke(
+      polyline(arc(lower, 0.02, .pi - 0.02, steps: 24)),
+      with: lightAcross(0.9, half: rim.width / 2),
+      style: StrokeStyle(
+        lineWidth: band, lineCap: .round, dash: [m * 0.045, m * 0.014, m * 0.02, m * 0.01]))
+    context.stroke(
+      polyline(arc(lower, 0.02, .pi - 0.02, steps: 24)),
+      with: .color(Palette.text.opacity(0.6).color),
+      style: StrokeStyle(
+        lineWidth: band, lineCap: .round, dash: [m * 0.045, m * 0.014, m * 0.02, m * 0.01]))
   }
+
 }
 
 extension RGBA {
