@@ -16,7 +16,8 @@ public struct Route: Identifiable, Sendable {
     _ id: String, @ViewBuilder _ build: @escaping @MainActor @Sendable () -> Content
   ) {
     self.id = id
-    self.build = { AnyView(build()) }
+    // Themed here as well as in AppRoot, so snapshot tests see what scripts/shot sees.
+    self.build = { AnyView(build().lowLightTheme()) }
   }
 
   @MainActor public func makeView() -> AnyView { build() }
@@ -33,6 +34,14 @@ public enum Routes {
     Route("detail/iba.mojito") {
       NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mojito")) }
     },
+    Route("gallery") { GalleryIndex() },
+    Route("gallery-tokens") { GalleryPage.tokens.view },
+    Route("gallery-type") { GalleryPage.type.view },
+    Route("gallery-controls") { GalleryPage.controls.view },
+    Route("gallery-cards") { GalleryPage.cards.view },
+    Route("gallery-browse") { GalleryPage.browse.view },
+    Route("gallery-detail") { GalleryPage.detail.view },
+    Route("gallery-detail-paper") { GalleryPage.detailPaper.view },
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
