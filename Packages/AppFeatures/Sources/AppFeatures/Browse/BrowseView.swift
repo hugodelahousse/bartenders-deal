@@ -5,22 +5,105 @@ import SwiftUI
 
 /// State of the Browse screen. Search keys are folded once in `init`, and `results` is recomputed
 /// only when the query changes, never per frame.
+///
+/// Sentence searches ("something bitter and stirred with gin") go to `interpreter` after a short
+/// debounce; while it runs the list keeps its current results, then shows the interpreted filters.
+/// Keywords, recipe names and an unavailable model use the plain search.
 @MainActor
 @Observable
 final class BrowseModel {
   let items: [BrowseItem]
   let facetOptions: [BrowseFacet: [BrowseFilterValue]]
   var query: BrowseQuery {
-    didSet { if query != oldValue { results = query.apply(to: items) } }
+    didSet {
+      guard query != oldValue else { return }
+      if query.text != oldValue.text { textDidChange() }
+      if !isInterpreting { results = query.apply(to: items) }
+    }
   }
   private(set) var results: [BrowseItem]
+  /// The model is reading the current text; results are the previous ones until it answers.
+  private(set) var isInterpreting = false
 
-  init(recipes: [Recipe], query: BrowseQuery = .init()) {
+  @ObservationIgnored private let interpreter: any SearchInterpreter
+  @ObservationIgnored private let vocabulary: IngredientVocabulary
+  @ObservationIgnored private var interpretTask: Task<Void, Never>?
+  /// Text the user asked to search as keywords although it reads as a sentence.
+  @ObservationIgnored private var keywordText: String?
+
+  static let debounce: Duration = .milliseconds(300)
+
+  init(
+    recipes: [Recipe], query: BrowseQuery = .init(),
+    interpreter: any SearchInterpreter = NoSearchInterpreter()
+  ) {
     items = recipes.map(BrowseItem.init)
     facetOptions = Dictionary(
       uniqueKeysWithValues: BrowseFacet.allCases.map { ($0, $0.options(in: recipes)) })
+    vocabulary = IngredientVocabulary(recipes: recipes)
+    self.interpreter = interpreter
     self.query = query
     results = query.apply(to: items)
+  }
+
+  /// Drops one interpreted filter; dropping the last one goes back to keyword search.
+  func remove(_ chip: SearchInterpretation.Chip) {
+    guard var interpretation = query.interpretation else { return }
+    interpretTask?.cancel()
+    isInterpreting = false
+    interpretation.remove(chip)
+    if interpretation.isEmpty { useKeywords() } else { query.interpretation = interpretation }
+  }
+
+  /// Search the current text as keywords, ignoring (or cancelling) the interpretation.
+  func useKeywords() {
+    keywordText = query.text
+    interpretTask?.cancel()
+    isInterpreting = false
+    query.interpretation = nil
+    results = query.apply(to: items)
+  }
+
+  /// Waits for the interpretation of the current text, if one is running. For tests.
+  func settle() async { await interpretTask?.value }
+
+  private func textDidChange() {
+    interpretTask?.cancel()
+    query.interpretation = nil
+    let text = query.text
+    guard shouldInterpret(text) else {
+      isInterpreting = false
+      return
+    }
+    isInterpreting = true
+    interpreter.prepare()
+    interpretTask = Task { [weak self, interpreter, vocabulary] in
+      try? await Task.sleep(for: Self.debounce)
+      guard !Task.isCancelled, let self else { return }
+      // What the text names outright shows first; the model's reading replaces it. If the model
+      // fails (guardrails, not ready), the quick reading stays.
+      var quick = SearchInterpretation()
+      quick.addMentions(in: text, vocabulary: vocabulary)
+      if !quick.isEmpty { show(quick) }
+      let full = try? await interpreter.interpret(text, vocabulary: vocabulary)
+      guard !Task.isCancelled, query.text == text else { return }
+      isInterpreting = false
+      let best = [full, quick].compactMap { $0 }.first { !$0.isEmpty }
+      show(best)
+    }
+  }
+
+  private func show(_ interpretation: SearchInterpretation?) {
+    query.interpretation = interpretation
+    results = query.apply(to: items)
+  }
+
+  private func shouldInterpret(_ text: String) -> Bool {
+    guard text != keywordText, interpreter.isAvailable, SentenceDetector.isSentence(text)
+    else { return false }
+    // A recipe name that happens to read like a sentence ("Between the Sheets") stays a search.
+    let terms = BrowseQuery(text: text).searchTerms
+    return !items.contains { $0.match(terms) == .name }
   }
 }
 
@@ -29,8 +112,12 @@ final class BrowseModel {
 struct BrowseView: View {
   @State private var model: BrowseModel
 
-  init(recipes: [Recipe], query: BrowseQuery = .init()) {
-    _model = State(initialValue: BrowseModel(recipes: recipes, query: query))
+  init(
+    recipes: [Recipe], query: BrowseQuery = .init(),
+    interpreter: any SearchInterpreter = NoSearchInterpreter()
+  ) {
+    _model = State(
+      initialValue: BrowseModel(recipes: recipes, query: query, interpreter: interpreter))
   }
 
   var body: some View {
@@ -72,7 +159,7 @@ private struct BrowseContent: View {
           }
         }
         .padding(.horizontal, Theme.Space.gutter)
-        if model.results.isEmpty {
+        if model.results.isEmpty && !model.isInterpreting {
           EmptyState(
             "Nothing on the menu", systemImage: "wineglass",
             message: noResultsMessage,
@@ -93,6 +180,13 @@ private struct BrowseContent: View {
   private var controls: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
       SearchField(text: $model.query.text, prompt: "Search drinks or ingredients")
+      if let interpretation = model.query.interpretation {
+        InterpretedChips(interpretation: interpretation) { chip in
+          withAnimation(motion) { model.remove(chip) }
+        }
+        .padding(.horizontal, -Theme.Space.gutter)
+        .transition(.opacity)
+      }
       ChipRow {
         ForEach(BrowseFacet.allCases) { facet in
           FacetChip(
@@ -101,13 +195,25 @@ private struct BrowseContent: View {
         }
       }
       .padding(.horizontal, -Theme.Space.gutter)
-      HStack {
+      HStack(spacing: Theme.Space.m) {
         Text(countText)
           .textStyle(.meta)
           .foregroundStyle(.textSecondary)
           .contentTransition(.numericText(value: Double(model.results.count)))
+        if model.isInterpreting {
+          Image(systemName: "sparkles")
+            .imageScale(.small)
+            .foregroundStyle(.textSecondary)
+            .symbolEffect(.pulse, isActive: !reduceMotion)
+            .accessibilityLabel("Reading your search")
+        }
         Spacer()
-        if model.query.hasFilters {
+        if model.query.interpretation != nil || model.isInterpreting {
+          Button("Search as keywords") {
+            withAnimation(motion) { model.useKeywords() }
+          }
+          .buttonStyle(.textAction)
+        } else if model.query.hasFilters {
           Button("Clear filters") {
             withAnimation(motion) { model.query.clearFilters() }
           }
@@ -130,6 +236,9 @@ private struct BrowseContent: View {
 
   private var noResultsMessage: String {
     let text = model.query.text.trimmingCharacters(in: .whitespaces)
+    if model.query.interpretation != nil {
+      return "No drinks fit all of that. Remove a filter or search as keywords."
+    }
     switch (text.isEmpty, model.query.hasFilters) {
     case (false, false): return "No drinks match “\(text)”. Try another spelling."
     case (false, true): return "No drinks match “\(text)” with these filters. Try fewer filters."
@@ -139,6 +248,27 @@ private struct BrowseContent: View {
 
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
+  }
+}
+
+/// The filters the model read from a sentence, each removable, after a sparkle that marks them
+/// as interpreted.
+private struct InterpretedChips: View {
+  let interpretation: SearchInterpretation
+  let remove: (SearchInterpretation.Chip) -> Void
+
+  var body: some View {
+    ChipRow {
+      Image(systemName: "sparkles")
+        .imageScale(.small)
+        .foregroundStyle(.textSecondary)
+        .accessibilityLabel("Interpreted as")
+      ForEach(interpretation.chips, id: \.self) { chip in
+        TagChip(chip.title, systemImage: "xmark", isSelected: true) { remove(chip) }
+          .accessibilityLabel(chip.title)
+          .accessibilityHint("Removes this filter")
+      }
+    }
   }
 }
 
@@ -185,7 +315,7 @@ struct LibraryHomeView: View {
   let library: RecipeLibrary
 
   var body: some View {
-    BrowseView(recipes: library.recipes)
+    BrowseView(recipes: library.recipes, interpreter: OnDeviceSearchInterpreter())
       .modelContainer(library.container)
   }
 }
