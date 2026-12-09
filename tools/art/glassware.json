@@ -1,0 +1,26 @@
+{
+  "_doc": "Glass and ice descriptions per RecipeKit `glass` / `ice` value. Style-independent shapes; the style itself lives in prompt-template.txt. Rocks/doubleRocks with `cubes` use `cubesInRocks`.",
+  "glass": {
+    "cocktail": "A thin-rimmed stemmed coupe, wide shallow rounded bowl, slim stem, plain (no etching).",
+    "rocks": "A heavy-bottomed cut-crystal old fashioned glass, short, with a fine diamond-cut pattern on the lower half.",
+    "doubleRocks": "A large plain double old fashioned tumbler, thick heavy base, smooth sides.",
+    "highball": "A tall slim straight-sided highball glass, thin plain glass, heavy base.",
+    "flute": "A tall slender champagne flute on a thin stem.",
+    "copo": "A short-stemmed footed tulip glass (tiki-era \"copa\"), wide rounded bowl flaring at the rim.",
+    "goblet": "A small stemmed sour glass with a rounded tulip bowl.",
+    "wine": "A large stemmed wine glass with a round balloon bowl.",
+    "julepCup": "A frosted sterling silver julep cup, with a thick white frost on the outside.",
+    "hurricane": "A tall curvy hurricane glass on a short foot.",
+    "tiki": "A dark brown glazed ceramic tiki mug with abstract geometric carved patterns (no face).",
+    "irishCoffee": "A stemmed heat-proof Irish coffee glass with a small handle.",
+    "copperMug": "A hammered copper mug with a brass handle, condensation on the copper."
+  },
+  "ice": {
+    "none": "No ice in the glass.",
+    "cubes": "Clear square cubes.",
+    "crushed": "A mound of finely crushed ice above the rim.",
+    "cracked": "Irregular chunks of cracked ice.",
+    "pebble": "Small pebble ice packed above the rim."
+  },
+  "cubesInRocks": "One large clear square ice block."
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "style": "tools/art/prompt-template.txt",
+  "reference": "iba.negroni.jpg",
+  "generator": "tools/art/generate.py",
+  "images": []
+}
