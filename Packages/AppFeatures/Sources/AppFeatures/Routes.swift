@@ -60,6 +60,12 @@ public enum Routes {
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.monkey-gland/ingredients") {
+      DetailRoute("iba.monkey-gland", startingAt: .ingredients)
+    },
+    Route("detail/iba.monkey-gland/ingredients-oz") {
+      DetailRoute("iba.monkey-gland", unit: .oz, startingAt: .ingredients)
+    },
     Route("detail/iba.zombie/method") {
       DetailRoute("iba.zombie", startingAt: .method)
     },
