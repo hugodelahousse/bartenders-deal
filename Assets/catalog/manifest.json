@@ -108,6 +108,110 @@
       "added": "2026-12-08"
     },
     {
+      "id": "cat.tequila",
+      "name": "Tequila blanco",
+      "category": "spirit",
+      "source": "cat.tequila.jpg",
+      "sha256": "12d51780d50243d4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.mezcal",
+      "name": "Mezcal",
+      "category": "spirit",
+      "source": "cat.mezcal.jpg",
+      "sha256": "20d67f6892fbe268",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whiskey.bourbon",
+      "name": "Bourbon",
+      "category": "spirit",
+      "source": "cat.whiskey.bourbon.jpg",
+      "sha256": "dacfe905468981d3",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whiskey.rye",
+      "name": "Rye whiskey",
+      "category": "spirit",
+      "source": "cat.whiskey.rye.jpg",
+      "sha256": "2e322d48ca069886",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whisky.scotch",
+      "name": "Blended Scotch",
+      "category": "spirit",
+      "source": "cat.whisky.scotch.jpg",
+      "sha256": "aac054be2988f88c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whisky.islay",
+      "name": "Islay single malt",
+      "category": "spirit",
+      "source": "cat.whisky.islay.jpg",
+      "sha256": "5debb9ce2ea5d41a",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.whiskey.irish",
+      "name": "Irish whiskey",
+      "category": "spirit",
+      "source": "cat.whiskey.irish.jpg",
+      "sha256": "52239bbea9bdab2e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cognac",
+      "name": "Cognac",
+      "category": "spirit",
+      "source": "cat.cognac.jpg",
+      "sha256": "0b9f00acf28a943c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.calvados",
+      "name": "Calvados",
+      "category": "spirit",
+      "source": "cat.calvados.jpg",
+      "sha256": "c3140bfe801cf2f9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.pisco",
+      "name": "Pisco",
+      "category": "spirit",
+      "source": "cat.pisco.jpg",
+      "sha256": "7f3241712c103c59",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.grappa",
+      "name": "Grappa",
+      "category": "spirit",
+      "source": "cat.grappa.jpg",
+      "sha256": "15930e4e25c6cea2",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.absinthe",
+      "name": "Absinthe",
+      "category": "spirit",
+      "source": "cat.absinthe.jpg",
+      "sha256": "3c7ab3b06bc9b712",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.pastis",
+      "name": "Pastis",
+      "category": "spirit",
+      "source": "cat.pastis.jpg",
+      "sha256": "6393ccc45ffb23b5",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.maraschino",
       "name": "Maraschino liqueur",
       "category": "liqueur",
