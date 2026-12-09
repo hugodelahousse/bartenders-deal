@@ -5,14 +5,16 @@ import SwiftUI
 struct IngredientsView: View {
   @Bindable var model: MyBarModel
   let recipes: [Recipe]
-  @State private var isScanning = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isManagingBars = false
+  @State private var isScanning = false
 
   var body: some View {
     NavigationStack {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
+          BarSwitcher(bars: model.bars)
           SearchField(text: $model.search, prompt: "Search ingredients")
           picker
         }
@@ -27,6 +29,11 @@ struct IngredientsView: View {
         CatalogBrowseContent(catalog: CatalogData.bundled, category: nil, recipes: recipes)
           .toolbar(.visible, for: .navigationBar)
       }
+    }
+    .sheet(isPresented: $isManagingBars) {
+      NavigationStack { BarsView(model: model) }
+        .presentationDetents([.medium, .large])
+        .lowLightTheme()
     }
     .sheet(isPresented: $isScanning) {
       if let matcher = BarScanMatcher.bundled {
@@ -57,6 +64,10 @@ struct IngredientsView: View {
       }
       .buttonStyle(.plain)
       .foregroundStyle(.accent)
+      GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+        .accessibilityIdentifier("bar.scan")
+      GlassIconButton("Manage bars", systemImage: "square.stack") { isManagingBars = true }
+        .accessibilityIdentifier("bars.manage")
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.bottom, Theme.Space.m)
@@ -64,7 +75,7 @@ struct IngredientsView: View {
 
   private var summary: String {
     let ingredients = model.bar.count
-    guard ingredients > 0 else { return "Nothing in your bar yet" }
+    guard ingredients > 0 else { return "Nothing in \(model.bars.current.name) yet" }
     let drinks = model.results.canMake.count
     return
       "\(ingredients) \(ingredients == 1 ? "ingredient" : "ingredients") · makes \(drinks) \(drinks == 1 ? "drink" : "drinks")"

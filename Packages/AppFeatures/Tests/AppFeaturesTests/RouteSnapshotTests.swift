@@ -12,7 +12,7 @@ import Testing
   func route(_ id: String, style: UIUserInterfaceStyle) async throws {
     let route = try #require(Routes.named(id))
     let isCatalog = id == "catalog" || id.hasPrefix("catalog/")
-    let isIngredient = id == "ingredients" || id.hasPrefix("ingredients/")
+    let isIngredient = id == "ingredients" || id.hasPrefix("ingredients/") || id == "mybar/switcher"
     if isCatalog || isIngredient {
       let catalog = try #require(Fixtures.catalog)
       let height = isIngredient ? IngredientArtworkIndex.height : CatalogThumbnails.height

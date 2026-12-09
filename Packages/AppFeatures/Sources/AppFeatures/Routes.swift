@@ -270,7 +270,6 @@ public enum Routes {
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
       book: Fixtures.makeEmptyBook()
     )
-    .environment(\.recipeBook, Fixtures.makeEmptyBook())
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
 }
