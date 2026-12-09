@@ -1,53 +1,72 @@
+import RecipeKit
+import SwiftData
 import SwiftUI
 
-/// Placeholder screens that exercise the tooling. Feature issues replace them.
+/// Placeholder screens that exercise the tooling and show the seeded recipes. Feature issues
+/// (and the design system, #5) replace them.
 struct HomeView: View {
-  let items: [DemoData.Item]
+  let recipes: [Recipe]
 
   var body: some View {
     NavigationStack {
-      List(items) { item in
-        NavigationLink(value: item) {
-          ItemRow(item: item)
+      List(recipes) { recipe in
+        NavigationLink(value: recipe) {
+          RecipeRow(recipe: recipe)
         }
       }
       .navigationTitle("Bartenders Deal")
-      .navigationDestination(for: DemoData.Item.self) { DemoDetailView(item: $0) }
+      .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
     }
   }
 }
 
-struct ItemRow: View {
-  let item: DemoData.Item
+/// Normal launch: the home screen over the live library.
+struct LibraryHomeView: View {
+  let library: RecipeLibrary
+
+  var body: some View {
+    HomeView(recipes: library.recipes)
+      .modelContainer(library.container)
+  }
+}
+
+struct RecipeRow: View {
+  let recipe: Recipe
 
   var body: some View {
     HStack(spacing: 12) {
-      Image(systemName: item.symbol)
+      Image(systemName: "wineglass")
         .font(.title3)
         .frame(width: 32)
         .foregroundStyle(.tint)
       VStack(alignment: .leading, spacing: 2) {
-        Text(item.name).font(.headline)
-        Text(item.detail).font(.subheadline).foregroundStyle(.secondary)
+        Text(recipe.name).font(.headline)
+        Text(RecipeFormatting.subtitle(recipe)).font(.subheadline).foregroundStyle(.secondary)
       }
     }
     .padding(.vertical, 4)
   }
 }
 
-struct DemoDetailView: View {
-  let item: DemoData.Item
+struct RecipeDetailView: View {
+  let recipe: Recipe
 
   var body: some View {
-    VStack(spacing: 16) {
-      Image(systemName: item.symbol)
-        .font(.system(size: 72))
-        .foregroundStyle(.tint)
-      Text(item.name).font(.largeTitle.bold())
-      Text(item.detail).foregroundStyle(.secondary)
+    List {
+      Section {
+        Text(recipe.summary)
+      }
+      Section("Ingredients") {
+        ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in
+          Text(RecipeFormatting.line(ingredient))
+        }
+      }
+      Section("Method") {
+        ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+          Text("\(index + 1). \(step)")
+        }
+      }
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .navigationTitle(item.name)
-    .navigationBarTitleDisplayMode(.inline)
+    .navigationTitle(recipe.name)
   }
 }

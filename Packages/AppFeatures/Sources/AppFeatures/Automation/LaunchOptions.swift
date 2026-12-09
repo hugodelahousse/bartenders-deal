@@ -9,7 +9,7 @@ public struct LaunchOptions: Equatable, Sendable {
     case scroll
   }
 
-  /// Route id from `Routes.all` to open instead of `Routes.initial`.
+  /// Route id from `Routes.all` to open instead of the normal home screen.
   public var route: String?
   /// Host path to touch once the screen is rendered and idle (screenshot mode).
   public var readyFile: String?
