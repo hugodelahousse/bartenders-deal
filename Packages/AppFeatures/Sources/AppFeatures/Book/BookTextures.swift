@@ -6,6 +6,7 @@ enum BookMaterial: String, CaseIterable, Identifiable, Sendable {
   case coverFront = "cover-front"
   case coverSpine = "cover-spine"
   case pagePaper = "page-paper"
+  case pageBorder = "page-border"
   case foreEdge = "fore-edge"
   case endpaper
   case ribbon
@@ -17,6 +18,7 @@ enum BookMaterial: String, CaseIterable, Identifiable, Sendable {
     case .coverFront: "Front cover"
     case .coverSpine: "Spine"
     case .pagePaper: "Page paper"
+    case .pageBorder: "Painted frame"
     case .foreEdge: "Fore-edge"
     case .endpaper: "Endpaper"
     case .ribbon: "Ribbon"
@@ -26,6 +28,7 @@ enum BookMaterial: String, CaseIterable, Identifiable, Sendable {
   var capInsets: UIEdgeInsets {
     switch self {
     case .pagePaper: .init(top: 16, left: 16, bottom: 16, right: 16)
+    case .pageBorder: .init(top: 20, left: 20, bottom: 20, right: 20)
     case .foreEdge: .init(top: 4, left: 16, bottom: 4, right: 16)
     default: .zero
     }
@@ -91,7 +94,12 @@ struct BookTextures: Sendable {
   func material(_ material: BookMaterial, swatch: Bool = false) -> some View {
     if let image = images[material] {
       let source = Image(uiImage: image)
-      if swatch {
+      if material == .ribbon {
+        source.resizable()
+          .mask { BookRibbonSilhouette() }
+          .aspectRatio(image.size, contentMode: .fit)
+          .accessibilityHidden(true)
+      } else if swatch {
         source.resizable().scaledToFit().accessibilityHidden(true)
       } else {
         let caps = image.capInsets
@@ -104,6 +112,23 @@ struct BookTextures: Sendable {
       }
     } else {
       Color.clear.accessibilityHidden(true)
+    }
+  }
+}
+
+private struct BookRibbonSilhouette: Shape {
+  func path(in rect: CGRect) -> Path {
+    let width = rect.width
+    let height = rect.height
+    return Path { path in
+      path.move(to: .zero)
+      path.addLine(to: CGPoint(x: width, y: 0))
+      path.addLine(to: CGPoint(x: width * 0.96, y: height * 0.69))
+      path.addLine(to: CGPoint(x: width, y: height))
+      path.addLine(to: CGPoint(x: width * 0.48, y: height * 0.88))
+      path.addLine(to: CGPoint(x: 0, y: height * 0.99))
+      path.addLine(to: CGPoint(x: width * 0.05, y: height * 0.62))
+      path.closeSubpath()
     }
   }
 }
