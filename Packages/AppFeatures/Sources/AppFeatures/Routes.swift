@@ -1,0 +1,48 @@
+import SwiftUI
+
+/// A screen that `scripts/shot <id>` can open directly and that `RouteSnapshotTests` snapshots
+/// in light and dark mode. Register every screen worth looking at in `Routes.all`.
+///
+/// Route builders must be deterministic: build the screen from `Fixtures` (the bundled seed in an
+/// in-memory store), never from the network, the clock, or on-device state.
+///
+/// Naming: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID (`detail/iba.negroni`)
+/// or a data shape (`home/stress`).
+public struct Route: Identifiable, Sendable {
+  public let id: String
+  private let build: @MainActor @Sendable () -> AnyView
+
+  public init<Content: View>(
+    _ id: String, @ViewBuilder _ build: @escaping @MainActor @Sendable () -> Content
+  ) {
+    self.id = id
+    // Themed here as well as in AppRoot, so snapshot tests see what scripts/shot sees.
+    self.build = { AnyView(build().lowLightTheme()) }
+  }
+
+  @MainActor public func makeView() -> AnyView { build() }
+}
+
+public enum Routes {
+  /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
+  public static let all: [Route] = [
+    Route("home") { HomeView(recipes: Fixtures.library.recipes) },
+    Route("home/stress") { HomeView(recipes: Fixtures.stressRecipes()) },
+    Route("detail/iba.negroni") {
+      NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.negroni")) }
+    },
+    Route("detail/iba.mojito") {
+      NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mojito")) }
+    },
+    Route("gallery") { GalleryIndex() },
+    Route("gallery-tokens") { GalleryPage.tokens.view },
+    Route("gallery-type") { GalleryPage.type.view },
+    Route("gallery-controls") { GalleryPage.controls.view },
+    Route("gallery-cards") { GalleryPage.cards.view },
+    Route("gallery-browse") { GalleryPage.browse.view },
+    Route("gallery-detail") { GalleryPage.detail.view },
+    Route("gallery-detail-paper") { GalleryPage.detailPaper.view },
+  ]
+
+  public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
+}

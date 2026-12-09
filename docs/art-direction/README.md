@@ -1,5 +1,8 @@
 # Art direction: 4 options (#4)
 
+> **Chosen: C · Low Light** (#5). A, B and D stay below as *considered* options. The
+> build-ready spec for C is in [C. Low Light: design system spec](#c-low-light-design-system-spec).
+
 Four genuinely different directions for Bartenders Deal. Each one has its own light, type, texture and illustration style; they share only the content (the same drinks) so they can be compared side by side. Arcane is a reference for **mood and technique** only (painted textures, neon against shadow, warm practical light); no characters, settings, art or logos are used.
 
 | | Direction | In one line |
@@ -9,7 +12,7 @@ Four genuinely different directions for Bartenders Deal. Each one has its own li
 | C | **Low Light** (Moody photo-real) | Shot like a still from a late-night film: one tungsten lamp, and everything else falls to black. |
 | D | **Ink & Bitters** (Ink & watercolor menu card) | A hand-made menu card from a tiny bar: iron-gall ink, watercolor that bleeds past the lines, typewritten measures. |
 
-## A. Undercity (Painterly neon)
+## A. Undercity (Painterly neon) · considered
 
 ![Undercity](../screenshots/issue-4/a-undercity.png)
 
@@ -32,7 +35,7 @@ The bar at the bottom of the city. Every screen is a painted frame: oil-and-goua
 
 Screens: [Browse](../screenshots/issue-4/screens/a-browse.png) · [Recipe detail](../screenshots/issue-4/screens/a-detail.png) (1206×2622, iPhone @3x)
 
-## B. Gilded Hour (Art deco brass & glass)
+## B. Gilded Hour (Art deco brass & glass) · considered
 
 ![Gilded Hour](../screenshots/issue-4/b-gilded-hour.png)
 
@@ -56,7 +59,7 @@ A 1920s grand-hotel bar card. Strict symmetry, arched frames, brass-foil hairlin
 
 Screens: [Browse](../screenshots/issue-4/screens/b-browse.png) · [Recipe detail](../screenshots/issue-4/screens/b-detail.png) (1206×2622, iPhone @3x)
 
-## C. Low Light (Moody photo-real)
+## C. Low Light (Moody photo-real) · chosen
 
 ![Low Light](../screenshots/issue-4/c-low-light.png)
 
@@ -79,7 +82,146 @@ Shot like a still from a late-night film: one tungsten lamp, and everything else
 
 Screens: [Browse](../screenshots/issue-4/screens/c-browse.png) · [Recipe detail](../screenshots/issue-4/screens/c-detail.png) (1206×2622, iPhone @3x)
 
-## D. Ink & Bitters (Ink & watercolor menu card)
+### C. Low Light: design system spec
+
+The build-ready version of C. Code: `Packages/AppFeatures/Sources/AppFeatures/DesignSystem/`
+(`Tokens/`, `Artwork/`, `Components/`, `Gallery/`). See it running: `scripts/shot gallery`
+(index) or one page: `gallery-tokens`, `gallery-type`, `gallery-controls`, `gallery-cards`,
+`gallery-browse`, `gallery-detail`, `gallery-detail-paper`.
+
+**Imagery is a slot.** The illustration style is still open (#13: photo-real vs. painterly).
+Nothing in the system assumes the art is dark. Every component is checked against three
+placeholder keys: `low` (black, one lamp: the photo-real look), `mid` (teal/amber mid-tones:
+painterly) and `high` (light paper: ink and wash, the worst case for light text). Legibility
+comes from the scrim, not from the art.
+
+#### Color (dark only)
+
+C is always night. `.lowLightTheme()` (applied in `AppRoot`) pins the color scheme to dark, so
+there's no light variant. Use the roles, never raw hex.
+
+| Role | Value | Use | On black | On ink |
+|---|---|---|---|---|
+| `background` | `#000000` | Page. True black so art shadows dissolve into it. | | |
+| `surface` | `#0A0806` (Ink) | Opaque raised surfaces (sheets). Not glass. | | |
+| `textPrimary` | `#F5EFE6` | Names, ingredients, body | 18.4 | 17.5 |
+| `textSecondary` | `#F5EFE6` @ 62% | Meta lines, descriptions, placeholders | 7.0 | 6.9 |
+| `textTertiary` | `#F5EFE6` @ 50% | Units, disabled. Short labels only. | 4.7 | 4.8 |
+| `accent` | `#FFB46B` (Tungsten) | Eyebrows, quantities, the one italic word in a greeting | 12.0 | 11.4 |
+| `action` | `#FF7A1A` (Ember) | Primary action fill; "on" state (favorited, selected tab). Never decoration. | 8.1 | 7.7 |
+| `onAction` | `#1A0B00` | Text on ember | 7.4 on ember | |
+| `selection` / `onSelection` | `#F5EFE6` / `#000` | Selected chip and segment | 18.4 | |
+| `separator` | `#F5EFE6` @ 12% | Hairlines between rows (0.5 pt) | | |
+| `destructive` | `#FF5A4E` (Flare) | Delete, errors | 6.8 | 6.5 |
+
+Ember budget: at most one ember *fill* per screen (the primary action). Selected chips use cream,
+not ember, so a row of filters never competes with the action.
+
+**Contrast checks** (WCAG 2.x, enforced by `DesignSystemTests`): every text role ≥ 4.5:1 on
+`background` and `surface`. Text on artwork is checked against **pure white art** under the
+scrim: `textPrimary` 8.1, `accent` 5.3 at the scrim's text floor (72% black), `textSecondary`
+5.5 lower down (81%).
+
+#### Type
+
+Two system faces, nothing bundled. Every style scales with Dynamic Type relative to the system
+style listed (`.textStyle(.display)` uses `@ScaledMetric`).
+
+| Style | Face | Size / weight | Scales like | Use |
+|---|---|---|---|---|
+| `displayLarge` | New York | 50 regular, −1% tracking | largeTitle | Recipe name (detail) |
+| `display` | New York | 40 regular, −1% | largeTitle | Screen title ("Good *evening*") |
+| `title` | New York | 36 regular | title | Hero card name |
+| `title2` | New York | 26 regular | title2 | Section and empty-state titles |
+| `cardTitle` | New York | 21 regular | title3 | Compact card name |
+| `lede` | New York italic | 16, 1.4 line height | callout | Description, tasting note |
+| `quantity` | New York | 22, tabular figures | title3 | Ingredient amount (tungsten) |
+| `ingredient` | SF Pro | 19 medium | body | Ingredient name |
+| `body` | SF Pro | 17, 1.35 | body | Method steps, copy |
+| `button` | SF Pro | 18 semibold | body | Primary action |
+| `label` | SF Pro | 15 semibold | subheadline | Chips, segments, secondary buttons |
+| `meta` | SF Pro | 14 medium | footnote | "Stirred · 3 ingredients · 3 min" |
+| `unit` | SF Pro | 13 semibold | footnote | "ml" after a quantity |
+| `eyebrow` | SF Pro | 12 semibold, caps, +10% | caption | "STIRRED · ROCKS" (tungsten) |
+| `caption` | SF Pro | 11 semibold | caption2 | Tab labels, tiny captions |
+
+New York is the bar's voice (names, numbers); SF Pro is how you operate the app.
+
+#### Spacing, radii, sizes
+
+- 4-pt grid: `xxs 2 · xs 4 · s 8 · m 12 · l 16 · xl 20 · xxl 24 · xxxl 32 · section 40`.
+- Screen gutter 16 (cards, floating controls); text blocks directly on the page inset 20; card
+  gap 10.
+- Radii, always `.continuous`: compact card 24, hero card 30, opaque surface 20. Every control is
+  a capsule or circle.
+- Heights: icon button 44 (46 on cards), control 40 (chips, stepper, segmented), search 44,
+  primary action 58. Cards: hero ≥ 372, compact ≥ 178 (they grow with Dynamic Type). Detail
+  art 520, title block rides 90 pt up onto it.
+
+#### Elevation and light
+
+The light comes from the art, so the UI barely casts shadows.
+
+- `emberGlow`: ember 35%, radius 20. The only glow, only under the primary action.
+- `float`: black 50%, radius 15, y 10, for controls floating over scrolling content.
+- `textOnArt`: black 45%, radius 6, y 1, on text over artwork (on top of the scrim).
+
+#### Artwork, scrims, fades
+
+- `Artwork` is `.asset(name, focus:)` or `.placeholder(…)`. `focus` keeps the drink in frame when
+  cropping (default x 0.5, y 0.7, like the mockups' `object-position`). A missing asset falls back
+  to a seeded placeholder, never a blank.
+- Art is frameless: no borders or strokes; cards only round the corners.
+- **Legibility scrim** (`.legibilityScrim()`): sized to the text block, so it grows with Dynamic
+  Type. Transparent → 72% black across a fade above the text (140 pt on hero cards, 72 on compact),
+  then 72% → 90% behind the text. On low-key art it's invisible; on light art it reads as a
+  dusk gradient.
+- All text on cards sits at the bottom on the scrim. (The browse mockup put the compact card's
+  eyebrow at the top over bare art; it moved down above the title because that fails on light
+  art.)
+- **Edge fade** on full-bleed heroes: black 35% → clear over the top 18% (status bar, nav
+  buttons), clear → solid black from 55% down, so the art melts into the page.
+
+#### Liquid Glass
+
+- Glass is for **controls that float over content**: nav buttons, chips, stepper, segmented
+  control, search field, tab bar, secondary buttons. Use `.glassControl(in:)`
+  (`.regular.interactive()`).
+- **Never glass on content**: cards, rows, text blocks and sheets are art or opaque `surface`.
+- **Never tint glass ember.** The one opaque control is the primary action (ember fill + glow);
+  it is the screen's light source.
+- Neighboring glass controls go in a `GlassEffectContainer` so they blend and morph (detail nav
+  buttons, chip rows).
+- Tab bar: native `TabView` with a `Tab(role: .search)`; it is already Liquid Glass. Ember tint
+  marks the selected tab.
+- Reduce Transparency is handled by the system.
+
+#### Motion
+
+- `snappy` (snappy, 0.22 s): taps on chips, toggles, steppers.
+- `standard` (smooth, 0.35 s): content changes (filtering, unit switch, scaling quantities;
+  numbers use `.numericText` transitions).
+- `hero` (spring 0.5 s, bounce 0.12): card → detail.
+- Reduce Motion: everything becomes a 0.2 s ease-in-out fade (`Theme.Motion.resolve`); no press
+  scale.
+
+#### Components
+
+| Component | Notes |
+|---|---|
+| `RecipeCard` (`.hero`, `.compact`) | Art + scrim + eyebrow/title/meta; optional trailing accessory (favorite). No tap handling: wrap it in a link. |
+| `RecipeHeader` | Detail hero: full-bleed art with edge fade; eyebrow, NY 50 name, italic lede. |
+| `IngredientRow` | Name (+ note / "Not in your bar") left, tungsten NY quantity + unit right, hairline. |
+| `TagChip`, `ChipBar` | Glass capsule; cream when selected. Chip bar bleeds to the screen edges. |
+| `SectionHeader` | Optional eyebrow, NY title, optional "See all ›". |
+| `PrimaryActionStyle` (`.primaryAction`), `.primaryActionBar(…)` | Ember capsule with glow; bar pins it to the bottom over a fade. |
+| `SecondaryActionStyle` (`.secondaryAction`), `GlassIconButton` | Glass capsule / circle; icon `isOn` turns ember and filled. |
+| `ServingsStepper`, `SegmentedToggle` | Glass capsules; VoiceOver adjustable / selected traits. |
+| `SearchField` | Glass capsule with clear button. |
+| `EmptyState` | Tungsten symbol in a lamp glow, NY title, message, optional secondary action. |
+
+
+## D. Ink & Bitters (Ink & watercolor menu card) · considered
 
 ![Ink & Bitters](../screenshots/issue-4/d-ink-and-bitters.png)
 
