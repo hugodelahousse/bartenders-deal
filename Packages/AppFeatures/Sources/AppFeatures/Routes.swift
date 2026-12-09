@@ -205,6 +205,27 @@ public enum Routes {
         BarsView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars()))
       }
     },
+    Route("siri/what-can-i-make") {
+      SiriSnippetRoute {
+        WhatCanIMakeSnippet(answer: .fixture("Home", .homeBar), barTitle: "🏠 Home")
+      }
+    },
+    Route("siri/what-can-i-make/missing-one") {
+      SiriSnippetRoute {
+        WhatCanIMakeSnippet(
+          answer: .fixture("Cabin", ["gin", "sweet-vermouth", "lemon", "soda-water"]),
+          barTitle: "🏕️ Cabin")
+      }
+    },
+    Route("siri/what-can-i-make/empty") {
+      SiriSnippetRoute { WhatCanIMakeSnippet(answer: .fixture("Home", []), barTitle: "🏠 Home") }
+    },
+    Route("siri/how-to/iba.negroni") {
+      SiriSnippetRoute { HowToSnippet(recipe: Fixtures.recipe("iba.negroni"), volumeUnit: .ml) }
+    },
+    Route("siri/how-to/iba.mojito") {
+      SiriSnippetRoute { HowToSnippet(recipe: Fixtures.recipe("iba.mojito"), volumeUnit: .ml) }
+    },
     Route("mybar/scan") { BarScanView(model: ScanFixtures.choosing()) },
     Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },

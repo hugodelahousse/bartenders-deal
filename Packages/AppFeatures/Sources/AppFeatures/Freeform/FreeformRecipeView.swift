@@ -154,32 +154,49 @@ struct FreeformRecipeView: View {
     let id = recipeID ?? UserRecipes.newID()
     focused = false
     problem = nil
-    if let unavailableReason {
-      phase = .editing(
-        .freeformFallback(
-          text: text, reason: "\(unavailableReason) Your text is in the description.", id: id))
-      return
-    }
-    phase = .reading
+    if unavailableReason == nil { phase = .reading }
     Task {
       do {
-        phase = .editing(RecipeDraft(parsed: try await parser.parse(text), id: id))
-      } catch RecipeDraftParser.ParseError.nothingFound {
+        phase = .editing(try await RecipeDraft.filling(text, with: parser, id: id))
+      } catch {
         problem = "Couldn't find any ingredients in that. Try listing them with their amounts."
         phase = .writing
-      } catch {
-        // The model failed (guardrails, context size): fill in what the plain reader can.
-        let rough = parser.parseWithoutModel(text)
-        var draft: RecipeDraft
-        if rough.ingredients.isEmpty {
-          draft = .freeformFallback(text: text, id: id)
-        } else {
-          draft = RecipeDraft(parsed: rough, id: id)
-        }
-        draft.notice =
-          "Apple Intelligence couldn't read this, so it was filled in roughly. Check every field."
-        phase = .editing(draft)
       }
+    }
+  }
+}
+
+extension RecipeDraft {
+  /// Free text → a draft for the editor: what "Fill In Recipe" and Siri's "Add a cocktail" do.
+  ///
+  /// Without Apple Intelligence the text goes in the description (with a notice); if the model
+  /// fails, the plain reader fills in what it can. Throws `nothingFound` only when the model ran
+  /// and found no recipe; pass `fallbackWhenNothingFound` to get the text-in-description draft
+  /// instead (Siri can't send you back to rewrite it).
+  @MainActor
+  static func filling(
+    _ text: String, with parser: RecipeDraftParser, id: RecipeID = UserRecipes.newID(),
+    fallbackWhenNothingFound: Bool = false
+  ) async throws -> RecipeDraft {
+    if case .unavailable(let reason) = parser.availability {
+      return .freeformFallback(
+        text: text, reason: "\(reason) Your text is in the description.", id: id)
+    }
+    do {
+      return RecipeDraft(parsed: try await parser.parse(text), id: id)
+    } catch RecipeDraftParser.ParseError.nothingFound {
+      guard fallbackWhenNothingFound else { throw RecipeDraftParser.ParseError.nothingFound }
+      return .freeformFallback(
+        text: text, reason: "Couldn't find a recipe in that, so it's in the description.", id: id)
+    } catch {
+      // The model failed (guardrails, context size): fill in what the plain reader can.
+      let rough = parser.parseWithoutModel(text)
+      var draft =
+        rough.ingredients.isEmpty
+        ? RecipeDraft.freeformFallback(text: text, id: id) : RecipeDraft(parsed: rough, id: id)
+      draft.notice =
+        "Apple Intelligence couldn't read this, so it was filled in roughly. Check every field."
+      return draft
     }
   }
 }
