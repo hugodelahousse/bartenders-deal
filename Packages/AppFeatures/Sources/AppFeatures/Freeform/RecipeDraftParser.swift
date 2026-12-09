@@ -61,10 +61,16 @@ public final class RecipeDraftParser {
   /// A parser that never calls the model: `parse(_:)` uses the heuristic reader. For routes,
   /// previews and tests.
   static func heuristicOnly(
-    catalog: Catalog? = Fixtures.catalog, volumeUnit: MeasureUnit = .ml
+    catalog: Catalog? = Fixtures.catalog, volumeUnit: MeasureUnit = .ml,
+    unavailableReason: String? = nil
   ) -> RecipeDraftParser {
-    RecipeDraftParser(catalog: catalog, volumeUnit: volumeUnit, usesModel: false)
+    let parser = RecipeDraftParser(catalog: catalog, volumeUnit: volumeUnit, usesModel: false)
+    parser.forcedUnavailableReason = unavailableReason
+    return parser
   }
+
+  /// Routes: show the "no Apple Intelligence" state.
+  private var forcedUnavailableReason: String?
 
   private init(catalog: Catalog?, volumeUnit: MeasureUnit, usesModel: Bool) {
     assembler = RecipeAssembler(
@@ -73,6 +79,7 @@ public final class RecipeDraftParser {
   }
 
   public var availability: Availability {
+    if let forcedUnavailableReason { return .unavailable(forcedUnavailableReason) }
     guard usesModel else { return .available }
     switch model.availability {
     case .available:

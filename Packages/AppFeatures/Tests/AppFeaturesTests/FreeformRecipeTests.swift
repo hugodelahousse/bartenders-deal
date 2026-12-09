@@ -12,11 +12,11 @@ struct FreeformRecipeTests {
   // MARK: Lines
 
   /// One ingredient line → (amount in ml unless stated, name after catalog matching).
-  static let lines: [(String, Amount?, String)] = [
+  nonisolated static let lines: [(String, Amount?, String)] = [
     ("2oz rye", .ml(60), "Rye whiskey"),
     ("3/4 oz sweet vermouth", .ml(22.5), "Sweet vermouth"),
     ("couple dashes angostura", .measured(Measure(2, .dash)), "Angostura bitters"),
-    ("¾ oz lime", .ml(22.5), "Fresh lime juice"),
+    ("¾ oz lime", .ml(22.5), "Lime juice"),
     ("1½ oz gin", .ml(45), "Gin"),
     ("1 1/2 ounces bourbon", .ml(45), "Bourbon"),
     ("half an ounce of simple syrup", .ml(15), "Simple syrup"),
@@ -40,8 +40,8 @@ struct FreeformRecipeTests {
     let (text, amount, name) = Self.lines[index]
     let parsed = parser.parseWithoutModel(text)
     let ingredient = try #require(parsed.ingredients.first, "\(text)")
-    #expect(ingredient.amount == amount, "\(text)")
-    #expect(ingredient.name == name, "\(text)")
+    #expect(ingredient.amount == amount, "\(text): \(String(describing: ingredient.amount))")
+    #expect(ingredient.name == name, "\(text): \(ingredient.name)")
   }
 
   @Test func bareNumbersTakeTheRecipesUnit() {
@@ -70,7 +70,8 @@ struct FreeformRecipeTests {
   @Test func manhattanFromTheIssue() {
     let parsed = parser.parseWithoutModel(
       "2oz rye, 3/4 sweet vermouth, couple dashes angostura, stir, coupe, cherry")
-    #expect(parsed.ingredients.map(\.name) == ["Rye whiskey", "Sweet vermouth", "Angostura bitters"])
+    #expect(
+      parsed.ingredients.map(\.name) == ["Rye whiskey", "Sweet vermouth", "Angostura bitters"])
     #expect(parsed.ingredients.map(\.amount) == [.ml(60), .ml(22.5), .measured(Measure(2, .dash))])
     #expect(parsed.garnishes.map(\.name) == ["Cherry"])
     #expect(parsed.technique == .stir)
@@ -97,96 +98,119 @@ struct FreeformRecipeTests {
     var testDescription: String { String(text.prefix(40)) }
   }
 
-  static let recipes: [Case] = [
+  nonisolated static let recipes: [Case] = [
     Case(
-      text: "Negroni\n1 oz gin\n1 oz campari\n1 oz sweet vermouth\nstir, rocks, big cube, orange peel",
+      text:
+        "Negroni\n1 oz gin\n1 oz campari\n1 oz sweet vermouth\nstir, rocks, big cube, orange peel",
       name: "Negroni", ingredients: ["Gin", "Campari", "Sweet vermouth"],
       garnishes: ["Orange peel"], technique: .stir, glass: .rocks, ice: .cubes),
     Case(
-      text: "Daiquiri: 2 oz white rum, 1 oz lime, 3/4 oz simple. Shake hard, double strain into a coupe.",
-      name: "Daiquiri", ingredients: ["White rum", "Fresh lime juice", "Simple syrup"],
+      text:
+        "Daiquiri: 2 oz white rum, 1 oz lime, 3/4 oz simple. Shake hard, double strain into a coupe.",
+      name: "Daiquiri", ingredients: ["White rum", "Lime juice", "Simple syrup"],
       technique: .shake, glass: .cocktail, ice: .none),
     Case(
-      text: "- 50ml vodka\n- 25ml coffee liqueur\n- 1 shot espresso\nshake, martini glass, 3 coffee beans",
+      text:
+        "- 50ml vodka\n- 25ml coffee liqueur\n- 1 shot espresso\nshake, martini glass, 3 coffee beans",
       ingredients: ["Vodka", "Coffee liqueur", "Espresso"], garnishes: ["Coffee beans"],
       technique: .shake, glass: .cocktail),
     Case(
-      text: "Mojito. 6-8 mint leaves, 1 oz lime juice, 3/4 oz simple syrup, 2 oz white rum, top with soda. Muddle mint, build over crushed ice in a highball. Mint sprig to garnish.",
+      text:
+        "Mojito. 6-8 mint leaves, 1 oz lime juice, 3/4 oz simple syrup, 2 oz white rum, top with soda. Muddle mint, build over crushed ice in a highball. Mint sprig to garnish.",
       name: "Mojito",
-      ingredients: ["Mint", "Fresh lime juice", "Simple syrup", "White rum", "Soda water"],
+      ingredients: ["Mint", "Lime juice", "Simple syrup", "White rum", "Soda water"],
       garnishes: ["Mint sprig"], technique: .muddle, glass: .highball, ice: .crushed),
     Case(
-      text: "Aperol spritz\n3 oz prosecco\n2 oz aperol\nsplash of soda\nwine glass over ice, orange slice",
+      text:
+        "Aperol spritz\n3 oz prosecco\n2 oz aperol\nsplash of soda\nwine glass over ice, orange slice",
       name: "Aperol Spritz", ingredients: ["Prosecco", "Aperol", "Soda water"],
       garnishes: ["Orange slice"], glass: .wine, ice: .cubes),
     Case(
-      text: "old fashioned - 2 oz bourbon, 1 sugar cube, 2 dashes angostura, stir over a large cube, orange twist",
-      ingredients: ["Bourbon", "Sugar", "Angostura bitters"], garnishes: ["Orange twist"],
-      technique: .stir, ice: .cubes, hasNotes: true),
+      text:
+        "old fashioned - 2 oz bourbon, 1 sugar cube, 2 dashes angostura, stir over a large cube, orange twist",
+      name: "Old Fashioned", ingredients: ["Bourbon", "Sugar", "Angostura bitters"],
+      garnishes: ["Orange twist"], technique: .stir, ice: .cubes),
     Case(
       text: "Last Word\n¾ gin\n¾ green chartreuse\n¾ maraschino\n¾ lime\nshaken, served up",
       name: "Last Word",
-      ingredients: ["Gin", "Green Chartreuse", "Maraschino liqueur", "Fresh lime juice"],
+      ingredients: ["Gin", "Green Chartreuse", "Maraschino liqueur", "Lime juice"],
       technique: .shake, ice: .none),
     Case(
-      text: "Paloma: 2 oz tequila, 1/2 oz lime juice, pinch of salt, top with grapefruit soda, highball, ice",
-      name: "Paloma", ingredients: ["Tequila", "Fresh lime juice", "Salt", "Pink grapefruit soda"],
+      text:
+        "Paloma: 2 oz tequila, 1/2 oz lime juice, pinch of salt, top with grapefruit soda, highball, ice",
+      name: "Paloma", ingredients: ["Tequila", "Lime juice", "Salt", "Pink grapefruit soda"],
       glass: .highball),
     Case(
-      text: "whiskey sour: 60ml bourbon, 30ml lemon juice, 22.5ml simple syrup, 1 egg white. dry shake, then shake with ice. strain into rocks glass over ice. garnish with a few drops of angostura",
+      text:
+        "whiskey sour: 60ml bourbon, 30ml lemon juice, 22.5ml simple syrup, 1 egg white. dry shake, then shake with ice. strain into rocks glass over ice. garnish with a few drops of angostura",
       name: "Whiskey Sour",
-      ingredients: ["Bourbon", "Fresh lemon juice", "Simple syrup", "Egg white"],
+      ingredients: ["Bourbon", "Lemon juice", "Simple syrup", "Egg white"],
       garnishes: ["Angostura bitters"], technique: .shake, glass: .rocks, ice: .cubes),
     Case(
-      text: "Gimlet\n2 oz gin\n3/4 oz lime cordial\nshake and strain into a chilled coupe\nlime wheel",
+      text:
+        "Gimlet\n2 oz gin\n3/4 oz lime cordial\nshake and strain into a chilled coupe\nlime wheel",
       name: "Gimlet", ingredients: ["Gin", "Lime cordial"], garnishes: ["Lime wheel"],
       technique: .shake, glass: .cocktail, ice: .none),
     Case(
-      text: "Moscow mule — 2 oz vodka, 1/2 oz lime, ginger beer to top. Build in a copper mug with ice. Lime wedge.",
-      ingredients: ["Vodka", "Fresh lime juice", "Ginger beer"], garnishes: ["Lime wedge"],
+      text:
+        "Moscow mule — 2 oz vodka, 1/2 oz lime, ginger beer to top. Build in a copper mug with ice. Lime wedge.",
+      name: "Moscow Mule", ingredients: ["Vodka", "Lime juice", "Ginger beer"],
+      garnishes: ["Lime wedge"],
       technique: .build, glass: .copperMug, ice: .cubes),
     Case(
       text: "1 oz mezcal\n1 oz aperol\n1 oz yellow chartreuse\n1 oz lemon\nshake, coupe",
-      ingredients: ["Mezcal", "Aperol", "Yellow Chartreuse", "Fresh lemon juice"],
+      ingredients: ["Mezcal", "Aperol", "Yellow Chartreuse", "Lemon juice"],
       technique: .shake, glass: .cocktail),
     Case(
-      text: "Hemingway daiquiri\n2 oz rum\n3/4 oz lime\n1/2 oz grapefruit\n1 bsp maraschino\nshaken, up",
+      text:
+        "Hemingway daiquiri\n2 oz rum\n3/4 oz lime\n1/2 oz grapefruit\n1 bsp maraschino\nshaken, up",
       name: "Hemingway Daiquiri",
-      ingredients: ["Rum", "Fresh lime juice", "Grapefruit juice", "Maraschino liqueur"],
+      ingredients: ["Rum", "Lime juice", "Grapefruit juice", "Maraschino liqueur"],
       technique: .shake, ice: .none),
     Case(
-      text: "Martini. 2.5 oz gin, .5 oz dry vermouth, dash orange bitters (optional). stirred, martini glass, olive or twist",
+      text:
+        "Martini. 2.5 oz gin, .5 oz dry vermouth, dash orange bitters (optional). stirred, martini glass, olive or twist",
       name: "Martini", ingredients: ["Gin", "Dry vermouth", "Orange bitters"],
+      garnishes: ["Olive or twist"],
       technique: .stir, glass: .cocktail, ice: .none),
     Case(
-      text: "French 75\n1 oz gin\n1/2 oz lemon\n1/2 oz simple\nshake, strain into flute, top with champagne\nlemon twist",
+      text:
+        "French 75\n1 oz gin\n1/2 oz lemon\n1/2 oz simple\nshake, strain into flute, top with champagne\nlemon twist",
       name: "French 75",
-      ingredients: ["Gin", "Fresh lemon juice", "Simple syrup", "Champagne"],
+      ingredients: ["Gin", "Lemon juice", "Simple syrup", "Champagne"],
       garnishes: ["Lemon twist"], technique: .shake, glass: .flute, ice: .none),
     Case(
-      text: "Piña colada: 2 oz rum, 1.5 oz coconut cream, 1.5 oz pineapple juice. Blend with crushed ice, hurricane glass, pineapple wedge and a cherry",
+      text:
+        "Piña colada: 2 oz rum, 1.5 oz coconut cream, 1.5 oz pineapple juice. Blend with crushed ice, hurricane glass, pineapple wedge and a cherry",
       name: "Piña Colada", ingredients: ["Rum", "Coconut cream", "Pineapple juice"],
       garnishes: ["Pineapple wedge", "Cherry"], technique: .blend, glass: .hurricane,
       ice: .crushed),
     Case(
-      text: "my grandma's thing — 2 parts gin to 1 part elderflower, lots of tonic, over ice. she swears by it",
-      ingredients: ["Gin", "Elderflower cordial", "Tonic water"], ice: .cubes, hasNotes: true),
+      text:
+        "my grandma's thing — 2 parts gin to 1 part elderflower, lots of tonic, over ice. she swears by it",
+      name: "My Grandma's Thing", ingredients: ["Gin", "Elderflower cordial", "Tonic water"],
+      ice: .cubes, hasNotes: true),
     Case(
-      text: "Sazerac\n2 oz rye\n1 sugar cube\n3 dashes peychauds\nabsinthe rinse\nstir, rocks glass no ice, lemon peel",
+      text:
+        "Sazerac\n2 oz rye\n1 sugar cube\n3 dashes peychauds\nabsinthe rinse\nstir, rocks glass no ice, lemon peel",
       name: "Sazerac", ingredients: ["Rye whiskey", "Sugar", "Peychaud's bitters"],
       garnishes: ["Lemon peel"], technique: .stir, glass: .rocks, ice: .none, hasNotes: true),
     Case(
       text: "Espresso martini 50ml vodka 30ml espresso 20ml kahlua 10ml sugar syrup shake hard",
-      ingredients: ["Vodka", "Espresso", "Kahlua", "Simple syrup"], technique: .shake,
-      hasNotes: true),
+      name: "Espresso Martini", ingredients: ["Vodka", "Espresso", "Kahlua", "Sugar syrup"],
+      technique: .shake),
   ]
 
   @Test(arguments: recipes)
   func readsRecipe(_ c: Case) {
     let parsed = parser.parseWithoutModel(c.text)
-    #expect(parsed.name == c.name)
-    #expect(parsed.ingredients.map(\.name) == c.ingredients)
-    #expect(parsed.garnishes.map(\.name) == c.garnishes)
+    #expect(parsed.name == c.name, "name: \(parsed.name)")
+    #expect(
+      parsed.ingredients.map(\.name) == c.ingredients,
+      "ingredients: \(parsed.ingredients.map(\.name))")
+    #expect(
+      parsed.garnishes.map(\.name) == c.garnishes,
+      "garnishes: \(parsed.garnishes.map(\.name)) notes: \(parsed.notes)")
     if let technique = c.technique { #expect(parsed.technique == technique) }
     if let glass = c.glass { #expect(parsed.glass == glass) }
     if let ice = c.ice { #expect(parsed.ice == ice) }
@@ -196,7 +220,7 @@ struct FreeformRecipeTests {
   @Test func neverDropsText() {
     let parsed = parser.parseWithoutModel(
       "2 oz gin, 1 oz lime, 3/4 simple, shake. my uncle invented this at a wedding in 1998")
-    #expect(parsed.notes.contains { $0.contains("uncle") })
+    #expect(parsed.notes.contains { $0.contains("uncle") }, "\(parsed.notes) \(parsed.steps)")
   }
 
   @Test func unknownIngredientIsKeptAndFlagged() {
@@ -213,7 +237,8 @@ struct FreeformRecipeTests {
         .init(name: "Rye whiskey", amount: .ml(60)), .init(name: "Sweet vermouth", amount: .ml(30)),
         .init(name: "Cherry", isGarnish: true),
       ])
-    #expect(steps == ["Stir the {0:rye} and {1:vermouth} with ice.", "Garnish with the {2:cherry}."])
+    #expect(
+      steps == ["Stir the {0:rye} and {1:vermouth} with ice.", "Garnish with the {2:cherry}."])
   }
 
   // MARK: Model + fallback

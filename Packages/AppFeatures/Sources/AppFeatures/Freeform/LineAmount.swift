@@ -153,9 +153,12 @@ struct LineAmount: Equatable {
 
     guard let (value, upTo) = number(at: &i, in: tokens) else {
       // "a dash of", "a barspoon of": the article is the number.
-      if sawArticle, let found = peek().flatMap(unit) {
-        i += 1
-        return finish(measured(1, upTo: nil, found))
+      // "pinch of salt", "dash orange bitters": a unit alone is one of it.
+      if i == (sawArticle ? 1 : 0), let found = peek().flatMap(unit) ?? twoWordUnit(peek(), peek(1))
+      {
+        i += found.width
+        let total = 1 + andAHalf(at: &i, in: tokens)
+        return finish(measured(total, upTo: nil, found))
       }
       return nil
     }
@@ -191,7 +194,9 @@ struct LineAmount: Equatable {
       return nil
     }
     var tail = Array(tokens[start...])
+    // A bare trailing number ("… in 1998") is not an amount.
     guard let found = leadingAmount(&tail), tail.isEmpty || tail == [","] else { return nil }
+    if case .bare = found.amount { return nil }
     tokens = Array(tokens[..<start])
     while let last = tokens.last, [",", "-", "x"].contains(last) { tokens.removeLast() }
     return found
@@ -363,10 +368,14 @@ struct LineAmount: Equatable {
   /// Drops filler ("of", "the", "fresh squeezed" stays) and stray punctuation.
   static func cleanName(_ text: String) -> String {
     var words = text.split(separator: " ").map(String.init)
-    while let first = words.first, ["of", "the", "with", "some", "a", "an", "and"].contains(first) {
+    while let first = words.first,
+      ["of", "the", "with", "some", "a", "an", "and", "lots", "plenty", "more"].contains(first)
+    {
       words.removeFirst()
     }
-    while let last = words.last, ["of", "and", "&", ",", "."].contains(last) { words.removeLast() }
+    while let last = words.last, ["of", "and", "&", ",", ".", "to", "with", "plus"].contains(last) {
+      words.removeLast()
+    }
     return words.joined(separator: " ")
       .trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
   }

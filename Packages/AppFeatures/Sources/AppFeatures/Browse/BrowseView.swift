@@ -160,7 +160,7 @@ struct BrowseView: View {
   @State private var model: BrowseModel
   /// Value-based so a route can open Browse with a recipe already pushed.
   @State private var path: NavigationPath
-  @State private var newRecipe: RecipeDraft?
+  @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.recipeBook) private var book
@@ -181,7 +181,7 @@ struct BrowseView: View {
   var body: some View {
     NavigationStack(path: $path) {
       BrowseContent(
-        model: model, create: library == nil ? nil : { newRecipe = .new() },
+        model: model, create: library == nil ? nil : { creatingRecipe = true },
         shareMenu: shareMenu
       )
       .toolbar(.hidden, for: .navigationBar)
@@ -190,10 +190,17 @@ struct BrowseView: View {
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
-    .sheet(item: $newRecipe) { draft in
-      RecipeEditorView(draft: draft) { saved in path.append(saved) }
+    .sheet(isPresented: $creatingRecipe) {
+      FreeformRecipeView(parser: makeParser()) { saved in path.append(saved) }
         .lowLightTheme()
     }
+  }
+
+  /// Matches names to the catalog and to every ingredient line in the library (IBA, classics
+  /// and the user's own).
+  private func makeParser() -> RecipeDraftParser {
+    let names = Set(recipes.flatMap { $0.ingredients.map(\.name) })
+    return RecipeDraftParser(knownIngredientNames: names.sorted())
   }
 
   /// The Library's share menu: share My book, and the name shares are sent with. `nil` (no
