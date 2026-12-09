@@ -43,7 +43,7 @@ final class MyBarModel {
 
   @ObservationIgnored private var cached: (bar: Set<IngredientKey>, results: BarResults)?
   /// Observed, so a library change (a user recipe added or edited) refreshes `results`.
-  private var recipes: [Recipe]
+  private(set) var recipes: [Recipe]
 
   init(
     recipes: [Recipe], bars: BarStore, pane: Pane = .drinks, matcher: BarMatcher = .init()
