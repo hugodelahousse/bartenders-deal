@@ -1,14 +1,10 @@
 import RecipeKit
 
 extension Artwork {
-  /// The art for a recipe: its bundled asset if it has one, otherwise a placeholder in the
-  /// recipe's glass with a stable, per-recipe liquid color. Real illustrations land in #8.
-  static func recipe(_ recipe: Recipe) -> Artwork {
-    if case .asset(let name)? = recipe.image { return .asset(name) }
-    var art = PlaceholderArt(seed: recipe.id)
-    art.glass = PlaceholderArt.Glass(recipe.glass)
-    return .placeholder(art)
-  }
+  /// The art for a recipe: its bundled illustration (by recipe ID), framed for the slot it fills,
+  /// or a placeholder in the recipe's glass with a stable per-recipe liquid color when there is
+  /// no art yet. See `Artwork.cocktail(_:)`.
+  static func recipe(_ recipe: Recipe) -> Artwork { .cocktail(recipe) }
 }
 
 extension PlaceholderArt.Glass {
