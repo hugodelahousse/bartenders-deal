@@ -66,6 +66,118 @@
       "source": "cat.juice.lemon.jpg",
       "sha256": "89b77fa128a6f5ec",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.cream",
+      "name": "Cream",
+      "category": "dairy",
+      "source": "cat.cream.jpg",
+      "sha256": "c23c65fa137918e9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.coconut-cream",
+      "name": "Coconut cream",
+      "category": "dairy",
+      "source": "cat.coconut-cream.jpg",
+      "sha256": "3affff0231c9dedc",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.egg",
+      "name": "Egg",
+      "category": "dairy",
+      "source": "cat.egg.jpg",
+      "sha256": "26739e8d34cecd31",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.sugar",
+      "name": "Sugar",
+      "category": "pantry",
+      "source": "cat.sugar.jpg",
+      "sha256": "b96a12278ff3d156",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.honey",
+      "name": "Honey",
+      "category": "pantry",
+      "source": "cat.honey.jpg",
+      "sha256": "bf7338103f7ad250",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.salt",
+      "name": "Salt",
+      "category": "pantry",
+      "source": "cat.salt.jpg",
+      "sha256": "5600cf092b6714a4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.spices",
+      "name": "Spices",
+      "category": "pantry",
+      "source": "cat.spices.jpg",
+      "sha256": "b1e25d76b87c5c0c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.coffee",
+      "name": "Coffee",
+      "category": "pantry",
+      "source": "cat.coffee.jpg",
+      "sha256": "1cdf0b9ecdaa3cc4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.worcestershire",
+      "name": "Worcestershire sauce",
+      "category": "pantry",
+      "source": "cat.worcestershire.jpg",
+      "sha256": "087cb037285ce234",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.hot-sauce",
+      "name": "Hot sauce",
+      "category": "pantry",
+      "source": "cat.hot-sauce.jpg",
+      "sha256": "45ad0af7f71dc072",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.orange-flower-water",
+      "name": "Orange flower water",
+      "category": "pantry",
+      "source": "cat.orange-flower-water.jpg",
+      "sha256": "f3f400043f4d9469",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.vanilla-extract",
+      "name": "Vanilla extract",
+      "category": "pantry",
+      "source": "cat.vanilla-extract.jpg",
+      "sha256": "11e6999336ddc38b",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cocktail-cherries",
+      "name": "Cocktail cherries",
+      "category": "pantry",
+      "source": "cat.cocktail-cherries.jpg",
+      "sha256": "8b895f60131816be",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.olives",
+      "name": "Green olives",
+      "category": "pantry",
+      "source": "cat.olives.jpg",
+      "sha256": "d57412571d9a4d97",
+      "added": "2026-12-08"
     }
   ]
 }

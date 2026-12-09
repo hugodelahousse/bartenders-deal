@@ -12,3 +12,17 @@ Shapes, closures and label layouts in `models.json` and `labels/*.jpg` were trac
 | `cat.maraschino` | Luxardo Maraschino Originale 750 ml | [Commons](https://commons.wikimedia.org/wiki/File:Luxardo_Maraschino.jpg) |
 | `cat.vermouth.sweet` | Carpano Antica Formula 1 L (0.333 m × 0.101 m) | [Commons](https://commons.wikimedia.org/wiki/File:Carpano_antica_formula.jpg), [Master of Malt](https://www.masterofmalt.com/vermouth/antica-formula-carpano-vermouth/) |
 | `cat.juice.lemon` | generic (no brand) | none |
+| `cat.sugar` | generic (no brand), 0.13 m apothecary jar of sugar cubes | none |
+| `cat.honey` | generic (no brand), squat 12 oz honey jar | none |
+| `cat.salt` | generic (no brand), glass salt shaker | none |
+| `cat.spices` | generic (no brand), round spice tin | none |
+| `cat.coffee` | generic (no brand), 0.15 m × 0.1 m coffee tin | none |
+| `cat.worcestershire` | Lea & Perrins Worcestershire Sauce 10 fl oz, paper-wrapped (≈0.2 m × 0.058 m) | [Commons US](https://commons.wikimedia.org/wiki/File:US_Lea_%26_Perrins_Worcestershire_Sauce.jpg), [Commons UK](https://commons.wikimedia.org/wiki/File:Dimitri_Torterat_-_Bottle_of_Worcestershire_sauce.jpg) |
+| `cat.hot-sauce` | Tabasco Brand Pepper Sauce 2 fl oz (≈0.11 m × 0.035 m) | [Commons 2013](https://commons.wikimedia.org/wiki/File:Tabasco_bottle_2013.jpeg), [Commons](https://commons.wikimedia.org/wiki/File:Tabasco_sauce.jpg) |
+| `cat.orange-flower-water` | generic (no brand), cobalt apothecary bottle | none |
+| `cat.vanilla-extract` | generic (no brand), 4 oz amber Boston round | none |
+| `cat.cocktail-cherries` | Luxardo Maraschino Cherries 400 g jar (≈0.12 m × 0.076 m) | [Commons](https://commons.wikimedia.org/wiki/File:Real_maraschino_cherries.jpg) |
+| `cat.olives` | generic (no brand), straight-sided olive jar | none |
+| `cat.cream` | generic (no brand), 1 pint gable-top carton (≈0.16 m × 0.07 m) | none |
+| `cat.coconut-cream` | Coco López Cream of Coconut 15 oz can (≈0.117 m × 0.066 m) | [WebstaurantStore](https://www.webstaurantstore.com/images/products/extra_large/68270/3214276.jpg) |
+| `cat.egg` | generic large brown hen's egg (0.057 m × 0.043 m) | none |
