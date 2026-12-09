@@ -1,0 +1,29 @@
+{
+  "_doc": "{GLASS} and {ICE} phrases per RecipeKit glass / ice value, copied from the tables in docs/illustration-style.md (#13). Keep in sync with that guide.",
+  "glass": {
+    "cocktail": "stemmed coupe glass",
+    "rocks": "heavy faceted rocks glass",
+    "highball": "tall straight highball glass",
+    "flute": "tall, slender champagne flute",
+    "doubleRocks": "wide, heavy double rocks glass",
+    "copo": "footed copo glass with a tall tulip-shaped bowl",
+    "goblet": "short-stemmed goblet with a rounded bowl",
+    "wine": "stemmed wine glass with a round bowl",
+    "julepCup": "polished, slightly tarnished silver julep cup (not frosted): a smooth cylinder painted in three or four long vertical bands of reflected warm light and cool blue-gray shadow",
+    "hurricane": "curvy footed hurricane glass",
+    "tiki": "carved dark-glazed ceramic tiki mug with a stylized carved face",
+    "copperMug": "hammered copper mug",
+    "irishCoffee": "stemmed, heat-proof Irish coffee glass with a handle",
+    "clayCup": "unglazed terracotta clay cup"
+  },
+  "ice": {
+    "none": "no ice (served up)",
+    "cubes": "cubed ice",
+    "crushed": "a mound of crushed ice rising above the rim",
+    "cracked": "cracked, irregular chunks of ice",
+    "pebble": "pebble ice heaped above the rim"
+  },
+  "iceByGlass": {
+    "cubes/highball": "a column of cubed ice"
+  }
+}

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Format Swift sources in place with swift-format (ships with Xcode; config in .swift-format).
+# Same file list as scripts/check (swift_sources in lib.sh): every non-ignored .swift file.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
-xcrun swift-format format --in-place --parallel --recursive App Packages/*/Package.swift \
-  $(ls -d Packages/*/Sources Packages/*/Tests 2>/dev/null)
+swift_sources | xargs xcrun swift-format format --in-place --parallel

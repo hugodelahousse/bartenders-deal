@@ -12,8 +12,15 @@ ARTIFACTS="$ROOT/artifacts"   # per worktree, gitignored
 DEFAULT_DEVICE="${BD_DEVICE:-iPhone 17 Pro}"
 SIM_RUNTIME="${BD_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2}"
 SHARED_CACHE="$HOME/Library/Caches/bartenders-deal"   # machine-wide locks
+# Simulator locale: snapshots format numbers and units, so every clone is pinned to this.
+SIM_LOCALE="en_US"; SIM_LANGUAGE="en-US"
 # Packages tested with `swift test` on macOS (pure logic). Missing ones are skipped.
 SWIFT_TEST_PACKAGES="RecipeKit CatalogKit"
+
+# Route ids registered in Routes.all (one `Route("id")` per line there).
+list_routes() {
+  sed -n -E 's/^ *Route\("([^"]+)".*/\1/p' "$ROOT/Packages/AppFeatures/Sources/AppFeatures/Routes.swift"
+}
 
 die() { echo "error: $*" >&2; exit 1; }
 info() { echo "▸ $*" >&2; }
@@ -70,14 +77,18 @@ _ensure_template() { # <device> -> template UDID on stdout. Caller holds sim.loc
     udid="$(xcrun simctl create "$name" "$dev" "$SIM_RUNTIME")"
     xcrun simctl bootstatus "$udid" -b >/dev/null
     xcrun simctl shutdown "$udid"
+    pin_locale "$udid" Shutdown
   else
     udid="${found%% *}"
     [ "${found#* }" = "Shutdown" ] || xcrun simctl shutdown "$udid" 2>/dev/null || true
+    pin_locale "$udid" Shutdown
   fi
   echo "$udid"
 }
 
-ensure_sim() { # [device] -> sets SIM_UDID, SIM_NAME; clones + boots on first use
+# ensure_sim [device] [--async] -> sets SIM_UDID, SIM_NAME; clones + boots on first use.
+# --async boots in the background (overlapping the build); call wait_sim before using the device.
+ensure_sim() {
   SIM_NAME="$(sim_name "${1:-}")"
   local found
   found="$(sim_lookup "$SIM_NAME")"
@@ -94,10 +105,68 @@ ensure_sim() { # [device] -> sets SIM_UDID, SIM_NAME; clones + boots on first us
   fi
   SIM_UDID="${found%% *}"
   [ -n "$SIM_UDID" ] || die "could not create simulator $SIM_NAME"
+  pin_locale "$SIM_UDID" "${found#* }"  # also fixes clones made before locale pinning
   if [ "${found#* }" != "Booted" ]; then
     info "booting '$SIM_NAME'"
-    xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null
+    if [ "${2:-}" = --async ]; then
+      # listapps wakes installd, so the first install after the build isn't slow.
+      { xcrun simctl bootstatus "$SIM_UDID" -b && xcrun simctl listapps "$SIM_UDID"; } >/dev/null 2>&1 &
+      SIM_BOOT_PID=$!
+    else
+      xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null
+    fi
   fi
+}
+
+wait_sim() { # finish a boot started by `ensure_sim ... --async` (no-op otherwise)
+  [ -n "${SIM_BOOT_PID:-}" ] || return 0
+  wait "$SIM_BOOT_PID" || die "simulator '$SIM_NAME' failed to boot"
+  SIM_BOOT_PID=""
+  lap "boot wait"
+}
+
+# sim_bool <domain> <key> <true|false>: set a boolean default on this worktree's (booted) sim.
+# Reads the plist first, so it's ~free when already set.
+sim_bool() {
+  local plist="$HOME/Library/Developer/CoreSimulator/Devices/$SIM_UDID/data/Library/Preferences/$1.plist"
+  [ "$(plutil -extract "$2" raw -o - "$plist" 2>/dev/null)" = "$3" ] && return 0
+  xcrun simctl spawn "$SIM_UDID" defaults write "$1" "$2" -bool "$3"
+}
+
+# UI driving (scripts/shot --do) needs SwiftUI's accessibility tree, which the app only builds
+# when an accessibility client is on; keyboard onboarding would cover typed screenshots.
+# scripts/perf turns accessibility back off: building the tree costs CPU.
+sim_accessibility() { # on|off
+  local v=false; [ "$1" = on ] && v=true
+  sim_bool com.apple.Accessibility ApplicationAccessibilityEnabled "$v"
+}
+sim_quiet_keyboard() {
+  sim_bool com.apple.keyboard.preferences DidShowContinuousPathIntroduction true
+  sim_bool com.apple.keyboard.preferences KeyboardDidShowProductivityTutorial true
+}
+
+# pin_locale <udid> <state>: AppleLocale/AppleLanguages = en_US, whatever the host's region.
+# A no-op (one plist read) when already pinned. Shutdown devices get their plist edited directly;
+# booted ones go through the simulator's cfprefsd so running processes see the change.
+pin_locale() {
+  local prefs="$HOME/Library/Developer/CoreSimulator/Devices/$1/data/Library/Preferences/.GlobalPreferences.plist"
+  [ "$(plutil -extract AppleLocale raw -o - "$prefs" 2>/dev/null)" = "$SIM_LOCALE" ] && return 0
+  if [ "$2" = Booted ]; then
+    xcrun simctl spawn "$1" defaults write -g AppleLocale -string "$SIM_LOCALE"
+    xcrun simctl spawn "$1" defaults write -g AppleLanguages -array "$SIM_LANGUAGE"
+  else
+    [ -f "$prefs" ] || { mkdir -p "$(dirname "$prefs")"; plutil -create xml1 "$prefs"; }
+    plutil -replace AppleLocale -string "$SIM_LOCALE" "$prefs"
+    plutil -replace AppleLanguages -json "[\"$SIM_LANGUAGE\"]" "$prefs"
+  fi
+}
+
+# ---- swift-format -----------------------------------------------------------------------------
+# swift_sources: every Swift file in the repo (tracked + untracked, minus .gitignored), one per
+# line. scripts/format and scripts/check both use it, so they always cover the same files.
+swift_sources() {
+  git -C "$ROOT" ls-files --cached --others --exclude-standard -- '*.swift' |
+    while IFS= read -r f; do [ -f "$ROOT/$f" ] && printf '%s\n' "$f"; done
 }
 
 # ---- build ----------------------------------------------------------------------------------
@@ -139,6 +208,7 @@ build_install() {
   generate_project; lap generate
   xcb "build-$config" build -configuration "$config" || die "build failed"
   lap build
+  wait_sim
   app="$(app_path "$config")"
   stamp="$DERIVED/.installed-$SIM_UDID"
   if [ "$(cat "$stamp" 2>/dev/null)" = "$config" ] && [ -z "$(find "$app" -newer "$stamp" -print -quit)" ]; then
