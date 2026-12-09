@@ -1,0 +1,16 @@
+// Bartenders Deal share service. Deploy: npm run deploy (needs `wrangler login`).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bartenders-deal-share",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "kv_namespaces": [{ "binding": "SHARES", "id": "2d0ce01d051d43a6812308b579eaef06" }],
+  // Uploads per client IP. Reads are cached and unlimited.
+  "ratelimits": [{ "name": "SHARE_LIMITER", "namespace_id": "5401", "simple": { "limit": 20, "period": 60 } }],
+  "vars": {
+    "APP_ID": "C5NKXRU3RV.com.hugodelahousse.BartendersDeal",
+    "APP_SCHEME": "bartendersdeal"
+  }
+}

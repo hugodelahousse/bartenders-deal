@@ -81,6 +81,7 @@ extension Recipe {
     copy.revision = 1
     copy.image = nil
     copy.sourceURL = nil
+    copy.importedFrom = nil
     return copy
   }
 

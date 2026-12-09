@@ -57,6 +57,19 @@ if [ -n "$swift" ]; then
     fi
     lap "swift test $pkg"
   done
+  # The share service (web/share-worker): Node's test runner, no npm install needed (Node 24+).
+  worker="$ROOT/web/share-worker"
+  if command -v node >/dev/null && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 24 ]; then
+    log="$ARTIFACTS/logs/share-worker-test.log"
+    if (cd "$worker" && node --test test/*.test.ts) >"$log" 2>&1; then
+      echo "share-worker: $(grep -E '^ℹ pass' "$log" | sed 's/ℹ //') tests"
+    else
+      grep -E "✖|Error|not ok" "$log" | head -40 >&2; echo "full log: $log" >&2; failed=1
+    fi
+    lap "share-worker"
+  else
+    echo "share-worker: skipped (needs Node 24+)"
+  fi
 fi
 
 if [ -n "$sim" ]; then

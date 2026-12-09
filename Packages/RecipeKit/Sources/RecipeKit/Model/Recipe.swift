@@ -35,6 +35,9 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   public var image: ImageReference?
   /// Where the spec came from (the IBA page for IBA recipes; `nil` for classics).
   public var sourceURL: URL?
+  /// Set on a recipe imported from a share link: the sender's recipe it copies. Lets a second
+  /// open of the same link find the copy instead of importing it again.
+  public var importedFrom: ShareOrigin?
 
   public init(
     id: RecipeID,
@@ -51,7 +54,8 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
     ice: Ice,
     tags: RecipeTags,
     image: ImageReference? = nil,
-    sourceURL: URL? = nil
+    sourceURL: URL? = nil,
+    importedFrom: ShareOrigin? = nil
   ) {
     self.id = id
     self.name = name
@@ -68,6 +72,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
     self.tags = tags
     self.image = image
     self.sourceURL = sourceURL
+    self.importedFrom = importedFrom
   }
 
   /// Ingredients that go into the drink (everything that isn't a garnish).
