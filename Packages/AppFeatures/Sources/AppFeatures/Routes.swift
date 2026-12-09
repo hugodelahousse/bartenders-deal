@@ -161,6 +161,9 @@ public enum Routes {
     },
     Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
     Route("procedural") { ProceduralContactSheet() },
+    Route("procedural-gallery/stemware") { ProceduralGallery(page: .stemware) },
+    Route("procedural-gallery/tumblers") { ProceduralGallery(page: .tumblers) },
+    Route("procedural-gallery/garnishes") { ProceduralGallery(page: .garnishes) },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },
