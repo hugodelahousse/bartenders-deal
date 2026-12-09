@@ -66,6 +66,78 @@
       "source": "cat.juice.lemon.jpg",
       "sha256": "89b77fa128a6f5ec",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.juice.lime",
+      "name": "Lime juice",
+      "category": "juice",
+      "source": "cat.juice.lime.jpg",
+      "sha256": "473def96aac411af",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.juice.orange",
+      "name": "Orange juice",
+      "category": "juice",
+      "source": "cat.juice.orange.jpg",
+      "sha256": "9a456c89d9af3693",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.juice.grapefruit",
+      "name": "Grapefruit juice",
+      "category": "juice",
+      "source": "cat.juice.grapefruit.jpg",
+      "sha256": "87d964a12c1d5d9a",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.juice.pineapple",
+      "name": "Pineapple juice",
+      "category": "juice",
+      "source": "cat.juice.pineapple.jpg",
+      "sha256": "3b244c3777ff59b2",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.juice.cranberry",
+      "name": "Cranberry juice",
+      "category": "juice",
+      "source": "cat.juice.cranberry.jpg",
+      "sha256": "a7d86116020a759d",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.juice.sugar-cane",
+      "name": "Sugar cane juice",
+      "category": "juice",
+      "source": "cat.juice.sugar-cane.jpg",
+      "sha256": "b7be4fd6ebb12bec",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.puree.passion-fruit",
+      "name": "Passion fruit purée",
+      "category": "juice",
+      "source": "cat.puree.passion-fruit.jpg",
+      "sha256": "c14b200c4460d635",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.puree.white-peach",
+      "name": "White peach purée",
+      "category": "juice",
+      "source": "cat.puree.white-peach.jpg",
+      "sha256": "41d2d9080ef042b5",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.juice.tomato",
+      "name": "Tomato juice",
+      "category": "juice",
+      "source": "cat.juice.tomato.jpg",
+      "sha256": "c3ec3567e6747d41",
+      "added": "2026-12-08"
     }
   ]
 }
