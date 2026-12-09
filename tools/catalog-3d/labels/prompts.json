@@ -31,5 +31,63 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.soda-water": {
+    "size": "1536x1024",
+    "refs": [
+      "artifacts/catalog-3d/refs/cat.soda-water-1.jpg",
+      "docs/art-direction/assets/c_negroni.jpg",
+      "tools/catalog-3d/labels/cat.vodka.jpg"
+    ],
+    "prompt": "Create a flat, front-on label for an unbranded soda water bottle. Use the bottle photo only for scale, the cocktail reference only for the muted bar palette, and the sample label only for the subtle letterpress texture. Fill the canvas edge to edge with slate-blue paper, thin aged-ivory inset rules, and large centered ivory slab-serif capitals. The only words are \"SODA WATER\", spelled exactly. No bottle, glass, perspective, background, shadows, logo, or watermark."
+  },
+  "cat.ginger-beer": {
+    "size": "1024x1024",
+    "refs": [
+      "artifacts/catalog-3d/refs/cat.ginger-beer-1.jpg",
+      "artifacts/catalog-3d/refs/cat.ginger-beer-2.jpg",
+      "docs/art-direction/assets/c_negroni.jpg",
+      "tools/catalog-3d/labels/cat.vodka.jpg"
+    ],
+    "prompt": "Recreate only the front body label of the Fever-Tree Premium Ginger Beer bottle in the product photos as flat, unwrapped, front-on print artwork filling the canvas edge to edge. Use the cocktail and sample label references only for muted color and subtle letterpress texture. Match the cream header and forest-green field with muted gold botanical ornament. Set \"FEVER-TREE\" in dark capitals on the cream header, then \"PREMIUM\" and large stacked \"GINGER BEER\" on the green field. Spell those words exactly. Omit fine print and the neck label. No bottle, glass, perspective, background, shadows, or watermark."
+  },
+  "cat.ginger-ale": {
+    "size": "1024x1024",
+    "refs": [
+      "artifacts/catalog-3d/refs/cat.ginger-ale-1.jpg",
+      "artifacts/catalog-3d/refs/cat.ginger-ale-2.jpg",
+      "docs/art-direction/assets/c_negroni.jpg",
+      "tools/catalog-3d/labels/cat.vodka.jpg"
+    ],
+    "prompt": "Recreate only the front body label of the Fever-Tree Premium Ginger Ale bottle in the product photos as flat, unwrapped, front-on print artwork filling the canvas edge to edge. Use the cocktail and sample label references only for muted color and subtle letterpress texture. Match the cream header, golden-copper botanical field, and muted rust footer. Set \"FEVER-TREE\" in dark capitals on the cream header, then \"PREMIUM\" and large stacked \"GINGER ALE\" in dark capitals on the golden field. Spell those words exactly. Omit fine print and the neck label. No bottle, glass, perspective, background, shadows, or watermark."
+  },
+  "cat.cola": {
+    "size": "1536x1024",
+    "refs": [
+      "artifacts/catalog-3d/refs/cat.cola-1.jpg",
+      "artifacts/catalog-3d/refs/cat.cola-2.jpg",
+      "docs/art-direction/assets/c_negroni.jpg",
+      "tools/catalog-3d/labels/cat.vodka.jpg"
+    ],
+    "prompt": "Recreate only the red front label panel of the Mexican Coca-Cola glass bottle in the product photos as flat, unwrapped, front-on print artwork filling the canvas edge to edge. Use the cocktail and sample label references only for muted color and subtle print texture. Match the muted red field, fine warm ivory rectangular keyline, and large centered ivory \"Coca-Cola\" script, spelled exactly. Omit the separate white sticker, fine print, and any watermarks from the references. No bottle, glass, perspective, background, or shadows."
+  },
+  "cat.grapefruit-soda": {
+    "size": "1024x1024",
+    "refs": [
+      "artifacts/catalog-3d/refs/cat.grapefruit-soda-1.jpg",
+      "artifacts/catalog-3d/refs/cat.grapefruit-soda-2.jpg",
+      "docs/art-direction/assets/c_negroni.jpg",
+      "tools/catalog-3d/labels/cat.vodka.jpg"
+    ],
+    "prompt": "Recreate only the front body label of the Fever-Tree Sparkling Pink Grapefruit bottle in the product photos as flat, unwrapped, front-on print artwork filling the canvas edge to edge. Use the cocktail and sample label references only for muted color and subtle letterpress texture. Match the pale cream header and dusty coral-pink field with restrained grapefruit botanical ornament. Set \"FEVER-TREE\" in dark capitals across the header, \"Sparkling\" in restrained dark script, and large stacked \"PINK GRAPEFRUIT\" in dark serif capitals. Spell those words exactly. Omit fine print and the neck label. No bottle, glass, perspective, background, shadows, or watermark."
+  },
+  "cat.water": {
+    "size": "1536x1024",
+    "refs": [
+      "artifacts/catalog-3d/refs/cat.water-1.jpg",
+      "docs/art-direction/assets/c_negroni.jpg",
+      "tools/catalog-3d/labels/cat.vodka.jpg"
+    ],
+    "prompt": "Create a flat, front-on label for an unbranded still water bottle. Use the bottle photo only for scale, the cocktail reference only for the muted bar palette, and the sample label only for the subtle letterpress texture. Fill the canvas edge to edge with warm ivory paper and thin muted-teal rules, with large centered dark teal serif capitals. The only words are \"STILL WATER\", spelled exactly. No bottle, glass, perspective, background, shadows, logo, or watermark."
   }
 }
