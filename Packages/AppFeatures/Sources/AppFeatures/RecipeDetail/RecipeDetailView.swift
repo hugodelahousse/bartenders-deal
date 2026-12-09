@@ -52,6 +52,7 @@ public struct RecipeDetailView: View {
   }
 
   enum Section: Hashable {
+    case ingredients
     case method
     case notes
   }
@@ -70,7 +71,7 @@ public struct RecipeDetailView: View {
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
-        ingredients
+        ingredients.id(Section.ingredients)
         if !recipe.garnishes.isEmpty { garnish }
         if !recipe.steps.isEmpty { method.id(Section.method) }
         if let library, !library.remixes(of: recipe.id).isEmpty {
