@@ -4,18 +4,38 @@ import SwiftUI
 struct BookArtPage: View {
   let recipe: Recipe
 
-  private let ink = Color(red: 0.19, green: 0.11, blue: 0.07)
-  private let facingWidth: CGFloat = 24
-  private let stackWidth: CGFloat = 10
-  private let boardWidth: CGFloat = 7
+  private static let facingWidth: CGFloat = 24
+  private static let stackWidth: CGFloat = 10
+  private static let boardWidth: CGFloat = 7
+  private static let bindingWidth: CGFloat = 5
+  private static let ribbonWidth: CGFloat = 20
+  private static let ribbonHeight: CGFloat = 100
+  private static let pageAspect: CGFloat = 0.62
+
+  private static func pageWidth(_ viewportWidth: CGFloat) -> CGFloat {
+    min(max(viewportWidth - facingWidth - stackWidth - boardWidth - 4, 1), 470)
+  }
+
+  static func requests(viewportWidth: CGFloat) -> [BookTextureRequest] {
+    let width = pageWidth(viewportWidth)
+    let height = width / pageAspect
+    return [
+      .init(material: .pagePaper, width: width, height: height),
+      .init(material: .coverSpine, width: bindingWidth, height: height),
+      .init(material: .foreEdge, width: height, height: stackWidth),
+      .init(material: .coverFront, width: boardWidth, height: height),
+      .init(material: .ribbon, width: ribbonWidth, height: ribbonHeight),
+    ]
+  }
 
   var body: some View {
     GeometryReader { viewport in
-      let width = min(max(viewport.size.width - facingWidth - stackWidth - boardWidth - 4, 1), 470)
       ScrollView {
-        spread(pageWidth: width)
-          .padding(.vertical, 22)
-          .frame(maxWidth: .infinity, minHeight: viewport.size.height)
+        BookTextureScope(requests: Self.requests(viewportWidth: viewport.size.width)) { textures in
+          spread(pageWidth: Self.pageWidth(viewport.size.width), textures: textures)
+            .padding(.vertical, 22)
+            .frame(maxWidth: .infinity, minHeight: viewport.size.height)
+        }
       }
       .scrollIndicators(.hidden)
       .background {
@@ -28,48 +48,56 @@ struct BookArtPage: View {
     }
   }
 
-  private func spread(pageWidth: CGFloat) -> some View {
+  private func spread(pageWidth: CGFloat, textures: BookTextures) -> some View {
     BookPageView(recipe: recipe, animatesGlow: false, surface: .paper)
       .frame(width: pageWidth)
-      .frame(minHeight: pageWidth / 0.62)
-      .background { paperSurface }
+      .frame(minHeight: pageWidth / Self.pageAspect)
+      .background { paperSurface(textures) }
       .overlay(alignment: .leading) {
         LinearGradient(
           colors: [.black.opacity(0.64), .clear], startPoint: .leading, endPoint: .trailing
         )
         .frame(width: 24)
       }
-      .padding(.leading, facingWidth)
+      .padding(.leading, Self.facingWidth)
       .background(alignment: .leading) {
-        facingLeaf(pageWidth: pageWidth).frame(width: facingWidth)
+        facingLeaf(pageWidth: pageWidth, textures: textures)
+          .frame(width: Self.facingWidth - 2)
+          .padding(.leading, 2)
+          .background(alignment: .leading) {
+            textures.material(.coverSpine).frame(width: Self.bindingWidth)
+          }
       }
-      .padding(.trailing, stackWidth)
+      .padding(.trailing, Self.stackWidth)
       .background(alignment: .trailing) {
         GeometryReader { stack in
-          BookMaterialView(material: .foreEdge)
-            .frame(width: stack.size.height, height: stackWidth)
+          textures.material(.foreEdge)
+            .frame(width: stack.size.height, height: Self.stackWidth)
             .rotationEffect(.degrees(90))
-            .position(x: stackWidth / 2, y: stack.size.height / 2)
+            .position(x: Self.stackWidth / 2, y: stack.size.height / 2)
         }
-        .frame(width: stackWidth)
-        .padding(.vertical, 3)
+        .frame(width: Self.stackWidth)
       }
-      .padding(.trailing, boardWidth)
+      .padding(.trailing, Self.boardWidth)
       .background(alignment: .trailing) {
-        coverBoard(pageWidth: pageWidth).frame(width: boardWidth)
+        textures.material(.coverFront)
+          .background(Color(red: 0.21, green: 0.06, blue: 0.04))
+          .clipShape(.rect(cornerRadius: 2))
+          .frame(width: Self.boardWidth)
+          .padding(.vertical, -2)
       }
       .overlay(alignment: .topLeading) {
-        BookMaterialView(material: .ribbon)
-          .frame(width: 20, height: 100)
+        textures.material(.ribbon)
+          .frame(width: Self.ribbonWidth, height: Self.ribbonHeight)
           .rotationEffect(.degrees(-5), anchor: .top)
-          .offset(x: facingWidth - 13, y: -12)
+          .offset(x: Self.facingWidth - 13, y: -12)
       }
       .overlay {
         RadialGradient(
           stops: [
             .init(color: .clear, location: 0.15),
             .init(color: .black.opacity(0.08), location: 0.55),
-            .init(color: .black.opacity(0.42), location: 1),
+            .init(color: .black.opacity(0.32), location: 1),
           ],
           center: .init(x: 0.27, y: 0.15), startRadius: 0, endRadius: pageWidth * 1.75
         )
@@ -91,23 +119,19 @@ struct BookArtPage: View {
       }
   }
 
-  private var paperSurface: some View {
-    GeometryReader { paper in
-      BookMaterialView(material: .pagePaper)
-        .frame(width: paper.size.width * 1.30, height: paper.size.height * 1.29)
-        .saturation(0.41)
-        .brightness(0.12)
-        .position(x: paper.size.width / 2, y: paper.size.height / 2)
-    }
-    .clipped()
-    .clipShape(.rect(cornerRadius: 3))
-    .overlay { PrintedPageBorder().stroke(ink.opacity(0.65), lineWidth: 0.75).padding(12) }
-    .accessibilityHidden(true)
+  private func paperSurface(_ textures: BookTextures) -> some View {
+    textures.material(.pagePaper)
+      .background(Color.dsSurface)
+      .overlay {
+        PrintedPageBorder().stroke(Theme.Colors.accent.color.opacity(0.48), lineWidth: 0.75)
+          .padding(12)
+      }
+      .accessibilityHidden(true)
   }
 
-  private func facingLeaf(pageWidth: CGFloat) -> some View {
+  private func facingLeaf(pageWidth: CGFloat, textures: BookTextures) -> some View {
     GeometryReader { leaf in
-      paperSurface
+      paperSurface(textures)
         .frame(width: pageWidth, height: leaf.size.height)
         .position(x: leaf.size.width - pageWidth / 2, y: leaf.size.height / 2)
     }
@@ -119,18 +143,6 @@ struct BookArtPage: View {
       )
     }
     .accessibilityHidden(true)
-  }
-
-  private func coverBoard(pageWidth: CGFloat) -> some View {
-    GeometryReader { board in
-      BookMaterialView(material: .coverFront)
-        .frame(width: pageWidth, height: board.size.height)
-        .position(x: -pageWidth * 0.36, y: board.size.height / 2)
-    }
-    .clipped()
-    .background(Color(red: 0.21, green: 0.06, blue: 0.04))
-    .clipShape(.rect(cornerRadius: 4))
-    .padding(.vertical, -3)
   }
 
 }

@@ -25,12 +25,6 @@ public struct BookPageView: View {
   }
 
   private var onPaper: Bool { surface == .paper }
-  private var primaryInk: Color {
-    onPaper ? Color(red: 0.19, green: 0.11, blue: 0.07) : Theme.Colors.textPrimary.color
-  }
-  private var secondaryInk: Color {
-    onPaper ? Color(red: 0.39, green: 0.20, blue: 0.10) : Theme.Colors.textSecondary.color
-  }
 
   public var body: some View {
     if onPaper {
@@ -45,7 +39,7 @@ public struct BookPageView: View {
     VStack(alignment: .leading, spacing: onPaper ? Theme.Space.l : Theme.Space.xxl) {
       Text(recipe.name)
         .textStyle(.display)
-        .foregroundStyle(primaryInk)
+        .foregroundStyle(.textPrimary)
         .multilineTextAlignment(.center)
         .accessibilityAddTraits(.isHeader)
         .frame(maxWidth: .infinity)
@@ -64,8 +58,8 @@ public struct BookPageView: View {
 
       if onPaper, !recipe.summary.isEmpty {
         HStack(alignment: .top, spacing: Theme.Space.xs) {
-          Text(recipe.summary.prefix(1)).textStyle(.displayLarge).foregroundStyle(secondaryInk)
-          Text(recipe.summary.dropFirst()).textStyle(.lede).foregroundStyle(primaryInk)
+          Text(recipe.summary.prefix(1)).textStyle(.displayLarge).foregroundStyle(.accent)
+          Text(recipe.summary.dropFirst()).textStyle(.lede).foregroundStyle(.textPrimary)
             .padding(.top, Theme.Space.xs)
         }
         .accessibilityElement(children: .ignore)
@@ -77,7 +71,7 @@ public struct BookPageView: View {
           heading("Ingredients")
           Text(page.ingredients.joined(separator: " · "))
             .textStyle(.meta)
-            .foregroundStyle(primaryInk)
+            .foregroundStyle(.textPrimary)
             .accessibilityLabel(Text(page.ingredients.joined(separator: ", ")))
         }
       }
@@ -106,7 +100,7 @@ public struct BookPageView: View {
   private func heading(_ title: LocalizedStringKey) -> some View {
     Text(title)
       .textStyle(.eyebrow)
-      .foregroundStyle(secondaryInk)
+      .foregroundStyle(.textSecondary)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -118,12 +112,11 @@ public struct BookPageView: View {
           let word = Text(verbatim: run.text)
           let styled =
             run.glows
-            ? word.foregroundStyle(onPaper ? secondaryInk : Theme.Colors.accent.color)
-              .customAttribute(IngredientGlow()) : word
+            ? word.foregroundStyle(.accent).customAttribute(IngredientGlow()) : word
           return Text("\(text)\(styled)")
         }
         .textStyle(.body)
-        .foregroundStyle(primaryInk)
+        .foregroundStyle(.textPrimary)
         .textRenderer(IngredientGlowRenderer(shimmer: shimmer))
         .accessibilityLabel(Text(verbatim: step.map(\.text).joined()))
       }

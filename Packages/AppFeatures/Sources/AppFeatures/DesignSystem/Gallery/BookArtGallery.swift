@@ -1,43 +1,34 @@
 import SwiftUI
-import UIKit
 
-enum BookMaterial: String, CaseIterable, Identifiable {
-  case coverFront = "cover-front"
-  case coverSpine = "cover-spine"
-  case pagePaper = "page-paper"
-  case foreEdge = "fore-edge"
-  case endpaper
-  case ribbon
+struct BookArtGallery: View {
+  private static let swatchWidth: CGFloat = 96
+  private static let swatchHeight: CGFloat = 114
+  static let requests = BookMaterial.allCases.map {
+    BookTextureRequest(material: $0, width: swatchWidth, height: swatchHeight)
+  }
 
-  var id: Self { self }
-
-  var title: String {
-    switch self {
-    case .coverFront: "Front cover"
-    case .coverSpine: "Spine"
-    case .pagePaper: "Page paper"
-    case .foreEdge: "Fore-edge"
-    case .endpaper: "Endpaper"
-    case .ribbon: "Ribbon"
+  var body: some View {
+    BookTextureScope(requests: Self.requests) { textures in
+      gallery(textures)
     }
   }
 
-  var image: UIImage? { UIImage(named: rawValue, in: .module, with: nil) }
-}
-
-struct BookArtGallery: View {
-  var body: some View {
+  private func gallery(_ textures: BookTextures) -> some View {
     GalleryScroll(title: "Book art") {
       VStack(alignment: .leading, spacing: Theme.Space.m) {
         GalleryLabel("Material swatches")
         LazyVGrid(
-          columns: [GridItem(.adaptive(minimum: 92, maximum: 156), spacing: Theme.Space.s)],
+          columns: [
+            GridItem(
+              .adaptive(minimum: Self.swatchWidth + 2 * Theme.Space.s, maximum: 156),
+              spacing: Theme.Space.s)
+          ],
           spacing: Theme.Space.m
         ) {
           ForEach(BookMaterial.allCases) { material in
             VStack(spacing: Theme.Space.xs) {
-              BookMaterialView(material: material, swatch: true)
-                .frame(height: 114)
+              textures.material(material, swatch: true)
+                .frame(width: Self.swatchWidth, height: Self.swatchHeight)
                 .frame(maxWidth: .infinity)
                 .padding(Theme.Space.s)
                 .background(.hairline, in: .rect(cornerRadius: 6))
@@ -46,29 +37,6 @@ struct BookArtGallery: View {
             }
           }
         }
-      }
-    }
-  }
-
-}
-
-struct BookMaterialView: View {
-  let material: BookMaterial
-  var swatch = false
-
-  var body: some View {
-    if let source = material.image {
-      if swatch {
-        Image(uiImage: source).resizable().scaledToFit().accessibilityHidden(true)
-      } else {
-        Image(uiImage: source)
-          .resizable(
-            capInsets: .init(
-              top: source.capInsets.top, leading: source.capInsets.left,
-              bottom: source.capInsets.bottom, trailing: source.capInsets.right
-            ), resizingMode: .stretch
-          )
-          .accessibilityHidden(true)
       }
     }
   }
