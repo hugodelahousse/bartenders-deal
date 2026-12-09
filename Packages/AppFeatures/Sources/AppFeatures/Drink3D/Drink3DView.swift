@@ -1,10 +1,10 @@
+import MetalKit
 import RecipeKit
 import SwiftUI
 
-/// A painterly 3D drink, rendered as a still frame (deterministic, for routes and snapshots).
+/// A painted 3D drink as a still frame (deterministic, for routes and snapshots).
 struct Drink3DStill: View {
   var drink: ProceduralDrink
-  var take: PaintTake
   var angle: Float = 0
   @Environment(\.displayScale) private var scale
 
@@ -12,9 +12,7 @@ struct Drink3DStill: View {
     GeometryReader { proxy in
       let size = CGSize(
         width: (proxy.size.width * scale).rounded(), height: (proxy.size.height * scale).rounded())
-      if let image = Drink3DRenderer.shared?.image(
-        drink: drink, take: take, size: size, scale: scale, angle: angle)
-      {
+      if let image = Drink3DRenderer.shared?.image(drink: drink, size: size, angle: angle) {
         Image(decorative: image, scale: scale)
           .resizable()
           .accessibilityLabel("3D drink")
@@ -26,37 +24,120 @@ struct Drink3DStill: View {
   }
 }
 
-/// Step 1 of #46: one Negroni in both shading takes, side by side. Route `drink3d-takes`.
-struct Drink3DTakes: View {
+/// The live drink: a slow turntable, drag to spin. Under tests it shows the still frame instead,
+/// so snapshots stay deterministic.
+struct Drink3DTurntable: View {
+  var drink: ProceduralDrink
+  var angle: Float = 0
+
+  private static let isTesting = NSClassFromString("XCTestCase") != nil
+
+  var body: some View {
+    if Self.isTesting {
+      Drink3DStill(drink: drink, angle: angle)
+    } else {
+      Drink3DMetalView(drink: drink, startAngle: angle)
+        .background(Color.black)
+    }
+  }
+}
+
+private struct Drink3DMetalView: UIViewRepresentable {
+  var drink: ProceduralDrink
+  var startAngle: Float
+
+  func makeCoordinator() -> Coordinator { Coordinator(drink: drink, angle: startAngle) }
+
+  func makeUIView(context: Context) -> MTKView {
+    let view = MTKView(frame: .zero, device: Drink3DRenderer.shared?.device)
+    view.colorPixelFormat = Drink3DRenderer.outputFormat
+    view.preferredFramesPerSecond = 60
+    view.isOpaque = true
+    view.backgroundColor = .black
+    view.delegate = context.coordinator
+    view.addGestureRecognizer(
+      UIPanGestureRecognizer(
+        target: context.coordinator, action: #selector(Coordinator.pan(_:))))
+    return view
+  }
+
+  func updateUIView(_ view: MTKView, context: Context) { context.coordinator.drink = drink }
+
+  @MainActor final class Coordinator: NSObject, MTKViewDelegate {
+    var drink: ProceduralDrink
+    var angle: Float
+    private var last = CACurrentMediaTime()
+    private var velocity: Float = 0.35
+    private var dragging = false
+
+    init(drink: ProceduralDrink, angle: Float) {
+      self.drink = drink
+      self.angle = angle
+    }
+
+    @objc func pan(_ gesture: UIPanGestureRecognizer) {
+      let dx = Float(gesture.translation(in: gesture.view).x)
+      gesture.setTranslation(.zero, in: gesture.view)
+      angle += dx * 0.01
+      dragging = gesture.state == .began || gesture.state == .changed
+      if !dragging {
+        let v = Float(gesture.velocity(in: gesture.view).x) * 0.01
+        velocity = max(-4, min(4, v))
+      }
+    }
+
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+
+    func draw(in view: MTKView) {
+      let now = CACurrentMediaTime()
+      let dt = Float(min(now - last, 0.1))
+      last = now
+      if !dragging {
+        angle += velocity * dt
+        // Ease back to the idle turntable speed after a flick.
+        velocity += (0.35 - velocity) * min(1, dt * 1.5)
+      }
+      guard let renderer = Drink3DRenderer.shared, let drawable = view.currentDrawable,
+        let commands = renderer.makeCommandBuffer()
+      else { return }
+      renderer.encode(drink: drink, angle: angle, output: drawable.texture, commands: commands)
+      commands.present(drawable)
+      commands.commit()
+    }
+  }
+}
+
+/// The #46 spike: the Negroni with a big rock and an orange twist resting in the drink.
+/// Routes `drink3d/iba.negroni` (still) and `drink3d/iba.negroni/turntable` (live).
+struct Drink3DShowcase: View {
   var recipe: Recipe
+  var live = false
 
-  /// Only this take, full screen; nil shows both side by side.
-  var only: PaintTake? = nil
-
-  /// The spike shows the Negroni with an orange twist (the classic bar garnish) instead of the
-  /// IBA spec's half slice, to try the peel.
   var drink: ProceduralDrink {
     var drink = ProceduralDrink(recipe: recipe)
-    drink.garnishes = [.twist(RGBA(hex: 0xF28A1E))]
+    if recipe.id == "iba.negroni" {
+      // The bar's usual Negroni: one big rock and an orange twist instead of the IBA half slice.
+      drink.ice = .bigCube
+      drink.garnishes = [.twist(RGBA(hex: 0xF28A1E))]
+    }
     return drink
   }
 
   var body: some View {
-    VStack(spacing: 12) {
+    VStack(spacing: 0) {
       Text(recipe.name)
         .font(.title2.weight(.semibold))
         .foregroundStyle(Theme.Colors.textPrimary.color)
-      HStack(spacing: 2) {
-        ForEach(only.map { [$0] } ?? PaintTake.allCases, id: \.self) { take in
-          VStack(spacing: 6) {
-            Drink3DStill(drink: drink, take: take, angle: 0.35)
-              .aspectRatio(2 / 3, contentMode: .fit)
-            Text(take.title)
-              .font(.caption.weight(.semibold))
-              .foregroundStyle(Theme.Colors.accent.color)
-          }
+        .padding(.top, 8)
+      Group {
+        if live {
+          Drink3DTurntable(drink: drink, angle: 0.35)
+        } else {
+          Drink3DStill(drink: drink, angle: 0.35)
         }
       }
+      .aspectRatio(2 / 3, contentMode: .fit)
+      Spacer(minLength: 0)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color.black)

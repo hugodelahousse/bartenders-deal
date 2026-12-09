@@ -18,8 +18,8 @@ struct MeshVertex {
 
 /// Material slot, matches `Kind` in Drink3DShaders.metal.
 enum MeshKind: Int32 {
-  case floor = 0, glass = 1, liquid = 2, ice = 3, garnish = 4, liquidTop = 5, glassRim = 6
-  case citrusWheel = 7
+  case floor = 0, glass = 1, liquid = 2, ice = 3, peel = 4, liquidTop = 5, glassRim = 6
+  case glassInner = 7
 }
 
 struct MeshPart {
@@ -39,64 +39,54 @@ struct DrinkScene {
   var radius: Float
   var height: Float
 
-  /// The drink built from #31's parameters. Step 1 of #46 covers tumblers (no stem); other glasses
-  /// fall back to a rocks glass until step 2.
-  init(drink: ProceduralDrink, faceted: Bool) {
+  /// The drink built from #31's parameters. The spike covers tumblers (no stem); other glasses
+  /// fall back to a rocks glass for now.
+  init(drink: ProceduralDrink) {
     var profile = GlassProfile.of(drink.glass)
     if profile.foot != nil || profile.body != nil { profile = .of(.rocks) }
     var height: Float = 1.25 * Float(profile.scale)
     let width = Float(profile.aspect) * height
-    let wall: Float = 0.022
+    let wall: Float = 0.02
     var outer: [SIMD2<Float>] = profile.bowl.map {
       [Float($0.x) * width, height * (1 - Float($0.y))]
     }
     var baseY = Float(profile.base) * height
-    /// Rows below this height are cut into vertical flutes.
-    var cutBelow: Float = -1
     if drink.glass == .rocks || drink.glass == .doubleRocks {
-      // A sculpted old-fashioned: flared rim, slight waist, heavy cut-glass base.
-      height = drink.glass == .rocks ? 0.78 : 0.9
+      // A classic heavy old-fashioned: straight walls, a slight taper, a thick base.
+      height = drink.glass == .rocks ? 0.74 : 0.86
       let w: Float = drink.glass == .rocks ? 1 : 1.08
-      let shape: [SIMD2<Float>] = [
-        [0.410, 0.78], [0.402, 0.70], [0.387, 0.54], [0.381, 0.42], [0.384, 0.30],
-        [0.396, 0.285], [0.399, 0.20], [0.394, 0.09], [0.378, 0.025], [0.356, 0],
-      ]
-      let k = SIMD2<Float>(w, height / 0.78)
+      let shape: [SIMD2<Float>] = [[0.405, 0.74], [0.388, 0.2], [0.384, 0.05], [0.37, 0]]
+      let k = SIMD2<Float>(w, height / 0.74)
       outer = shape.map { $0 * k }
-      baseY = 0.17 * height / 0.78
-      cutBelow = 0.29 * height / 0.78
+      baseY = 0.15 * height / 0.74
     }
     let rimY = height
     let liquidY = rimY - Float(profile.fill) * (rimY - baseY)
-    let segments = 64
+    let segments = 72
     func innerRadius(at y: Float) -> Float { Self.radius(of: outer, at: y) - wall }
-    let cut = cutBelow
-    // Take A: everything in broad planes; B: smooth above the cut band.
-    let outerFacets: (SIMD2<Float>) -> Int? = { p in
-      p.y < cut ? 16 : (faceted ? 32 : nil)
-    }
+    let smooth: (SIMD2<Float>) -> Int? = { _ in nil }
 
     var parts: [MeshPart] = []
-    // Floor.
     parts.append(
       MeshPart(kind: .floor, vertices: Mesh.disk(radius: 3, y: 0, up: true, segments: 64)))
 
-    // Glass: outer wall + bottom, inner wall + floor of the bowl, rim ring.
-    var glass = Mesh.lathe(outer, segments: segments, facets: outerFacets, outward: true)
+    // Glass: the outer wall carries the painted strokes; the inner wall and bowl floor are faint.
+    var glass = Mesh.lathe(outer, segments: segments, facets: smooth, outward: true)
     glass += Mesh.disk(radius: outer.last!.x, y: 0.001, up: false, segments: segments)
+    parts.append(MeshPart(kind: .glass, vertices: glass))
     var inner: [SIMD2<Float>] = outer.filter { $0.y > baseY + 0.01 }.map {
       SIMD2<Float>($0.x - wall, $0.y)
     }
     inner.append(SIMD2<Float>(innerRadius(at: baseY), baseY))
-    glass += Mesh.lathe(
-      inner, segments: segments, facets: { _ in faceted ? 32 : nil }, outward: false)
-    glass += Mesh.disk(radius: inner.last!.x, y: baseY, up: true, segments: segments)
-    parts.append(MeshPart(kind: .glass, vertices: glass))
+    var innerMesh = Mesh.lathe(inner, segments: segments, facets: smooth, outward: false)
+    innerMesh += Mesh.disk(radius: inner.last!.x, y: baseY, up: true, segments: segments)
+    parts.append(MeshPart(kind: .glassInner, vertices: innerMesh))
+    // The rim ellipse is painted a little wider than the wall so it reads as a stroke.
     parts.append(
       MeshPart(
         kind: .glassRim,
         vertices: Mesh.ring(
-          inner: outer[0].x - wall, outer: outer[0].x, y: rimY, segments: segments)
+          inner: outer[0].x - wall * 1.6, outer: outer[0].x + 0.004, y: rimY, segments: segments)
       ))
 
     // Liquid: the inner wall below the surface, pulled in a hair.
@@ -109,8 +99,7 @@ struct DrinkScene {
     parts.append(
       MeshPart(
         kind: .liquid,
-        vertices: Mesh.lathe(
-          liquidProfile, segments: segments, facets: { _ in faceted ? 32 : nil }, outward: true),
+        vertices: Mesh.lathe(liquidProfile, segments: segments, facets: smooth, outward: true),
         color: liquid))
     parts.append(
       MeshPart(
@@ -119,23 +108,21 @@ struct DrinkScene {
           radius: liquidProfile[0].x, y: liquidY, up: true, segments: segments, radialUV: true),
         color: liquid))
 
-    // Ice.
+    // Ice, always inside the liquid's walls.
     var rng = SplitMix(seed: drink.seed)
     let innerR = innerRadius(at: liquidY)
+    let minR = innerRadius(at: baseY) - 0.012
     switch drink.ice {
     case .bigCube:
-      let size = innerR * 1.22
-      let center = SIMD3<Float>(0.02, baseY + size * 0.5 + 0.06, 0.0)
+      let size = innerR * 1.0
+      let center = SIMD3<Float>(0.03, liquidY - size * 0.36, 0.02)
       let rotation =
-        simd_quatf(angle: 0.55, axis: [0, 1, 0]) * simd_quatf(angle: 0.12, axis: [1, 0, 0.3])
-      parts.append(
-        MeshPart(
-          kind: .ice,
-          vertices: Mesh.cube(
-            size: size, center: center, rotation: rotation, jitter: 0.04, rng: &rng)))
+        simd_quatf(angle: 0.6, axis: [0, 1, 0]) * simd_quatf(angle: 0.1, axis: [1, 0, 0.3])
+      var cube = Mesh.cube(size: size, center: center, rotation: rotation, jitter: 0.09, rng: &rng)
+      Mesh.contain(&cube, radius: minR, floor: baseY + 0.008)
+      parts.append(MeshPart(kind: .ice, vertices: cube))
     case .cubes, .cracked:
       let size = innerR * 0.62
-      let minR = innerRadius(at: baseY)
       for i in 0..<3 {
         let angle = Float(i) * 2.1 + rng.float() * 0.5
         let center = SIMD3<Float>(
@@ -145,36 +132,24 @@ struct DrinkScene {
           angle: rng.float() * 3, axis: simd_normalize([rng.float(), 1, rng.float()]))
         var cube = Mesh.cube(
           size: size, center: center, rotation: rotation, jitter: 0.07, rng: &rng)
-        // Keep every corner inside the liquid: no ice through the glass.
-        Mesh.contain(&cube, radius: minR - 0.012, floor: baseY + 0.008)
-        parts.append(MeshPart(kind: .ice, vertices: cube, color2: liquid))
+        Mesh.contain(&cube, radius: minR, floor: baseY + 0.008)
+        parts.append(MeshPart(kind: .ice, vertices: cube))
       }
     case .crushed, .none:
       break
     }
 
-    // Garnish: step 1 draws citrus twists and wheels.
+    // Garnish: a citrus peel resting in the drink against the inside wall.
     for garnish in drink.garnishes {
-      if case .wheel(let color) = garnish {
-        let r = outer[0].x * 0.62
-        let rotation =
-          simd_quatf(angle: -0.5, axis: [0, 1, 0]) * simd_quatf(angle: -0.1, axis: [0, 0, 1])
+      switch garnish {
+      case .twist(let color), .wheel(let color), .wedge(let color):
         parts.append(
           MeshPart(
-            kind: .citrusWheel,
-            vertices: Mesh.wheel(
-              radius: r, thickness: 0.035,
-              center: [-outer[0].x * 0.3, liquidY - 0.04, outer[0].x * 0.05],
-              rotation: rotation),
-            color: SIMD4<Float>(color), color2: [0.96, 0.84, 0.58, 1]))
-      }
-      if case .twist(let color) = garnish {
-        parts.append(
-          MeshPart(
-            kind: .garnish,
-            vertices: Mesh.twist(
-              rimRadius: outer[0].x, rimY: rimY, liquidY: liquidY, seed: drink.seed),
-            color: SIMD4<Float>(color), color2: [0.96, 0.84, 0.58, 1]))
+            kind: .peel,
+            vertices: Mesh.peel(wallRadius: innerR - 0.004, liquidY: liquidY, rimY: rimY),
+            color: SIMD4<Float>(color)))
+      default:
+        break
       }
     }
 
@@ -323,35 +298,38 @@ enum Mesh {
     return out
   }
 
-  /// A citrus twist: a strip of peel wound into a corkscrew, standing in the drink and rising
-  /// out of the glass on the right. Normals point out of the spiral (the zest); the back is pith.
-  static func twist(rimRadius: Float, rimY: Float, liquidY: Float, seed: UInt64) -> [MeshVertex] {
-    let turns: Float = 2.3, curl: Float = 0.075, width: Float = 0.075, length: Float = 0.46
-    let steps = 160
-    let axis = simd_normalize(SIMD3<Float>(0.3, 1, 0.12))
-    let e1 = simd_normalize(simd_cross(axis, [0, 0, 1]))
-    let e2 = simd_cross(axis, e1)
-    let start = SIMD3<Float>(0.06, liquidY - 0.05, -0.04)
+  /// A strip of citrus peel resting in the drink: it lies against the inside wall at the back left,
+  /// rises from below the surface to just above it, and twists along its length so both the zest
+  /// and the pith show. Zest is the front face (normals towards the axis).
+  static func peel(wallRadius: Float, liquidY: Float, rimY: Float) -> [MeshVertex] {
+    let steps = 64
+    let a0: Float = 1.55, sweep: Float = 1.35
+    let width: Float = 0.1
     var out: [MeshVertex] = []
-    func frame(_ t: Float) -> (SIMD3<Float>, SIMD3<Float>, SIMD3<Float>) {
-      let a = t * turns * 2 * .pi
-      // The spiral loosens towards the top, like a peel pulled from the drink.
-      let r = curl * (0.85 + 0.35 * t)
-      let radial = cos(a) * e1 + sin(a) * e2
-      let center = start + axis * (t * length) + radial * r
-      // Width runs along the axis, leaning with the strip's travel so the peel twists.
-      let along = simd_normalize(axis + simd_cross(axis, radial) * 0.35)
-      return (center, radial, along)
+    func frame(_ t: Float) -> (center: SIMD3<Float>, normal: SIMD3<Float>, across: SIMD3<Float>) {
+      let a = a0 + sweep * t
+      let radial = SIMD3<Float>(cos(a), 0, -sin(a))
+      // Bows away from the wall in the middle, so it rests rather than sticks to the glass.
+      let r = wallRadius - 0.012 - 0.03 * sin(.pi * t)
+      let y = liquidY - 0.05 + 0.15 * t + 0.02 * sin(.pi * t * 2)
+      let center = radial * r + SIMD3<Float>(0, y, 0)
+      let tangent = simd_normalize(SIMD3<Float>(-sin(a), 0, -cos(a)))
+      // Twist: the strip turns about its own length.
+      let twist = 0.25 + 1.9 * t * t
+      let inward = -radial
+      let across = cos(twist) * SIMD3<Float>(0, 1, 0) + sin(twist) * inward
+      let normal = simd_normalize(simd_cross(across, tangent))
+      let facing = simd_dot(normal, inward) >= 0 ? normal : -normal
+      return (center, facing, across)
     }
     for i in 0..<steps {
       let t0 = Float(i) / Float(steps), t1 = Float(i + 1) / Float(steps)
-      let (c0, n0, w0d) = frame(t0)
-      let (c1, n1, w1d) = frame(t1)
-      func w(_ t: Float) -> Float { width * min(1, min(t, 1 - t) * 10 + 0.25) }
-      let a = c0 - w0d * w(t0) / 2, b = c0 + w0d * w(t0) / 2
-      let c = c1 - w1d * w(t1) / 2, d = c1 + w1d * w(t1) / 2
-      appendTriangle(&out, (a, n0, [t0, 0]), (c, n1, [t1, 0]), (b, n0, [t0, 1]))
-      appendTriangle(&out, (b, n0, [t0, 1]), (c, n1, [t1, 0]), (d, n1, [t1, 1]))
+      let f0 = frame(t0), f1 = frame(t1)
+      func w(_ t: Float) -> Float { width * (0.45 + 0.55 * min(1, min(t, 1 - t) * 6)) }
+      let a = f0.center - f0.across * w(t0) / 2, b = f0.center + f0.across * w(t0) / 2
+      let c = f1.center - f1.across * w(t1) / 2, d = f1.center + f1.across * w(t1) / 2
+      appendTriangle(&out, (a, f0.normal, [t0, 0]), (c, f1.normal, [t1, 0]), (b, f0.normal, [t0, 1]))
+      appendTriangle(&out, (b, f0.normal, [t0, 1]), (c, f1.normal, [t1, 0]), (d, f1.normal, [t1, 1]))
     }
     return out
   }
@@ -374,36 +352,6 @@ enum Mesh {
       mesh[i].py += shift.y
       mesh[i].pz -= shift.z
     }
-  }
-
-  /// A half citrus wheel standing on its cut edge: two faces (uv = position on the unit disk) and
-  /// the rind (uv.x = 2).
-  static func wheel(radius: Float, thickness: Float, center: SIMD3<Float>, rotation: simd_quatf)
-    -> [MeshVertex]
-  {
-    var out: [MeshVertex] = []
-    let segments = 24
-    func p(_ a: Float, _ r: Float, _ z: Float) -> SIMD3<Float> {
-      rotation.act([r * cos(a) * radius, r * sin(a) * radius, z]) + center
-    }
-    let front = rotation.act([0, 0, 1]), back = -front
-    for s in 0..<segments {
-      let a0 = Float(s) / Float(segments) * .pi, a1 = Float(s + 1) / Float(segments) * .pi
-      for (z, n) in [(thickness / 2, front), (-thickness / 2, back)] {
-        appendTriangle(
-          &out, (p(0, 0, z), n, [0, 0]), (p(a0, 1, z), n, [cos(a0), sin(a0)]),
-          (p(a1, 1, z), n, [cos(a1), sin(a1)]))
-      }
-      let am = (a0 + a1) / 2
-      let rn = rotation.act([cos(am), sin(am), 0])
-      let q = [
-        p(a0, 1, thickness / 2), p(a1, 1, thickness / 2), p(a0, 1, -thickness / 2),
-        p(a1, 1, -thickness / 2),
-      ]
-      appendTriangle(&out, (q[0], rn, [2, 0]), (q[2], rn, [2, 0]), (q[1], rn, [2, 0]))
-      appendTriangle(&out, (q[1], rn, [2, 0]), (q[2], rn, [2, 0]), (q[3], rn, [2, 0]))
-    }
-    return out
   }
 
   /// Appends a triangle, flipping its winding when `orient` (or always) so it is counter-clockwise
