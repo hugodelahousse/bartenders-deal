@@ -27,7 +27,7 @@ tools/art/generate.py bundle                          # re-encode all sources in
 Outputs:
 
 - `Assets/cocktails/<recipe id>.jpg`: the source images (generate.sh's JPEG) and `manifest.json` (recipe, glass, size, hash, bundled size, origin, edge-check result).
-- `Packages/AppFeatures/Sources/AppFeatures/Resources/Cocktails.xcassets/<recipe id>.dataset`: the copy that ships. HEIC, at most 1024×1536, re-encoded until it is ≤ 200 KB.
+- `Packages/AppFeatures/Sources/AppFeatures/Resources/Cocktails.xcassets/<recipe id>.imageset`: the copy that ships. HEIC, at most 1024×1536, re-encoded until it is ≤ 200 KB.
 
 In the app: `ArtworkView(.cocktail(recipe))` draws a recipe's art in any slot, framed per the guide (2:3 hero, a 1:1 card crop with its top edge at 22% of the height, wide cards centered on black). It falls back to placeholder art for the recipe's glass when there is no image yet. See `DesignSystem/Artwork/CocktailIllustration.swift`.
 

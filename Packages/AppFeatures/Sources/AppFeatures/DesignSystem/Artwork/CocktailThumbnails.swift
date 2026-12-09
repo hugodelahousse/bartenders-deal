@@ -1,4 +1,3 @@
-import ImageIO
 import UIKit
 
 @MainActor
@@ -111,20 +110,13 @@ enum CocktailThumbnails {
 
   @concurrent private static func decode(_ request: Request) async -> CGImage? {
     guard !Task.isCancelled,
-      let data = NSDataAsset(name: request.name, bundle: .module)?.data,
-      let source = CGImageSourceCreateWithData(
-        data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
-      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-      let width = properties[kCGImagePropertyPixelWidth] as? Int,
-      let height = properties[kCGImagePropertyPixelHeight] as? Int,
+      let image = UIImage(named: request.name, in: .module, compatibleWith: nil),
       !Task.isCancelled
     else { return nil }
-    let options: [CFString: Any] = [
-      kCGImageSourceCreateThumbnailFromImageAlways: true,
-      kCGImageSourceCreateThumbnailWithTransform: true,
-      kCGImageSourceShouldCacheImmediately: true,
-      kCGImageSourceThumbnailMaxPixelSize: min(request.maxPixelSize, max(width, height)),
-    ]
-    return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    let longestSide = max(image.size.width, image.size.height)
+    guard longestSide > 0 else { return nil }
+    let factor = min(1, CGFloat(request.maxPixelSize) / (longestSide * image.scale))
+    let size = CGSize(width: image.size.width * factor, height: image.size.height * factor)
+    return image.preparingThumbnail(of: size)?.cgImage
   }
 }

@@ -78,9 +78,9 @@ def dims(path):
 
 
 def bundle_one(rid):
-    """Source JPEG -> HEIC data set in the app's asset catalog, under MAX_BYTES."""
+    """Source JPEG -> HEIC image set in the app's asset catalog, under MAX_BYTES."""
     src = os.path.join(SOURCES, f"{rid}.jpg")
-    iset = os.path.join(CATALOG, f"{rid}.dataset")
+    iset = os.path.join(CATALOG, f"{rid}.imageset")
     os.makedirs(iset, exist_ok=True)
     for f in os.listdir(iset):
         os.remove(os.path.join(iset, f))
@@ -95,8 +95,7 @@ def bundle_one(rid):
             run(["sips", "-s", "format", "heic", "-s", "formatOptions", str(q), work, "--out", heic], check=True)
             if os.path.getsize(heic) <= MAX_BYTES:
                 break
-    json.dump({"data": [{"filename": f"{rid}.heic", "idiom": "universal", "universal-type-identifier": "public.heic"}],
-               "info": {"author": "xcode", "version": 1}},
+    json.dump({"images": [{"filename": f"{rid}.heic", "idiom": "universal"}], "info": {"author": "xcode", "version": 1}},
               open(os.path.join(iset, "Contents.json"), "w"), indent=2)
     return os.path.getsize(heic), q
 
@@ -116,7 +115,7 @@ def write_manifest(recipes, notes):
             e = {"added": datetime.date.today().isoformat()}
         e.update(notes.get(rid, {}))
         w, h = dims(src)
-        heic = os.path.join(CATALOG, f"{rid}.dataset", f"{rid}.heic")
+        heic = os.path.join(CATALOG, f"{rid}.imageset", f"{rid}.heic")
         images.append({"id": rid, "name": recipes[rid]["name"], "glass": recipes[rid]["glass"], "source": f"{rid}.jpg",
                        "width": w, "height": h, "sha256": sha,
                        "bundledBytes": os.path.getsize(heic) if os.path.exists(heic) else None,
