@@ -212,12 +212,180 @@
       "added": "2026-12-08"
     },
     {
+      "id": "cat.triple-sec",
+      "name": "Triple sec",
+      "category": "liqueur",
+      "source": "cat.triple-sec.jpg",
+      "sha256": "35c624140c9b3f8c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.curacao",
+      "name": "Orange curaçao",
+      "category": "liqueur",
+      "source": "cat.curacao.jpg",
+      "sha256": "f97b150688cf5c86",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.maraschino",
       "name": "Maraschino liqueur",
       "category": "liqueur",
       "source": "cat.maraschino.jpg",
       "sha256": "017c08348243fa41",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.cherry-liqueur",
+      "name": "Cherry liqueur",
+      "category": "liqueur",
+      "source": "cat.cherry-liqueur.jpg",
+      "sha256": "492b1b4699a1da2c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.apricot-liqueur",
+      "name": "Apricot liqueur",
+      "category": "liqueur",
+      "source": "cat.apricot-liqueur.jpg",
+      "sha256": "4dac2e1dfcf5654e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.peach-liqueur",
+      "name": "Peach liqueur",
+      "category": "liqueur",
+      "source": "cat.peach-liqueur.jpg",
+      "sha256": "5a083ed0f6b0f2a9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.raspberry-liqueur",
+      "name": "Raspberry liqueur",
+      "category": "liqueur",
+      "source": "cat.raspberry-liqueur.jpg",
+      "sha256": "a63f87419d8ca368",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.passion-fruit-liqueur",
+      "name": "Passion fruit liqueur",
+      "category": "liqueur",
+      "source": "cat.passion-fruit-liqueur.jpg",
+      "sha256": "c8c895661ac7cfc9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.chartreuse.green",
+      "name": "Green Chartreuse",
+      "category": "liqueur",
+      "source": "cat.chartreuse.green.jpg",
+      "sha256": "d523e9ea71e07f47",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.chartreuse.yellow",
+      "name": "Yellow Chartreuse",
+      "category": "liqueur",
+      "source": "cat.chartreuse.yellow.jpg",
+      "sha256": "4f36ea11cc28aa48",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.benedictine",
+      "name": "Bénédictine",
+      "category": "liqueur",
+      "source": "cat.benedictine.jpg",
+      "sha256": "e122830156f0e548",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.drambuie",
+      "name": "Drambuie",
+      "category": "liqueur",
+      "source": "cat.drambuie.jpg",
+      "sha256": "6fb0ad60f1d36e26",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.coffee-liqueur",
+      "name": "Coffee liqueur",
+      "category": "liqueur",
+      "source": "cat.coffee-liqueur.jpg",
+      "sha256": "8b00d2a73f340e0d",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.amaretto",
+      "name": "Amaretto",
+      "category": "liqueur",
+      "source": "cat.amaretto.jpg",
+      "sha256": "c51dd0a7a75b1d91",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.hazelnut-liqueur",
+      "name": "Hazelnut liqueur",
+      "category": "liqueur",
+      "source": "cat.hazelnut-liqueur.jpg",
+      "sha256": "ffdc0dfd12d1c1ca",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-cacao",
+      "name": "Crème de cacao",
+      "category": "liqueur",
+      "source": "cat.creme-de-cacao.jpg",
+      "sha256": "f4c8e7fabe522053",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-menthe",
+      "name": "Crème de menthe",
+      "category": "liqueur",
+      "source": "cat.creme-de-menthe.jpg",
+      "sha256": "b430fcd1aa28a148",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-violette",
+      "name": "Crème de violette",
+      "category": "liqueur",
+      "source": "cat.creme-de-violette.jpg",
+      "sha256": "7a40d7c327cf7fd9",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-cassis",
+      "name": "Crème de cassis",
+      "category": "liqueur",
+      "source": "cat.creme-de-cassis.jpg",
+      "sha256": "1686deed8db1971e",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.creme-de-mure",
+      "name": "Crème de mûre",
+      "category": "liqueur",
+      "source": "cat.creme-de-mure.jpg",
+      "sha256": "f469c9ed20d4b88c",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.falernum",
+      "name": "Falernum",
+      "category": "liqueur",
+      "source": "cat.falernum.jpg",
+      "sha256": "1c469572ce37fbcb",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.allspice-dram",
+      "name": "Allspice dram",
+      "category": "liqueur",
+      "source": "cat.allspice-dram.jpg",
+      "sha256": "d457091752857415",
+      "added": "2026-12-08"
     },
     {
       "id": "cat.bitters.aromatic",
