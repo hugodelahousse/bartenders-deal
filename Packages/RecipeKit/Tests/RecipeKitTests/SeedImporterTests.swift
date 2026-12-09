@@ -59,7 +59,7 @@ struct SeedImporterTests {
     let record = try #require(
       try context.fetch(FetchDescriptor<RecipeRecord>(predicate: #Predicate { $0.id == id })).first)
     #expect(try record.recipe().summary == "Edited")
-    #expect(record.revision == 2)
+    #expect(record.revision == seed.recipes[index].revision)
   }
 
   @Test func retiredSeedRecipesAreReportedNotDeleted() throws {

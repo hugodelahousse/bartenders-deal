@@ -233,8 +233,17 @@ enum UIDriver {
     return children
   }
 
-  private static func identifier(_ object: NSObject) -> String? {
-    let id = (object as? UIAccessibilityIdentification)?.accessibilityIdentifier
+  static func identifier(_ object: NSObject) -> String? {
+    let id: String?
+    if let element = object as? UIAccessibilityIdentification {
+      id = element.accessibilityIdentifier
+    } else {
+      // SwiftUI accessibility nodes can expose the getter without conforming to the protocol.
+      let getter = NSSelectorFromString("accessibilityIdentifier")
+      id =
+        object.responds(to: getter)
+        ? object.perform(getter)?.takeUnretainedValue() as? String : nil
+    }
     return id?.isEmpty == false ? id : nil
   }
 
