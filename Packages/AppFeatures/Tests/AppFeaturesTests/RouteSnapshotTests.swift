@@ -19,8 +19,8 @@ import Testing
   }
 
   /// Component snapshots: always pass `traits`, or the image follows the simulator's appearance.
-  @Test func itemRow() {
-    let row = ItemRow(item: DemoData.items[0]).padding().frame(width: 402)
+  @Test func recipeRow() {
+    let row = RecipeRow(recipe: Fixtures.recipe("iba.negroni")).padding().frame(width: 402)
     assertSnapshot(
       of: row,
       as: .image(
