@@ -48,10 +48,10 @@ def radius_at(profile, z):
     return profile[-1][1]
 
 
-def lathe(name, rings, close_bottom=True, close_top=False, arc=360.0, uv_repeat=1.0, uv=None, ripple=None, punt=0.0):
+def lathe(name, rings, close_bottom=True, close_top=False, arc=360.0, uv_repeat=1.0, uv=None, ripple=None, punt=0.0, segments=SEGMENTS):
     """rings: [(z, r)] bottom to top. arc < 360 makes an open band centered on -Y (the front)."""
     full = arc >= 360.0
-    segs = SEGMENTS if full else max(8, int(SEGMENTS * arc / 360.0))
+    segs = segments if full else max(8, int(segments * arc / 360.0))
     cols = segs if full else segs + 1
     verts, faces = [], []
     a0 = -math.radians(arc) / 2
@@ -263,10 +263,10 @@ def build(iid, s):
         parts.append(strip)
 
     c = s.get("closure", {"type": "cork"})
-    h = c.get("height", 0.024)
+    t = c["type"]
+    h = c.get("height", 0.006 if t == "crown" else 0.024)
     col = c.get("color", [0.6, 0.45, 0.3])
     cork = principled(f"{iid}.cork", (0.62, 0.47, 0.32), rough=0.9)
-    t = c["type"]
     if t in ("cork", "cork-cap"):
         parts.append(cylinder("cork", top_r * 0.82, top_z - 0.006, top_z + (0.006 if t == "cork-cap" else 0.016), cork))
     if t == "cork-cap":
@@ -274,6 +274,13 @@ def build(iid, s):
     if t == "screw":
         cap = lathe("cap", [(top_z + 0.003 - h, top_r * 1.1), (top_z + 0.004 - h, top_r * 1.14)] + [(top_z + 0.003 - h + (h - 0.004) * k / 6, top_r * 1.14) for k in range(1, 7)] + [(top_z + 0.002, top_r * 1.1)], close_top=True, ripple=(48, 0.025))
         cap.data.materials.append(principled(f"{iid}.cap", col, rough=0.3, metal=1.0))
+        parts.append(cap)
+    if t == "crown":
+        z = top_z + 0.001
+        cap = lathe("cap", [(z - h, top_r * 1.17), (z - h * 0.65, top_r * 1.13),
+                            (z - h * 0.27, top_r * 1.10), (z, top_r * 0.98)],
+                    close_top=True, ripple=(21, 0.055), segments=84)
+        cap.data.materials.append(principled(f"{iid}.cap", col, rough=0.4, metal=0.8))
         parts.append(cap)
     if t == "dasher":
         parts.append(cylinder("cap", top_r * 1.3, top_z - 0.55 * h, top_z + 0.45 * h, principled(f"{iid}.cap", col, rough=0.35)))
