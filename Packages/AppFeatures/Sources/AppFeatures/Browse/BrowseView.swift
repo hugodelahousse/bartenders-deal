@@ -18,10 +18,14 @@ final class BrowseModel {
     didSet {
       guard query != oldValue else { return }
       if query.text != oldValue.text { textDidChange() }
-      if !isInterpreting { results = query.apply(to: items) }
+      if !isInterpreting { results = query.apply(to: items, saved: savedIDs) }
     }
   }
   private(set) var results: [BrowseItem]
+  /// "My book", shared with Recipe detail's bookmark. `nil` hides the Saved chip and markers.
+  let book: RecipeBook?
+  /// The book's recipe IDs, mirrored so the filter and card markers don't scan entries per row.
+  private(set) var savedIDs: Set<RecipeID>
   /// The model is reading the current text; results are the previous ones until it answers.
   private(set) var isInterpreting = false
 
@@ -34,16 +38,40 @@ final class BrowseModel {
   static let debounce: Duration = .milliseconds(300)
 
   init(
-    recipes: [Recipe], query: BrowseQuery = .init(),
+    recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
     interpreter: any SearchInterpreter = NoSearchInterpreter()
   ) {
     items = recipes.map(BrowseItem.init)
+    self.book = book
+    let savedIDs = Self.ids(in: book)
+    self.savedIDs = savedIDs
     facetOptions = Dictionary(
       uniqueKeysWithValues: BrowseFacet.allCases.map { ($0, $0.options(in: recipes)) })
     vocabulary = IngredientVocabulary(recipes: recipes)
     self.interpreter = interpreter
     self.query = query
-    results = query.apply(to: items)
+    results = query.apply(to: items, saved: savedIDs)
+  }
+
+  func isSaved(_ id: RecipeID) -> Bool { savedIDs.contains(id) }
+
+  /// Adds the recipe to the book, or removes it.
+  func toggleSaved(_ id: RecipeID) {
+    guard let book else { return }
+    if book.contains(id) { book.remove(id) } else { book.add(id) }
+    bookDidChange()
+  }
+
+  /// Re-reads the book after it changed elsewhere (the bookmark on Recipe detail).
+  func bookDidChange() {
+    let ids = Self.ids(in: book)
+    guard ids != savedIDs else { return }
+    savedIDs = ids
+    if query.savedOnly && !isInterpreting { results = query.apply(to: items, saved: savedIDs) }
+  }
+
+  private static func ids(in book: RecipeBook?) -> Set<RecipeID> {
+    Set(book?.entries.map(\.recipeID) ?? [])
   }
 
   /// Drops one interpreted filter; dropping the last one goes back to keyword search.
@@ -61,7 +89,7 @@ final class BrowseModel {
     interpretTask?.cancel()
     isInterpreting = false
     query.interpretation = nil
-    results = query.apply(to: items)
+    results = query.apply(to: items, saved: savedIDs)
   }
 
   /// Waits for the interpretation of the current text, if one is running. For tests.
@@ -95,7 +123,7 @@ final class BrowseModel {
 
   private func show(_ interpretation: SearchInterpretation?) {
     query.interpretation = interpretation
-    results = query.apply(to: items)
+    results = query.apply(to: items, saved: savedIDs)
   }
 
   private func shouldInterpret(_ text: String) -> Bool {
@@ -115,11 +143,12 @@ struct BrowseView: View {
   @State private var path: [Recipe]
 
   init(
-    recipes: [Recipe], query: BrowseQuery = .init(), path: [Recipe] = [],
-    interpreter: any SearchInterpreter = NoSearchInterpreter()
+    recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
+    path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter()
   ) {
     _model = State(
-      initialValue: BrowseModel(recipes: recipes, query: query, interpreter: interpreter))
+      initialValue: BrowseModel(
+        recipes: recipes, query: query, book: book, interpreter: interpreter))
     _path = State(initialValue: path)
   }
 
@@ -129,6 +158,8 @@ struct BrowseView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
     }
+    .environment(\.recipeBook, model.book)
+    .onChange(of: model.book?.entries) { model.bookDidChange() }
   }
 }
 
@@ -150,19 +181,23 @@ private struct BrowseContent: View {
         LazyVGrid(columns: columns, spacing: Theme.Space.cardGap, pinnedViews: .sectionHeaders) {
           Section {
             ForEach(model.results) { item in
-              NavigationLink(value: item.recipe) {
-                RecipeCard(
-                  item.recipe.name, artwork: item.artwork,
-                  eyebrow: RecipeFormatting.participle(item.recipe.technique))
-              }
-              .buttonStyle(.plain)
+              card(item)
             }
           } header: {
             controls
           }
         }
         .padding(.horizontal, Theme.Space.gutter)
-        if model.results.isEmpty && !model.isInterpreting {
+        if model.results.isEmpty && !model.isInterpreting && model.query.isOnlySaved {
+          EmptyState(
+            "Your book is empty", systemImage: "bookmark",
+            message: "Tap the bookmark on a recipe to save it here.",
+            actionTitle: "Show all drinks"
+          ) {
+            withAnimation(motion) { model.query.savedOnly = false }
+          }
+          .padding(.top, Theme.Space.section)
+        } else if model.results.isEmpty && !model.isInterpreting {
           EmptyState(
             "Nothing on the menu", systemImage: "wineglass",
             message: noResultsMessage,
@@ -179,6 +214,39 @@ private struct BrowseContent: View {
     .background(Color.dsBackground)
   }
 
+  private func card(_ item: BrowseItem) -> some View {
+    let isSaved = model.isSaved(item.id)
+    return NavigationLink(value: item.recipe) {
+      RecipeCard(
+        item.recipe.name, artwork: item.artwork,
+        eyebrow: RecipeFormatting.participle(item.recipe.technique))
+    }
+    .buttonStyle(.plain)
+    .overlay(alignment: .topTrailing) {
+      if isSaved {
+        Image(systemName: "bookmark.fill")
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(.accent)
+          .padding(Theme.Space.s)
+          .background(.ultraThinMaterial, in: Circle())
+          .padding(Theme.Space.s)
+          .accessibilityHidden(true)
+          .allowsHitTesting(false)
+      }
+    }
+    .accessibilityValue(isSaved ? "In my book" : "")
+    .contextMenu {
+      if model.book != nil {
+        Button(
+          isSaved ? "Remove from my book" : "Save to my book",
+          systemImage: isSaved ? "bookmark.slash" : "bookmark"
+        ) {
+          withAnimation(motion) { model.toggleSaved(item.id) }
+        }
+      }
+    }
+  }
+
   /// Search, filter chips and the result count; pinned while the cards scroll under it.
   private var controls: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
@@ -191,6 +259,17 @@ private struct BrowseContent: View {
         .transition(.opacity)
       }
       ChipRow {
+        if model.book != nil {
+          TagChip(
+            "Saved \(model.savedIDs.count)", systemImage: "bookmark",
+            isSelected: model.query.savedOnly
+          ) {
+            withAnimation(motion) { model.query.savedOnly.toggle() }
+          }
+          .accessibilityLabel("Saved")
+          .accessibilityValue("\(model.savedIDs.count) in my book")
+          .accessibilityIdentifier("browse.saved")
+        }
         ForEach(BrowseFacet.allCases) { facet in
           FacetChip(
             facet: facet, options: model.facetOptions[facet] ?? [], query: $model.query,
@@ -318,7 +397,9 @@ struct LibraryHomeView: View {
   let library: RecipeLibrary
 
   var body: some View {
-    BrowseView(recipes: library.recipes, interpreter: OnDeviceSearchInterpreter())
-      .modelContainer(library.container)
+    BrowseView(
+      recipes: library.recipes, book: library.book, interpreter: OnDeviceSearchInterpreter()
+    )
+    .modelContainer(library.container)
   }
 }
