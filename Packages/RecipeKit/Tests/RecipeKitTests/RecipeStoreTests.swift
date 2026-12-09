@@ -12,6 +12,13 @@ struct RecipeStoreTests {
   let directory = FileManager.default.temporaryDirectory
     .appending(path: "RecipeStoreTests-\(UUID().uuidString)")
 
+  /// Recipes across every bundled seed (IBA, common cocktails, …).
+  var seedCount: Int {
+    get throws {
+      try BundledSeed.allCases.map { try SeedCatalog.bundled($0).recipes.count }.reduce(0, +)
+    }
+  }
+
   /// CloudKit refuses a store whose model has unique constraints, required attributes without a
   /// default, required or inverse-less relationships, or `deny` delete rules. This is the model
   /// Core Data hands to CloudKit for the user store.
@@ -52,7 +59,7 @@ struct RecipeStoreTests {
       mine.name = "Mine"
       try UserRecipes.save(mine, in: context)
       try RecipeNotes.add("Note", to: "iba.negroni", in: context)
-      #expect(try StoredRecipes.all(in: context).count == 103)
+      #expect(try StoredRecipes.all(in: context).count == (try seedCount) + 1)
     }
     // Open each file on its own: the user store holds only the user's data.
     let user = try ModelContainer(
@@ -69,8 +76,15 @@ struct RecipeStoreTests {
         schema: Schema(RecipeStore.seedModels),
         url: RecipeStore.seedStoreURL(in: directory)))
     let seeded = try ModelContext(seed).fetch(FetchDescriptor<RecipeRecord>())
-    #expect(seeded.count == 102)
+    // Every bundled seed (IBA and common cocktails) is in the local seed store, nothing else.
+    #expect(seeded.count == (try seedCount))
     #expect(seeded.allSatisfy { !UserRecipes.isUserRecipe($0.id) })
+    #expect(
+      Set(seeded.map(\.source))
+        == Set(
+          BundledSeed.allCases.flatMap { seed in
+            ((try? SeedCatalog.bundled(seed).recipes) ?? []).map(\.source.rawValue)
+          }))
   }
 
   // MARK: Migration from the pre-#108 store
@@ -117,7 +131,7 @@ struct RecipeStoreTests {
     #expect(imported.importedFrom?.sharedBy == "Steven")
     let rows = try context.fetch(FetchDescriptor<UserRecipeRecord>())
     #expect(rows.allSatisfy { UserRecipes.isUserRecipe($0.id) })
-    #expect(try context.fetchCount(FetchDescriptor<RecipeRecord>()) == 102)
+    #expect(try context.fetchCount(FetchDescriptor<RecipeRecord>()) == (try seedCount))
     #expect(try UserRecipes.remixes(of: "iba.negroni", in: context).map(\.id) == [remix.id])
 
     // Notes: on seeded and user recipes, edits kept.

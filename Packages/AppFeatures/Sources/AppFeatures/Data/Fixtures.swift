@@ -2,10 +2,11 @@ import CatalogKit
 import Foundation
 import RecipeKit
 
-/// Deterministic data for routes, tests and previews: the bundled IBA seed in an in-memory store.
+/// Deterministic data for routes, tests and previews: the bundled seeds (IBA + common classics)
+/// in an in-memory store.
 ///
 ///     Fixtures.recipe("iba.negroni")        // one seeded recipe (traps on an unknown ID)
-///     Fixtures.library.recipes              // all 102, sorted by name
+///     Fixtures.library.recipes              // IBA + classics, sorted by name
 ///     .modelContainer(Fixtures.library.container)  // for views that use @Query
 @MainActor
 public enum Fixtures {
@@ -88,7 +89,8 @@ public enum Fixtures {
     try library.addNote("Half an orange slice in the glass too.", to: "user.sample", now: day(4))
   }
 
-  /// A seeded recipe by ID, e.g. `iba.negroni`. IDs are listed in RecipeKit's `iba-cocktails.json`.
+  /// A seeded recipe by ID, e.g. `iba.negroni` or `common.gin-and-tonic`. IDs are listed in
+  /// RecipeKit's `iba-cocktails.json` and `common-cocktails.json`.
   public static func recipe(_ id: RecipeID) -> Recipe {
     guard let recipe = library.recipe(id: id) else {
       fatalError("No seeded recipe \(id)")
@@ -97,7 +99,7 @@ public enum Fixtures {
   }
 
   /// The seed repeated until there are `count` rows, with unique IDs and names
-  /// ("Negroni No. 2"…). For scroll perf: 102 rows scroll by too fast to catch hitches.
+  /// ("Negroni No. 2"…). For scroll perf: ~150 rows scroll by too fast to catch hitches.
   public static func stressRecipes(count: Int = 1_000) -> [Recipe] {
     let seed = library.recipes
     guard !seed.isEmpty else { return [] }
