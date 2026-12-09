@@ -70,7 +70,7 @@ public struct RecipeDetailView: View {
         }
         ingredients
         if !recipe.garnishes.isEmpty { garnish }
-        method.id(Section.method)
+        if !recipe.steps.isEmpty { method.id(Section.method) }
         if let library, !library.remixes(of: recipe.id).isEmpty {
           RemixList(remixes: library.remixes(of: recipe.id))
         }
