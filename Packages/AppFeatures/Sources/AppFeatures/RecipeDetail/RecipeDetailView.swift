@@ -15,41 +15,71 @@ extension EnvironmentValues {
 /// The ml/oz choice is persisted (`VolumeUnit.storageKey` in the view's `defaultAppStorage`);
 /// servings reset to 1 each time the screen opens.
 public struct RecipeDetailView: View {
-  let recipe: Recipe
+  private let initialRecipe: Recipe
+  /// Notes, remixes and editing need the library; without one (previews) the screen is read-only.
+  @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
   @Environment(\.recipeBook) private var book
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
   private let initialSection: Section?
+  private let initialNoteDraft: RecipeNotesSection.Draft?
   @State private var showsTitle = false
   @State private var isMaking = false
+  @State private var editorDraft: RecipeDraft?
+  /// A remix just saved from this screen, pushed on top of it.
+  @State private var pushedRemix: Recipe?
+  @State private var confirmsDelete = false
+  @Environment(\.dismiss) private var dismiss
+
+  /// The library's current copy, so edits to a user recipe show up here.
+  private var recipe: Recipe { library?.recipe(id: initialRecipe.id) ?? initialRecipe }
 
   public init(recipe: Recipe) {
     self.init(recipe: recipe, servings: 1)
   }
 
   /// - Parameter section: start scrolled to this section (routes use it to show the method).
-  init(recipe: Recipe, servings: Int, startingAt section: Section? = nil) {
-    self.recipe = recipe
+  init(
+    recipe: Recipe, servings: Int, startingAt section: Section? = nil,
+    noteDraft: RecipeNotesSection.Draft? = nil
+  ) {
+    initialRecipe = recipe
     _servings = State(initialValue: servings)
     initialSection = section
+    initialNoteDraft = noteDraft
   }
 
   enum Section: Hashable {
     case method
+    case notes
   }
 
   public var body: some View {
+    presentEditor(page)
+  }
+
+  @ViewBuilder private var page: some View {
     let isInBook = book?.contains(recipe.id) ?? false
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(
           recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
+        if let library, let parent = library.parent(of: recipe) {
+          RemixLineage(parent: parent)
+        }
         ingredients
         if !recipe.garnishes.isEmpty { garnish }
-        method.id(Section.method)
+        if !recipe.steps.isEmpty { method.id(Section.method) }
+        if let library, !library.remixes(of: recipe.id).isEmpty {
+          RemixList(remixes: library.remixes(of: recipe.id))
+        }
+        if let library {
+          RecipeNotesSection(recipeID: recipe.id, library: library, startEditing: initialNoteDraft)
+            .id(Section.notes)
+        }
         footer
       }
       .scrollTargetLayout()
@@ -106,6 +136,9 @@ public struct RecipeDetailView: View {
           .sensoryFeedback(.selection, trigger: isInBook)
         }
       }
+      if library != nil {
+        ToolbarItem(placement: .topBarTrailing) { editActions }
+      }
       ToolbarItem(placement: .topBarTrailing) {
         ShareLink(
           item: RecipeDetailText.shareText(recipe, servings: servings, volumeUnit: volumeUnit),
@@ -116,6 +149,53 @@ public struct RecipeDetailView: View {
         .accessibilityLabel("Share recipe")
       }
     }
+  }
+
+  // MARK: Remix, edit, delete
+
+  /// Remix for every recipe; user recipes also get Edit and Delete.
+  @ViewBuilder private var editActions: some View {
+    if recipe.isUserRecipe {
+      Menu {
+        Button("Edit", systemImage: "pencil") { editorDraft = .edit(recipe) }
+        Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
+        Divider()
+        Button("Delete Recipe", systemImage: "trash", role: .destructive) {
+          confirmsDelete = true
+        }
+      } label: {
+        Image(systemName: "ellipsis")
+      }
+      .accessibilityLabel("Recipe actions")
+    } else {
+      Button {
+        editorDraft = .remix(of: recipe)
+      } label: {
+        Image(systemName: "arrow.triangle.branch")
+      }
+      .accessibilityLabel("Remix")
+    }
+  }
+
+  private func presentEditor<Content: View>(_ content: Content) -> some View {
+    content
+      .sheet(item: $editorDraft) { draft in
+        RecipeEditorView(draft: draft) { saved in
+          if case .remix = draft.mode { pushedRemix = saved }
+        }
+        .lowLightTheme()
+      }
+      .navigationDestination(item: $pushedRemix) { RecipeDetailView(recipe: $0) }
+      .confirmationDialog(
+        "Delete “\(recipe.name)”?", isPresented: $confirmsDelete, titleVisibility: .visible
+      ) {
+        Button("Delete Recipe", role: .destructive) {
+          try? library?.delete(recipe.id)
+          dismiss()
+        }
+      } message: {
+        Text("Its notes are deleted too. This can't be undone.")
+      }
   }
 
   // MARK: Ingredients
@@ -212,29 +292,40 @@ public struct RecipeDetailView: View {
 
 /// A detail screen for `Routes`: in a `NavigationStack`, with the ml/oz preference read from a
 /// throwaway store set to `unit` (never the device's real preference), so it renders the same
-/// everywhere.
+/// everywhere. `library` is `Fixtures.library` (seed only) or `Fixtures.myLibrary` (with notes
+/// and user recipes).
 struct DetailRoute: View {
   let recipe: Recipe
+  let library: RecipeLibrary
   let unit: VolumeUnit
   let servings: Int
   let section: RecipeDetailView.Section?
+  let noteDraft: RecipeNotesSection.Draft?
   @State private var book: RecipeBook
 
   init(
-    _ id: RecipeID, unit: VolumeUnit = .ml, servings: Int = 1,
-    startingAt section: RecipeDetailView.Section? = nil, book: RecipeBook? = nil
+    _ id: RecipeID, library: RecipeLibrary = Fixtures.library, unit: VolumeUnit = .ml,
+    servings: Int = 1, startingAt section: RecipeDetailView.Section? = nil,
+    noteDraft: RecipeNotesSection.Draft? = nil, book: RecipeBook? = nil
   ) {
-    self.recipe = Fixtures.recipe(id)
+    guard let recipe = library.recipe(id: id) else { fatalError("No fixture recipe \(id)") }
+    self.recipe = recipe
+    self.library = library
     self.unit = unit
     self.servings = servings
     self.section = section
-    _book = State(initialValue: book ?? Fixtures.makeEmptyBook())
+    self.noteDraft = noteDraft
+    _book = State(initialValue: book ?? RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id))))
   }
 
   var body: some View {
     NavigationStack {
-      RecipeDetailView(recipe: recipe, servings: servings, startingAt: section)
+      RecipeDetailView(
+        recipe: recipe, servings: servings, startingAt: section, noteDraft: noteDraft
+      )
+      .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
     }
+    .environment(library)
     .environment(\.recipeBook, book)
     .defaultAppStorage(Self.defaults(unit: unit))
   }

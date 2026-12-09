@@ -278,6 +278,23 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(StepIngredients.indices(in: "Garnish with {3:orange}", of: negroni) == [])
   }
 
+  /// User recipes (#49) go through the same path: their own ID, plain steps, their quantities.
+  @Test func userRecipesCanBeMade() async throws {
+    let mezcal = try #require(Fixtures.myLibrary.recipe(id: "user.sample"))
+    let attributes = MakeItActivityAttributes(recipe: mezcal)
+    #expect(attributes.recipeID == "user.sample")
+    #expect(!attributes.steps.contains { $0.contains("{") || $0.contains("}") })
+    // Remixes keep plain-text steps, so ingredients are matched by name: the step still says
+    // "gin", which isn't in this recipe, so only what it names gets a quantity.
+    #expect(attributes.quantities[1] == "30 ml Campari · 30 ml Sweet vermouth")
+    let client = FakeActivityClient()
+    let center = MakeItCenter(client: client)
+    center.start(attributes)
+    await CompleteMakeItStepIntent.handle(recipeID: "user.sample", step: 0, in: center)
+    #expect(center.session?.completedSteps == 1)
+    #expect(client.calls.last == .update("user.sample", 1))
+  }
+
   @Test func glyphFollowsTheGlass() {
     #expect(DrinkGlyph(recipe: Fixtures.recipe("iba.negroni")).vessel == .tumbler)
     #expect(DrinkGlyph(recipe: Fixtures.recipe("iba.mojito")).vessel == .tall)
