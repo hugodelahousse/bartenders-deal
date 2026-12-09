@@ -179,20 +179,90 @@ def principled(name, color, rough=0.5, metal=0.0, transmission=0.0, ior=1.45, im
     return m
 
 
+def carton(name, w, h, gable, fin):
+    """Gable-top carton: square w x w box, ridge along X (sloped faces front and back), thin fin on top."""
+    hw, top, ft = w / 2, h + gable, 0.0015
+    verts = [(-hw, -hw, 0), (hw, -hw, 0), (hw, hw, 0), (-hw, hw, 0),
+             (-hw, -hw, h), (hw, -hw, h), (hw, hw, h), (-hw, hw, h),
+             (-hw, -ft, top), (hw, -ft, top), (hw, ft, top), (-hw, ft, top),
+             (-hw, -ft, top + fin), (hw, -ft, top + fin), (hw, ft, top + fin), (-hw, ft, top + fin)]
+    faces = [(0, 3, 2, 1), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7),
+             (4, 5, 9, 8), (6, 7, 11, 10), (5, 6, 10, 9), (7, 4, 8, 11),
+             (8, 9, 13, 12), (10, 11, 15, 14), (9, 10, 14, 13), (11, 8, 12, 15), (12, 13, 14, 15)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.validate()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    bev = obj.modifiers.new("bevel", "BEVEL")
+    bev.width, bev.segments = 0.0015, 2
+    return obj
+
+
+def panel(name, x0, x1, z0, z1, y, mat):
+    """Flat front-facing label (on -Y) for boxy bodies."""
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [], [(0, 1, 2, 3)])
+    layer = mesh.uv_layers.new(name="UVMap")
+    for li, uv in zip(mesh.polygons[0].loop_indices, [(0, 0), (1, 0), (1, 1), (0, 1)]):
+        layer.data[li].uv = uv
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    return obj
+
+
 def build(iid, s):
+    parts = []
+    body = s.get("body", {"type": "glass"})
+    label_png = os.path.join(LABELS, f"{iid}.jpg")
+    if body["type"] == "carton":
+        w, h, g = body["width"], body["height"], body.get("gable", 0.025)
+        box = carton("body", w, h, g, body.get("fin", 0.01))
+        box.data.materials.append(principled(f"{iid}.body", body.get("color", [0.92, 0.9, 0.85]), rough=body.get("rough", 0.7)))
+        parts.append(box)
+        lab = s.get("label")
+        if lab:
+            lw = lab.get("width", w * 0.9) / 2
+            parts.append(panel("label", -lw, lw, lab["z0"], lab["z1"], -w / 2 - 0.0006,
+                               principled(f"{iid}.label", (1, 1, 1), rough=0.75, image=label_png)))
+        for p in parts:
+            bpy.context.view_layer.objects.active = p
+            for m in list(p.modifiers):
+                bpy.ops.object.modifier_apply(modifier=m.name)
+        return parts
+
     profile = catmull(s["profile"])
     top_z, top_r = profile[-1]
-    parts = []
 
-    glass = principled(f"{iid}.glass", s.get("glass", [0.95, 0.95, 0.95]), rough=0.03, transmission=1.0, ior=1.47)
-    facets(glass, 22.0, 0.35, 0.0)
-    outer = lathe("glass", profile, punt=s.get("punt", 0.008))
-    outer.data.materials.append(glass)
-    solid = outer.modifiers.new("thickness", "SOLIDIFY")
-    solid.thickness, solid.offset = GLASS, -1
-    parts.append(outer)
+    if body["type"] == "opaque":
+        mat = principled(f"{iid}.body", body.get("color", [0.8, 0.8, 0.8]), rough=body.get("rough", 0.4), metal=body.get("metal", 0.0))
+        outer = lathe("body", profile, close_top=True, punt=0.0)
+        outer.data.materials.append(mat)
+        parts.append(outer)
+    else:
+        glass = principled(f"{iid}.glass", s.get("glass", [0.95, 0.95, 0.95]), rough=0.03, transmission=1.0, ior=1.47)
+        facets(glass, 22.0, 0.35, 0.0)
+        outer = lathe("glass", profile, punt=s.get("punt", 0.008))
+        outer.data.materials.append(glass)
+        solid = outer.modifiers.new("thickness", "SOLIDIFY")
+        solid.thickness, solid.offset = GLASS, -1
+        parts.append(outer)
 
-    liq = s["liquid"]
+    liq = s.get("liquid")
+    if liq:
+        add_liquid(iid, profile, top_z, liq, parts)
+    add_label(iid, s, profile, label_png, parts)
+    add_closure(iid, s, top_z, top_r, parts)
+
+    for p in parts:
+        bpy.context.view_layer.objects.active = p
+        for m in list(p.modifiers):
+            bpy.ops.object.modifier_apply(modifier=m.name)
+    return parts
+
+
+def add_liquid(iid, profile, top_z, liq, parts):
     shoulder_z = max(z for z, r in profile if r >= 0.92 * profile[len(profile) // 3][1])
     fill_z = GLASS * 1.5 + (shoulder_z + (top_z - shoulder_z) * 0.35 - GLASS * 1.5) * liq.get("fill", 1.0)
     inner = [(z, r - GLASS * 1.2) for z, r in profile if GLASS * 1.5 <= z <= fill_z]
@@ -208,8 +278,9 @@ def build(iid, s):
     liquid.data.materials.append(lm)
     parts.append(liquid)
 
+
+def add_label(iid, s, profile, label_png, parts):
     lab = s.get("label")
-    label_png = os.path.join(LABELS, f"{iid}.jpg")
     if lab and lab.get("kind", "wrap") == "wrap":
         off = lab.get("offset", 0.0006)
         zs = [lab["z0"] + (lab["z1"] - lab["z0"]) * k / 40 for k in range(41)]
@@ -262,6 +333,8 @@ def build(iid, s):
         strip.data.materials.append(principled(f"{iid}.neck", nk["color"], rough=0.6))
         parts.append(strip)
 
+
+def add_closure(iid, s, top_z, top_r, parts):
     c = s.get("closure", {"type": "cork"})
     h = c.get("height", 0.024)
     col = c.get("color", [0.6, 0.45, 0.3])
@@ -273,10 +346,12 @@ def build(iid, s):
         parts.append(cylinder("cap", top_r * 1.3, top_z + 0.006, top_z + 0.026, principled(f"{iid}.cap", col, rough=0.55)))
     if t == "screw":
         cap = lathe("cap", [(top_z + 0.003 - h, top_r * 1.1), (top_z + 0.004 - h, top_r * 1.14)] + [(top_z + 0.003 - h + (h - 0.004) * k / 6, top_r * 1.14) for k in range(1, 7)] + [(top_z + 0.002, top_r * 1.1)], close_top=True, ripple=(48, 0.025))
-        cap.data.materials.append(principled(f"{iid}.cap", col, rough=0.3, metal=1.0))
+        cap.data.materials.append(principled(f"{iid}.cap", col, rough=0.3, metal=c.get("metal", 1.0)))
         parts.append(cap)
     if t == "dasher":
         parts.append(cylinder("cap", top_r * 1.3, top_z - 0.55 * h, top_z + 0.45 * h, principled(f"{iid}.cap", col, rough=0.35)))
+    if t == "lid":
+        parts.append(cylinder("cap", top_r * 1.08, top_z + 0.003 - h, top_z + 0.003, principled(f"{iid}.cap", col, rough=0.3, metal=c.get("metal", 1.0))))
     if t == "wax":
         parts.append(cylinder("wax", top_r * 1.18, top_z - 0.03, top_z + 0.006, principled(f"{iid}.wax", col, rough=0.25)))
     if t == "foil":
@@ -287,14 +362,8 @@ def build(iid, s):
         foil.data.materials.append(fm)
         parts.append(foil)
 
-    for p in parts:
-        bpy.context.view_layer.objects.active = p
-        for m in list(p.modifiers):
-            bpy.ops.object.modifier_apply(modifier=m.name)
-    return parts
 
-
-def studio(height):
+def studio(height, frame=0.17):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -311,7 +380,7 @@ def studio(height):
     scene.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0, 0, 0, 1)
 
     # #13 framing: base at 84% of the frame, top of the bottle at ~14%.
-    frame_h = max(height, 0.17) / 0.70
+    frame_h = max(height, frame) / 0.70
     dist = frame_h * CAM_FOCAL / 36.0
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     cam.data.lens, cam.data.sensor_fit, cam.data.sensor_height = CAM_FOCAL, "VERTICAL", 36
@@ -587,8 +656,9 @@ def main():
     os.makedirs(RENDERS, exist_ok=True)
     for iid in ids:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        parts = build(iid, spec_for(iid, specs))
-        studio(max(v.co.z for p in parts for v in p.data.vertices))
+        spec = spec_for(iid, specs)
+        parts = build(iid, spec)
+        studio(max(v.co.z for p in parts for v in p.data.vertices), spec.get("frame", 0.17))
         if render:
             bpy.context.scene.render.filepath = os.path.join(RENDERS, f"{iid}.png")
             bpy.ops.render.render(write_still=True)

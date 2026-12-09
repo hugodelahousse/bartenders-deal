@@ -33,7 +33,13 @@ Example: `cat.rum.white`. Do steps 1–3 by hand; the rest are commands.
      photo and scaled to the real height. It's lathed and smoothed, so 7–10 points are enough.
    - `glass` (RGB), `liquid` (`color`, `fill` 0–1, `opacity`, `density`), `label` (`z0`/`z1`, plus
      `arc` in degrees if it doesn't wrap all the way), and `closure` (`screw`, `cork`, `dasher` or
-     `foil`, with `color`). Optional parts: `neck` label, `sleeve` (straw), `twine`/tag.
+     `foil`, with `color`; `lid` for jars and tins, `none` for cans and eggs; `metal` 0–1 for plastic
+     caps). Optional parts: `neck` label, `sleeve` (straw), `twine`/tag.
+   - Non-glass items set `body`: `{"type": "opaque", "color", "rough", "metal"}` lathes `profile` as a
+     solid with a closed top (tins, cans, eggs; `liquid` and `label` are optional), and
+     `{"type": "carton", "width", "height", "gable", "fin", "color"}` builds a gable-top carton with
+     no `profile`, whose `label` is a flat front panel (`z0`/`z1`, `width`). `frame` (meters, default
+     0.17) is the minimum framed height, so very small items (egg, spice tin) aren't lost in the shot.
    - If the bottle is a stock shape, use `"style": "<name>"` from `_styles` and override only what
      differs. Copy the closest of the 8 samples.
 3. **Label.** In `labels/prompts.json`, add `"<id>": {"size": "1024x1536" | "1536x1024" |
@@ -79,8 +85,8 @@ Example: `cat.rum.white`. Do steps 1–3 by hand; the rest are commands.
    `Assets/catalog-3d/<id>.usdz`, `Assets/catalog/<id>.jpg` and `Assets/catalog/manifest.json`. Don't
    commit anything under `artifacts/`.
 
-Non-bottle items (produce, eggs, pantry) have no `models.json` entry yet. Their 2D art comes from
-`tools/catalog-art` (`prompts/object.txt`).
+Jars, tins, cans, cartons and eggs use `body` (step 2). Produce has no `models.json` entry yet; its 2D
+art comes from `tools/catalog-art` (`prompts/object.txt`).
 
 ## Size limits
 
