@@ -17,6 +17,8 @@ public final class RecipeLibrary {
   public let book: RecipeBook
   /// Every stored recipe, sorted by name.
   public private(set) var recipes: [Recipe] = []
+  /// Notes on any recipe, by recipe ID, newest first. Edit them with `addNote(_:to:)` and friends.
+  public internal(set) var notes: [RecipeID: [RecipeNote]] = [:]
 
   public init(container: ModelContainer, bookDefaults: UserDefaults? = nil) {
     self.container = container
@@ -41,6 +43,7 @@ public final class RecipeLibrary {
       recipes = []
     }
     book.updateKnownRecipeIDs(Set(recipes.map(\.id)))
+    reloadNotes()
   }
 
   public func recipe(id: RecipeID) -> Recipe? { recipes.first { $0.id == id } }
