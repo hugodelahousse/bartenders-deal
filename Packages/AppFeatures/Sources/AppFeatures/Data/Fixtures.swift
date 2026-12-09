@@ -1,3 +1,4 @@
+import Foundation
 import RecipeKit
 
 /// Deterministic data for routes, tests and previews: the bundled IBA seed in an in-memory store.
@@ -9,6 +10,22 @@ import RecipeKit
 public enum Fixtures {
   /// Shared so every route and test reads the same store without re-importing.
   public static let library = RecipeLibrary.inMemory()
+
+  public static func makeBook() -> RecipeBook {
+    let book = RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id)))
+    let date = Date(timeIntervalSince1970: 1_700_000_000)
+    for id in ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie", "iba.fernandito"] {
+      book.add(id, at: date)
+    }
+    return book
+  }
+
+  static var zombieMethodSnapshotRecipe: Recipe {
+    var zombie = recipe("iba.zombie")
+    // Keep the original method snapshot's prose while exercising tag stripping on the garnish.
+    zombie.steps[0] = "Put everything in a blender with about 170 g of cracked ice."
+    return zombie
+  }
 
   /// A seeded recipe by ID, e.g. `iba.negroni`. IDs are listed in RecipeKit's `iba-cocktails.json`.
   public static func recipe(_ id: RecipeID) -> Recipe {
