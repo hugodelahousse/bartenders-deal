@@ -9,6 +9,7 @@ struct MyBarView: View {
   @State private var model: MyBarModel
   @State private var path: NavigationPath
   @State private var isManagingBars: Bool
+  @State private var isScanning = false
 
   /// - Parameter isManagingBars: start with the bars manager open (routes).
   init(model: MyBarModel, path: [Recipe] = [], isManagingBars: Bool = false) {
@@ -19,7 +20,7 @@ struct MyBarView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      MyBarContent(model: model) { isManagingBars = true }
+      MyBarContent(model: model, scan: { isScanning = true }) { isManagingBars = true }
         .toolbar(.hidden, for: .navigationBar)
         .catalogRecipeDestinations(recipes: model.recipes)
     }
@@ -29,11 +30,18 @@ struct MyBarView: View {
         .presentationDetents([.medium, .large])
         .lowLightTheme()
     }
+    .sheet(isPresented: $isScanning) {
+      if let matcher = BarScanMatcher.bundled {
+        BarScanView(model: BarScanModel(bars: model.bars, matcher: matcher))
+          .lowLightTheme()
+      }
+    }
   }
 }
 
 private struct MyBarContent: View {
   @Bindable var model: MyBarModel
+  let scan: () -> Void
   let manageBars: () -> Void
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -61,6 +69,8 @@ private struct MyBarContent: View {
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.m)
+          GlassIconButton("Scan bottles", systemImage: "camera.viewfinder", action: scan)
+            .accessibilityIdentifier("bar.scan")
           GlassIconButton("Manage bars", systemImage: "square.stack", action: manageBars)
             .accessibilityIdentifier("bars.manage")
         }
