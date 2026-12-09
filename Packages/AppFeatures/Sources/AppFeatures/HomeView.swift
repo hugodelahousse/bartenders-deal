@@ -4,6 +4,9 @@ import SwiftUI
 struct HomeView: View {
   let library: RecipeLibrary
   @State private var myBar: MyBarModel
+  @State private var sharer = Sharer()
+  /// A share link the app was opened with.
+  @State private var importRequest: ShareImportRequest?
 
   init(library: RecipeLibrary) {
     self.library = library
@@ -16,6 +19,17 @@ struct HomeView: View {
       Tab("My Bar", systemImage: "wineglass") { MyBarView(model: myBar) }
     }
     .environment(library)
+    .environment(\.sharer, sharer)
+    .shareFailureAlert(sharer)
     .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
+    .onOpenURL { url in
+      if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }
+    }
+    .sheet(item: $importRequest) { request in
+      ShareImportView(
+        model: ShareImportModel(shareID: request.id, library: library, client: LiveShareClient())
+      )
+      .lowLightTheme()
+    }
   }
 }
