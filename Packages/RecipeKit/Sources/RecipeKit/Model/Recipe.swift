@@ -3,12 +3,12 @@ import Foundation
 /// A cocktail recipe as a plain value. This is the canonical shape used by the
 /// UI, the seed file and tests. Persistence (`RecipeRecord`) wraps it.
 public struct Recipe: Codable, Hashable, Sendable, Identifiable {
-  /// Stable identifier. Seeded recipes use `iba.<slug>` (e.g. `iba.negroni`) so
-  /// they keep the same ID across app versions and re-imports. User recipes will
-  /// use `user.<uuid>`.
+  /// Stable identifier. Seeded recipes use `iba.<slug>` (e.g. `iba.negroni`) or
+  /// `common.<slug>` (e.g. `common.gin-and-tonic`) so they keep the same ID across
+  /// app versions and re-imports. User recipes use `user.<uuid>`.
   public var id: RecipeID
   public var name: String
-  /// Where the recipe came from. Only `.iba` exists today.
+  /// Where the recipe came from: an IBA official cocktail, a common classic, or the user.
   public var source: RecipeSource
   /// IBA category. `nil` for anything that isn't an IBA official cocktail.
   public var ibaCategory: IBACategory?
@@ -33,7 +33,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   public var tags: RecipeTags
   /// Image slot. `nil` until art lands.
   public var image: ImageReference?
-  /// Where the spec came from (the IBA page for seeded recipes).
+  /// Where the spec came from (the IBA page for IBA recipes; `nil` for classics).
   public var sourceURL: URL?
 
   public init(
@@ -87,7 +87,11 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
 public typealias RecipeID = String
 
 public enum RecipeSource: String, Codable, Hashable, Sendable, CaseIterable {
+  /// IBA official cocktails (`iba-cocktails.json`).
   case iba
+  /// Common cocktails that aren't on the IBA list: Gin & Tonic, Whisky Highball…
+  /// (`common-cocktails.json`).
+  case classic
   case user
 }
 
