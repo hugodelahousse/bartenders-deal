@@ -80,7 +80,8 @@ public enum ShareImporter {
       // Links in a share are untrusted; seeded recipes keep theirs in the seed.
       copy.sourceURL = nil
       copy.revision = 1
-      copy.importedFrom = ShareOrigin(recipeID: item.id, revision: item.recipe.revision)
+      copy.importedFrom = ShareOrigin(
+        recipeID: item.id, revision: item.recipe.revision, sharedBy: plan.payload.sharedBy)
       if let parent = copy.remixedFrom {
         // A parent shared alongside (or imported earlier) points at its local copy; a seeded
         // parent keeps its ID; anything else stays as-is and simply doesn't resolve.

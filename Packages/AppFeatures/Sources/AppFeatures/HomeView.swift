@@ -20,7 +20,7 @@ struct HomeView: View {
     }
     .environment(library)
     .environment(\.sharer, sharer)
-    .shareFailureAlert(sharer)
+    .shareAlerts(sharer)
     .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
     .onOpenURL { url in
       if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }

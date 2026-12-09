@@ -95,22 +95,33 @@ struct SharingTests {
     return UserDefaults(suiteName: name)!
   }
 
+  /// A sharer that already has a name, so sharing doesn't stop at the prompt.
+  func namedSharer(_ client: FakeClient) -> Sharer {
+    let sharer = Sharer(client: client, defaults: scratchDefaults())
+    sharer.setDisplayName("Hugo")
+    return sharer
+  }
+
   @Test func aLinkIsMadeOnceThenReused() async {
     let client = FakeClient()
-    let sharer = Sharer(client: client, defaults: scratchDefaults())
-    let content = ShareContent.recipe(Fixtures.recipe("iba.negroni"), volumeUnit: .ml)
-    await sharer.share(content, volumeUnit: .ml)
-    await sharer.share(content, volumeUnit: .ml)
+    let sharer = namedSharer(client)
+    let request = ShareRequest.recipe(Fixtures.recipe("iba.negroni"))
+    await sharer.share(request, volumeUnit: .ml)
+    await sharer.share(request, volumeUnit: .ml)
     #expect(client.uploads == 1)
     #expect(sharer.state == .idle)
+
+    // A new name is new content: a new link.
+    sharer.setDisplayName("Hugo D.")
+    await sharer.share(request, volumeUnit: .ml)
+    #expect(client.uploads == 2)
   }
 
   @Test func offlineOffersPlainText() async {
     let client = FakeClient()
     client.isOffline = true
-    let sharer = Sharer(client: client, defaults: scratchDefaults())
-    let content = ShareContent.recipe(Fixtures.recipe("iba.negroni"), volumeUnit: .ml)
-    await sharer.share(content, volumeUnit: .ml)
+    let sharer = namedSharer(client)
+    await sharer.share(.recipe(Fixtures.recipe("iba.negroni")), volumeUnit: .ml)
     guard case .failed = sharer.state else {
       Issue.record("expected a failure")
       return
@@ -118,6 +129,55 @@ struct SharingTests {
     #expect(sharer.fallback?.plainText.hasPrefix("Negroni") == true)
     sharer.dismissFailure()
     #expect(sharer.state == .idle)
+  }
+
+  @Test func firstShareAsksForANameThenShares() async {
+    let client = FakeClient()
+    let defaults = scratchDefaults()
+    let sharer = Sharer(client: client, defaults: defaults)
+    let request = ShareRequest.book([Fixtures.recipe("iba.negroni")])
+    await sharer.share(request, volumeUnit: .ml)
+    #expect(sharer.state == .askingName(pending: request))
+    #expect(client.uploads == 0)
+
+    await sharer.finishAskingName("  Hugo ")
+    #expect(sharer.displayName == "Hugo")
+    #expect(client.uploads == 1)
+    #expect(Sharer(client: client, defaults: defaults).displayName == "Hugo")
+  }
+
+  @Test func notNowIsntAskedAgain() async {
+    let client = FakeClient()
+    let sharer = Sharer(client: client, defaults: scratchDefaults())
+    let request = ShareRequest.recipe(Fixtures.recipe("iba.negroni"))
+    await sharer.share(request, volumeUnit: .ml)
+    await sharer.finishAskingName(nil)
+    #expect(sharer.displayName == nil)
+    #expect(client.uploads == 1)
+    await sharer.share(.recipe(Fixtures.recipe("iba.mojito")), volumeUnit: .ml)
+    #expect(sharer.state == .idle)
+    #expect(client.uploads == 2)
+  }
+
+  @Test func editingTheNameSharesNothing() async {
+    let client = FakeClient()
+    let sharer = namedSharer(client)
+    sharer.editDisplayName()
+    #expect(sharer.state == .askingName(pending: nil))
+    await sharer.finishAskingName("Sam")
+    #expect(sharer.displayName == "Sam")
+    #expect(client.uploads == 0)
+  }
+
+  @Test func sharedBooksAreTitledAfterTheSender() {
+    let recipes = [Fixtures.recipe("iba.negroni")]
+    let named = ShareContent.book(recipes, sharedBy: "Hugo", volumeUnit: .ml)
+    #expect(named.title == "Hugo’s Cocktail Book")
+    #expect(named.payload.book?.title == "Hugo’s Cocktail Book")
+    #expect(named.payload.sharedBy == "Hugo")
+    #expect(ShareContent.book(recipes, volumeUnit: .ml).title == "Cocktail Book")
+    #expect(ShareText.sharedBy("Hugo") == "Shared by Hugo")
+    #expect(ShareText.sharedBy(" ") == "Shared with you")
   }
 
   // MARK: Import
@@ -139,12 +199,13 @@ struct SharingTests {
       library.book.entries.map(\.recipeID)
         == [friendCopy, "iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie"])
     #expect(model.localRecipe(for: plan.items[0])?.id == friendCopy)
+    #expect(library.recipe(id: friendCopy)?.importedFrom?.sharedBy == "Sam")
   }
 
   @Test func keepMineLeavesTheOlderCopy() throws {
     let library = Fixtures.libraryWithOlderImport()
     let model = ShareImportModel(
-      payload: .recipe(Fixtures.friendsRecipe(revision: 2)), library: library)
+      payload: Fixtures.friendsRecipePayload(revision: 2), library: library)
     guard case .ready(let plan) = model.phase, case .update(let localID) = plan.items[0].status
     else {
       Issue.record("expected an update")

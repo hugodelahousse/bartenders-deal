@@ -38,6 +38,7 @@ export function sharePage(share: StoredShare, id: string, origin: string, appSch
   const url = `${origin}/r/${id}`;
   const card = share.hasCard ? `${origin}/r/${id}/card.jpg` : null;
   const ogDescription = preview.description || preview.subtitle;
+  const sharedBy = typeof share.payload.sharedBy === "string" ? share.payload.sharedBy.trim() : "";
   const sections = preview.sections
     .filter((s) => s.lines.length > 0)
     .map((s) => {
@@ -79,7 +80,7 @@ ${preview.description ? `<p class="description">${escape(preview.description)}</
 ${sections}
 <a class="open" href="${escape(appScheme)}://r/${id}">Open in Bartenders Deal</a>
 <p class="fine">Add it to your recipes in the app.</p>
-<footer>Shared from Bartenders Deal</footer>
+<footer>${sharedBy ? `Shared by ${escape(sharedBy)} from Bartenders Deal` : "Shared from Bartenders Deal"}</footer>
 </main>
 </body>
 </html>`;

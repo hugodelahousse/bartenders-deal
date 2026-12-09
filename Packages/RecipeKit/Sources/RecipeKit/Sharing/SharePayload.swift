@@ -8,7 +8,7 @@ import Foundation
 /// version of it. Notes are never shared.
 ///
 ///     { "format": "bartendersdeal.share", "version": 1, "kind": "recipe",
-///       "recipes": [ <Recipe> ], "sharedAt": "2026-12-08T12:00:00Z" }
+///       "recipes": [ <Recipe> ], "sharedBy": "Hugo", "sharedAt": "2026-12-08T12:00:00Z" }
 ///     { …, "kind": "book", "book": { "title": "…", "entries": ["iba.negroni", "user.…"] },
 ///       "recipes": [ <every recipe in entries> ] }
 public struct SharePayload: Codable, Hashable, Sendable {
@@ -36,27 +36,44 @@ public struct SharePayload: Codable, Hashable, Sendable {
   public var kind: Kind
   public var recipes: [Recipe]
   public var book: Book?
+  /// The display name the sender set ("Hugo"), if any. Not an account: nothing checks it.
+  /// Optional and additive, so it stays version 1 (older apps ignore it).
+  public var sharedBy: String?
   public var sharedAt: Date
 
   /// A payload for one recipe.
-  public static func recipe(_ recipe: Recipe, sharedAt: Date = .now) -> SharePayload {
-    SharePayload(kind: .recipe, recipes: [shareable(recipe)], book: nil, sharedAt: sharedAt)
+  public static func recipe(_ recipe: Recipe, sharedBy: String? = nil, sharedAt: Date = .now)
+    -> SharePayload
+  {
+    SharePayload(
+      kind: .recipe, recipes: [shareable(recipe)], book: nil, sharedBy: sharedBy,
+      sharedAt: sharedAt)
   }
 
   /// A payload for a book: `recipes` in book order.
-  public static func book(title: String, recipes: [Recipe], sharedAt: Date = .now) -> SharePayload {
+  public static func book(
+    title: String, recipes: [Recipe], sharedBy: String? = nil, sharedAt: Date = .now
+  ) -> SharePayload {
     SharePayload(
       kind: .book, recipes: recipes.map(shareable),
-      book: Book(title: title, entries: recipes.map(\.id)), sharedAt: sharedAt)
+      book: Book(title: title, entries: recipes.map(\.id)), sharedBy: sharedBy, sharedAt: sharedAt)
   }
 
-  init(kind: Kind, recipes: [Recipe], book: Book?, sharedAt: Date) {
+  init(kind: Kind, recipes: [Recipe], book: Book?, sharedBy: String?, sharedAt: Date) {
     format = Self.format
     version = Self.currentVersion
     self.kind = kind
     self.recipes = recipes
     self.book = book
+    self.sharedBy = Self.displayName(sharedBy)
     self.sharedAt = sharedAt
+  }
+
+  /// A display name as shared: trimmed, at most `Limits.name` characters, `nil` if empty.
+  public static func displayName(_ name: String?) -> String? {
+    guard let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty
+    else { return nil }
+    return String(trimmed.prefix(Limits.name))
   }
 
   /// What leaves the device: no on-device image files, no record of where the sender got it.
@@ -95,6 +112,9 @@ public struct SharePayload: Codable, Hashable, Sendable {
   public func validate() throws(ShareError) {
     guard format == Self.format, version <= Self.currentVersion else { throw .unreadable }
     guard !recipes.isEmpty, recipes.count <= Limits.recipes else { throw .invalid("recipe count") }
+    if let sharedBy {
+      guard Self.displayName(sharedBy) == sharedBy else { throw .invalid("sharedBy") }
+    }
     guard Set(recipes.map(\.id)).count == recipes.count else { throw .invalid("duplicate recipe") }
     for recipe in recipes { try Self.validate(recipe) }
     switch kind {
@@ -131,6 +151,8 @@ public struct SharePayload: Codable, Hashable, Sendable {
     public static let recipes = 300
     public static let listItems = 60
     public static let shortText = 200
+    /// A display name (`sharedBy`).
+    public static let name = 40
     public static let longText = 2_000
   }
 
@@ -164,13 +186,16 @@ public enum ShareError: Error, Hashable, Sendable {
   case invalid(String)
 }
 
-/// Where an imported recipe came from: the sender's recipe ID and the revision imported.
+/// Where an imported recipe came from: the sender's recipe ID, the revision imported, and the
+/// sender's display name if they set one.
 public struct ShareOrigin: Codable, Hashable, Sendable {
   public var recipeID: RecipeID
   public var revision: Int
+  public var sharedBy: String?
 
-  public init(recipeID: RecipeID, revision: Int) {
+  public init(recipeID: RecipeID, revision: Int, sharedBy: String? = nil) {
     self.recipeID = recipeID
     self.revision = revision
+    self.sharedBy = sharedBy
   }
 }
