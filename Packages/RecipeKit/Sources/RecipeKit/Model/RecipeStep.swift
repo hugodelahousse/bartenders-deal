@@ -1,11 +1,12 @@
-public enum RecipeStepSegment: Equatable, Sendable {
+public enum RecipeStepSegment: Hashable, Sendable {
   case text(String)
   case ingredient(index: Int, text: String)
 }
 
 extension Recipe {
-  /// Parses `{index:label}` tags against this recipe's ingredient order.
-  /// Invalid tags fall back to their readable text without markup.
+  /// Parses `{index:label}` tags. The index refers to `ingredients`, including garnishes.
+  /// The label is free text and need not match the ingredient name.
+  /// Invalid tags fall back to readable text without markup, and stray `}` characters are dropped.
   public func stepSegments(_ step: String) -> [RecipeStepSegment] {
     var segments: [RecipeStepSegment] = []
     var text = ""
@@ -43,9 +44,13 @@ extension Recipe {
     return segments
   }
 
+  public var taggedSteps: [[RecipeStepSegment]] {
+    steps.map(stepSegments)
+  }
+
   public var plainTextSteps: [String] {
-    steps.map { step in
-      stepSegments(step).map {
+    taggedSteps.map { segments in
+      segments.map {
         switch $0 {
         case .text(let text), .ingredient(_, let text): text
         }
