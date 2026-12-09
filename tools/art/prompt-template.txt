@@ -1,0 +1,14 @@
+# Master prompt template for tools/art/generate.py. Lines starting with '#' are dropped.
+# Placeholders: {reference_line} {name} {drink} {glass_description} {ice_description} {garnish} {notes}
+# STYLE-PENDING: the illustration style is defined in #13 (docs/illustration-style.md). Replace the STYLE
+# block below with its master prompt and delete this line; generate.py refuses to run while it is here.
+Illustration of a single cocktail for a cocktail recipe app. One image from a single consistent series covering a whole cocktail menu.
+{reference_line}
+SUBJECT: {name}. {drink}
+GLASS: {glass_description}
+ICE: {ice_description}
+GARNISH: {garnish}
+{notes}
+STYLE: <from docs/illustration-style.md>
+FRAMING: portrait 2:3, 1024x1536. One glass, centered horizontally and fully in frame, its base at about 72% of the frame height; the top third of the image is empty background for UI overlay.
+NEVER: text, lettering, labels, logos, bottles with branding, people, hands, extra glasses.
