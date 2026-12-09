@@ -18,7 +18,8 @@ struct RecipeDataTests {
 
   @Test func routeRecipeIdsExist() {
     for route in Routes.all where route.id.hasPrefix("detail/") {
-      let id = String(route.id.dropFirst("detail/".count))
+      // `detail/<recipe id>` or `detail/<recipe id>/<variant>`.
+      let id = String(route.id.split(separator: "/")[1])
       #expect(Fixtures.library.recipe(id: id) != nil, "\(route.id)")
     }
   }

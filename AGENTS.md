@@ -41,7 +41,7 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   one `Route("id") { … }` per line. The builder must be deterministic: seeded data only, no network,
   clock or device state. That gives you `scripts/shot <id>` and a light + dark snapshot test for free.
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
-  `home`, `home/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
+  `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
 - Snapshots are pinned to iPhone 17 Pro / iOS 27.2 (`scripts/lib.sh`). A new route fails once and
   records its reference; run again to pass. To accept an intended change: `scripts/test --record`,

@@ -20,25 +20,64 @@ public struct TagChip: View {
 
   public var body: some View {
     Button(action: action) {
-      HStack(spacing: Theme.Space.xs + 2) {
-        if let systemImage {
-          Image(systemName: systemImage).imageScale(.small)
-        }
-        Text(title)
-      }
-      .textStyle(.label)
-      .lineLimit(1)
-      .foregroundStyle(isSelected ? Color.onSelection : Color.textPrimary)
-      .padding(.horizontal, 15)
-      .frame(minHeight: Theme.Size.control)
-      .background {
-        if isSelected { Capsule().fill(Color.selection) }
-      }
-      .glassControl()
-      .contentShape(Capsule())
+      ChipLabel(title: title, leadingSymbol: systemImage, isSelected: isSelected)
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+}
+
+/// A chip that opens a menu (a filter facet: "Spirit ⌄"). Same look as `TagChip`, with a
+/// chevron; pass `isSelected` when the menu has a selection. Put toggles in the menu to make it
+/// multi-select; it stays open while the user toggles.
+public struct MenuChip<Content: View>: View {
+  let title: String
+  let isSelected: Bool
+  let content: Content
+
+  public init(_ title: String, isSelected: Bool = false, @ViewBuilder content: () -> Content) {
+    self.title = title
+    self.isSelected = isSelected
+    self.content = content()
+  }
+
+  public var body: some View {
+    Menu {
+      content
+    } label: {
+      ChipLabel(title: title, trailingSymbol: "chevron.down", isSelected: isSelected)
+    }
+    .menuActionDismissBehavior(.disabled)
+    .buttonStyle(.plain)
+  }
+}
+
+private struct ChipLabel: View {
+  let title: String
+  var leadingSymbol: String?
+  var trailingSymbol: String?
+  let isSelected: Bool
+
+  var body: some View {
+    HStack(spacing: Theme.Space.xs + 2) {
+      if let leadingSymbol {
+        Image(systemName: leadingSymbol).imageScale(.small)
+      }
+      Text(title)
+      if let trailingSymbol {
+        Image(systemName: trailingSymbol).imageScale(.small)
+      }
+    }
+    .textStyle(.label)
+    .lineLimit(1)
+    .foregroundStyle(isSelected ? Color.onSelection : Color.textPrimary)
+    .padding(.horizontal, 15)
+    .frame(minHeight: Theme.Size.control)
+    .background {
+      if isSelected { Capsule().fill(Color.selection) }
+    }
+    .glassControl()
+    .contentShape(Capsule())
   }
 }
 
@@ -55,18 +94,32 @@ public struct ChipBar<Item: Hashable>: View {
   }
 
   public var body: some View {
-    ScrollView(.horizontal) {
-      GlassEffectContainer(spacing: Theme.Space.s) {
-        HStack(spacing: Theme.Space.s) {
-          ForEach(items, id: \.self) { item in
-            TagChip(title(item), isSelected: selection == item) {
-              withAnimation(Theme.Motion.snappy) {
-                selection = selection == item ? nil : item
-              }
-            }
+    ChipRow {
+      ForEach(items, id: \.self) { item in
+        TagChip(title(item), isSelected: selection == item) {
+          withAnimation(Theme.Motion.snappy) {
+            selection = selection == item ? nil : item
           }
         }
-        .padding(.horizontal, Theme.Space.gutter)
+      }
+    }
+  }
+}
+
+/// Horizontally scrolling row of any chips (`TagChip`, `MenuChip`), inset by the gutter. Place
+/// it edge to edge: it bleeds to the screen edges itself only if its container does.
+public struct ChipRow<Content: View>: View {
+  let content: Content
+
+  public init(@ViewBuilder content: () -> Content) {
+    self.content = content()
+  }
+
+  public var body: some View {
+    ScrollView(.horizontal) {
+      GlassEffectContainer(spacing: Theme.Space.s) {
+        HStack(spacing: Theme.Space.s) { content }
+          .padding(.horizontal, Theme.Space.gutter)
       }
     }
     .scrollIndicators(.hidden)
@@ -210,5 +263,22 @@ public struct SearchField: View {
     .glassControl()
     .contentShape(Capsule())
     .onTapGesture { focused = true }
+  }
+}
+
+extension View {
+  /// Background for controls pinned over scrolling content (search + filters): the page color,
+  /// fading out at the bottom so content slides under softly. Bleeds `bleed` pt sideways.
+  public func pinnedBarBackground(bleed: CGFloat = Theme.Space.gutter) -> some View {
+    background {
+      LinearGradient(
+        stops: [
+          .init(color: .dsBackground, location: 0), .init(color: .dsBackground, location: 0.85),
+          .init(color: .dsBackground.opacity(0), location: 1),
+        ], startPoint: .top, endPoint: .bottom
+      )
+      .padding(.horizontal, -bleed)
+      .padding(.bottom, -Theme.Space.m)
+    }
   }
 }
