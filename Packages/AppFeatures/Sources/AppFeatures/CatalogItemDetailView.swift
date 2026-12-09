@@ -38,7 +38,10 @@ extension View {
     let context = catalog.map { CatalogRecipeContext(catalog: $0, recipes: recipes) }
     return
       self
-      .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
+      .navigationDestination(for: Recipe.self) {
+        RecipeDetailView(recipe: $0)
+          .environment(\.catalogRecipeContext, context)
+      }
       .navigationDestination(for: CatalogItem.self) { context?.detail(for: $0) }
       .environment(\.catalogRecipeContext, context)
   }
