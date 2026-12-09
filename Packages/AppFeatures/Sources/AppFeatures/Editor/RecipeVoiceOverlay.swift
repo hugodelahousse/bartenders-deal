@@ -68,7 +68,7 @@ struct RecipeVoiceOverlay: View {
   private var description: String {
     switch voice.phase {
     case .form, .offer:
-      "Say the ingredients and steps. Your words become a temporary reference while you type, not a saved recipe."
+      "Say the name, ingredients and steps. Review the filled-in fields before you save."
     case .authorizing: "Waiting for permission…"
     case .preparing: "Starting microphone…"
     case .listening: "Listening…"
