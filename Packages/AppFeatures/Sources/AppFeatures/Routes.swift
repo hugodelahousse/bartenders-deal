@@ -54,6 +54,12 @@ public enum Routes {
     Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
     Route("procedural") { ProceduralContactSheet() },
     Route("drink3d-takes") { Drink3DTakes(recipe: Fixtures.recipe("iba.negroni")) },
+    Route("drink3d-takes/planes") {
+      Drink3DTakes(recipe: Fixtures.recipe("iba.negroni"), only: .planes)
+    },
+    Route("drink3d-takes/ink") {
+      Drink3DTakes(recipe: Fixtures.recipe("iba.negroni"), only: .inkWash)
+    },
     Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
     Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
     Route("mybar/negroni-trio") {

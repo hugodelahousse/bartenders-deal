@@ -30,15 +30,26 @@ struct Drink3DStill: View {
 struct Drink3DTakes: View {
   var recipe: Recipe
 
+  /// Only this take, full screen; nil shows both side by side.
+  var only: PaintTake? = nil
+
+  /// The spike shows the Negroni with an orange twist (the classic bar garnish) instead of the
+  /// IBA spec's half slice, to try the peel.
+  var drink: ProceduralDrink {
+    var drink = ProceduralDrink(recipe: recipe)
+    drink.garnishes = [.twist(RGBA(hex: 0xF28A1E))]
+    return drink
+  }
+
   var body: some View {
     VStack(spacing: 12) {
       Text(recipe.name)
         .font(.title2.weight(.semibold))
         .foregroundStyle(Theme.Colors.textPrimary.color)
       HStack(spacing: 2) {
-        ForEach(PaintTake.allCases, id: \.self) { take in
+        ForEach(only.map { [$0] } ?? PaintTake.allCases, id: \.self) { take in
           VStack(spacing: 6) {
-            Drink3DStill(drink: ProceduralDrink(recipe: recipe), take: take, angle: 0.35)
+            Drink3DStill(drink: drink, take: take, angle: 0.35)
               .aspectRatio(2 / 3, contentMode: .fit)
             Text(take.title)
               .font(.caption.weight(.semibold))
