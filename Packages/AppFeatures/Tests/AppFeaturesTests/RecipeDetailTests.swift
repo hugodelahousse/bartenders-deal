@@ -72,6 +72,8 @@ struct RecipeDetailTests {
     #expect(text.contains("• 3¼ oz Fernet-Branca"))
     #expect(text.contains("• Top up Cola"))
     #expect(text.contains("1. Pour the Fernet-Branca"))
+    #expect(text.contains("2. Fill up with cola and stir gently."))
+    #expect(!text.contains("{"))
   }
 
   @Test func methodStep() {

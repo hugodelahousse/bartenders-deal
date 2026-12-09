@@ -70,7 +70,7 @@ struct RecipeDraft: Equatable {
     ice = recipe.ice
     ingredients = recipe.mixIngredients.map(Line.init)
     garnishes = recipe.garnishes.map(Line.init)
-    steps = recipe.steps.map { Step(text: $0) }
+    steps = recipe.plainTextSteps.map { Step(text: $0) }
   }
 
   /// A blank recipe with one empty ingredient and step to start typing into.
