@@ -1,3 +1,4 @@
+import RecipeKit
 import SwiftUI
 
 struct HomeView: View {
@@ -43,10 +44,13 @@ struct HomeView: View {
       Tab(value: .search, role: .search) {
         BrowseView(
           recipes: library.recipes, query: searchQuery, book: book,
-          interpreter: interpreter ?? OnDeviceSearchInterpreter(), title: "Search")
+          interpreter: interpreter ?? OnDeviceSearchInterpreter(), title: "Search",
+          usesTabSearch: true)
       }
     }
+    .tabViewSearchActivation(.searchTabSelection)
     .environment(\.bars, myBar.bars)
+    .environment(\.recipeBook, book)
     .environment(library)
     .environment(\.sharer, sharer)
     .shareAlerts(sharer)
