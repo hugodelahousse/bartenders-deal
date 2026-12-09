@@ -5,8 +5,8 @@ import RecipeKit
 /// written ("2oz rye"), garnishes, steps, and the method/glass/ice if a reader picked them out.
 /// The on-device model fills one in (`RecipeDraftParser`); `heuristic(_:)` fills one in without
 /// it. `RecipeAssembler` then turns either into a `ParsedRecipe` the same, deterministic way.
-struct RecipeSketch: Equatable {
-  struct Line: Equatable {
+struct RecipeSketch: Equatable, Sendable {
+  struct Line: Equatable, Sendable {
     /// The line as written, amount included.
     var text: String
     /// A cleaned-up ingredient name for it ("rye whiskey"), when the reader gave one.
@@ -335,7 +335,7 @@ enum KeywordReader {
     if has(#" pebble "#) { return .pebble }
     if has(#" cracked "#) { return .cracked }
     if has(
-      #" (over|on|onto)( (a|the|fresh|new|big|large|one|lots of|plenty of|some))* (ice|cubes?|rocks) "#
+      #" (over|on|onto)( (a|an|the|fresh|new|big|large|one|lots of|plenty of|some))* (ice|cubes?|rocks) "#
     )
       || has(#" (big|large|king|single) (ice )?cube "#) || has(#" fresh ice "#)
     {
