@@ -20,9 +20,7 @@ import Testing
       .dynamicTypeSize(size)
     assertSnapshot(
       of: content,
-      as: .image(
-        precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
-        traits: .init(userInterfaceStyle: .dark)),
+      as: .component(traits: .init(userInterfaceStyle: .dark)),
       named: name, testName: testName, line: line)
   }
 

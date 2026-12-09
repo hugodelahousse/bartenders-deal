@@ -13,7 +13,7 @@ import Testing
     let route = try #require(Routes.named(id))
     assertSnapshot(
       of: UIHostingController(rootView: route.makeView()),
-      as: .image(on: .phone(style), precision: 0.99, perceptualPrecision: 0.98),
+      as: .screen(style),
       named: "\(id)-\(style == .dark ? "dark" : "light")"
     )
   }
@@ -23,8 +23,6 @@ import Testing
     let row = RecipeRow(recipe: Fixtures.recipe("iba.negroni")).padding().frame(width: 402)
     assertSnapshot(
       of: row,
-      as: .image(
-        precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
-        traits: .init(userInterfaceStyle: .light)))
+      as: .component(traits: .init(userInterfaceStyle: .light)))
   }
 }
