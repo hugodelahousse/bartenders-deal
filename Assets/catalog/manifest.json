@@ -12,12 +12,100 @@
       "added": "2026-12-09"
     },
     {
+      "id": "cat.vodka.citrus",
+      "name": "Citrus vodka",
+      "category": "spirit",
+      "source": "cat.vodka.citrus.jpg",
+      "sha256": "0115e4f2982675b4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.vodka.vanilla",
+      "name": "Vanilla vodka",
+      "category": "spirit",
+      "source": "cat.vodka.vanilla.jpg",
+      "sha256": "45eec6b59d94cce8",
+      "added": "2026-12-08"
+    },
+    {
       "id": "cat.gin.london-dry",
       "name": "London dry gin",
       "category": "spirit",
       "source": "cat.gin.london-dry.jpg",
       "sha256": "022592bd18cf64a7",
       "added": "2026-12-09"
+    },
+    {
+      "id": "cat.gin.old-tom",
+      "name": "Old Tom gin",
+      "category": "spirit",
+      "source": "cat.gin.old-tom.jpg",
+      "sha256": "e2eba37716475b60",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.white",
+      "name": "White rum",
+      "category": "spirit",
+      "source": "cat.rum.white.jpg",
+      "sha256": "b3ea09de0ff4f2b4",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.gold",
+      "name": "Gold rum",
+      "category": "spirit",
+      "source": "cat.rum.gold.jpg",
+      "sha256": "8247e06530ed858f",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.aged",
+      "name": "Aged rum",
+      "category": "spirit",
+      "source": "cat.rum.aged.jpg",
+      "sha256": "257a5d57931b5b42",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.dark",
+      "name": "Dark rum",
+      "category": "spirit",
+      "source": "cat.rum.dark.jpg",
+      "sha256": "eeb63d5f28c29797",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rum.overproof",
+      "name": "Overproof white rum",
+      "category": "spirit",
+      "source": "cat.rum.overproof.jpg",
+      "sha256": "adfb36f494e4d15d",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.rhum-agricole",
+      "name": "Rhum agricole",
+      "category": "spirit",
+      "source": "cat.rhum-agricole.jpg",
+      "sha256": "dd8dd1cad9634307",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.cachaca",
+      "name": "Cachaça",
+      "category": "spirit",
+      "source": "cat.cachaca.jpg",
+      "sha256": "82268a95276de0ce",
+      "added": "2026-12-08"
+    },
+    {
+      "id": "cat.aguardiente",
+      "name": "Aguardiente de caña",
+      "category": "spirit",
+      "source": "cat.aguardiente.jpg",
+      "sha256": "73012c132463f7db",
+      "added": "2026-12-08"
     },
     {
       "id": "cat.maraschino",
