@@ -61,6 +61,18 @@ public enum Routes {
     },
     Route("procedural") { ProceduralContactSheet() },
     Route("drink3d/iba.negroni") { Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni")) },
+    Route("drink3d/iba.negroni/no-ice") {
+      Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni"), ice: false)
+    },
+    Route("drink3d/iba.negroni/no-ice-side") {
+      Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni"), ice: false, angle: 2.2)
+    },
+    Route("drink3d/iba.negroni/no-ice-back") {
+      Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni"), ice: false, angle: 3.6)
+    },
+    Route("drink3d/iba.negroni/no-ice/turntable") {
+      Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni"), live: true, ice: false)
+    },
     Route("drink3d/iba.negroni/turntable") {
       Drink3DShowcase(recipe: Fixtures.recipe("iba.negroni"), live: true)
     },

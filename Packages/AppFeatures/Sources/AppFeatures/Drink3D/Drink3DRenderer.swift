@@ -119,7 +119,8 @@ final class Drink3DRenderer {
       return try loader.newTexture(
         URL: url,
         options: [
-          .SRGB: false, .generateMipmaps: true, .textureStorageMode: MTLStorageMode.private.rawValue,
+          .SRGB: false, .generateMipmaps: true,
+          .textureStorageMode: MTLStorageMode.private.rawValue,
         ])
     }
   }

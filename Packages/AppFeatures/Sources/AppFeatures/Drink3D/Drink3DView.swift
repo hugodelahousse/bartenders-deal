@@ -112,6 +112,8 @@ private struct Drink3DMetalView: UIViewRepresentable {
 struct Drink3DShowcase: View {
   var recipe: Recipe
   var live = false
+  var ice = true
+  var angle: Float = 0.35
 
   var drink: ProceduralDrink {
     var drink = ProceduralDrink(recipe: recipe)
@@ -120,6 +122,7 @@ struct Drink3DShowcase: View {
       drink.ice = .bigCube
       drink.garnishes = [.twist(RGBA(hex: 0xF28A1E))]
     }
+    if !ice { drink.ice = .none }
     return drink
   }
 
@@ -131,9 +134,9 @@ struct Drink3DShowcase: View {
         .padding(.top, 8)
       Group {
         if live {
-          Drink3DTurntable(drink: drink, angle: 0.35)
+          Drink3DTurntable(drink: drink, angle: angle)
         } else {
-          Drink3DStill(drink: drink, angle: 0.35)
+          Drink3DStill(drink: drink, angle: angle)
         }
       }
       .aspectRatio(2 / 3, contentMode: .fit)
