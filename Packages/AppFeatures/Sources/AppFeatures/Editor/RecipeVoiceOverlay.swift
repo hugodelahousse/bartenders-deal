@@ -23,10 +23,12 @@ struct RecipeVoiceOverlay: View {
             .accessibilityFocused($headingFocused)
           Text(description)
             .foregroundStyle(.textSecondary)
-          if hasStarted, !voice.partial.isEmpty {
+          if hasStarted {
             Text(voice.partial)
               .foregroundStyle(.textPrimary)
-              .lineLimit(5)
+              .lineLimit(5, reservesSpace: true)
+              .frame(maxWidth: .infinity, alignment: .top)
+              .accessibilityHidden(voice.partial.isEmpty)
           }
           primaryAction
           Button(hasStarted ? "Cancel recording" : "Type instead", action: voice.useForm)
@@ -56,7 +58,7 @@ struct RecipeVoiceOverlay: View {
       Button("Finish listening", action: voice.finish)
         .buttonStyle(.primaryAction)
         .accessibilityIdentifier("editor.voice.finish")
-    case .authorizing, .finishing:
+    case .authorizing, .preparing, .finishing:
       ProgressView().accessibilityHidden(true)
     case .form:
       EmptyView()
@@ -68,6 +70,7 @@ struct RecipeVoiceOverlay: View {
     case .form, .offer:
       "Say the ingredients and steps. Your words become a temporary reference while you type, not a saved recipe."
     case .authorizing: "Waiting for permission…"
+    case .preparing: "Starting microphone…"
     case .listening: "Listening…"
     case .finishing: "Finishing your transcript…"
     }

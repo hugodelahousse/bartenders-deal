@@ -5,6 +5,22 @@ import Testing
 
 @MainActor
 @Suite struct RecipeVoiceSessionTests {
+  @Test func partialBatchSchedulesOneDeliveryOfTheLatestText() {
+    var batch = RecipeVoicePartialBatch()
+    let first = batch.enqueue("Stir")
+    let second = batch.enqueue("Stir with")
+    let third = batch.enqueue("Stir with ice")
+    #expect(first)
+    #expect(!second)
+    #expect(!third)
+    let delivered = batch.drain()
+    let empty = batch.drain()
+    let next = batch.enqueue("Stir with ice and strain")
+    #expect(delivered == "Stir with ice")
+    #expect(empty == nil)
+    #expect(next)
+  }
+
   @Test(arguments: [VoiceAuthorization.granted, .undetermined])
   func grantedOrRequested(_ initial: VoiceAuthorization) async {
     let permissions = Permissions(initial, initial)
@@ -121,6 +137,30 @@ import Testing
     #expect(capture.starts == 0)
   }
 
+  @Test func cancellationDuringAudioSetupIgnoresLateReadiness() async {
+    let capture = Capture()
+    capture.startsImmediately = false
+    let session = session(capture: capture)
+    await session.start()
+    #expect(session.phase == .preparing)
+    session.finish()
+    #expect(capture.finishes == 0)
+
+    let first = capture.receive
+    session.useForm()
+    #expect(capture.cancels == 1)
+    session.offerAgain()
+    await session.start()
+    first?(.started)
+    first?(.partial("Abandoned narration"))
+    #expect(session.phase == .preparing)
+    #expect(session.partial.isEmpty)
+
+    capture.receive?(.started)
+    #expect(session.phase == .listening)
+    session.stop()
+  }
+
   @Test(arguments: [true, false])
   func unavailableOrFailedCaptureFallsBack(_ failsAtStart: Bool) async {
     let capture = Capture()
@@ -177,17 +217,21 @@ import Testing
   }
 
   private final class Capture: RecipeVoiceCapture {
-    enum StartError: Error { case unavailable }
     var starts = 0
     var finishes = 0
     var cancels = 0
     var failsAtStart = false
-    var receive: (@MainActor (RecipeVoiceEvent) -> Void)?
+    var startsImmediately = true
+    var receive: RecipeVoiceReceiver?
 
-    func start(_ receive: @escaping @MainActor (RecipeVoiceEvent) -> Void) throws {
+    func start(_ receive: @escaping RecipeVoiceReceiver) {
       starts += 1
-      if failsAtStart { throw StartError.unavailable }
       self.receive = receive
+      if failsAtStart {
+        receive(.failed)
+      } else if startsImmediately {
+        receive(.started)
+      }
     }
 
     func finish() { finishes += 1 }
