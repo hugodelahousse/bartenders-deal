@@ -12,7 +12,11 @@ let package = Package(
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
   ],
   targets: [
-    .target(name: "AppFeatures", dependencies: ["RecipeKit"]),
+    .target(
+      name: "AppFeatures", dependencies: ["RecipeKit"],
+      // Painted bitmaps for the skeuomorphic exploration (#22), DesignSystem/Experimental only.
+      resources: [.process("DesignSystem/Experimental/Resources")]
+    ),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [

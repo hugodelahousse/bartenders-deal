@@ -1,0 +1,17 @@
+/* C · Back Bar: smoked mirror, glass shelves, cabinet doors, bottles as navigation, hang tags. */
+.backbar { position: absolute; inset: 0; background: url(assets/c1-mirror-backbar.png) center top/cover; filter: brightness(.62) saturate(.85); }
+.backbar::after { content:""; position:absolute; inset:0; background: radial-gradient(120% 70% at 20% 5%, transparent 25%, rgba(0,0,0,.7) 85%), linear-gradient(180deg, transparent 55%, #000); }
+.knob { width: 44px; height: 44px; background: url(assets/c5-glass-knob.png) center/contain no-repeat; display: grid; place-items: center; color: #F5EFE6; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.6)); }
+.knob svg { filter: drop-shadow(0 1px 2px #000); }
+.tag { display: inline-flex; align-items: center; height: 36px; padding: 0 2px; border-style: solid; border-width: 7px 8px 7px 38px;
+  border-image: url(assets/c3-hang-tag.png) 90 70 90 400 fill / 7px 8px 7px 38px stretch; font: 500 14px "NY"; color: #2A1A10; white-space: nowrap; filter: brightness(.42) saturate(.7) drop-shadow(2px 3px 3px rgba(0,0,0,.6)); }
+.tag.on { filter: drop-shadow(0 0 10px rgba(255,180,107,.25)) drop-shadow(2px 3px 3px rgba(0,0,0,.6)); font-weight: 600; }
+.door { position: relative; border-style: solid; border-width: 22px; border-image: url(assets/c2-door-plain.png) 130 fill / 22px stretch; filter: drop-shadow(5px 9px 10px rgba(0,0,0,.7)); }
+.door .art { position: absolute; inset: 0; background-repeat: no-repeat; mix-blend-mode: lighten; }
+.door .pull { position: absolute; right: -15px; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F0C98A, #A8823F 50%, #4A3418); box-shadow: 1px 2px 2px rgba(0,0,0,.6); }
+.frame { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 4px; border-style: solid; border-width: 9px 24px;
+  border-image: url(assets/c6-brass-label-frame.png) 110 180 fill / 9px 24px stretch; color: var(--tungsten); font: 600 14px "SF"; white-space: nowrap; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.6)); }
+.shelf { position: relative; width: 402px; overflow: hidden; }
+.shelf .scene { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; background: url(../textures/c4-bottles.jpg) 0 0/1536px 1024px; transform-origin: 0 0; }
+.lbl { position: absolute; display: grid; place-items: center; text-align: center; color: #2A1A10; font-family: "NY"; line-height: 1.05; }
+.dimmed { position: absolute; background: rgba(0,0,0,.6); border-radius: 30px; }
