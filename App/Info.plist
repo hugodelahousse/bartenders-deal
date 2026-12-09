@@ -29,6 +29,8 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of your shelf so the app can read the bottle labels and add them to your bar. The photo stays on this iPhone.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
