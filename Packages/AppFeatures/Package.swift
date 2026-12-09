@@ -10,13 +10,14 @@ let package = Package(
   dependencies: [
     .package(path: "../RecipeKit"),
     .package(path: "../MakeItKit"),
+    .package(path: "../CatalogKit"),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
   ],
   targets: [
     .target(
-      name: "AppFeatures", dependencies: ["RecipeKit", "MakeItKit"],
+      name: "AppFeatures", dependencies: ["RecipeKit", "MakeItKit", "CatalogKit"],
       // Cocktails.xcassets: one illustration per recipe ID (tools/art/generate.py).
-      resources: [.process("Resources")]),
+      resources: [.process("Resources/Cocktails.xcassets"), .copy("Resources/Catalog")]),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [

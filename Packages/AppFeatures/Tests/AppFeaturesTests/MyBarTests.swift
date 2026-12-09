@@ -126,11 +126,12 @@ struct StarterIngredientCatalogTests {
 @MainActor
 struct MyBarModelTests {
   @Test func togglingRecomputesAndSaves() {
-    var saved: [Set<IngredientKey>] = []
-    let model = MyBarModel(recipes: Fixtures.library.recipes) { saved.append($0) }
+    var saved: [BarStore.Snapshot] = []
+    let model = MyBarModel(
+      recipes: Fixtures.library.recipes, bars: BarStore(home: []) { saved.append($0) })
     for key: IngredientKey in ["gin", "campari", "sweet-vermouth"] { model.toggle(key) }
     #expect(model.results.canMake.map(\.recipe.name).contains("Negroni"))
-    #expect(saved.last == ["gin", "campari", "sweet-vermouth"])
+    #expect(saved.last?.bars.first?.ingredients == ["gin", "campari", "sweet-vermouth"])
     model.toggle("gin")
     #expect(!model.results.canMake.map(\.recipe.name).contains("Negroni"))
   }
@@ -159,12 +160,140 @@ struct MyBarModelTests {
     model.search = "unicorn"
     #expect(model.visibleShelves.isEmpty)
   }
+}
 
-  @Test func storageRoundTrips() throws {
-    let defaults = try #require(UserDefaults(suiteName: "MyBarModelTests"))
-    defaults.removePersistentDomain(forName: "MyBarModelTests")
-    #expect(BarStorage.load(from: defaults).isEmpty)
-    BarStorage.save(["gin", "lime"], to: defaults)
-    #expect(BarStorage.load(from: defaults) == ["gin", "lime"])
+@MainActor
+struct BarStoreTests {
+  func makeDefaults(_ name: String = #function) throws -> UserDefaults {
+    let suite = "BarStoreTests.\(name)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defaults.removePersistentDomain(forName: suite)
+    return defaults
+  }
+
+  @Test func addRenameDeleteAndReorder() throws {
+    let store = BarStore(home: ["gin"])
+    let home = store.current
+    let steven = store.add(name: "  Steven's ", emoji: "🍸")
+    #expect(steven.name == "Steven's")
+    #expect(store.current.id == steven.id, "a new bar becomes current")
+    let cabin = store.add(name: "Cabin")
+    #expect(store.bars.map(\.name) == ["Home", "Steven's", "Cabin"])
+
+    store.rename(cabin.id, to: "Lake house", emoji: "🛶")
+    #expect(store.bars[2].title == "🛶 Lake house")
+    store.rename(cabin.id, to: "   ")
+    #expect(store.bars[2].name == "Lake house", "blank names are ignored")
+
+    store.move(fromOffsets: [2], toOffset: 0)
+    #expect(store.bars.map(\.name) == ["Lake house", "Home", "Steven's"])
+
+    store.select(home.id)
+    store.delete(home.id)
+    #expect(store.bars.map(\.name) == ["Lake house", "Steven's"])
+    #expect(store.current.name == "Steven's", "the next bar becomes current")
+    store.delete(steven.id)
+    store.delete(cabin.id)
+    #expect(store.bars.map(\.name) == ["Lake house"], "the last bar stays")
+  }
+
+  @Test func eachBarKeepsItsOwnIngredients() {
+    let store = BarStore(home: ["gin"])
+    let home = store.current
+    store.add(name: "Steven's")
+    store.currentIngredients = ["rum"]
+    store.select(home.id)
+    #expect(store.currentIngredients == ["gin"])
+    #expect(store.bars[1].ingredients == ["rum"])
+  }
+
+  @Test func duplicateCopiesIngredientsAfterTheSource() throws {
+    let store = BarStore(home: .homeBar)
+    store.add(name: "Cabin")
+    let copy = try #require(store.duplicate(store.bars[0].id, name: "Steven's"))
+    #expect(store.bars.map(\.name) == ["Home", "Steven's", "Cabin"])
+    #expect(copy.ingredients == .homeBar)
+    #expect(copy.id != store.bars[0].id)
+    #expect(store.current.id == copy.id)
+    store.currentIngredients.insert("tequila")
+    #expect(!store.bars[0].ingredients.contains("tequila"), "editing the copy leaves Home alone")
+    #expect(store.duplicate(store.bars[0].id)?.name == "Home copy")
+  }
+
+  @Test func perBarCanMakeAndMissingOne() {
+    let store = BarStore.threeBars()
+    let model = MyBarModel(recipes: Fixtures.library.recipes, bars: store)
+    let negroni = Fixtures.recipe("iba.negroni")
+    #expect(store.bars(thatCanMake: negroni).map(\.name) == ["Home", "Steven's"])
+    #expect(model.results.canMake.contains { $0.id == "iba.negroni" })
+
+    store.select(store.bars[2].id)  // Cabin: rum, lime, sugar, mint, soda, tequila, orange liqueur
+    #expect(!model.results.canMake.contains { $0.id == "iba.negroni" })
+    #expect(model.results.canMake.contains { $0.id == "iba.mojito" })
+    let margarita = model.results.canMake.contains { $0.id == "iba.margarita" }
+    #expect(margarita)
+    #expect(model.results.missingOne.allSatisfy { $0.missing.count == 1 })
+    #expect(model.canMakeCount(store.bars[1].ingredients) > model.results.canMake.count)
+  }
+
+  @Test func userRecipesCountInEveryBar() throws {
+    var recipe = Recipe.newUserRecipe()
+    recipe.name = "Gin Rickey-ish"
+    recipe.ingredients = [
+      RecipeIngredient(name: "Gin", amount: .ml(50)),
+      RecipeIngredient(name: "Fresh lime juice", amount: .ml(20)),
+    ]
+    let store = BarStore.threeBars()
+    let model = MyBarModel(recipes: Fixtures.library.recipes, bars: store)
+    #expect(!model.results.canMake.contains { $0.recipe.name == "Gin Rickey-ish" })
+    let homeCount = model.canMakeCount(store.bars[0].ingredients)
+
+    model.update(recipes: Fixtures.library.recipes + [recipe])
+    #expect(model.results.canMake.contains { $0.recipe.name == "Gin Rickey-ish" })
+    #expect(model.canMakeCount(store.bars[0].ingredients) == homeCount + 1)
+    #expect(store.bars(thatCanMake: recipe).map(\.name) == ["Home", "Steven's"])
+
+    store.select(store.bars[2].id)  // Cabin has lime but no gin: one short.
+    #expect(model.results.missingOne.contains { $0.recipe.name == "Gin Rickey-ish" })
+  }
+
+  @Test func storageRoundTripsBarsAndCurrent() throws {
+    let defaults = try makeDefaults()
+    let store = BarStore(BarStorage.load(from: defaults)) { BarStorage.save($0, to: defaults) }
+    store.currentIngredients = ["gin", "lime"]
+    let steven = store.add(name: "Steven's", emoji: "🍸")
+    store.currentIngredients = ["campari"]
+
+    let reloaded = BarStorage.load(from: defaults)
+    #expect(reloaded == store.snapshot)
+    #expect(reloaded.currentID == steven.id, "the current bar is remembered")
+    #expect(reloaded.bars.map(\.ingredients) == [["gin", "lime"], ["campari"]])
+  }
+
+  @Test func migratesTheSingleBarToHome() throws {
+    let defaults = try makeDefaults()
+    defaults.set(["gin", "campari", "sweet-vermouth"], forKey: BarStorage.legacyKey)
+    let snapshot = BarStorage.load(from: defaults)
+    #expect(snapshot.bars.count == 1)
+    #expect(snapshot.bars[0].name == "Home")
+    #expect(snapshot.bars[0].ingredients == ["gin", "campari", "sweet-vermouth"])
+    #expect(snapshot.currentID == snapshot.bars[0].id)
+
+    // Once saved in the new format, the legacy key no longer wins.
+    let store = BarStore(snapshot) { BarStorage.save($0, to: defaults) }
+    store.currentIngredients = ["gin"]
+    #expect(BarStorage.load(from: defaults).bars[0].ingredients == ["gin"])
+  }
+
+  @Test func emptyDeviceStartsWithAnEmptyHome() throws {
+    let snapshot = BarStorage.load(from: try makeDefaults())
+    #expect(snapshot.bars.map(\.name) == ["Home"])
+    #expect(snapshot.bars[0].ingredients.isEmpty)
+  }
+
+  @Test func unknownCurrentFallsBackToTheFirstBar() {
+    let bars = [Bar(name: "A"), Bar(name: "B")]
+    let store = BarStore(.init(bars: bars, currentID: UUID()))
+    #expect(store.current.name == "A")
   }
 }

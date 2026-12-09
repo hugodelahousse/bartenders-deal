@@ -1,5 +1,9 @@
 import AppIntents
 
+/// Live Activity buttons run from the Lock Screen. Checking off a cocktail step isn't sensitive,
+/// so they must not ask for Face ID or the passcode: they read and write only the activity's own
+/// state (ActivityKit), never a protected file.
+
 /// The Live Activity's "Done" button: completes `step` of `recipeID`.
 ///
 /// A `LiveActivityIntent` runs in the app's process (the system launches it in the background if
@@ -7,6 +11,7 @@ import AppIntents
 public struct CompleteMakeItStepIntent: LiveActivityIntent {
   public static let title: LocalizedStringResource = "Complete Step"
   public static let isDiscoverable = false
+  public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
   @Parameter(title: "Recipe") public var recipeID: String
   @Parameter(title: "Step") public var step: Int
@@ -35,6 +40,7 @@ public struct CompleteMakeItStepIntent: LiveActivityIntent {
 public struct PreviousMakeItStepIntent: LiveActivityIntent {
   public static let title: LocalizedStringResource = "Previous Step"
   public static let isDiscoverable = false
+  public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
   @Parameter(title: "Recipe") public var recipeID: String
   @Parameter(title: "Step") public var step: Int
