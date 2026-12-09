@@ -228,6 +228,14 @@ final class FakeActivityClient: MakeItActivityClient {
   }
 }
 
+@Suite struct MakeItIntentAuthenticationTests {
+  /// Lock Screen buttons must work without Face ID or the passcode.
+  @Test func liveActivityButtonsRunWhileLocked() {
+    #expect(CompleteMakeItStepIntent.authenticationPolicy == .alwaysAllowed)
+    #expect(PreviousMakeItStepIntent.authenticationPolicy == .alwaysAllowed)
+  }
+}
+
 @MainActor
 @Suite struct MakeItRecipeTests {
   @Test func activityAttributesFitAndCarryPlainText() throws {
