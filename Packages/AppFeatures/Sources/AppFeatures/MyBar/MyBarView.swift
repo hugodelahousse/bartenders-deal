@@ -14,7 +14,17 @@ struct IngredientsView: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
-          BarSwitcher(bars: model.bars)
+          HStack {
+            BarSwitcher(bars: model.bars)
+            Spacer(minLength: Theme.Space.s)
+            NavigationLink(value: Destination.catalog) {
+              Label("Catalog", systemImage: "square.grid.2x2")
+                .textStyle(.label)
+                .frame(minHeight: Theme.Size.iconButton)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.accent)
+          }
           SearchField(text: $model.search, prompt: "Search ingredients")
           picker
         }
@@ -57,13 +67,6 @@ struct IngredientsView: View {
           .contentTransition(.numericText())
       }
       Spacer(minLength: Theme.Space.s)
-      NavigationLink(value: Destination.catalog) {
-        Label("Catalog", systemImage: "square.grid.2x2")
-          .textStyle(.label)
-          .frame(minHeight: Theme.Size.iconButton)
-      }
-      .buttonStyle(.plain)
-      .foregroundStyle(.accent)
       GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
         .accessibilityIdentifier("bar.scan")
       GlassIconButton("Manage bars", systemImage: "square.stack") { isManagingBars = true }
