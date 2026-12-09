@@ -60,6 +60,24 @@ struct RecipeDraft: Equatable {
   var garnishes: [Line]
   var steps: [Step]
 
+  /// A field the free-text parser guessed; the editor highlights it until the user edits it.
+  enum UncertainField: Hashable {
+    case name, technique, glass, ice, steps
+    case line(UUID)
+  }
+
+  /// Fields to highlight for review (drafts from `RecipeDraftParser`).
+  var uncertain: Set<UncertainField> = []
+  /// Saved as a note on the recipe when it's saved: text the parser couldn't place.
+  var pendingNote: String?
+  /// Shown above the form, e.g. why the text wasn't filled in automatically.
+  var notice: String?
+  /// Wrap ingredient mentions in steps as `{index:label}` tags when saving. Only for drafts read
+  /// from free text: their steps have never had tags to lose.
+  var tagsIngredientsInSteps = false
+  /// The free text the draft came from; Cancel asks before throwing it away.
+  var sourceText: String?
+
   init(mode: Mode, recipe: Recipe) {
     self.mode = mode
     base = recipe
@@ -78,6 +96,43 @@ struct RecipeDraft: Equatable {
     var draft = RecipeDraft(mode: .new, recipe: .newUserRecipe(id: id))
     draft.ingredients = [Line()]
     draft.steps = [Step()]
+    return draft
+  }
+
+  /// A new recipe filled in from free text, its guesses marked for review.
+  init(parsed: ParsedRecipe, id: RecipeID = UserRecipes.newID()) {
+    var recipe = parsed.recipe(id: id)
+    recipe.steps = parsed.steps
+    self.init(mode: .new, recipe: recipe)
+    if ingredients.isEmpty { ingredients = [Line()] }
+    if steps.isEmpty { steps = [Step()] }
+    for field in parsed.uncertain {
+      switch field {
+      case .name: uncertain.insert(.name)
+      case .technique: uncertain.insert(.technique)
+      case .glass: uncertain.insert(.glass)
+      case .ice: uncertain.insert(.ice)
+      case .steps: uncertain.insert(.steps)
+      case .ingredient(let index) where ingredients.indices.contains(index):
+        uncertain.insert(.line(ingredients[index].id))
+      case .garnish(let index) where garnishes.indices.contains(index):
+        uncertain.insert(.line(garnishes[index].id))
+      default: break
+      }
+    }
+    if !parsed.notes.isEmpty { pendingNote = parsed.notes.joined(separator: "\n") }
+    tagsIngredientsInSteps = true
+    sourceText = parsed.sourceText
+  }
+
+  /// The model can't run: a blank recipe with the text as its description, and why.
+  static func freeformFallback(
+    text: String, reason: String? = nil, id: RecipeID = UserRecipes.newID()
+  ) -> RecipeDraft {
+    var draft = RecipeDraft.new(id: id)
+    draft.summary = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    draft.notice = reason
+    draft.sourceText = text
     return draft
   }
 
@@ -108,6 +163,9 @@ struct RecipeDraft: Equatable {
     recipe.ingredients = mix + garnishes.compactMap { $0.ingredient(isGarnish: true) }
     recipe.steps = steps.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }
       .filter { !$0.isEmpty }
+    if tagsIngredientsInSteps {
+      recipe.steps = StepTagger.tag(recipe.steps, ingredients: recipe.ingredients)
+    }
     let spirits = BaseSpirit.detect(in: mix.map(\.name))
     if !spirits.isEmpty || mode == .new { recipe.tags.baseSpirits = spirits }
     return recipe
