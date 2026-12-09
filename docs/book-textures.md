@@ -1,8 +1,8 @@
 # Book material catalog
 
-`Packages/AppFeatures/Sources/AppFeatures/Resources/Book.xcassets` slots are sized for
-iPhone @3x. The flat `placeholder.png` files are temporary swatches, not approved artwork.
-Replace them at these dimensions when the direction is approved.
+`Packages/AppFeatures/Sources/AppFeatures/Resources/Book.xcassets` holds the approved
+Oxblood & Gilt materials, sized for iPhone @3x. The five opaque maps are JPEGs; the ribbon
+is a PNG so its frayed silhouette can sit over the page and the book edge.
 
 | Asset | @3x pixels | Decoded RGBA8 | Slicing |
 | --- | ---: | ---: | --- |
