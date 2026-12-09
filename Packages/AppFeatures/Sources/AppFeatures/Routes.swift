@@ -60,8 +60,27 @@ public enum Routes {
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.monkey-gland/ingredients") {
+      DetailRoute("iba.monkey-gland", startingAt: .ingredients)
+    },
+    Route("detail/iba.monkey-gland/ingredients-oz") {
+      DetailRoute("iba.monkey-gland", unit: .oz, startingAt: .ingredients)
+    },
     Route("detail/iba.zombie/method") {
       DetailRoute("iba.zombie", startingAt: .method)
+    },
+    Route("makeit/iba.negroni") { MakeItRoute("iba.negroni") },
+    Route("makeit/iba.negroni/gather") { MakeItRoute("iba.negroni", gathering: true) },
+    Route("makeit/iba.negroni/step3") { MakeItRoute("iba.negroni", completedSteps: 2) },
+    Route("makeit/iba.negroni/cheers") { MakeItRoute("iba.negroni", completedSteps: 4) },
+    Route("activity/lockscreen") {
+      LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .lockScreen)
+    },
+    Route("activity/lockscreen/cheers") {
+      LiveActivityPreview("iba.negroni", completedSteps: 4, layout: .lockScreen)
+    },
+    Route("activity/island") {
+      LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .island)
     },
     Route("detail/iba.negroni/notes") {
       DetailRoute("iba.negroni", library: Fixtures.myLibrary, startingAt: .notes)
