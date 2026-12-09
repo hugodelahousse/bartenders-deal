@@ -30,7 +30,7 @@ public struct RecipeDetailView: View {
   }
 
   enum Section: Hashable {
-    case ingredients, method
+    case method
   }
 
   public var body: some View {
@@ -39,7 +39,7 @@ public struct RecipeDetailView: View {
         RecipeHeader(
           recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
-        ingredients.id(Section.ingredients)
+        ingredients
         if !recipe.garnishes.isEmpty { garnish }
         method.id(Section.method)
         footer
@@ -82,12 +82,6 @@ public struct RecipeDetailView: View {
         }
         .accessibilityLabel("Share recipe")
       }
-    }
-    .primaryActionBar(
-      "Mix it · \(recipe.steps.count) \(recipe.steps.count == 1 ? "step" : "steps")",
-      systemImage: "play"
-    ) {
-      withAnimation(Theme.Motion.standard) { position.scrollTo(id: Section.method, anchor: .top) }
     }
   }
 
