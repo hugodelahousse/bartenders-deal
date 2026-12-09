@@ -1,5 +1,6 @@
 import Foundation
 import RecipeKit
+import SwiftData
 import Testing
 
 @testable import AppFeatures
@@ -257,38 +258,92 @@ struct BarStoreTests {
     #expect(model.results.missingOne.contains { $0.recipe.name == "Gin Rickey-ish" })
   }
 
+  func makeStore() throws -> ModelContext {
+    ModelContext(try RecipeStore.makeContainer(inMemory: true))
+  }
+
+  func liveStore(_ context: ModelContext, _ defaults: UserDefaults) -> BarStore {
+    BarStore.live(context: context, defaults: defaults)
+  }
+
   @Test func storageRoundTripsBarsAndCurrent() throws {
     let defaults = try makeDefaults()
-    let store = BarStore(BarStorage.load(from: defaults)) { BarStorage.save($0, to: defaults) }
+    let context = try makeStore()
+    let store = liveStore(context, defaults)
     store.currentIngredients = ["gin", "lime"]
     let steven = store.add(name: "Steven's", emoji: "🍸")
     store.currentIngredients = ["campari"]
 
-    let reloaded = BarStorage.load(from: defaults)
+    let reloaded = BarStorage.load(from: context, defaults: defaults)
     #expect(reloaded == store.snapshot)
     #expect(reloaded.currentID == steven.id, "the current bar is remembered")
     #expect(reloaded.bars.map(\.ingredients) == [["gin", "lime"], ["campari"]])
+    store.delete(steven.id)
+    #expect(BarStorage.load(from: context, defaults: defaults).bars.map(\.name) == ["Home"])
+  }
+
+  /// A new device stores nothing until the user edits a bar, so the synced bars aren't joined by
+  /// an extra empty "Home".
+  @Test func emptyDeviceShowsHomeWithoutStoringIt() throws {
+    let defaults = try makeDefaults()
+    let context = try makeStore()
+    let store = liveStore(context, defaults)
+    #expect(store.bars.map(\.name) == ["Home"])
+    #expect(store.bars[0].ingredients.isEmpty)
+    #expect(try BarRecords.all(in: context).isEmpty)
+    store.currentIngredients = ["gin"]
+    #expect(try BarRecords.all(in: context).map(\.ingredients) == [["gin"]])
+  }
+
+  /// Bars that arrive from another device show up, and editing one bar doesn't delete a bar this
+  /// device hadn't seen yet.
+  @Test func remoteBarsAreAppliedAndKept() throws {
+    let defaults = try makeDefaults()
+    let context = try makeStore()
+    let store = liveStore(context, defaults)
+    store.currentIngredients = ["gin"]
+    let remote = BarRecords.StoredBar(id: UUID(), name: "Cabin", emoji: nil, ingredients: ["rum"])
+    let others = try BarRecords.all(in: context) + [remote]
+    try BarRecords.save(others, in: context)
+    // Edited before the remote change was applied.
+    store.currentIngredients = ["gin", "lime"]
+    #expect(try BarRecords.all(in: context).map(\.name) == ["Home", "Cabin"])
+    store.apply(BarStorage.load(from: context, defaults: defaults))
+    #expect(store.bars.map(\.name) == ["Home", "Cabin"])
+    #expect(store.current.ingredients == ["gin", "lime"])
+  }
+
+  @Test func migratesBarsFromDefaults() throws {
+    let defaults = try makeDefaults()
+    let home = Bar(name: "Home", emoji: "🏠", ingredients: ["gin", "campari"])
+    let cabin = Bar(name: "Cabin", ingredients: ["rum"])
+    let old = BarStore.Snapshot(bars: [home, cabin], currentID: cabin.id)
+    defaults.set(try JSONEncoder().encode(old), forKey: BarStorage.key)
+    let context = try makeStore()
+    #expect(try BarStorage.migrateLegacy(from: defaults, into: context) == 2)
+    #expect(BarStorage.load(from: context, defaults: defaults) == old)
+    // Once is enough: a second run (or bars already synced) adds nothing.
+    #expect(try BarStorage.migrateLegacy(from: defaults, into: context) == 0)
+    #expect(try BarRecords.all(in: context).count == 2)
+    #expect(defaults.data(forKey: BarStorage.key) != nil, "the old copy is kept")
   }
 
   @Test func migratesTheSingleBarToHome() throws {
     let defaults = try makeDefaults()
     defaults.set(["gin", "campari", "sweet-vermouth"], forKey: BarStorage.legacyKey)
-    let snapshot = BarStorage.load(from: defaults)
+    let context = try makeStore()
+    #expect(try BarStorage.migrateLegacy(from: defaults, into: context) == 1)
+    let snapshot = BarStorage.load(from: context, defaults: defaults)
     #expect(snapshot.bars.count == 1)
     #expect(snapshot.bars[0].name == "Home")
     #expect(snapshot.bars[0].ingredients == ["gin", "campari", "sweet-vermouth"])
     #expect(snapshot.currentID == snapshot.bars[0].id)
-
-    // Once saved in the new format, the legacy key no longer wins.
-    let store = BarStore(snapshot) { BarStorage.save($0, to: defaults) }
-    store.currentIngredients = ["gin"]
-    #expect(BarStorage.load(from: defaults).bars[0].ingredients == ["gin"])
   }
 
-  @Test func emptyDeviceStartsWithAnEmptyHome() throws {
-    let snapshot = BarStorage.load(from: try makeDefaults())
-    #expect(snapshot.bars.map(\.name) == ["Home"])
-    #expect(snapshot.bars[0].ingredients.isEmpty)
+  @Test func nothingToMigrateOnANewDevice() throws {
+    let context = try makeStore()
+    #expect(try BarStorage.migrateLegacy(from: try makeDefaults(), into: context) == 0)
+    #expect(try BarRecords.all(in: context).isEmpty)
   }
 
   @Test func unknownCurrentFallsBackToTheFirstBar() {

@@ -7,10 +7,14 @@ struct HomeView: View {
   @State private var sharer = Sharer()
   /// A share link the app was opened with.
   @State private var importRequest: ShareImportRequest?
+  /// Units, sharing name and current bar, mirrored with iCloud (when the library syncs).
+  @State private var preferences: PreferenceSync?
 
   init(library: RecipeLibrary) {
     self.library = library
-    _myBar = State(initialValue: MyBarModel(recipes: library.recipes, bars: .live()))
+    _myBar = State(
+      initialValue: MyBarModel(
+        recipes: library.recipes, bars: .live(context: library.container.mainContext)))
   }
 
   var body: some View {
@@ -26,6 +30,9 @@ struct HomeView: View {
     .environment(\.sharer, sharer)
     .shareAlerts(sharer)
     .onChange(of: library.recipes) { _, recipes in myBar.update(recipes: recipes) }
+    // After the first frame: iCloud never delays launch.
+    .task { startSync() }
+    .onChange(of: library.remoteChanges) { reloadFromStore() }
     .onOpenURL { url in
       if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }
     }
@@ -35,5 +42,19 @@ struct HomeView: View {
       )
       .lowLightTheme()
     }
+  }
+
+  private func startSync() {
+    guard library.sync != nil, preferences == nil else { return }
+    library.startSync()
+    let preferences = PreferenceSync { [library] in library.applyRemoteChanges() }
+    preferences.start()
+    self.preferences = preferences
+  }
+
+  /// Another device changed bars or preferences: show them.
+  private func reloadFromStore() {
+    myBar.bars.apply(BarStorage.load(from: library.container.mainContext, defaults: .standard))
+    sharer.reloadDisplayName()
   }
 }
