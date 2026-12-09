@@ -1,9 +1,8 @@
 {
-  "images": [
+  "data": [
     {
       "filename": "texture.jpg",
-      "idiom": "universal",
-      "scale": "3x"
+      "idiom": "universal"
     }
   ],
   "info": {
