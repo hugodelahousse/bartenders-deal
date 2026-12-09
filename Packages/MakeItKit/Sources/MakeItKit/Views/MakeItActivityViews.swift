@@ -227,6 +227,7 @@ struct StepText: View {
           .foregroundStyle(MakeItStyle.accent)
           .lineLimit(2)
           .minimumScaleFactor(0.8)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

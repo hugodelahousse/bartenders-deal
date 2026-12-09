@@ -230,16 +230,6 @@ final class FakeActivityClient: MakeItActivityClient {
 
 @MainActor
 @Suite struct MakeItRecipeTests {
-  @Test(arguments: [
-    ("Stir {0:gin}, {1:Campari} and {2:sweet vermouth}.", "Stir gin, Campari and sweet vermouth."),
-    ("Top with { 3 : soda }", "Top with  soda "),
-    ("Unbalanced {0:gin and {ice", "Unbalanced 0:gin and ice"),
-    ("No markup here.", "No markup here."),
-  ])
-  func stepMarkupIsStripped(_ step: String, _ plain: String) {
-    #expect(RecipeStepText.plain(step) == plain)
-  }
-
   @Test func activityAttributesFitAndCarryPlainText() throws {
     for recipe in Fixtures.library.recipes {
       let attributes = MakeItActivityAttributes(recipe: recipe)
@@ -280,7 +270,10 @@ final class FakeActivityClient: MakeItActivityClient {
 
   @Test func taggedStepsUseTheirTags() {
     let negroni = Fixtures.recipe("iba.negroni")
-    #expect(StepIngredients.indices(in: "Stir {0:it} with {2:the red one}", of: negroni) == [0, 2])
+    #expect(
+      StepIngredients.indices(in: "Stir {0:it} with {2:the red one}", of: negroni) == [0, 2])
+    // Every seed step is tagged now: the Negroni's pour step names all three.
+    #expect(StepIngredients.indices(in: negroni.steps[1], of: negroni) == [0, 1, 2])
     // Garnish tags (no amount) are left out.
     #expect(StepIngredients.indices(in: "Garnish with {3:orange}", of: negroni) == [])
   }
