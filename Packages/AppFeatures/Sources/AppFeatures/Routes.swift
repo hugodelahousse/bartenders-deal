@@ -114,6 +114,42 @@ public enum Routes {
     Route("editor/user.sample") {
       EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))
     },
+    Route("share-card/iba.negroni") { ShareCardRoute(.recipe(Fixtures.recipe("iba.negroni"))) },
+    Route("share-card/user.sample") {
+      ShareCardRoute(.recipe(Fixtures.myLibrary.recipe(id: "user.sample")!))
+    },
+    Route("share-card/iba.zombie") { ShareCardRoute(.recipe(Fixtures.recipe("iba.zombie"))) },
+    Route("share-card/book") {
+      ShareCardRoute(
+        .book(
+          title: ShareText.bookTitle(by: Fixtures.friendsName),
+          recipes: Fixtures.friendsBookPayload.recipes), sharedBy: Fixtures.friendsName)
+    },
+    Route("import/recipe") {
+      ShareImportView(
+        model: .init(payload: Fixtures.friendsRecipePayload(), library: Fixtures.library))
+    },
+    Route("import/recipe/in-library") {
+      ShareImportView(
+        model: .init(payload: .recipe(Fixtures.recipe("iba.negroni")), library: Fixtures.library))
+    },
+    Route("import/recipe/update") {
+      ShareImportView(
+        model: .init(
+          payload: Fixtures.friendsRecipePayload(revision: 2),
+          library: Fixtures.libraryWithOlderImport()))
+    },
+    Route("import/book") {
+      ShareImportView(model: .init(payload: Fixtures.friendsBookPayload, library: Fixtures.library))
+    },
+    Route("import/book/added") { ShareImportView(model: .importedBook()) },
+    Route("import/recipe/opened") {
+      DetailRoute(Fixtures.importedRecipe.id, library: Fixtures.importedLibrary)
+    },
+    Route("share/name-prompt") {
+      SharingNameRoute(pending: .recipe(Fixtures.recipe("iba.negroni")))
+    },
+    Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
     Route("procedural") { ProceduralContactSheet() },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
