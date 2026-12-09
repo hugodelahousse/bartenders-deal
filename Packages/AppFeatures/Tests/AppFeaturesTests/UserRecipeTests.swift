@@ -14,14 +14,15 @@ struct RecipeLibraryEditingTests {
     var recipe = Recipe.newUserRecipe()
     recipe.name = "Lime Fizz"
     recipe.ingredients = [RecipeIngredient(name: "Gin", amount: .ml(45))]
+    let seeded = library.recipes.count
     let saved = try library.save(recipe)
-    #expect(library.recipes.count == 103)
+    #expect(library.recipes.count == seeded + 1)
     #expect(library.userRecipes.map(\.id) == [saved.id])
     #expect(library.recipe(id: saved.id)?.name == "Lime Fizz")
 
     try library.addNote("More gin", to: saved.id)
     try library.delete(saved.id)
-    #expect(library.recipes.count == 102)
+    #expect(library.recipes.count == seeded)
     #expect(library.notes(for: saved.id).isEmpty)
   }
 
