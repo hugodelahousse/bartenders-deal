@@ -1,0 +1,13 @@
+STYLE. Hand-painted dimensional illustration of a physical material, as a texture plate for a game or animated film: a hybrid of hand-painted 2D illustration and stylized 3D form, rendered with the layered color of oil paint and the opaque, angular mark-making of gouache. It must read as a dimensional painting of a real object, never a photo, never a 3D render with a paint filter, never flat vector UI.
+
+VIEW. Straight-on orthographic view, the object facing the camera squarely, no perspective distortion, no tilt, edges parallel to the frame. This is a UI surface plate that will be cut out and stretched, so keep it frontal and centered.
+
+BRUSHWORK. Economy over texture. The surface is laid in as a few large, calm planes of color; brush marks gather where planes turn (bevels, worn edges, the lit rim) and stay quiet in the middle. NEVER a uniform pattern of small dabs, mosaic strokes or palette-knife marks over everything. The central area of every panel, key or strip is calm and even enough to be stretched without visible repetition.
+
+LIGHT. One warm tungsten-amber key light from the UPPER LEFT (honey to ember orange in the hottest highlight). Top and left bevels catch a warm highlight; bottom and right bevels turn into cool, desaturated teal / blue-gray shadow. Every object casts a soft shadow down and to the right. Highlights are warm ivory or pale ochre, never neutral white. No bloom, no neon, no HDR.
+
+COLOR. Restricted, desaturated: charcoal, warm near-black, burnt umber, ochre, aged brass, faded burgundy, dusty teal, aged ivory. Several related hues on each surface.
+
+BACKGROUND. Isolated on pure black (#000000) unless the subject itself fills the frame. Anything that is not the object is pure flat black, so it can be cut out.
+
+NEVER. No text, letters, numbers, labels, logos, icons, symbols, monograms or watermarks anywhere. No photorealism, photographic textures, glossy CGI, smooth airbrushed gradients, cel shading, low-poly, black outlines, vector art, heavy impasto, canvas texture overlay, micro-detail everywhere, perfect symmetry.

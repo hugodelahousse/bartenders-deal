@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="b.css"><script src="chrome.js"></script>
+<style>
+.wrap { position: absolute; inset: 0; padding: 64px 18px 0; }
+.rule { height: 1px; background: linear-gradient(90deg, transparent, #B88A44 20%, #B88A44 80%, transparent); opacity: .7; }
+h1 { font: 400 40px/1 "NY"; letter-spacing: -.01em; }
+.sub { color: rgba(240,217,168,.75); font: italic 400 17px "NY"; margin: 8px 0 14px; }
+.chips { display: flex; gap: 6px; margin: 0 -18px; padding: 0 14px; overflow: hidden; }
+.spread { margin-top: 16px; padding: 4px 8px 0; border-radius: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.spread .hdr { display: flex; align-items: baseline; justify-content: space-between; }
+.cap { font: 600 11px "SF"; letter-spacing: .14em; text-transform: uppercase; color: #7A2A22; }
+.hero { height: 236px; margin-top: 10px; }
+.hero .art { background: url(../../illustration-style/moodboard/hits/negroni.jpg) 50% 62%/112% auto no-repeat; }
+.name { display:flex; align-items: baseline; gap: 8px; margin-top: 8px; font: 400 30px/1.05 "NY"; }
+.lead { flex: 1; border-bottom: 1.5px dotted rgba(42,26,16,.45); transform: translateY(-6px); }
+.desc { font: italic 400 15px/1.35 "NY"; color: rgba(42,26,16,.75); margin-top: 4px; }
+.pair { display: flex; gap: 12px; margin-top: 14px; }
+.pair > div { flex: 1; }
+.pair .plate { height: 120px; }
+.pair .art { background-size: 125% auto; background-position: 50% 72%; }
+.pair h3 { font: 400 19px/1.1 "NY"; margin-top: 6px; }
+.tabbar { position: absolute; left: 12px; right: 12px; bottom: 26px; height: 62px; border-style: solid; border-width: 12px 32px; border-image: url(assets/b3-leather-tab.png) 120 230 fill / 12px 32px stretch; display: flex; justify-content: space-between; align-items: center; filter: drop-shadow(0 8px 12px rgba(0,0,0,.7)); }
+.t { display: grid; justify-items: center; gap: 2px; font: 600 10px "SF"; letter-spacing: .04em; color: #D9B97E; width: 66px; }
+.t svg { width: 20px; height: 20px; }
+.t.on { color: var(--ember); }
+.ribbon { position: absolute; right: 20px; top: -22px; width: 26px; height: 74px; background: url(assets/b5-ribbon.png) center/100% 100% no-repeat; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.5)); }
+</style></head><body>
+<div class="leather"></div>
+<div class="wrap">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between"><h1><span class="gilt">Good</span> <i style="color:var(--tungsten)">evening</i></h1>
+  <div class="stud"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3 21c1-5 5-7 9-7s8 2 9 7z"/></svg></div></div>
+  <div class="sub">What's the mood tonight?</div>
+  <div class="chips"><span class="tab on">Spirit-forward</span><span class="tab">Bright &amp; sour</span><span class="tab">Bitter</span><span class="tab">After dinner</span></div>
+  <div class="page spread">
+    <div class="ribbon"></div>
+    <div class="hdr"><span class="cap">Tonight's pour · No. 1</span></div>
+    <div class="plate hero"><div class="art"></div></div>
+    <div class="name">Negroni<span class="lead"></span><span style="font:600 13px SF;color:#7A2A22">Stirred · 3 min</span></div>
+    <div class="desc">Equal parts gin, Campari and sweet vermouth.</div>
+    <div class="pair">
+      <div><div class="plate"><div class="art" style="background-image:url(../../illustration-style/moodboard/hits/daiquiri.jpg)"></div></div><div class="cap" style="margin-top:8px">Shaken</div><h3>Daiquiri</h3></div>
+      <div><div class="plate"><div class="art" style="background-image:url(../../illustration-style/moodboard/hits/espresso.jpg)"></div></div><div class="cap" style="margin-top:8px">Shaken</div><h3>Espresso Martini</h3></div>
+    </div>
+  </div>
+</div>
+<div class="tabbar">
+  <div class="t on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14l-1 6a6 6 0 0 1-5 5v5h4v2H7v-2h4v-5a6 6 0 0 1-5-5z"/></svg>Tonight</div>
+  <div class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Library</div>
+  <div class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18"/></svg>My Bar</div>
+  <div class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Search</div>
+</div>
+</body></html>

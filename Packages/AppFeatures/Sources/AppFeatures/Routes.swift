@@ -42,6 +42,8 @@ public enum Routes {
     Route("gallery-browse") { GalleryPage.browse.view },
     Route("gallery-detail") { GalleryPage.detail.view },
     Route("gallery-detail-paper") { GalleryPage.detailPaper.view },
+    Route("gallery-skeuo") { SkeuoGallery(page: .cards) },
+    Route("gallery-skeuo-controls") { SkeuoGallery(page: .controls) },
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
