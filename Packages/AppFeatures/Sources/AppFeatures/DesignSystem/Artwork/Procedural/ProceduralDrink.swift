@@ -20,7 +20,8 @@ public struct ProceduralDrink: Hashable, Sendable {
 
   public enum Garnish: Hashable, Sendable {
     case wheel(RGBA), wedge(RGBA), twist(RGBA)
-    case cherry, olive, berries, grapes, mint, coffeeBeans, nutmeg, pineapple, chili, celery
+    case berries(RGBA)
+    case cherry, olive, grapes, mint, coffeeBeans, nutmeg, pineapple, chili, celery, cucumber
     case passionFruit
   }
 
@@ -30,6 +31,12 @@ public struct ProceduralDrink: Hashable, Sendable {
   public var liquid: RGBA
   /// Foam or cream float on top.
   public var foam: RGBA?
+  /// A layer floated on top (red wine on a New York Sour, Islay on a Penicillin).
+  public var float: RGBA?
+  /// A heavy syrup sunk to the bottom of a built drink (grenadine in a Tequila Sunrise).
+  public var sink: RGBA?
+  /// A V-shaped martini glass instead of a coupe, for the drinks served in one.
+  public var vShaped: Bool
   public var sparkling: Bool
   /// Salt or sugar rim.
   public var rim: Bool
@@ -39,12 +46,16 @@ public struct ProceduralDrink: Hashable, Sendable {
 
   public init(
     glass: RecipeKit.Glass, ice: IceKind = .none, liquid: RGBA, foam: RGBA? = nil,
-    sparkling: Bool = false, rim: Bool = false, garnishes: [Garnish] = [], seed: UInt64 = 1
+    float: RGBA? = nil, sink: RGBA? = nil, vShaped: Bool = false, sparkling: Bool = false,
+    rim: Bool = false, garnishes: [Garnish] = [], seed: UInt64 = 1
   ) {
     self.glass = glass
     self.ice = ice
     self.liquid = liquid
     self.foam = foam
+    self.float = float
+    self.sink = sink
+    self.vShaped = vShaped
     self.sparkling = sparkling
     self.rim = rim
     self.garnishes = garnishes
@@ -69,7 +80,19 @@ public struct ProceduralDrink: Hashable, Sendable {
       case .crushed, .pebble: .crushed
       case .cracked: .cracked
       }
-    liquid = Self.blend(mix)
+    let floated = mix.first { ($0.note ?? "").lowercased().contains("float") }
+    let sunk =
+      recipe.technique == .build
+      ? mix.first { i in
+        ["grenadine", "mûre"].contains { i.name.lowercased().contains($0) }
+      }
+      : nil
+    float = floated.map { Self.color(of: $0.name) }
+    sink = sunk.map { Self.color(of: $0.name) }
+    let layered = [floated, sunk].compactMap { $0 }
+    liquid = Self.blend(mix.filter { !layered.contains($0) })
+    let name = recipe.name.lowercased()
+    vShaped = ["martini", "vesper", "cosmopolitan", "gibson"].contains { name.contains($0) }
     sparkling = has(
       "champagne", "prosecco", "sparkling", "soda", "tonic", "ginger beer", "ginger ale", "cola",
       "lager")
@@ -144,6 +167,11 @@ public struct ProceduralDrink: Hashable, Sendable {
     (["tabasco", "hot sauce", "worcestershire", "chili"], 0x8A1A0A, 1),
   ]
 
+  static func color(of ingredient: String) -> RGBA {
+    let name = ingredient.lowercased()
+    return RGBA(hex: palette.first { $0.words.contains { name.contains($0) } }?.color ?? 0xF2EEE4)
+  }
+
   /// Volume-weighted blend. Clear ingredients dilute the color and make the drink more see-through.
   static func blend(_ ingredients: [RecipeIngredient]) -> RGBA {
     var r = 0.0, g = 0.0, b = 0.0, weight = 0.0, volume = 0.0
@@ -162,7 +190,9 @@ public struct ProceduralDrink: Hashable, Sendable {
     }
     guard weight > 0, volume > 0 else { return RGBA(hex: 0xF2EEE4, alpha: 0.3) }
     let density = min(1, weight / volume)
-    return RGBA(red: r / weight, green: g / weight, blue: b / weight, alpha: 0.3 + 0.65 * density)
+    // A little more saturated than the plain blend, so the drink is the one rich color.
+    let color = RGBA(red: r / weight, green: g / weight, blue: b / weight).saturated(1.3)
+    return color.opacity(0.4 + 0.55 * density)
   }
 
   static func millilitres(_ amount: Amount?) -> Double {
@@ -185,22 +215,24 @@ public struct ProceduralDrink: Hashable, Sendable {
     if name.contains("coffee") { return .coffeeBeans }
     if name.contains("nutmeg") { return .nutmeg }
     if name.contains("pineapple") { return .pineapple }
-    if name.contains("berr") { return .berries }
+    if name.contains("blackberr") || name.contains("blueberr") {
+      return .berries(RGBA(hex: 0x2A0A22))
+    }
+    if name.contains("berr") { return .berries(RGBA(hex: 0xC01830)) }
+    if name.contains("cucumber") { return .cucumber }
     if name.contains("grapes") { return .grapes }
     if name.contains("chili") { return .chili }
     if name.contains("celery") { return .celery }
     if name.contains("passion") { return .passionFruit }
     let color: RGBA =
       if name.hasPrefix("lime") {
-        RGBA(hex: 0x8CC63E)
+        RGBA(hex: 0x7EA044)
       } else if name.hasPrefix("orange") {
-        RGBA(hex: 0xF28A1E)
+        RGBA(hex: 0xD8822C)
       } else if name.hasPrefix("grapefruit") {
-        RGBA(hex: 0xF07A6A)
-      } else if name.hasPrefix("cucumber") {
-        RGBA(hex: 0xA8CC78)
+        RGBA(hex: 0xD07060)
       } else {
-        RGBA(hex: 0xF5D63A)
+        RGBA(hex: 0xE2C450)
       }
     if name.contains("twist") || name.contains("peel") || name.contains("zest") {
       return .twist(color)
@@ -210,5 +242,14 @@ public struct ProceduralDrink: Hashable, Sendable {
       return .wheel(color)
     }
     return nil
+  }
+}
+
+extension RGBA {
+  /// Pushes the color away from its own gray by `factor` (1 = unchanged), clamped.
+  func saturated(_ factor: Double) -> RGBA {
+    let gray = 0.3 * red + 0.59 * green + 0.11 * blue
+    func f(_ c: Double) -> Double { min(1, max(0, gray + (c - gray) * factor)) }
+    return RGBA(red: f(red), green: f(green), blue: f(blue), alpha: alpha)
   }
 }

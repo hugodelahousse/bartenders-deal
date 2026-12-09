@@ -87,6 +87,7 @@ public enum Routes {
     Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    Route("detail/iba.daiquiri") { DetailRoute("iba.daiquiri") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
@@ -175,6 +176,9 @@ public enum Routes {
     },
     Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
     Route("procedural") { ProceduralContactSheet() },
+    Route("procedural-gallery/stemware") { ProceduralGallery(page: .stemware) },
+    Route("procedural-gallery/tumblers") { ProceduralGallery(page: .tumblers) },
+    Route("procedural-gallery/garnishes") { ProceduralGallery(page: .garnishes) },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },
