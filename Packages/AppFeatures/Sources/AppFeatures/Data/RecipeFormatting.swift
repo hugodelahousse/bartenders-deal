@@ -71,4 +71,23 @@ enum RecipeFormatting {
   }
 
   static func name(_ technique: Technique) -> String { technique.rawValue.capitalized }
+
+  /// "Shaken", "Stirred": the technique as a card eyebrow.
+  static func participle(_ technique: Technique) -> String {
+    switch technique {
+    case .shake: "Shaken"
+    case .stir: "Stirred"
+    case .build: "Built"
+    case .blend: "Blended"
+    case .swizzle: "Swizzled"
+    case .muddle: "Muddled"
+    }
+  }
+
+  static func name(_ flavor: FlavorProfile) -> String {
+    switch flavor {
+    case .spiritForward: "Spirit-forward"
+    default: flavor.rawValue.capitalized
+    }
+  }
 }

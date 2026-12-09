@@ -1,0 +1,186 @@
+import Foundation
+import RecipeKit
+
+/// What the Browse screen is showing: a search text plus one set of selected values per facet.
+///
+/// Matching rules:
+/// - Search is case- and diacritic-insensitive ("cachaca" finds "Cachaça"). Every word of the
+///   query must appear in the recipe's name or in one of its ingredient names. Recipes whose name
+///   matches come before ingredient-only matches; each group keeps the library order.
+/// - Within a facet, selected values are OR-ed (Gin or Rum); across facets they're AND-ed
+///   (Gin or Rum, and Strong).
+public struct BrowseQuery: Hashable, Sendable {
+  public var text: String
+  public var spirits: Set<BaseSpirit>
+  public var categories: Set<IBACategory>
+  public var flavors: Set<FlavorProfile>
+  public var strengths: Set<Strength>
+
+  public init(
+    text: String = "", spirits: Set<BaseSpirit> = [], categories: Set<IBACategory> = [],
+    flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = []
+  ) {
+    self.text = text
+    self.spirits = spirits
+    self.categories = categories
+    self.flavors = flavors
+    self.strengths = strengths
+  }
+
+  public var hasFilters: Bool {
+    !spirits.isEmpty || !categories.isEmpty || !flavors.isEmpty || !strengths.isEmpty
+  }
+
+  public var isEmpty: Bool { !hasFilters && searchTerms.isEmpty }
+
+  var searchTerms: [String] {
+    BrowseItem.fold(text).split(whereSeparator: \.isWhitespace).map(String.init)
+  }
+
+  /// The items that match, name matches first.
+  func apply(to items: [BrowseItem]) -> [BrowseItem] {
+    let terms = searchTerms
+    var nameMatches: [BrowseItem] = []
+    var ingredientMatches: [BrowseItem] = []
+    for item in items where matchesFilters(item.recipe) {
+      switch item.match(terms) {
+      case .name: nameMatches.append(item)
+      case .ingredient: ingredientMatches.append(item)
+      case nil: break
+      }
+    }
+    return nameMatches + ingredientMatches
+  }
+
+  private func matchesFilters(_ recipe: Recipe) -> Bool {
+    (spirits.isEmpty || !spirits.isDisjoint(with: recipe.tags.baseSpirits))
+      && (categories.isEmpty || recipe.ibaCategory.map(categories.contains) == true)
+      && (flavors.isEmpty || !flavors.isDisjoint(with: recipe.tags.flavors))
+      && (strengths.isEmpty || strengths.contains(recipe.tags.strength))
+  }
+}
+
+/// A recipe with its search keys folded once, so filtering 1000 rows per keystroke stays cheap.
+struct BrowseItem: Identifiable, Sendable {
+  let recipe: Recipe
+  let artwork: Artwork
+  private let foldedName: String
+  private let foldedIngredients: [String]
+
+  var id: RecipeID { recipe.id }
+
+  init(_ recipe: Recipe) {
+    self.recipe = recipe
+    artwork = .recipe(recipe)
+    foldedName = Self.fold(recipe.name)
+    foldedIngredients = recipe.ingredients.map { Self.fold($0.name) }
+  }
+
+  enum Match { case name, ingredient }
+
+  /// Every term in the name → `.name`; every term in the name or some ingredient → `.ingredient`.
+  func match(_ terms: [String]) -> Match? {
+    if terms.allSatisfy(foldedName.contains) { return .name }
+    let all = terms.allSatisfy { term in
+      foldedName.contains(term) || foldedIngredients.contains { $0.contains(term) }
+    }
+    return all ? .ingredient : nil
+  }
+
+  static func fold(_ text: String) -> String {
+    text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+  }
+}
+
+/// A filter dimension shown as one chip on the Browse screen.
+enum BrowseFacet: String, CaseIterable, Identifiable, Sendable {
+  case spirit, category, flavor, strength
+
+  var id: String { rawValue }
+
+  var title: String {
+    switch self {
+    case .spirit: "Spirit"
+    case .category: "Category"
+    case .flavor: "Flavor"
+    case .strength: "Strength"
+    }
+  }
+
+  /// The options worth offering: values that occur in `recipes`, in the model's order.
+  func options(in recipes: [Recipe]) -> [BrowseFilterValue] {
+    switch self {
+    case .spirit:
+      let used = Set(recipes.flatMap(\.tags.baseSpirits))
+      return BaseSpirit.allCases.filter(used.contains).map { .spirit($0) }
+    case .category:
+      let used = Set(recipes.compactMap(\.ibaCategory))
+      return IBACategory.allCases.filter(used.contains).map { .category($0) }
+    case .flavor:
+      let used = Set(recipes.flatMap(\.tags.flavors))
+      return FlavorProfile.allCases.filter(used.contains).map { .flavor($0) }
+    case .strength:
+      let used = Set(recipes.map(\.tags.strength))
+      return Strength.allCases.filter(used.contains).map { .strength($0) }
+    }
+  }
+}
+
+/// One selectable value of a facet.
+enum BrowseFilterValue: Hashable, Sendable {
+  case spirit(BaseSpirit)
+  case category(IBACategory)
+  case flavor(FlavorProfile)
+  case strength(Strength)
+
+  var title: String {
+    switch self {
+    case .spirit(let spirit): RecipeFormatting.name(spirit)
+    case .category(let category): category.displayName
+    case .flavor(let flavor): RecipeFormatting.name(flavor)
+    case .strength(let strength): strength.rawValue.capitalized
+    }
+  }
+}
+
+extension BrowseQuery {
+  func selection(_ facet: BrowseFacet) -> [BrowseFilterValue] {
+    switch facet {
+    case .spirit: BaseSpirit.allCases.filter(spirits.contains).map { .spirit($0) }
+    case .category: IBACategory.allCases.filter(categories.contains).map { .category($0) }
+    case .flavor: FlavorProfile.allCases.filter(flavors.contains).map { .flavor($0) }
+    case .strength: Strength.allCases.filter(strengths.contains).map { .strength($0) }
+    }
+  }
+
+  func contains(_ value: BrowseFilterValue) -> Bool {
+    switch value {
+    case .spirit(let v): spirits.contains(v)
+    case .category(let v): categories.contains(v)
+    case .flavor(let v): flavors.contains(v)
+    case .strength(let v): strengths.contains(v)
+    }
+  }
+
+  mutating func toggle(_ value: BrowseFilterValue) {
+    switch value {
+    case .spirit(let v): spirits.formSymmetricDifference([v])
+    case .category(let v): categories.formSymmetricDifference([v])
+    case .flavor(let v): flavors.formSymmetricDifference([v])
+    case .strength(let v): strengths.formSymmetricDifference([v])
+    }
+  }
+
+  mutating func clear(_ facet: BrowseFacet) {
+    switch facet {
+    case .spirit: spirits = []
+    case .category: categories = []
+    case .flavor: flavors = []
+    case .strength: strengths = []
+    }
+  }
+
+  mutating func clearFilters() {
+    BrowseFacet.allCases.forEach { clear($0) }
+  }
+}
