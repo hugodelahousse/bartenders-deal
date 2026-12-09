@@ -1,218 +1,198 @@
 #!/usr/bin/env python3
-"""Generate cocktail illustrations with Codex image generation.
+"""Cocktail illustration pipeline (#8), built on the illustration style guide (#13).
 
-Builds one prompt per recipe from tools/art/prompt-template.txt (the style's master prompt),
-tools/art/glassware.json (glass + ice per RecipeKit value) and tools/art/shots.json (per-drink
-subject lines), runs `codex exec` for each, and writes Assets/cocktails/<id>.jpg plus
-Assets/cocktails/manifest.json (keyed by recipe ID). The first image (REFERENCE_ID) is the series
-master and is attached as a reference to every other generation for consistency.
+Prompts and generation are #13's, reused as-is:
+  docs/illustration-style/fill-cocktail.sh   fills prompts/cocktail.txt's slots
+  docs/illustration-style/generate.sh        master prompt + subject -> Codex image gen -> JPEG
+  docs/illustration-style/check-edges.sh     edges must fall off to black
+This script picks the slot values per recipe (tools/art/glassware.json + tools/art/shots.json),
+keeps the sources in Assets/cocktails/<id>.jpg with a manifest, and bundles a compressed HEIC per
+recipe into the app (AppFeatures' Cocktails.xcassets, image set named by recipe ID).
 
-  tools/art/generate.py iba.negroni iba.last-word   # specific drinks
-  tools/art/generate.py --missing -j 4              # everything without an image, 4 in parallel
-  tools/art/generate.py --all -j 4                  # regenerate the whole menu
-  tools/art/generate.py --print iba.negroni         # show the prompt, generate nothing
-  tools/art/generate.py --manifest                  # rebuild manifest.json only
-
-Recipes come from RecipeKit's iba-cocktails.json (in the working tree if present, otherwise from
-the git ref in $RECIPES_REF, default origin/issue-3-data-model) or --recipes PATH.
+  tools/art/generate.py print iba.negroni               # the full prompt, nothing generated
+  tools/art/generate.py gen iba.kir iba.zombie -j 4     # generate, check, keep, bundle
+  tools/art/generate.py gen --missing -j 4              # every recipe without art
+  tools/art/generate.py gen iba.kir -n 2                # 2 candidates in artifacts/art/, keep none
+  tools/art/generate.py pick iba.kir artifacts/art/iba.kir-2.jpg   # keep a candidate (or any image)
+  tools/art/generate.py bundle [ids]                    # re-encode sources into the app + manifest
 """
 import argparse, concurrent.futures as cf, datetime, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-TEMPLATE = os.path.join(ROOT, "tools/art/prompt-template.txt")
-GLASSWARE = os.path.join(ROOT, "tools/art/glassware.json")
+STYLE = os.path.join(ROOT, "docs/illustration-style")
 SHOTS = os.path.join(ROOT, "tools/art/shots.json")
-OUT = os.path.join(ROOT, "Assets/cocktails")
-RECIPES_PATH = "Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json"
-REFERENCE_ID = "iba.negroni"
-MODEL = os.environ.get("CODEX_MODEL", "gpt-5.6-sol")
-SIZE = (1024, 1536)
-REFERENCE_LINE = ("Match the attached reference image exactly for style, surface, lighting, framing and color; "
-                  "only the glass, drink and garnish change.")
+GLASSWARE = os.path.join(ROOT, "tools/art/glassware.json")
+SOURCES = os.path.join(ROOT, "Assets/cocktails")
+MANIFEST = os.path.join(SOURCES, "manifest.json")
+CATALOG = os.path.join(ROOT, "Packages/AppFeatures/Sources/AppFeatures/Resources/Cocktails.xcassets")
+CANDIDATES = os.path.join(ROOT, "artifacts/art")
+RECIPES = os.path.join(ROOT, "Packages/RecipeKit/Sources/RecipeKit/Resources/iba-cocktails.json")
+MAX_BYTES = 200_000          # app-size budget per bundled image
+BUNDLE_SIZE = (1024, 1536)   # 2:3 master; never upscaled
 
 
-def load_recipes(path=None):
-    if path:
-        return json.load(open(path))["recipes"]
-    local = os.path.join(ROOT, RECIPES_PATH)
-    if os.path.exists(local):
-        return json.load(open(local))["recipes"]
-    ref = os.environ.get("RECIPES_REF", "origin/issue-3-data-model")
-    raw = subprocess.check_output(["git", "-C", ROOT, "show", f"{ref}:{RECIPES_PATH}"])
-    return json.loads(raw)["recipes"]
+def load():
+    recipes = {r["id"]: r for r in json.load(open(RECIPES))["recipes"]}
+    shots = {k: v for k, v in json.load(open(SHOTS)).items() if not k.startswith("_")}
+    return recipes, shots, json.load(open(GLASSWARE))
 
 
-def load_style():
-    raw = open(TEMPLATE).read()
-    pending = "STYLE-PENDING" in raw
-    template = "\n".join(l for l in raw.splitlines() if not l.startswith("#"))
-    gw = json.load(open(GLASSWARE))
-    return gw, template, pending
+def slots(recipe, shot, gw):
+    glass = shot.get("glass") or gw["glass"][recipe["glass"]]
+    ice = shot.get("ice") or gw["iceByGlass"].get(f"{recipe['ice']}/{recipe['glass']}") or gw["ice"][recipe["ice"]]
+    return [recipe["name"], glass, shot["liquid"], ice, shot["garnish"]]
 
 
-def garnish_text(recipe, shot):
-    if "garnish" in shot:
-        g = shot["garnish"]
-        return "None, a clean drink." if g == "none" else g
-    gs = [i for i in recipe["ingredients"] if i.get("garnish")]
-    if not gs:
-        return "None, a clean drink."
-    parts = []
-    for i in gs:
-        name = i["name"].split(" or ")[0]
-        parts.append(f"{name} ({i['note']})" if i.get("note") else name)
-    return ", ".join(parts) + "."
+def subject(recipe, shot, gw):
+    return subprocess.check_output([os.path.join(STYLE, "fill-cocktail.sh"), *slots(recipe, shot, gw)], text=True)
 
 
-def build_prompt(recipe, shot, gw, template, with_reference):
-    ice = recipe["ice"]
-    ice_desc = gw["ice"][ice]
-    if ice == "cubes" and recipe["glass"] in ("rocks", "doubleRocks"):
-        ice_desc = gw["cubesInRocks"]
-    ice_desc = shot.get("iceText") or ice_desc
-    fields = {
-        "reference_line": REFERENCE_LINE if with_reference else "",
-        "name": recipe["name"],
-        "drink": shot["drink"],
-        "glass_description": shot.get("glass") or gw["glass"][recipe["glass"]],
-        "ice_description": ice_desc,
-        "garnish": garnish_text(recipe, shot),
-        "notes": shot.get("notes", ""),
-    }
-    p = template
-    for k, v in fields.items():
-        p = p.replace("{" + k + "}", v)
-    return re.sub(r"\n{2,}", "\n", p).strip()
+def run(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def check_edges(path):
+    r = run([os.path.join(STYLE, "check-edges.sh"), path])
+    return r.returncode == 0, r.stdout.strip().split("  ")[0]
+
+
+def generate_one(recipe, shot, gw, dest):
+    with tempfile.TemporaryDirectory(prefix="art-") as tmp:
+        subj = os.path.join(tmp, "subject.txt")
+        open(subj, "w").write(subject(recipe, shot, gw))
+        out = os.path.join(tmp, "out.jpg")
+        r = run([os.path.join(STYLE, "generate.sh"), out, subj])
+        if r.returncode != 0 or not os.path.exists(out):
+            log = os.path.join(tmp, "out.log")
+            tail = open(log).read()[-800:] if os.path.exists(log) else r.stdout + r.stderr
+            return False, f"generation failed: {tail}"
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copy(out, dest)
+    ok, edges = check_edges(dest)
+    return True, ("" if ok else "EDGE CHECK FAILED ") + edges
 
 
 def dims(path):
-    out = subprocess.check_output(["sips", "-g", "pixelWidth", "-g", "pixelHeight", path], text=True)
-    w = int(re.search(r"pixelWidth: (\d+)", out).group(1))
-    h = int(re.search(r"pixelHeight: (\d+)", out).group(1))
-    return w, h
+    out = run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", path]).stdout
+    return int(re.search(r"pixelWidth: (\d+)", out).group(1)), int(re.search(r"pixelHeight: (\d+)", out).group(1))
 
 
-def generate(recipe, prompt, reference):
-    rid = recipe["id"]
-    dest = os.path.join(OUT, f"{rid}.jpg")
-    with tempfile.TemporaryDirectory(prefix=f"art-{rid}-") as tmp:
-        instr = ("Use your image generation tool to create exactly one image, portrait 1024x1536, from the "
-                 "brief below. Pass the brief to the tool as-is (you may tighten wording, never drop a rule). "
-                 + ("The attached image is the series reference: give it to the image tool as the reference. "
-                    if reference else "")
-                 + "Then copy the generated PNG into the current directory as exactly `out.png`. "
-                 "Do not write any other files and do not generate more than one image.\n\nBRIEF:\n" + prompt)
-        cmd = ["codex", "exec", "-m", MODEL, "--skip-git-repo-check", "-s", "workspace-write", "-C", tmp]
-        if reference:
-            cmd += ["-i", reference]
-        cmd += ["--", instr]
-        log = os.path.join(tmp, "codex.log")
-        with open(log, "w") as lf:
-            rc = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
-        src = os.path.join(tmp, "out.png")
-        if rc != 0 or not os.path.exists(src):
-            tail = open(log).read()[-1500:]
-            return rid, False, f"codex rc={rc}, no out.png\n{tail}"
-        w, h = dims(src)
-        if (w, h) != SIZE:
-            # scale to cover then center-crop to 2:3
-            scale = max(SIZE[0] / w, SIZE[1] / h)
-            subprocess.run(["sips", "-z", str(round(h * scale)), str(round(w * scale)), src], check=True, capture_output=True)
-            subprocess.run(["sips", "-c", str(SIZE[1]), str(SIZE[0]), src], check=True, capture_output=True)
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "80", src, "--out", dest],
-                       check=True, capture_output=True)
-    return rid, True, f"{w}x{h}"
+def bundle_one(rid):
+    """Source JPEG -> HEIC image set in the app's asset catalog, under MAX_BYTES."""
+    src = os.path.join(SOURCES, f"{rid}.jpg")
+    iset = os.path.join(CATALOG, f"{rid}.imageset")
+    os.makedirs(iset, exist_ok=True)
+    for f in os.listdir(iset):
+        os.remove(os.path.join(iset, f))
+    heic = os.path.join(iset, f"{rid}.heic")
+    w, h = dims(src)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = os.path.join(tmp, "in.jpg")
+        shutil.copy(src, work)
+        if w > BUNDLE_SIZE[0]:
+            run(["sips", "-z", str(BUNDLE_SIZE[1]), str(BUNDLE_SIZE[0]), work], check=True)
+        for q in (85, 75, 65, 55, 45):
+            run(["sips", "-s", "format", "heic", "-s", "formatOptions", str(q), work, "--out", heic], check=True)
+            if os.path.getsize(heic) <= MAX_BYTES:
+                break
+    json.dump({"images": [{"filename": f"{rid}.heic", "idiom": "universal"}], "info": {"author": "xcode", "version": 1}},
+              open(os.path.join(iset, "Contents.json"), "w"), indent=2)
+    return os.path.getsize(heic), q
 
 
-def write_manifest(recipes, prompts):
-    path = os.path.join(OUT, "manifest.json")
+def write_manifest(recipes, notes):
     old = {}
-    if os.path.exists(path):
-        old = {e["id"]: e for e in json.load(open(path)).get("images", [])}
+    if os.path.exists(MANIFEST):
+        old = {e["id"]: e for e in json.load(open(MANIFEST)).get("images", [])}
     images = []
-    for r in sorted(recipes, key=lambda r: r["id"]):
-        f = os.path.join(OUT, f"{r['id']}.jpg")
-        if not os.path.exists(f):
+    for rid in sorted(recipes):
+        src = os.path.join(SOURCES, f"{rid}.jpg")
+        if not os.path.exists(src):
             continue
-        e = old.get(r["id"], {})
-        sha = hashlib.sha256(open(f, "rb").read()).hexdigest()[:16]
-        if r["id"] in prompts or e.get("sha256") != sha:
-            e = {"generated": datetime.date.today().isoformat(), "model": MODEL,
-                 "promptSHA": hashlib.sha256(prompts.get(r["id"], "").encode()).hexdigest()[:16] if r["id"] in prompts else e.get("promptSHA")}
-        w, h = dims(f)
-        images.append({"id": r["id"], "name": r["name"], "file": f"{r['id']}.jpg", "glass": r["glass"],
-                       "width": w, "height": h, "sha256": sha, "generated": e.get("generated"),
-                       "model": e.get("model", MODEL), "promptSHA": e.get("promptSHA")})
-    json.dump({"schemaVersion": 1, "style": "tools/art/prompt-template.txt", "reference": f"{REFERENCE_ID}.jpg",
-               "generator": "tools/art/generate.py", "images": images}, open(path, "w"), indent=2)
-    open(path, "a").write("\n")
-    missing = sorted(r["id"] for r in recipes if not os.path.exists(os.path.join(OUT, f"{r['id']}.jpg")))
-    print(f"manifest: {len(images)} images, {len(missing)} missing" + (f": {' '.join(missing)}" if 0 < len(missing) <= 10 else ""))
+        sha = hashlib.sha256(open(src, "rb").read()).hexdigest()[:16]
+        e = old.get(rid, {})
+        if e.get("sha256") != sha:
+            e = {"added": datetime.date.today().isoformat()}
+        e.update(notes.get(rid, {}))
+        w, h = dims(src)
+        heic = os.path.join(CATALOG, f"{rid}.imageset", f"{rid}.heic")
+        images.append({"id": rid, "name": recipes[rid]["name"], "glass": recipes[rid]["glass"], "source": f"{rid}.jpg",
+                       "width": w, "height": h, "sha256": sha,
+                       "bundledBytes": os.path.getsize(heic) if os.path.exists(heic) else None,
+                       **{k: e[k] for k in ("added", "origin", "edges") if k in e}})
+    os.makedirs(SOURCES, exist_ok=True)
+    with open(MANIFEST, "w") as f:
+        json.dump({"schemaVersion": 1, "style": "docs/illustration-style.md", "generator": "tools/art/generate.py",
+                   "catalog": os.path.relpath(CATALOG, ROOT), "images": images}, f, indent=2)
+        f.write("\n")
+    print(f"manifest: {len(images)}/{len(recipes)} recipes have art")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("ids", nargs="*")
-    ap.add_argument("--all", action="store_true")
-    ap.add_argument("--missing", action="store_true")
-    ap.add_argument("--manifest", action="store_true", help="only rebuild manifest.json")
-    ap.add_argument("--print", action="store_true", help="print prompts, generate nothing")
-    ap.add_argument("--no-reference", action="store_true", help="don't attach the master reference image")
-    ap.add_argument("--recipes")
-    ap.add_argument("-j", "--jobs", type=int, default=1)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("print"); p.add_argument("ids", nargs="+")
+    g = sub.add_parser("gen")
+    g.add_argument("ids", nargs="*"); g.add_argument("--missing", action="store_true")
+    g.add_argument("-j", "--jobs", type=int, default=1)
+    g.add_argument("-n", "--candidates", type=int, default=1, help=">1: write candidates to artifacts/art/ for review")
+    k = sub.add_parser("pick"); k.add_argument("id"); k.add_argument("image")
+    k.add_argument("--origin", default="picked candidate")
+    b = sub.add_parser("bundle"); b.add_argument("ids", nargs="*")
     a = ap.parse_args()
 
-    recipes = load_recipes(a.recipes)
-    by_id = {r["id"]: r for r in recipes}
-    shots = json.load(open(SHOTS))
-    gw, template, pending = load_style()
-    os.makedirs(OUT, exist_ok=True)
+    recipes, shots, gw = load()
+    ids = getattr(a, "ids", None) or ([a.id] if a.cmd == "pick" else [])
+    if a.cmd == "gen" and a.missing:
+        ids = [i for i in recipes if not os.path.exists(os.path.join(SOURCES, f"{i}.jpg"))]
+    if a.cmd == "bundle" and not ids:
+        ids = [i for i in recipes if os.path.exists(os.path.join(SOURCES, f"{i}.jpg"))]
+    bad = [i for i in ids if i not in recipes or i not in shots]
+    if bad:
+        sys.exit(f"unknown recipe id (not in RecipeKit or shots.json): {' '.join(bad)}")
 
-    if a.manifest:
-        return write_manifest(recipes, {})
-    if a.all:
-        ids = list(by_id)
-    elif a.missing:
-        ids = [i for i in by_id if not os.path.exists(os.path.join(OUT, f"{i}.jpg"))]
-    else:
-        ids = a.ids
-    unknown = [i for i in ids if i not in by_id or i not in shots]
-    if unknown:
-        sys.exit(f"unknown id (not in recipes or shots.json): {' '.join(unknown)}")
-    if not ids:
-        sys.exit("nothing to do (pass ids, --missing or --all)")
-
-    ref_path = os.path.join(OUT, f"{REFERENCE_ID}.jpg")
-    prompts = {}
-    for i in ids:
-        use_ref = not a.no_reference and i != REFERENCE_ID and os.path.exists(ref_path)
-        prompts[i] = build_prompt(by_id[i], shots[i], gw, template, use_ref)
-    if a.print:
+    if a.cmd == "print":
+        master = open(os.path.join(STYLE, "prompts/master.txt")).read()
         for i in ids:
-            print(f"=== {i}\n{prompts[i]}\n")
+            print(f"=== {i}\n{master}\n\n{subject(recipes[i], shots[i], gw)}")
         return
-    if pending:
-        sys.exit("prompt-template.txt is STYLE-PENDING: fill in the style from docs/illustration-style.md (#13) first")
 
-    # The master reference goes first so the rest can match it.
-    if REFERENCE_ID in ids and len(ids) > 1:
-        ids.remove(REFERENCE_ID)
-        rid, ok, msg = generate(by_id[REFERENCE_ID], prompts[REFERENCE_ID], None)
-        print(("ok  " if ok else "FAIL"), rid, msg, flush=True)
-        prompts = {k: build_prompt(by_id[k], shots[k], gw, template, not a.no_reference) for k in ids} | {REFERENCE_ID: prompts[REFERENCE_ID]}
+    notes = {}
+    if a.cmd == "pick":
+        os.makedirs(SOURCES, exist_ok=True)
+        shutil.copy(a.image, os.path.join(SOURCES, f"{a.id}.jpg"))
+        ok, edges = check_edges(os.path.join(SOURCES, f"{a.id}.jpg"))
+        notes[a.id] = {"origin": a.origin, "edges": edges}
+        print(("ok  " if ok else "EDGE CHECK FAILED ") + a.id, edges)
 
-    done = {}
-    with cf.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
-        futs = {ex.submit(generate, by_id[i], prompts[i],
-                          None if (a.no_reference or i == REFERENCE_ID or not os.path.exists(ref_path)) else ref_path): i
-                for i in ids}
-        for f in cf.as_completed(futs):
-            rid, ok, msg = f.result()
-            done[rid] = ok
-            print(("ok  " if ok else "FAIL"), rid, msg, flush=True)
-    write_manifest(recipes, {k: v for k, v in prompts.items() if done.get(k, k == REFERENCE_ID)})
-    if not all(done.values()):
-        sys.exit(1)
+    if a.cmd == "gen":
+        if not ids:
+            sys.exit("nothing to do (pass ids or --missing)")
+        jobs = [(i, n) for i in ids for n in range(1, a.candidates + 1)]
+
+        def dest(i, n):
+            return os.path.join(SOURCES, f"{i}.jpg") if a.candidates == 1 else os.path.join(CANDIDATES, f"{i}-{n}.jpg")
+
+        failed = []
+        with cf.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
+            futs = {ex.submit(generate_one, recipes[i], shots[i], gw, dest(i, n)): (i, n) for i, n in jobs}
+            for f in cf.as_completed(futs):
+                i, n = futs[f]
+                ok, msg = f.result()
+                print(("ok  " if ok else "FAIL"), os.path.relpath(dest(i, n), ROOT), msg, flush=True)
+                if not ok:
+                    failed.append(i)
+                elif a.candidates == 1:
+                    notes[i] = {"origin": "generated", "edges": msg}
+        if a.candidates > 1:
+            print(f"review the candidates in {os.path.relpath(CANDIDATES, ROOT)}/, then: tools/art/generate.py pick <id> <file>")
+            return
+        ids = [i for i in ids if i not in failed]
+
+    for i in ids:
+        size, q = bundle_one(i)
+        print(f"bundled {i}: {size // 1000} KB HEIC (q {q})" + ("  OVER BUDGET" if size > MAX_BYTES else ""))
+    write_manifest(recipes, notes)
 
 
 if __name__ == "__main__":
