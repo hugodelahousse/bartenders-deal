@@ -10,14 +10,18 @@ struct HomeView: View {
 
   init(library: RecipeLibrary) {
     self.library = library
-    _myBar = State(initialValue: .live(recipes: library.recipes))
+    _myBar = State(initialValue: MyBarModel(recipes: library.recipes, bars: .live()))
   }
 
   var body: some View {
     TabView {
       Tab("Library", systemImage: "books.vertical") { LibraryHomeView(library: library) }
       Tab("My Bar", systemImage: "wineglass") { MyBarView(model: myBar) }
+      Tab("Catalog", systemImage: "square.grid.2x2") {
+        CatalogBrowseView(recipes: library.recipes)
+      }
     }
+    .environment(\.bars, myBar.bars)
     .environment(library)
     .environment(\.sharer, sharer)
     .shareAlerts(sharer)
