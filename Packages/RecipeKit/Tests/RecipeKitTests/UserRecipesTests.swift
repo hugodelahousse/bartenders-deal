@@ -95,7 +95,10 @@ struct UserRecipesTests {
     #expect(remix.source == .user)
     #expect(remix.remixedFrom == "iba.negroni")
     #expect(remix.ingredients == negroni.ingredients)
-    #expect(remix.steps == negroni.steps)
+    // Tags point at ingredient positions the user may reorder, so a remix gets plain text.
+    #expect(negroni.steps.contains { $0.contains("{") })
+    #expect(remix.steps == negroni.plainTextSteps)
+    #expect(remix.steps[1] == "Pour in the gin, Campari and vermouth.")
     #expect(remix.glass == negroni.glass)
     #expect(remix.tags == negroni.tags)
     #expect(remix.ibaCategory == nil)
@@ -112,6 +115,14 @@ struct UserRecipesTests {
     let second = try UserRecipes.save(first.remix(name: "B"), in: context)
     #expect(second.remixedFrom == first.id)
     #expect(try UserRecipes.remixes(of: first.id, in: context).map(\.id) == [second.id])
+  }
+
+  @Test func plainTextStepsPassThroughTheMarkupHelper() throws {
+    let recipe = try UserRecipes.save(sample(), in: context)
+    #expect(recipe.plainTextSteps == recipe.steps)
+    for step in recipe.steps {
+      #expect(recipe.stepSegments(step) == [.text(step)])
+    }
   }
 
   // MARK: Notes

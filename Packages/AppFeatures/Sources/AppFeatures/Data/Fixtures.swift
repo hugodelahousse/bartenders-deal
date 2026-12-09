@@ -11,6 +11,19 @@ public enum Fixtures {
   /// Shared so every route and test reads the same store without re-importing.
   public static let library = RecipeLibrary.inMemory()
 
+  public static func makeBook() -> RecipeBook {
+    let book = makeEmptyBook()
+    let date = Date(timeIntervalSince1970: 1_700_000_000)
+    for id in ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie", "iba.fernandito"] {
+      book.add(id, at: date)
+    }
+    return book
+  }
+
+  static func makeEmptyBook() -> RecipeBook {
+    RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id)))
+  }
+
   /// The seed plus a few user recipes and notes, for the My Recipes screens:
   /// - `user.sample`: "Mezcal Negroni", a remix of the Negroni, with two notes
   /// - `user.garden-collins`: an original recipe

@@ -68,7 +68,8 @@ extension Recipe {
   }
 
   /// An unsaved user copy of this recipe that points back at it. The copy has no IBA category,
-  /// source link or image of its own.
+  /// source link or image of its own, and its steps are plain text: ingredient tags
+  /// (`{index:label}`) point at ingredient positions, which the user is free to reorder.
   public func remix(id: RecipeID = UserRecipes.newID(), name: String? = nil) -> Recipe {
     var copy = self
     copy.id = id
@@ -76,6 +77,7 @@ extension Recipe {
     copy.source = .user
     copy.ibaCategory = nil
     copy.remixedFrom = self.id
+    copy.steps = plainTextSteps
     copy.revision = 1
     copy.image = nil
     copy.sourceURL = nil

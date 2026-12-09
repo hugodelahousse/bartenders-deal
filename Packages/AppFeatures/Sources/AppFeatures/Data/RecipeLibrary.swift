@@ -14,13 +14,15 @@ import SwiftData
 public final class RecipeLibrary {
   /// The SwiftData container, for views that want `@Query` (`.modelContainer(library.container)`).
   public let container: ModelContainer
+  public let book: RecipeBook
   /// Every stored recipe, sorted by name.
   public private(set) var recipes: [Recipe] = []
   /// Notes on any recipe, by recipe ID, newest first. Edit them with `addNote(_:to:)` and friends.
   public internal(set) var notes: [RecipeID: [RecipeNote]] = [:]
 
-  public init(container: ModelContainer) {
+  public init(container: ModelContainer, bookDefaults: UserDefaults? = nil) {
     self.container = container
+    book = RecipeBook(knownRecipeIDs: [], defaults: bookDefaults)
     reload()
   }
 
@@ -40,15 +42,18 @@ public final class RecipeLibrary {
       Self.log.error("Recipe fetch failed: \(error)")
       recipes = []
     }
+    book.updateKnownRecipeIDs(Set(recipes.map(\.id)))
     reloadNotes()
   }
 
   public func recipe(id: RecipeID) -> Recipe? { recipes.first { $0.id == id } }
 
   /// Imports the bundled seed into `container` (idempotent) and returns a library over it.
-  public static func seeded(container: ModelContainer) throws -> RecipeLibrary {
+  public static func seeded(container: ModelContainer, bookDefaults: UserDefaults? = nil) throws
+    -> RecipeLibrary
+  {
     try SeedImporter.importBundledSeed(into: container.mainContext)
-    return RecipeLibrary(container: container)
+    return RecipeLibrary(container: container, bookDefaults: bookDefaults)
   }
 
   /// The app's library: the on-disk store, with the bundled seed imported on every launch (the
@@ -56,17 +61,22 @@ public final class RecipeLibrary {
   /// on-disk one can't be opened, so the app still shows the seed.
   public static func live() -> RecipeLibrary {
     do {
-      return try seeded(container: RecipeStore.makeContainer())
+      return try seeded(container: RecipeStore.makeContainer(), bookDefaults: .standard)
     } catch {
       log.fault("Opening the recipe store failed, using an in-memory store: \(error)")
-      return inMemory()
+      return inMemory(bookDefaults: .standard)
     }
   }
 
   /// A fresh in-memory store with the bundled seed. Prefer the shared `Fixtures.library`.
   public static func inMemory() -> RecipeLibrary {
+    inMemory(bookDefaults: nil)
+  }
+
+  private static func inMemory(bookDefaults: UserDefaults?) -> RecipeLibrary {
     do {
-      return try seeded(container: RecipeStore.makeContainer(inMemory: true))
+      return try seeded(
+        container: RecipeStore.makeContainer(inMemory: true), bookDefaults: bookDefaults)
     } catch {
       fatalError("The bundled RecipeKit seed failed to load: \(error)")
     }

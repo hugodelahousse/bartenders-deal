@@ -1,6 +1,10 @@
 import RecipeKit
 import SwiftUI
 
+extension EnvironmentValues {
+  @Entry var recipeBook: RecipeBook? = nil
+}
+
 /// Recipe detail: hero art, ingredients with a servings scaler and ml/oz toggle, garnish, method.
 ///
 /// Push it from anywhere inside a `NavigationStack`:
@@ -14,6 +18,7 @@ public struct RecipeDetailView: View {
   /// Notes, remixes and editing need the library; without one (previews) the screen is read-only.
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
+  @Environment(\.recipeBook) private var book
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
@@ -53,7 +58,8 @@ public struct RecipeDetailView: View {
     presentEditor(page)
   }
 
-  private var page: some View {
+  @ViewBuilder private var page: some View {
+    let isInBook = book?.contains(recipe.id) ?? false
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(
@@ -102,6 +108,22 @@ public struct RecipeDetailView: View {
           .foregroundStyle(.textPrimary)
           .opacity(showsTitle ? 1 : 0)
           .accessibilityHidden(!showsTitle)
+      }
+      if let book {
+        ToolbarItem(placement: .topBarTrailing) {
+          GlassIconButton(
+            isInBook ? "Remove from my book" : "Add to my book",
+            systemImage: "bookmark", isOn: isInBook
+          ) {
+            if book.contains(recipe.id) {
+              book.remove(recipe.id)
+            } else {
+              book.add(recipe.id)
+            }
+          }
+          .accessibilityIdentifier("detail.book-toggle")
+          .sensoryFeedback(.selection, trigger: isInBook)
+        }
       }
       if library != nil {
         ToolbarItem(placement: .topBarTrailing) { editActions }
@@ -208,15 +230,16 @@ public struct RecipeDetailView: View {
   /// Steps are read from a phone propped on the back bar: bigger than body copy, high contrast,
   /// big tungsten numerals to keep your place.
   private var method: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    let steps = recipe.plainTextSteps
+    return VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
         "Method",
-        eyebrow: "\(recipe.steps.count) \(recipe.steps.count == 1 ? "step" : "steps")"
+        eyebrow: "\(steps.count) \(steps.count == 1 ? "step" : "steps")"
       )
       .padding(.bottom, Theme.Space.s)
-      ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+      ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
         MethodStepRow(
-          number: index + 1, text: step, showsDivider: index < recipe.steps.count - 1)
+          number: index + 1, text: step, showsDivider: index < steps.count - 1)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
@@ -252,6 +275,7 @@ public struct RecipeDetailView: View {
 
 #Preview {
   NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mai-tai")) }
+    .environment(\.recipeBook, Fixtures.makeBook())
     .lowLightTheme()
 }
 
@@ -266,11 +290,12 @@ struct DetailRoute: View {
   let servings: Int
   let section: RecipeDetailView.Section?
   let noteDraft: RecipeNotesSection.Draft?
+  @State private var book: RecipeBook
 
   init(
     _ id: RecipeID, library: RecipeLibrary = Fixtures.library, unit: VolumeUnit = .ml,
     servings: Int = 1, startingAt section: RecipeDetailView.Section? = nil,
-    noteDraft: RecipeNotesSection.Draft? = nil
+    noteDraft: RecipeNotesSection.Draft? = nil, book: RecipeBook? = nil
   ) {
     guard let recipe = library.recipe(id: id) else { fatalError("No fixture recipe \(id)") }
     self.recipe = recipe
@@ -279,6 +304,7 @@ struct DetailRoute: View {
     self.servings = servings
     self.section = section
     self.noteDraft = noteDraft
+    _book = State(initialValue: book ?? RecipeBook(knownRecipeIDs: Set(library.recipes.map(\.id))))
   }
 
   var body: some View {
@@ -289,6 +315,7 @@ struct DetailRoute: View {
       .navigationDestination(for: Recipe.self) { RecipeDetailView(recipe: $0) }
     }
     .environment(library)
+    .environment(\.recipeBook, book)
     .defaultAppStorage(Self.defaults(unit: unit))
   }
 
