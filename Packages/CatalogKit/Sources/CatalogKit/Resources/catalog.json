@@ -1,0 +1,1943 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "spirit",
+      "name": "Spirits",
+      "summary": "Distilled base spirits.",
+      "subcategories": [
+        {
+          "id": "vodka",
+          "name": "Vodka"
+        },
+        {
+          "id": "gin",
+          "name": "Gin"
+        },
+        {
+          "id": "rum",
+          "name": "Rum"
+        },
+        {
+          "id": "agricole",
+          "name": "Rhum agricole & cachaça"
+        },
+        {
+          "id": "agave",
+          "name": "Tequila & mezcal"
+        },
+        {
+          "id": "whiskey",
+          "name": "Whiskey"
+        },
+        {
+          "id": "brandy",
+          "name": "Brandy"
+        },
+        {
+          "id": "pomace",
+          "name": "Pisco & grappa"
+        },
+        {
+          "id": "anise",
+          "name": "Absinthe & anise"
+        }
+      ]
+    },
+    {
+      "id": "liqueur",
+      "name": "Liqueurs",
+      "summary": "Sweetened spirits flavored with fruit, herbs, nuts or spice.",
+      "subcategories": [
+        {
+          "id": "orange",
+          "name": "Orange"
+        },
+        {
+          "id": "fruit",
+          "name": "Fruit"
+        },
+        {
+          "id": "herbal",
+          "name": "Herbal"
+        },
+        {
+          "id": "nut",
+          "name": "Nut & coffee"
+        },
+        {
+          "id": "creme",
+          "name": "Crèmes"
+        },
+        {
+          "id": "spice",
+          "name": "Spiced"
+        }
+      ]
+    },
+    {
+      "id": "bitters",
+      "name": "Bitters",
+      "summary": "Concentrated aromatic bitters, used by the dash.",
+      "subcategories": [
+        {
+          "id": "aromatic",
+          "name": "Aromatic"
+        },
+        {
+          "id": "orange",
+          "name": "Orange"
+        },
+        {
+          "id": "anise",
+          "name": "Anise"
+        }
+      ]
+    },
+    {
+      "id": "amaro",
+      "name": "Amari & aperitivi",
+      "summary": "Bitter-sweet liqueurs drunk on their own or as a drink's backbone.",
+      "subcategories": [
+        {
+          "id": "aperitivo",
+          "name": "Aperitivo"
+        },
+        {
+          "id": "amaro",
+          "name": "Amaro"
+        },
+        {
+          "id": "fernet",
+          "name": "Fernet"
+        }
+      ]
+    },
+    {
+      "id": "fortified",
+      "name": "Vermouth & fortified wine",
+      "summary": "Aromatized and fortified wines: vermouth, quinquina, sherry, port.",
+      "subcategories": [
+        {
+          "id": "vermouth",
+          "name": "Vermouth"
+        },
+        {
+          "id": "aromatized",
+          "name": "Aromatized wine"
+        },
+        {
+          "id": "sherry",
+          "name": "Sherry"
+        },
+        {
+          "id": "port",
+          "name": "Port"
+        }
+      ]
+    },
+    {
+      "id": "wine",
+      "name": "Wine & sparkling",
+      "summary": "Still and sparkling wines.",
+      "subcategories": [
+        {
+          "id": "sparkling",
+          "name": "Sparkling"
+        },
+        {
+          "id": "still",
+          "name": "Still"
+        }
+      ]
+    },
+    {
+      "id": "syrup",
+      "name": "Syrups & cordials",
+      "summary": "Sweeteners made for the bar.",
+      "subcategories": [
+        {
+          "id": "sugar",
+          "name": "Sugar syrups"
+        },
+        {
+          "id": "flavored",
+          "name": "Flavored syrups"
+        },
+        {
+          "id": "cordial",
+          "name": "Cordials"
+        }
+      ]
+    },
+    {
+      "id": "juice",
+      "name": "Juices & purées",
+      "summary": "Fresh-pressed juices and fruit purées.",
+      "subcategories": [
+        {
+          "id": "citrus",
+          "name": "Citrus"
+        },
+        {
+          "id": "fruit",
+          "name": "Fruit"
+        },
+        {
+          "id": "vegetable",
+          "name": "Vegetable"
+        }
+      ]
+    },
+    {
+      "id": "mixer",
+      "name": "Mixers",
+      "summary": "Sodas and water for lengthening drinks.",
+      "subcategories": [
+        {
+          "id": "soda",
+          "name": "Sodas"
+        },
+        {
+          "id": "water",
+          "name": "Water"
+        }
+      ]
+    },
+    {
+      "id": "dairy",
+      "name": "Dairy & egg",
+      "summary": "Cream, coconut cream and eggs.",
+      "subcategories": [
+        {
+          "id": "cream",
+          "name": "Cream"
+        },
+        {
+          "id": "egg",
+          "name": "Egg"
+        }
+      ]
+    },
+    {
+      "id": "produce",
+      "name": "Fresh produce",
+      "summary": "Fruit, herbs and vegetables, for muddling and garnish.",
+      "subcategories": [
+        {
+          "id": "citrus",
+          "name": "Citrus"
+        },
+        {
+          "id": "fruit",
+          "name": "Fruit"
+        },
+        {
+          "id": "herb",
+          "name": "Herbs"
+        },
+        {
+          "id": "vegetable",
+          "name": "Vegetables"
+        }
+      ]
+    },
+    {
+      "id": "pantry",
+      "name": "Pantry",
+      "summary": "Sugar, salt, spices, coffee, sauces and jarred garnishes.",
+      "subcategories": [
+        {
+          "id": "sugar",
+          "name": "Sugar & honey"
+        },
+        {
+          "id": "salt",
+          "name": "Salt"
+        },
+        {
+          "id": "spice",
+          "name": "Spices"
+        },
+        {
+          "id": "coffee",
+          "name": "Coffee"
+        },
+        {
+          "id": "sauce",
+          "name": "Sauces"
+        },
+        {
+          "id": "extract",
+          "name": "Extracts"
+        },
+        {
+          "id": "garnish",
+          "name": "Jarred garnishes"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "cat.vodka",
+      "name": "Vodka",
+      "category": "spirit",
+      "subcategory": "vodka",
+      "abv": 40,
+      "summary": "Neutral grain or potato spirit, filtered clean.",
+      "references": [
+        "Tito's Handmade Vodka",
+        "Ketel One",
+        "Belvedere"
+      ],
+      "ingredients": [
+        "Vodka"
+      ]
+    },
+    {
+      "id": "cat.vodka.citrus",
+      "name": "Citrus vodka",
+      "category": "spirit",
+      "subcategory": "vodka",
+      "abv": 40,
+      "summary": "Vodka infused with lemon and other citrus peel.",
+      "references": [
+        "Absolut Citron",
+        "Ketel One Citroen"
+      ],
+      "ingredients": [
+        "Citrus vodka"
+      ]
+    },
+    {
+      "id": "cat.vodka.vanilla",
+      "name": "Vanilla vodka",
+      "category": "spirit",
+      "subcategory": "vodka",
+      "abv": 35,
+      "summary": "Vodka flavored with vanilla.",
+      "references": [
+        "Absolut Vanilia",
+        "Stoli Vanil"
+      ],
+      "ingredients": [
+        "Vanilla vodka"
+      ]
+    },
+    {
+      "id": "cat.gin.london-dry",
+      "name": "London dry gin",
+      "category": "spirit",
+      "subcategory": "gin",
+      "abv": 43,
+      "summary": "Juniper-forward gin with nothing added after distillation.",
+      "references": [
+        "St. George Botanivore Gin",
+        "Beefeater",
+        "Tanqueray",
+        "St. George Terroir Gin"
+      ],
+      "ingredients": [
+        "Gin",
+        "London dry gin",
+        "Dry gin"
+      ]
+    },
+    {
+      "id": "cat.gin.old-tom",
+      "name": "Old Tom gin",
+      "category": "spirit",
+      "subcategory": "gin",
+      "abv": 42,
+      "summary": "Rounder, lightly sweetened gin from the 19th century.",
+      "references": [
+        "Hayman's Old Tom",
+        "Ransom Old Tom"
+      ],
+      "ingredients": [
+        "Old Tom gin"
+      ]
+    },
+    {
+      "id": "cat.rum.white",
+      "name": "White rum",
+      "category": "spirit",
+      "subcategory": "rum",
+      "abv": 40,
+      "summary": "Light, briefly aged rum, filtered clear.",
+      "references": [
+        "Havana Club 3 Años",
+        "Bacardí Superior",
+        "Plantation 3 Stars"
+      ],
+      "ingredients": [
+        "White rum",
+        "White Cuban rum",
+        "Cuban rum",
+        "Rum"
+      ]
+    },
+    {
+      "id": "cat.rum.gold",
+      "name": "Gold rum",
+      "category": "spirit",
+      "subcategory": "rum",
+      "abv": 40,
+      "summary": "Lightly aged rum with soft vanilla and caramel.",
+      "references": [
+        "Appleton Estate Signature",
+        "Havana Club Especial",
+        "Bacardí Gold"
+      ],
+      "ingredients": [
+        "Gold Jamaican rum",
+        "Gold Puerto Rican rum",
+        "Jamaican rum"
+      ]
+    },
+    {
+      "id": "cat.rum.aged",
+      "name": "Aged rum",
+      "category": "spirit",
+      "subcategory": "rum",
+      "abv": 40,
+      "summary": "Rum aged for years in oak: dried fruit, toffee and spice.",
+      "references": [
+        "Havana Club 7 Años",
+        "El Dorado 12",
+        "Appleton Estate 12"
+      ],
+      "ingredients": [
+        "Aged rum",
+        "Blended aged rum",
+        "Havana Club Profundo rum",
+        "Havana Club Smoky rum",
+        "Amber Jamaican rum",
+        "Demerara rum",
+        "Martinique molasses rum"
+      ]
+    },
+    {
+      "id": "cat.rum.dark",
+      "name": "Dark rum",
+      "category": "spirit",
+      "subcategory": "rum",
+      "abv": 40,
+      "summary": "Rich, molasses-heavy rum, deep brown.",
+      "references": [
+        "Gosling's Black Seal",
+        "Myers's",
+        "Coruba"
+      ],
+      "ingredients": [
+        "Gosling's Black Seal rum",
+        "Jamaican dark rum",
+        "Blackstrap rum"
+      ]
+    },
+    {
+      "id": "cat.rum.overproof",
+      "name": "Overproof white rum",
+      "category": "spirit",
+      "subcategory": "rum",
+      "abv": 63,
+      "summary": "Funky, high-strength unaged Jamaican rum.",
+      "references": [
+        "Wray & Nephew White Overproof",
+        "Rum-Bar White Overproof"
+      ],
+      "ingredients": [
+        "Jamaican overproof white rum"
+      ]
+    },
+    {
+      "id": "cat.rhum-agricole",
+      "name": "Rhum agricole",
+      "category": "spirit",
+      "subcategory": "agricole",
+      "abv": 50,
+      "summary": "Rum distilled from fresh sugar-cane juice, grassy and bright.",
+      "references": [
+        "Rhum J.M",
+        "Rhum Clément",
+        "Neisson"
+      ],
+      "ingredients": [
+        "Martinique rhum agricole"
+      ]
+    },
+    {
+      "id": "cat.cachaca",
+      "name": "Cachaça",
+      "category": "spirit",
+      "subcategory": "agricole",
+      "abv": 40,
+      "summary": "Brazil's sugar-cane spirit, the base of the Caipirinha.",
+      "references": [
+        "Avuá",
+        "Leblon",
+        "Novo Fogo"
+      ],
+      "ingredients": [
+        "Cachaça"
+      ]
+    },
+    {
+      "id": "cat.aguardiente",
+      "name": "Aguardiente de caña",
+      "category": "spirit",
+      "subcategory": "agricole",
+      "abv": 40,
+      "summary": "Young Cuban sugar-cane spirit, the ancestor of Cuban rum.",
+      "references": [
+        "Cuban aguardiente de caña"
+      ],
+      "ingredients": [
+        "Cuban aguardiente"
+      ]
+    },
+    {
+      "id": "cat.tequila",
+      "name": "Tequila blanco",
+      "category": "spirit",
+      "subcategory": "agave",
+      "abv": 40,
+      "summary": "Unaged 100% blue agave tequila.",
+      "references": [
+        "Fortaleza Blanco",
+        "Siete Leguas Blanco",
+        "Olmeca Altos Plata"
+      ],
+      "ingredients": [
+        "Tequila"
+      ]
+    },
+    {
+      "id": "cat.mezcal",
+      "name": "Mezcal",
+      "category": "spirit",
+      "subcategory": "agave",
+      "abv": 45,
+      "summary": "Agave spirit roasted in earthen pits, smoky.",
+      "references": [
+        "Del Maguey Vida",
+        "Montelobos Espadín",
+        "Ilegal Joven"
+      ],
+      "ingredients": [
+        "Mezcal",
+        "Espadín mezcal"
+      ]
+    },
+    {
+      "id": "cat.whiskey.bourbon",
+      "name": "Bourbon",
+      "category": "spirit",
+      "subcategory": "whiskey",
+      "abv": 45,
+      "summary": "American corn-based whiskey aged in new charred oak.",
+      "references": [
+        "Buffalo Trace",
+        "Woodford Reserve",
+        "Wild Turkey 101"
+      ],
+      "ingredients": [
+        "Bourbon whiskey",
+        "Bourbon or rye whiskey",
+        "Rye whiskey or bourbon"
+      ]
+    },
+    {
+      "id": "cat.whiskey.rye",
+      "name": "Rye whiskey",
+      "category": "spirit",
+      "subcategory": "whiskey",
+      "abv": 50,
+      "summary": "Spicy American whiskey with a rye-heavy mash.",
+      "references": [
+        "Rittenhouse Rye",
+        "Sazerac Rye",
+        "Old Overholt"
+      ],
+      "ingredients": [
+        "Rye whiskey",
+        "Bourbon or rye whiskey",
+        "Rye whiskey or bourbon"
+      ]
+    },
+    {
+      "id": "cat.whisky.scotch",
+      "name": "Blended Scotch",
+      "category": "spirit",
+      "subcategory": "whiskey",
+      "abv": 40,
+      "summary": "Malt and grain whiskies from Scotland, blended.",
+      "references": [
+        "Monkey Shoulder",
+        "Johnnie Walker Black Label",
+        "The Famous Grouse"
+      ],
+      "ingredients": [
+        "Blended Scotch whisky",
+        "Scotch whisky"
+      ]
+    },
+    {
+      "id": "cat.whisky.islay",
+      "name": "Islay single malt",
+      "category": "spirit",
+      "subcategory": "whiskey",
+      "abv": 43,
+      "summary": "Peated single malt from Islay: smoke, iodine and brine.",
+      "references": [
+        "Laphroaig 10",
+        "Ardbeg 10",
+        "Lagavulin 16"
+      ],
+      "ingredients": [
+        "Islay single malt"
+      ]
+    },
+    {
+      "id": "cat.whiskey.irish",
+      "name": "Irish whiskey",
+      "category": "spirit",
+      "subcategory": "whiskey",
+      "abv": 40,
+      "summary": "Smooth, triple-distilled whiskey from Ireland.",
+      "references": [
+        "Jameson",
+        "Redbreast 12",
+        "Powers Gold Label"
+      ],
+      "ingredients": [
+        "Irish whiskey"
+      ]
+    },
+    {
+      "id": "cat.cognac",
+      "name": "Cognac",
+      "category": "spirit",
+      "subcategory": "brandy",
+      "abv": 40,
+      "summary": "Grape brandy from Cognac, aged in French oak.",
+      "references": [
+        "Pierre Ferrand 1840",
+        "Rémy Martin VSOP",
+        "Hennessy VS"
+      ],
+      "ingredients": [
+        "Cognac",
+        "Cognac or brandy",
+        "Brandy"
+      ]
+    },
+    {
+      "id": "cat.calvados",
+      "name": "Calvados",
+      "category": "spirit",
+      "subcategory": "brandy",
+      "abv": 40,
+      "summary": "Apple brandy from Normandy.",
+      "references": [
+        "Christian Drouin",
+        "Boulard"
+      ],
+      "ingredients": [
+        "Calvados"
+      ]
+    },
+    {
+      "id": "cat.pisco",
+      "name": "Pisco",
+      "category": "spirit",
+      "subcategory": "pomace",
+      "abv": 42,
+      "summary": "Unaged grape brandy from Peru and Chile.",
+      "references": [
+        "Barsol Quebranta",
+        "Macchu Pisco",
+        "Capurro"
+      ],
+      "ingredients": [
+        "Pisco"
+      ]
+    },
+    {
+      "id": "cat.grappa",
+      "name": "Grappa",
+      "category": "spirit",
+      "subcategory": "pomace",
+      "abv": 40,
+      "summary": "Italian spirit distilled from grape pomace.",
+      "references": [
+        "Nonino",
+        "Poli",
+        "Nardini"
+      ],
+      "ingredients": [
+        "White grappa"
+      ]
+    },
+    {
+      "id": "cat.absinthe",
+      "name": "Absinthe",
+      "category": "spirit",
+      "subcategory": "anise",
+      "abv": 68,
+      "summary": "High-proof spirit of wormwood, anise and fennel.",
+      "references": [
+        "St. George Absinthe Verte",
+        "Pernod Absinthe",
+        "Kübler"
+      ],
+      "ingredients": [
+        "Absinthe"
+      ]
+    },
+    {
+      "id": "cat.pastis",
+      "name": "Pastis",
+      "category": "spirit",
+      "subcategory": "anise",
+      "abv": 40,
+      "summary": "Anise-flavored French aperitif spirit.",
+      "references": [
+        "Pernod",
+        "Ricard"
+      ],
+      "ingredients": [
+        "Pernod"
+      ]
+    },
+    {
+      "id": "cat.triple-sec",
+      "name": "Triple sec",
+      "category": "liqueur",
+      "subcategory": "orange",
+      "abv": 40,
+      "summary": "Clear orange liqueur from sweet and bitter peel.",
+      "references": [
+        "Cointreau",
+        "Combier"
+      ],
+      "ingredients": [
+        "Triple sec",
+        "Cointreau"
+      ]
+    },
+    {
+      "id": "cat.curacao",
+      "name": "Orange curaçao",
+      "category": "liqueur",
+      "subcategory": "orange",
+      "abv": 40,
+      "summary": "Orange liqueur, often brandy-based and barrel-aged.",
+      "references": [
+        "Pierre Ferrand Dry Curaçao",
+        "Grand Marnier"
+      ],
+      "ingredients": [
+        "Orange curaçao",
+        "Grand Marnier"
+      ]
+    },
+    {
+      "id": "cat.maraschino",
+      "name": "Maraschino liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 32,
+      "summary": "Clear, dry liqueur distilled from marasca cherries.",
+      "references": [
+        "Luxardo Maraschino",
+        "Maraska"
+      ],
+      "ingredients": [
+        "Maraschino liqueur"
+      ]
+    },
+    {
+      "id": "cat.cherry-liqueur",
+      "name": "Cherry liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 24,
+      "summary": "Rich, red cherry liqueur.",
+      "references": [
+        "Cherry Heering",
+        "Luxardo Sangue Morlacco"
+      ],
+      "ingredients": [
+        "Cherry liqueur",
+        "Cherry brandy"
+      ]
+    },
+    {
+      "id": "cat.apricot-liqueur",
+      "name": "Apricot liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 24,
+      "summary": "Apricot liqueur, sold as apricot brandy.",
+      "references": [
+        "Rothman & Winter Orchard Apricot",
+        "Giffard Abricot du Roussillon",
+        "Marie Brizard Apry"
+      ],
+      "ingredients": [
+        "Apricot brandy"
+      ]
+    },
+    {
+      "id": "cat.peach-liqueur",
+      "name": "Peach liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 20,
+      "summary": "Sweet peach liqueur or schnapps.",
+      "references": [
+        "Giffard Crème de Pêche",
+        "De Kuyper Peachtree"
+      ],
+      "ingredients": [
+        "Peach schnapps",
+        "Peach brandy"
+      ]
+    },
+    {
+      "id": "cat.raspberry-liqueur",
+      "name": "Raspberry liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 17,
+      "summary": "Black or red raspberry liqueur.",
+      "references": [
+        "Chambord",
+        "Giffard Framboise"
+      ],
+      "ingredients": [
+        "Raspberry liqueur"
+      ]
+    },
+    {
+      "id": "cat.passion-fruit-liqueur",
+      "name": "Passion fruit liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 20,
+      "summary": "Tropical passion fruit liqueur.",
+      "references": [
+        "Passoã",
+        "Giffard Passion"
+      ],
+      "ingredients": [
+        "Passion fruit liqueur"
+      ]
+    },
+    {
+      "id": "cat.chartreuse.green",
+      "name": "Green Chartreuse",
+      "category": "liqueur",
+      "subcategory": "herbal",
+      "abv": 55,
+      "summary": "Carthusian herbal liqueur of 130 plants, intense and minty.",
+      "references": [
+        "Chartreuse Verte"
+      ],
+      "ingredients": [
+        "Green Chartreuse"
+      ]
+    },
+    {
+      "id": "cat.chartreuse.yellow",
+      "name": "Yellow Chartreuse",
+      "category": "liqueur",
+      "subcategory": "herbal",
+      "abv": 43,
+      "summary": "Softer, honeyed sister of Green Chartreuse.",
+      "references": [
+        "Chartreuse Jaune"
+      ],
+      "ingredients": [
+        "Yellow Chartreuse"
+      ]
+    },
+    {
+      "id": "cat.benedictine",
+      "name": "Bénédictine",
+      "category": "liqueur",
+      "subcategory": "herbal",
+      "abv": 40,
+      "summary": "Cognac-based herbal liqueur with honey and spice.",
+      "references": [
+        "Bénédictine D.O.M."
+      ],
+      "ingredients": [
+        "Bénédictine"
+      ]
+    },
+    {
+      "id": "cat.drambuie",
+      "name": "Drambuie",
+      "category": "liqueur",
+      "subcategory": "herbal",
+      "abv": 40,
+      "summary": "Scotch whisky liqueur with heather honey and herbs.",
+      "references": [
+        "Drambuie"
+      ],
+      "ingredients": [
+        "Drambuie"
+      ]
+    },
+    {
+      "id": "cat.coffee-liqueur",
+      "name": "Coffee liqueur",
+      "category": "liqueur",
+      "subcategory": "nut",
+      "abv": 20,
+      "summary": "Sweet liqueur of roasted coffee.",
+      "references": [
+        "Kahlúa",
+        "Mr Black",
+        "Galliano Ristretto"
+      ],
+      "ingredients": [
+        "Coffee liqueur"
+      ]
+    },
+    {
+      "id": "cat.amaretto",
+      "name": "Amaretto",
+      "category": "liqueur",
+      "subcategory": "nut",
+      "abv": 28,
+      "summary": "Bittersweet almond and apricot-kernel liqueur.",
+      "references": [
+        "Disaronno",
+        "Lazzaroni Amaretto",
+        "Luxardo Amaretto"
+      ],
+      "ingredients": [
+        "Amaretto"
+      ]
+    },
+    {
+      "id": "cat.hazelnut-liqueur",
+      "name": "Hazelnut liqueur",
+      "category": "liqueur",
+      "subcategory": "nut",
+      "abv": 20,
+      "summary": "Toasted hazelnut liqueur.",
+      "references": [
+        "Frangelico"
+      ],
+      "ingredients": [
+        "Frangelico"
+      ]
+    },
+    {
+      "id": "cat.creme-de-cacao",
+      "name": "Crème de cacao",
+      "category": "liqueur",
+      "subcategory": "creme",
+      "abv": 24,
+      "summary": "Chocolate liqueur, white (clear) or brown.",
+      "references": [
+        "Giffard Crème de Cacao",
+        "Tempus Fugit Crème de Cacao"
+      ],
+      "ingredients": [
+        "Crème de cacao",
+        "White crème de cacao"
+      ]
+    },
+    {
+      "id": "cat.creme-de-menthe",
+      "name": "Crème de menthe",
+      "category": "liqueur",
+      "subcategory": "creme",
+      "abv": 24,
+      "summary": "Peppermint liqueur, green or white (clear).",
+      "references": [
+        "Giffard Menthe Pastille",
+        "Tempus Fugit Crème de Menthe"
+      ],
+      "ingredients": [
+        "Green crème de menthe",
+        "White crème de menthe"
+      ]
+    },
+    {
+      "id": "cat.creme-de-violette",
+      "name": "Crème de violette",
+      "category": "liqueur",
+      "subcategory": "creme",
+      "abv": 16,
+      "summary": "Violet-flower liqueur, the color of the Aviation.",
+      "references": [
+        "Rothman & Winter Crème de Violette",
+        "Giffard Violette"
+      ],
+      "ingredients": [
+        "Crème de violette"
+      ]
+    },
+    {
+      "id": "cat.creme-de-cassis",
+      "name": "Crème de cassis",
+      "category": "liqueur",
+      "subcategory": "creme",
+      "abv": 16,
+      "summary": "Blackcurrant liqueur from Burgundy.",
+      "references": [
+        "Lejay",
+        "Giffard Cassis Noir de Bourgogne"
+      ],
+      "ingredients": [
+        "Crème de cassis"
+      ]
+    },
+    {
+      "id": "cat.creme-de-mure",
+      "name": "Crème de mûre",
+      "category": "liqueur",
+      "subcategory": "creme",
+      "abv": 16,
+      "summary": "Blackberry liqueur.",
+      "references": [
+        "Giffard Crème de Mûre",
+        "Merlet Crème de Mûre"
+      ],
+      "ingredients": [
+        "Crème de mûre"
+      ]
+    },
+    {
+      "id": "cat.falernum",
+      "name": "Falernum",
+      "category": "liqueur",
+      "subcategory": "spice",
+      "abv": 11,
+      "summary": "Caribbean lime, ginger, clove and almond liqueur.",
+      "references": [
+        "John D. Taylor's Velvet Falernum"
+      ],
+      "ingredients": [
+        "Falernum"
+      ]
+    },
+    {
+      "id": "cat.allspice-dram",
+      "name": "Allspice dram",
+      "category": "liqueur",
+      "subcategory": "spice",
+      "abv": 22,
+      "summary": "Jamaican rum liqueur of allspice berries.",
+      "references": [
+        "St. Elizabeth Allspice Dram"
+      ],
+      "ingredients": [
+        "Allspice dram"
+      ]
+    },
+    {
+      "id": "cat.bitters.aromatic",
+      "name": "Aromatic bitters",
+      "category": "bitters",
+      "subcategory": "aromatic",
+      "abv": 45,
+      "summary": "Gentian and spice bitters, the classic dash.",
+      "references": [
+        "Angostura Aromatic Bitters"
+      ],
+      "ingredients": [
+        "Angostura bitters",
+        "Aromatic bitters"
+      ]
+    },
+    {
+      "id": "cat.bitters.amargo",
+      "name": "Amargo bitters",
+      "category": "bitters",
+      "subcategory": "aromatic",
+      "abv": 40,
+      "summary": "Peruvian aromatic bitters, made for the Pisco Sour.",
+      "references": [
+        "Amargo Chuncho"
+      ],
+      "ingredients": [
+        "Amargo bitters"
+      ]
+    },
+    {
+      "id": "cat.bitters.orange",
+      "name": "Orange bitters",
+      "category": "bitters",
+      "subcategory": "orange",
+      "abv": 45,
+      "summary": "Bitter orange peel and spice.",
+      "references": [
+        "Regans' Orange Bitters No. 6",
+        "Angostura Orange Bitters"
+      ],
+      "ingredients": [
+        "Orange bitters"
+      ]
+    },
+    {
+      "id": "cat.bitters.peychauds",
+      "name": "Peychaud's bitters",
+      "category": "bitters",
+      "subcategory": "anise",
+      "abv": 35,
+      "summary": "Bright red, anise-forward New Orleans bitters.",
+      "references": [
+        "Peychaud's Bitters"
+      ],
+      "ingredients": [
+        "Peychaud's bitters"
+      ]
+    },
+    {
+      "id": "cat.campari",
+      "name": "Campari",
+      "category": "amaro",
+      "subcategory": "aperitivo",
+      "abv": 25,
+      "summary": "Ruby-red Milanese bitter aperitivo: orange, rhubarb and quinine.",
+      "references": [
+        "Campari"
+      ],
+      "ingredients": [
+        "Campari"
+      ]
+    },
+    {
+      "id": "cat.aperol",
+      "name": "Aperol",
+      "category": "amaro",
+      "subcategory": "aperitivo",
+      "abv": 11,
+      "summary": "Lighter, orange-sweet aperitivo from Padua.",
+      "references": [
+        "Aperol"
+      ],
+      "ingredients": [
+        "Aperol"
+      ]
+    },
+    {
+      "id": "cat.fernet",
+      "name": "Fernet-Branca",
+      "category": "amaro",
+      "subcategory": "fernet",
+      "abv": 39,
+      "summary": "Intensely bitter, minty Milanese fernet.",
+      "references": [
+        "Fernet-Branca"
+      ],
+      "ingredients": [
+        "Fernet-Branca"
+      ]
+    },
+    {
+      "id": "cat.amaro-nonino",
+      "name": "Amaro Nonino",
+      "category": "amaro",
+      "subcategory": "amaro",
+      "abv": 35,
+      "summary": "Grappa-based amaro: orange, caramel and alpine herbs.",
+      "references": [
+        "Amaro Nonino Quintessentia"
+      ],
+      "ingredients": [
+        "Amaro Nonino"
+      ]
+    },
+    {
+      "id": "cat.cynar",
+      "name": "Cynar",
+      "category": "amaro",
+      "subcategory": "amaro",
+      "abv": 16,
+      "summary": "Artichoke-leaf amaro, earthy and bittersweet.",
+      "references": [
+        "Cynar"
+      ],
+      "ingredients": [
+        "Cynar"
+      ]
+    },
+    {
+      "id": "cat.vermouth.sweet",
+      "name": "Sweet vermouth",
+      "category": "fortified",
+      "subcategory": "vermouth",
+      "abv": 16,
+      "summary": "Red, spiced and bittersweet vermouth in the Turin style.",
+      "references": [
+        "Carpano Antica Formula",
+        "Cocchi Vermouth di Torino",
+        "Martini Rosso"
+      ],
+      "ingredients": [
+        "Sweet vermouth"
+      ]
+    },
+    {
+      "id": "cat.vermouth.dry",
+      "name": "Dry vermouth",
+      "category": "fortified",
+      "subcategory": "vermouth",
+      "abv": 17,
+      "summary": "Pale, dry and herbal vermouth in the French style.",
+      "references": [
+        "Dolin Dry",
+        "Noilly Prat Original Dry",
+        "Martini Extra Dry"
+      ],
+      "ingredients": [
+        "Dry vermouth"
+      ]
+    },
+    {
+      "id": "cat.lillet-blanc",
+      "name": "Lillet Blanc",
+      "category": "fortified",
+      "subcategory": "aromatized",
+      "abv": 17,
+      "summary": "Bordeaux wine aperitif with orange and quinine.",
+      "references": [
+        "Lillet Blanc",
+        "Cocchi Americano"
+      ],
+      "ingredients": [
+        "Lillet Blanc"
+      ]
+    },
+    {
+      "id": "cat.sherry",
+      "name": "Sherry",
+      "category": "fortified",
+      "subcategory": "sherry",
+      "abv": 19,
+      "summary": "Fortified wine from Jerez: nutty amontillado or palo cortado.",
+      "references": [
+        "Lustau Amontillado Los Arcos",
+        "González Byass Leonor Palo Cortado"
+      ],
+      "ingredients": [
+        "Amontillado sherry",
+        "Palo Cortado sherry"
+      ]
+    },
+    {
+      "id": "cat.port.tawny",
+      "name": "Tawny port",
+      "category": "fortified",
+      "subcategory": "port",
+      "abv": 20,
+      "summary": "Wood-aged port: dried fruit, nuts and caramel.",
+      "references": [
+        "Taylor's 10 Year Old Tawny",
+        "Graham's 10 Year Old Tawny"
+      ],
+      "ingredients": [
+        "Tawny port"
+      ]
+    },
+    {
+      "id": "cat.champagne",
+      "name": "Champagne",
+      "category": "wine",
+      "subcategory": "sparkling",
+      "abv": 12,
+      "summary": "Brut sparkling wine from Champagne.",
+      "references": [
+        "Brut Champagne",
+        "Crémant"
+      ],
+      "ingredients": [
+        "Champagne",
+        "Brut Champagne or Prosecco",
+        "Sparkling wine"
+      ]
+    },
+    {
+      "id": "cat.prosecco",
+      "name": "Prosecco",
+      "category": "wine",
+      "subcategory": "sparkling",
+      "abv": 11,
+      "summary": "Fresh, fruity Italian sparkling wine.",
+      "references": [
+        "Prosecco DOC"
+      ],
+      "ingredients": [
+        "Prosecco",
+        "Brut Champagne or Prosecco"
+      ]
+    },
+    {
+      "id": "cat.wine.white",
+      "name": "Dry white wine",
+      "category": "wine",
+      "subcategory": "still",
+      "abv": 12,
+      "summary": "Crisp, unoaked dry white wine.",
+      "references": [
+        "Aligoté",
+        "Sauvignon Blanc"
+      ],
+      "ingredients": [
+        "Dry white wine"
+      ]
+    },
+    {
+      "id": "cat.wine.red",
+      "name": "Red wine",
+      "category": "wine",
+      "subcategory": "still",
+      "abv": 13,
+      "summary": "Dry, fruity red wine.",
+      "references": [
+        "Malbec",
+        "Shiraz"
+      ],
+      "ingredients": [
+        "Red wine"
+      ]
+    },
+    {
+      "id": "cat.syrup.simple",
+      "name": "Simple syrup",
+      "category": "syrup",
+      "subcategory": "sugar",
+      "summary": "Sugar dissolved in water, 1:1.",
+      "ingredients": [
+        "Simple syrup",
+        "Sugar syrup"
+      ]
+    },
+    {
+      "id": "cat.syrup.demerara",
+      "name": "Demerara syrup",
+      "category": "syrup",
+      "subcategory": "sugar",
+      "summary": "Rich syrup of raw demerara sugar.",
+      "ingredients": [
+        "Demerara syrup"
+      ]
+    },
+    {
+      "id": "cat.syrup.honey",
+      "name": "Honey syrup",
+      "category": "syrup",
+      "subcategory": "sugar",
+      "summary": "Honey thinned with warm water.",
+      "ingredients": [
+        "Honey syrup",
+        "Honey mix"
+      ]
+    },
+    {
+      "id": "cat.agave-nectar",
+      "name": "Agave nectar",
+      "category": "syrup",
+      "subcategory": "sugar",
+      "summary": "Sweet agave syrup, pairs with tequila.",
+      "ingredients": [
+        "Agave nectar"
+      ]
+    },
+    {
+      "id": "cat.grenadine",
+      "name": "Grenadine",
+      "category": "syrup",
+      "subcategory": "flavored",
+      "summary": "Pomegranate syrup, deep red.",
+      "references": [
+        "Small Hand Foods Grenadine",
+        "Liber & Co. Grenadine"
+      ],
+      "ingredients": [
+        "Grenadine"
+      ]
+    },
+    {
+      "id": "cat.orgeat",
+      "name": "Orgeat",
+      "category": "syrup",
+      "subcategory": "flavored",
+      "summary": "Almond syrup with orange-flower water.",
+      "references": [
+        "Small Hand Foods Orgeat",
+        "Giffard Orgeat"
+      ],
+      "ingredients": [
+        "Orgeat syrup"
+      ]
+    },
+    {
+      "id": "cat.syrup.raspberry",
+      "name": "Raspberry syrup",
+      "category": "syrup",
+      "subcategory": "flavored",
+      "summary": "Fresh raspberry syrup.",
+      "ingredients": [
+        "Raspberry syrup"
+      ]
+    },
+    {
+      "id": "cat.syrup.passion-fruit",
+      "name": "Passion fruit syrup",
+      "category": "syrup",
+      "subcategory": "flavored",
+      "summary": "Tart-sweet passion fruit syrup.",
+      "references": [
+        "Giffard Passion Fruit",
+        "Liber & Co. Passion Fruit"
+      ],
+      "ingredients": [
+        "Passion fruit syrup"
+      ]
+    },
+    {
+      "id": "cat.donns-mix",
+      "name": "Donn's mix",
+      "category": "syrup",
+      "subcategory": "flavored",
+      "summary": "Grapefruit juice and cinnamon syrup, 2:1, from Donn Beach.",
+      "ingredients": [
+        "Donn's mix"
+      ]
+    },
+    {
+      "id": "cat.cordial.elderflower",
+      "name": "Elderflower cordial",
+      "category": "syrup",
+      "subcategory": "cordial",
+      "summary": "Floral elderflower cordial.",
+      "references": [
+        "Belvoir Elderflower Cordial",
+        "Bottlegreen Elderflower Cordial"
+      ],
+      "ingredients": [
+        "Elderflower cordial"
+      ]
+    },
+    {
+      "id": "cat.cordial.chamomile",
+      "name": "Chamomile cordial",
+      "category": "syrup",
+      "subcategory": "cordial",
+      "summary": "Chamomile tea sweetened into a cordial.",
+      "ingredients": [
+        "Chamomile cordial"
+      ]
+    },
+    {
+      "id": "cat.juice.lemon",
+      "name": "Lemon juice",
+      "category": "juice",
+      "subcategory": "citrus",
+      "summary": "Freshly squeezed lemon juice.",
+      "ingredients": [
+        "Fresh lemon juice"
+      ]
+    },
+    {
+      "id": "cat.juice.lime",
+      "name": "Lime juice",
+      "category": "juice",
+      "subcategory": "citrus",
+      "summary": "Freshly squeezed lime juice.",
+      "ingredients": [
+        "Fresh lime juice"
+      ]
+    },
+    {
+      "id": "cat.juice.orange",
+      "name": "Orange juice",
+      "category": "juice",
+      "subcategory": "citrus",
+      "summary": "Freshly squeezed orange juice.",
+      "ingredients": [
+        "Fresh orange juice"
+      ]
+    },
+    {
+      "id": "cat.juice.grapefruit",
+      "name": "Grapefruit juice",
+      "category": "juice",
+      "subcategory": "citrus",
+      "summary": "Fresh grapefruit juice, white or pink.",
+      "ingredients": [
+        "Grapefruit juice"
+      ]
+    },
+    {
+      "id": "cat.juice.pineapple",
+      "name": "Pineapple juice",
+      "category": "juice",
+      "subcategory": "fruit",
+      "summary": "Fresh or pressed pineapple juice.",
+      "ingredients": [
+        "Fresh pineapple juice"
+      ]
+    },
+    {
+      "id": "cat.juice.cranberry",
+      "name": "Cranberry juice",
+      "category": "juice",
+      "subcategory": "fruit",
+      "summary": "Tart cranberry juice.",
+      "ingredients": [
+        "Cranberry juice"
+      ]
+    },
+    {
+      "id": "cat.juice.sugar-cane",
+      "name": "Sugar cane juice",
+      "category": "juice",
+      "subcategory": "fruit",
+      "summary": "Fresh-pressed sugar-cane juice.",
+      "ingredients": [
+        "Sugar cane juice"
+      ]
+    },
+    {
+      "id": "cat.puree.passion-fruit",
+      "name": "Passion fruit purée",
+      "category": "juice",
+      "subcategory": "fruit",
+      "summary": "Seeded passion fruit pulp.",
+      "ingredients": [
+        "Passion fruit purée"
+      ]
+    },
+    {
+      "id": "cat.puree.white-peach",
+      "name": "White peach purée",
+      "category": "juice",
+      "subcategory": "fruit",
+      "summary": "Ripe white peaches, puréed: the Bellini base.",
+      "ingredients": [
+        "White peach purée"
+      ]
+    },
+    {
+      "id": "cat.juice.tomato",
+      "name": "Tomato juice",
+      "category": "juice",
+      "subcategory": "vegetable",
+      "summary": "Thick tomato juice.",
+      "ingredients": [
+        "Tomato juice"
+      ]
+    },
+    {
+      "id": "cat.soda-water",
+      "name": "Soda water",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Carbonated water.",
+      "ingredients": [
+        "Soda water"
+      ]
+    },
+    {
+      "id": "cat.ginger-beer",
+      "name": "Ginger beer",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Spicy, strongly gingered soda.",
+      "references": [
+        "Fever-Tree Ginger Beer",
+        "Bundaberg Ginger Beer"
+      ],
+      "ingredients": [
+        "Ginger beer"
+      ]
+    },
+    {
+      "id": "cat.ginger-ale",
+      "name": "Ginger ale",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Mild, dry ginger soda.",
+      "references": [
+        "Canada Dry",
+        "Fever-Tree Ginger Ale"
+      ],
+      "ingredients": [
+        "Ginger ale"
+      ]
+    },
+    {
+      "id": "cat.cola",
+      "name": "Cola",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Cola soda.",
+      "references": [
+        "Coca-Cola",
+        "Mexican Coke"
+      ],
+      "ingredients": [
+        "Cola"
+      ]
+    },
+    {
+      "id": "cat.grapefruit-soda",
+      "name": "Pink grapefruit soda",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Grapefruit soda, the lengthener in a Paloma.",
+      "references": [
+        "Jarritos Toronja",
+        "Fever-Tree Sparkling Pink Grapefruit"
+      ],
+      "ingredients": [
+        "Pink grapefruit soda"
+      ]
+    },
+    {
+      "id": "cat.water",
+      "name": "Water",
+      "category": "mixer",
+      "subcategory": "water",
+      "summary": "Still water, chilled or hot.",
+      "ingredients": [
+        "Water"
+      ]
+    },
+    {
+      "id": "cat.cream",
+      "name": "Cream",
+      "category": "dairy",
+      "subcategory": "cream",
+      "summary": "Fresh heavy cream.",
+      "ingredients": [
+        "Fresh cream",
+        "Cream"
+      ]
+    },
+    {
+      "id": "cat.coconut-cream",
+      "name": "Coconut cream",
+      "category": "dairy",
+      "subcategory": "cream",
+      "summary": "Sweetened cream of coconut.",
+      "references": [
+        "Coco López"
+      ],
+      "ingredients": [
+        "Coconut cream"
+      ]
+    },
+    {
+      "id": "cat.egg",
+      "name": "Egg",
+      "category": "dairy",
+      "subcategory": "egg",
+      "summary": "Fresh eggs; the white for foam, the yolk for flips.",
+      "ingredients": [
+        "Egg white",
+        "Egg yolk"
+      ]
+    },
+    {
+      "id": "cat.lemon",
+      "name": "Lemon",
+      "category": "produce",
+      "subcategory": "citrus",
+      "summary": "For zest, twists, wheels and wedges.",
+      "ingredients": [
+        "Lemon zest",
+        "Lemon peel",
+        "Lemon slice",
+        "Lemon twist",
+        "Lemon wedge",
+        "Lemon wheel",
+        "Lemon or orange zest",
+        "Orange or lemon peel",
+        "Citrus"
+      ]
+    },
+    {
+      "id": "cat.lime",
+      "name": "Lime",
+      "category": "produce",
+      "subcategory": "citrus",
+      "summary": "For wedges, wheels and peel.",
+      "ingredients": [
+        "Lime",
+        "Lime slice",
+        "Lime wedge",
+        "Lime peel",
+        "Lime wedge or slice",
+        "Citrus"
+      ]
+    },
+    {
+      "id": "cat.orange",
+      "name": "Orange",
+      "category": "produce",
+      "subcategory": "citrus",
+      "summary": "For zest, twists, wheels and slices.",
+      "ingredients": [
+        "Orange slice",
+        "Orange zest",
+        "Orange twist",
+        "Orange wedge",
+        "Orange wheel",
+        "Orange slice or zest",
+        "Lemon or orange zest",
+        "Orange or lemon peel",
+        "Citrus"
+      ]
+    },
+    {
+      "id": "cat.pineapple",
+      "name": "Pineapple",
+      "category": "produce",
+      "subcategory": "fruit",
+      "summary": "Fresh pineapple, for chunks, spears and wedges.",
+      "ingredients": [
+        "Pineapple",
+        "Pineapple chunk",
+        "Pineapple chunks",
+        "Pineapple slice",
+        "Pineapple spear",
+        "Pineapple wedge",
+        "Dehydrated pineapple slice"
+      ]
+    },
+    {
+      "id": "cat.berries",
+      "name": "Berries",
+      "category": "produce",
+      "subcategory": "fruit",
+      "summary": "Blackberries and raspberries.",
+      "ingredients": [
+        "Blackberries",
+        "Fresh berries",
+        "Fresh raspberries"
+      ]
+    },
+    {
+      "id": "cat.passion-fruit",
+      "name": "Passion fruit",
+      "category": "produce",
+      "subcategory": "fruit",
+      "summary": "Whole passion fruit.",
+      "ingredients": [
+        "Passion fruit"
+      ]
+    },
+    {
+      "id": "cat.grapes",
+      "name": "White grapes",
+      "category": "produce",
+      "subcategory": "fruit",
+      "summary": "Sweet white grapes.",
+      "ingredients": [
+        "White grapes"
+      ]
+    },
+    {
+      "id": "cat.mint",
+      "name": "Mint",
+      "category": "produce",
+      "subcategory": "herb",
+      "summary": "Fresh spearmint, for muddling and sprigs.",
+      "ingredients": [
+        "Mint sprig",
+        "Mint leaves",
+        "Mint leaf",
+        "Mint",
+        "Fresh mint"
+      ]
+    },
+    {
+      "id": "cat.basil",
+      "name": "Basil",
+      "category": "produce",
+      "subcategory": "herb",
+      "summary": "Fresh basil leaves.",
+      "ingredients": [
+        "Basil"
+      ]
+    },
+    {
+      "id": "cat.ginger",
+      "name": "Ginger",
+      "category": "produce",
+      "subcategory": "vegetable",
+      "summary": "Fresh ginger root; candied for garnish.",
+      "ingredients": [
+        "Fresh ginger",
+        "Candied ginger"
+      ]
+    },
+    {
+      "id": "cat.celery",
+      "name": "Celery",
+      "category": "produce",
+      "subcategory": "vegetable",
+      "summary": "Celery stalks, for the Bloody Mary.",
+      "ingredients": [
+        "Celery stalk"
+      ]
+    },
+    {
+      "id": "cat.chili",
+      "name": "Red chili",
+      "category": "produce",
+      "subcategory": "vegetable",
+      "summary": "Fresh red chili pepper.",
+      "ingredients": [
+        "Red chili pepper"
+      ]
+    },
+    {
+      "id": "cat.sugar",
+      "name": "Sugar",
+      "category": "pantry",
+      "subcategory": "sugar",
+      "summary": "White, superfine, powdered and cane sugar, and sugar rims.",
+      "ingredients": [
+        "Sugar",
+        "White cane sugar",
+        "Superfine sugar",
+        "Powdered sugar",
+        "Sugar rim",
+        "Vanilla sugar"
+      ]
+    },
+    {
+      "id": "cat.honey",
+      "name": "Honey",
+      "category": "pantry",
+      "subcategory": "sugar",
+      "summary": "Raw honey.",
+      "ingredients": [
+        "Raw honey"
+      ]
+    },
+    {
+      "id": "cat.salt",
+      "name": "Salt",
+      "category": "pantry",
+      "subcategory": "salt",
+      "summary": "Fine and flaky sea salt, for rims and a pinch.",
+      "ingredients": [
+        "Salt",
+        "Salt rim",
+        "Sea salt rim"
+      ]
+    },
+    {
+      "id": "cat.spices",
+      "name": "Spices",
+      "category": "pantry",
+      "subcategory": "spice",
+      "summary": "Whole nutmeg, cloves, black pepper and celery salt.",
+      "ingredients": [
+        "Nutmeg",
+        "Cloves",
+        "Black pepper",
+        "Celery salt"
+      ]
+    },
+    {
+      "id": "cat.coffee",
+      "name": "Coffee",
+      "category": "pantry",
+      "subcategory": "coffee",
+      "summary": "Espresso, hot coffee and whole beans.",
+      "ingredients": [
+        "Espresso",
+        "Hot coffee",
+        "Coffee beans"
+      ]
+    },
+    {
+      "id": "cat.worcestershire",
+      "name": "Worcestershire sauce",
+      "category": "pantry",
+      "subcategory": "sauce",
+      "summary": "Fermented anchovy and tamarind sauce.",
+      "references": [
+        "Lea & Perrins"
+      ],
+      "ingredients": [
+        "Worcestershire sauce"
+      ]
+    },
+    {
+      "id": "cat.hot-sauce",
+      "name": "Hot sauce",
+      "category": "pantry",
+      "subcategory": "sauce",
+      "summary": "Vinegar-based red pepper sauce.",
+      "references": [
+        "Tabasco"
+      ],
+      "ingredients": [
+        "Tabasco"
+      ]
+    },
+    {
+      "id": "cat.orange-flower-water",
+      "name": "Orange flower water",
+      "category": "pantry",
+      "subcategory": "extract",
+      "summary": "Distilled orange-blossom water, used by the drop.",
+      "ingredients": [
+        "Orange flower water"
+      ]
+    },
+    {
+      "id": "cat.vanilla-extract",
+      "name": "Vanilla extract",
+      "category": "pantry",
+      "subcategory": "extract",
+      "summary": "Pure vanilla extract.",
+      "ingredients": [
+        "Vanilla extract"
+      ]
+    },
+    {
+      "id": "cat.cocktail-cherries",
+      "name": "Cocktail cherries",
+      "category": "pantry",
+      "subcategory": "garnish",
+      "summary": "Dark cherries preserved in syrup.",
+      "references": [
+        "Luxardo Maraschino Cherries",
+        "Fabbri Amarena"
+      ],
+      "ingredients": [
+        "Maraschino cherry",
+        "Cocktail cherry",
+        "Cherry",
+        "Cherries"
+      ]
+    },
+    {
+      "id": "cat.olives",
+      "name": "Green olives",
+      "category": "pantry",
+      "subcategory": "garnish",
+      "summary": "Brined green olives.",
+      "ingredients": [
+        "Green olive"
+      ]
+    }
+  ]
+}
