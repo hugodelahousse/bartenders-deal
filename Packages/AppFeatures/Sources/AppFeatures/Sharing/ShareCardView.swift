@@ -6,6 +6,7 @@ import SwiftUI
 /// previews show the same art as the app.
 struct ShareCardView: View {
   let subject: ShareContent.Subject
+  var sharedBy: String?
   var volumeUnit: VolumeUnit = .ml
 
   static let size = CGSize(width: 1200, height: 630)
@@ -83,11 +84,20 @@ struct ShareCardView: View {
         }
       }
       Spacer(minLength: 0)
-      Text("BARTENDERS DEAL")
+      Text(footer)
         .font(.system(size: 20, weight: .bold))
-        .tracking(4)
+        .tracking(3)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .foregroundStyle(Palette.text.color.opacity(0.45))
     }
+  }
+
+  /// "SHARED BY SAM · BARTENDERS DEAL"
+  private var footer: String {
+    let app = "BARTENDERS DEAL"
+    guard let name = SharePayload.displayName(sharedBy) else { return app }
+    return "SHARED BY \(name.uppercased()) · \(app)"
   }
 
   private var title: String {
@@ -109,7 +119,7 @@ struct ShareCardView: View {
     var text: String
   }
 
-  /// Up to five lines: ingredients with their amounts, or a book's drinks.
+  /// Up to five lines of ingredients with their amounts, or four of a book's drinks.
   private var lines: [Line] {
     let all: [Line]
     switch subject {
@@ -120,8 +130,10 @@ struct ShareCardView: View {
     case .book(_, let recipes):
       all = recipes.map { Line(lead: "", text: $0.name) }
     }
-    guard all.count > 5 else { return all }
-    return Array(all.prefix(4)) + [Line(lead: "", text: "+ \(all.count - 4) more")]
+    // A book's title ("Sam's Cocktail Book") often takes two lines: leave room for the footer.
+    let limit = if case .book = subject { 4 } else { 5 }
+    guard all.count > limit else { return all }
+    return Array(all.prefix(limit - 1)) + [Line(lead: "", text: "+ \(all.count - limit + 1) more")]
   }
 }
 
@@ -138,13 +150,17 @@ extension ShareCardView {
 /// `share-card/*` routes: the 1200×630 card scaled down to the screen width.
 struct ShareCardRoute: View {
   let subject: ShareContent.Subject
+  var sharedBy: String?
 
-  init(_ subject: ShareContent.Subject) { self.subject = subject }
+  init(_ subject: ShareContent.Subject, sharedBy: String? = nil) {
+    self.subject = subject
+    self.sharedBy = sharedBy
+  }
 
   var body: some View {
     GeometryReader { proxy in
       let scale = proxy.size.width / ShareCardView.size.width
-      ShareCardView(subject: subject)
+      ShareCardView(subject: subject, sharedBy: sharedBy)
         .scaleEffect(scale, anchor: .topLeading)
         .frame(
           width: proxy.size.width, height: ShareCardView.size.height * scale, alignment: .topLeading
@@ -153,4 +169,42 @@ struct ShareCardRoute: View {
     }
     .background(Color.dsBackground)
   }
+}
+
+/// `share/name-*` routes: the display-name prompt over recipe detail, first share (`pending`) or
+/// edited from the share menu. Offline client, throwaway defaults: nothing is uploaded or kept.
+struct SharingNameRoute: View {
+  @State private var sharer: Sharer
+  let pending: ShareRequest?
+
+  init(pending: ShareRequest?, name: String? = nil) {
+    let suite = "routes.sharing-name"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
+    defaults.set(name, forKey: Sharer.nameKey)
+    _sharer = State(initialValue: Sharer(client: OfflineShareClient(), defaults: defaults))
+    self.pending = pending
+  }
+
+  var body: some View {
+    DetailRoute("iba.negroni")
+      .environment(\.sharer, sharer)
+      .shareAlerts(sharer)
+      .task {
+        if let pending {
+          await sharer.share(pending, volumeUnit: .ml)
+        } else {
+          sharer.editDisplayName()
+        }
+      }
+  }
+}
+
+/// A `ShareClient` that never connects (routes).
+struct OfflineShareClient: ShareClient {
+  func create(payload: SharePayload, preview: SharePreviewText, card: Data?) async throws -> URL {
+    throw URLError(.notConnectedToInternet)
+  }
+
+  func payload(id: String) async throws -> SharePayload { throw ShareClientError.notFound }
 }

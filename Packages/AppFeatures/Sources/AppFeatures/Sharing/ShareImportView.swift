@@ -65,7 +65,8 @@ struct ShareImportView: View {
     let recipe = item.recipe
     return VStack(alignment: .leading, spacing: 0) {
       RecipeHeader(
-        recipe.name, artwork: .recipe(recipe), eyebrow: "Shared with you",
+        recipe.name, artwork: .recipe(recipe),
+        eyebrow: ShareText.sharedBy(model.payload?.sharedBy),
         description: recipe.summary.isEmpty ? nil : recipe.summary)
       status(item)
         .padding(.horizontal, Theme.Space.textInset)
@@ -91,11 +92,11 @@ struct ShareImportView: View {
 
   private func book(_ plan: ShareImportPlan) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      Text("SHARED WITH YOU")
+      Text(ShareText.sharedBy(plan.payload.sharedBy).uppercased())
         .textStyle(.eyebrow)
         .foregroundStyle(.accent)
         .padding(.bottom, Theme.Space.xs)
-      Text(plan.payload.book?.title ?? ShareText.bookTitle)
+      Text(plan.payload.book?.title ?? ShareText.bookTitle(by: plan.payload.sharedBy))
         .textStyle(.title)
         .foregroundStyle(.textPrimary)
         .accessibilityAddTraits(.isHeader)
