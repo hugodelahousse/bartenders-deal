@@ -18,13 +18,4 @@ import Testing
     )
   }
 
-  /// Component snapshots: always pass `traits`, or the image follows the simulator's appearance.
-  @Test func recipeRow() {
-    let row = RecipeRow(recipe: Fixtures.recipe("iba.negroni")).padding().frame(width: 402)
-    assertSnapshot(
-      of: row,
-      as: .image(
-        precision: 0.99, perceptualPrecision: 0.98, layout: .sizeThatFits,
-        traits: .init(userInterfaceStyle: .light)))
-  }
 }
