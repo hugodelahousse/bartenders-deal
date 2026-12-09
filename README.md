@@ -48,6 +48,10 @@ on your iPhone. *(Needs Apple Intelligence.)*
 **Share a drink.** Send one recipe, or your whole book of house recipes, as a link. Friends get a nice preview card
 in Messages, and one tap adds it to their own recipes.
 
+**Just ask Siri.** "What can I make with Bartenders Deal?", "How do I make a Negroni?", "I'm out of
+Campari": Siri answers from your bar, starts a drink, or adds a recipe you dictate. The same actions
+are in the Shortcuts app.
+
 **On all your devices.** Your recipes, notes, saved drinks and bars sync through iCloud.
 
 ## A closer look
