@@ -416,7 +416,7 @@ extension DrinkPainter {
     let frondBase = CGPoint(x: core.x + cos(a0) * r * 0.85, y: core.y + sin(a0) * r * 0.85)
     for (k, a) in [-2.2, -1.85, -1.5].enumerated() {
       let (shape, _) = leaf(
-        frondBase, angle: side > 0 ? a : -.pi - a, length: gm * (0.1 + 0.02 * Double(k)),
+        frondBase, angle: side > 0 ? a : -.pi - a, length: gm * (0.065 + 0.015 * Double(k)),
         width: gm * 0.018, bend: 0.08 * side)
       fillLit(shape, k == 1 ? leaves.mix(Self.lamp, 0.15) : leaves, &context)
     }
