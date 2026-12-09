@@ -12,12 +12,12 @@ extension Artwork {
       case .asset(let name): name
       case .file, nil: recipe.id
       }
-    return .illustration(name, fallback: PlaceholderArt(recipe: recipe))
+    return .illustration(name, fallback: .recipe(recipe))
   }
 
   /// Bundled art for a recipe ID, with a seeded placeholder when there is none.
   public static func cocktail(id: String) -> Artwork {
-    .illustration(id, fallback: PlaceholderArt(seed: id))
+    .illustration(id, fallback: .seed(id))
   }
 }
 
@@ -31,7 +31,7 @@ extension Artwork {
 ///   are black, so no seam shows. Never cropped tighter: tall garnishes would be cut.
 struct CocktailIllustration: View {
   let name: String
-  let fallback: PlaceholderArt
+  let fallback: Artwork.IllustrationFallback
   @Environment(\.displayScale) private var displayScale
   @State private var result: Result?
 
@@ -92,13 +92,18 @@ struct CocktailIllustration: View {
               .frame(width: rect.width, height: rect.height)
               .offset(x: rect.minX, y: rect.minY)
           } else if current != nil {
-            PlaceholderArtView(art: fallback)
+            PlaceholderArtView(art: fallback.art)
+              .frame(width: proxy.size.width, height: proxy.size.height)
           } else if let request {
             Color.clear
               .task(id: request) {
                 let image = await CocktailThumbnails.load(request)
                 guard !Task.isCancelled else { return }
-                result = Result(request: request, image: image)
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                  result = Result(request: request, image: image)
+                }
               }
           }
         }

@@ -47,7 +47,7 @@ import Testing
     #expect(!CocktailIllustration.hasArt(for: recipe.id))
     #expect(CocktailIllustration.hasArt(for: "iba.zombie"))
     #expect(CocktailIllustration.hasArt(for: "iba.negroni"))
-    #expect(fallback.drink != nil)
+    #expect(fallback.art.drink != nil)
   }
 }
 

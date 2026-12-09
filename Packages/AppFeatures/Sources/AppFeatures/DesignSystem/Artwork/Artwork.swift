@@ -1,3 +1,4 @@
+import RecipeKit
 import SwiftUI
 import UIKit
 
@@ -13,7 +14,19 @@ public enum Artwork: Hashable, Sendable {
   /// A 2:3 cocktail illustration from the bundled `Cocktails.xcassets`, named by recipe ID, framed
   /// per the style guide for whatever slot it fills (see `CocktailIllustration`). Draws `fallback`
   /// when the recipe has no art yet. Build it with `Artwork.cocktail(_:)`.
-  case illustration(String, fallback: PlaceholderArt)
+  case illustration(String, fallback: IllustrationFallback)
+
+  public enum IllustrationFallback: Hashable, Sendable {
+    case seed(String)
+    case recipe(Recipe)
+
+    var art: PlaceholderArt {
+      switch self {
+      case .seed(let seed): PlaceholderArt(seed: seed)
+      case .recipe(let recipe): PlaceholderArt(recipe: recipe)
+      }
+    }
+  }
 }
 
 /// Draws an `Artwork` filling its frame, cropped around its focus point.

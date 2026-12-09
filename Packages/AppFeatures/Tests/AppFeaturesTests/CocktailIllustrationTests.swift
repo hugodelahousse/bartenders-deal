@@ -66,7 +66,8 @@ import Testing
       return
     }
     #expect(name == "iba.negroni")
-    #expect(fallback.glass == .rocks)
+    #expect(fallback == .recipe(negroni))
+    #expect(fallback.art.glass == .rocks)
   }
 
   @Test func thumbnailMatchesTheDrawnCardAndIsCachedBySize() async throws {
