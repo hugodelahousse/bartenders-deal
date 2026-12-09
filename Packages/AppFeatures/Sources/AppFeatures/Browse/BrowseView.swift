@@ -358,7 +358,8 @@ private struct BrowseContent: View {
     .modifier(
       SaveMenu(isEnabled: model.book != nil, isSaved: isSaved) {
         withAnimation(motion) { model.toggleSaved(item.id) }
-      })
+      }
+    )
     .onAppear { model.prefetchArt(after: item.id) }
   }
 
