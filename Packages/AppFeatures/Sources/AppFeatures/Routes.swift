@@ -28,12 +28,13 @@ public enum Routes {
   public static let all: [Route] = [
     Route("home") { HomeView(recipes: Fixtures.library.recipes) },
     Route("home/stress") { HomeView(recipes: Fixtures.stressRecipes()) },
-    Route("detail/iba.negroni") {
-      NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.negroni")) }
-    },
-    Route("detail/iba.mojito") {
-      NavigationStack { RecipeDetailView(recipe: Fixtures.recipe("iba.mojito")) }
-    },
+    Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
+    Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
+    Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
+    Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
+    Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },

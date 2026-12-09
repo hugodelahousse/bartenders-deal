@@ -73,7 +73,14 @@ extension TextStyle {
   public static let quantity = TextStyle(
     .newYork, 22, relativeTo: .title3, monospacedDigits: true)
 
+  /// Method step numeral. NY 34, tungsten.
+  public static let stepNumber = TextStyle(
+    .newYork, 34, relativeTo: .title, monospacedDigits: true)
+
   // MARK: SF Pro
+
+  /// Method step, read at arm's length behind a bar. SF 22, a size up from body.
+  public static let step = TextStyle(.sfPro, 22, relativeTo: .title3, lineHeight: 1.3)
 
   /// Ingredient name. SF 19 medium.
   public static let ingredient = TextStyle(.sfPro, 19, .medium, relativeTo: .body)
@@ -97,7 +104,8 @@ extension TextStyle {
   public static let all: [(name: String, style: TextStyle)] = [
     ("displayLarge", .displayLarge), ("display", .display), ("title", .title),
     ("title2", .title2), ("cardTitle", .cardTitle), ("lede", .lede), ("quantity", .quantity),
-    ("ingredient", .ingredient), ("body", .body), ("button", .button), ("label", .label),
+    ("stepNumber", .stepNumber), ("ingredient", .ingredient), ("step", .step), ("body", .body),
+    ("button", .button), ("label", .label),
     ("meta", .meta), ("unit", .unit), ("eyebrow", .eyebrow), ("caption", .caption),
   ]
 }
