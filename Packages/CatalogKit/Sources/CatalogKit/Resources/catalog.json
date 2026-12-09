@@ -138,8 +138,8 @@
     },
     {
       "id": "wine",
-      "name": "Wine & sparkling",
-      "summary": "Still and sparkling wines.",
+      "name": "Wine, sparkling & beer",
+      "summary": "Still and sparkling wines, and beer.",
       "subcategories": [
         {
           "id": "sparkling",
@@ -148,6 +148,10 @@
         {
           "id": "still",
           "name": "Still"
+        },
+        {
+          "id": "beer",
+          "name": "Beer"
         }
       ]
     },
@@ -433,7 +437,8 @@
       "ingredients": [
         "Gosling's Black Seal rum",
         "Jamaican dark rum",
-        "Blackstrap rum"
+        "Blackstrap rum",
+        "Navy rum"
       ]
     },
     {
@@ -893,6 +898,34 @@
       ]
     },
     {
+      "id": "cat.galliano",
+      "name": "Galliano",
+      "category": "liqueur",
+      "subcategory": "herbal",
+      "abv": 30,
+      "summary": "Golden Italian liqueur flavored with vanilla, anise and herbs.",
+      "references": [
+        "Galliano L'Autentico"
+      ],
+      "ingredients": [
+        "Galliano"
+      ]
+    },
+    {
+      "id": "cat.pimms",
+      "name": "Pimm's No. 1",
+      "category": "liqueur",
+      "subcategory": "herbal",
+      "abv": 25,
+      "summary": "Gin-based English fruit cup with spice and bitter orange, drunk long with lemonade.",
+      "references": [
+        "Pimm's No. 1 Cup"
+      ],
+      "ingredients": [
+        "Pimm's No. 1"
+      ]
+    },
+    {
       "id": "cat.coffee-liqueur",
       "name": "Coffee liqueur",
       "category": "liqueur",
@@ -1130,6 +1163,20 @@
       ]
     },
     {
+      "id": "cat.suze",
+      "name": "Suze",
+      "category": "amaro",
+      "subcategory": "aperitivo",
+      "abv": 15,
+      "summary": "French gentian aperitif: bright yellow, earthy and bitter.",
+      "references": [
+        "Suze Saveur d'Autrefois"
+      ],
+      "ingredients": [
+        "Suze"
+      ]
+    },
+    {
       "id": "cat.fernet",
       "name": "Fernet-Branca",
       "category": "amaro",
@@ -1169,6 +1216,20 @@
       ],
       "ingredients": [
         "Cynar"
+      ]
+    },
+    {
+      "id": "cat.averna",
+      "name": "Averna",
+      "category": "amaro",
+      "subcategory": "amaro",
+      "abv": 29,
+      "summary": "Sicilian amaro, bittersweet with caramel, orange and licorice.",
+      "references": [
+        "Amaro Averna"
+      ],
+      "ingredients": [
+        "Averna"
       ]
     },
     {
@@ -1231,7 +1292,8 @@
       ],
       "ingredients": [
         "Amontillado sherry",
-        "Palo Cortado sherry"
+        "Palo Cortado sherry",
+        "Fino sherry"
       ]
     },
     {
@@ -1309,6 +1371,23 @@
       ],
       "ingredients": [
         "Red wine"
+      ]
+    },
+    {
+      "id": "cat.beer.lager",
+      "name": "Lager",
+      "category": "wine",
+      "subcategory": "beer",
+      "abv": 4.5,
+      "summary": "Crisp, pale, cold-fermented beer. Mexican lagers are light and dry.",
+      "references": [
+        "Modelo Especial",
+        "Tecate",
+        "Corona Extra"
+      ],
+      "ingredients": [
+        "Mexican lager",
+        "Lager"
       ]
     },
     {
@@ -1606,6 +1685,34 @@
       ]
     },
     {
+      "id": "cat.tonic-water",
+      "name": "Tonic water",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Bitter, quinine-flavored soda water.",
+      "references": [
+        "Fever-Tree Indian Tonic",
+        "Schweppes Indian Tonic"
+      ],
+      "ingredients": [
+        "Tonic water"
+      ]
+    },
+    {
+      "id": "cat.lemon-lime-soda",
+      "name": "Lemon-lime soda",
+      "category": "mixer",
+      "subcategory": "soda",
+      "summary": "Sweet, clear lemon-lime soda, what the British call lemonade.",
+      "references": [
+        "Sprite",
+        "7 Up"
+      ],
+      "ingredients": [
+        "Lemon-lime soda"
+      ]
+    },
+    {
       "id": "cat.water",
       "name": "Water",
       "category": "mixer",
@@ -1680,7 +1787,8 @@
         "Lime wedge",
         "Lime peel",
         "Lime wedge or slice",
-        "Citrus"
+        "Citrus",
+        "Lime wheel"
       ]
     },
     {
@@ -1699,6 +1807,18 @@
         "Lemon or orange zest",
         "Orange or lemon peel",
         "Citrus"
+      ]
+    },
+    {
+      "id": "cat.grapefruit",
+      "name": "Grapefruit",
+      "category": "produce",
+      "subcategory": "citrus",
+      "summary": "Fresh grapefruit, for wedges and peel.",
+      "ingredients": [
+        "Grapefruit wedge",
+        "Grapefruit peel",
+        "Grapefruit twist"
       ]
     },
     {
@@ -1726,7 +1846,9 @@
       "ingredients": [
         "Blackberries",
         "Fresh berries",
-        "Fresh raspberries"
+        "Fresh raspberries",
+        "Strawberry",
+        "Strawberries"
       ]
     },
     {
@@ -1805,6 +1927,17 @@
       ]
     },
     {
+      "id": "cat.cucumber",
+      "name": "Cucumber",
+      "category": "produce",
+      "subcategory": "vegetable",
+      "summary": "Fresh cucumber, sliced for long drinks.",
+      "ingredients": [
+        "Cucumber slice",
+        "Cucumber"
+      ]
+    },
+    {
       "id": "cat.sugar",
       "name": "Sugar",
       "category": "pantry",
@@ -1827,6 +1960,16 @@
       "summary": "Raw honey.",
       "ingredients": [
         "Raw honey"
+      ]
+    },
+    {
+      "id": "cat.marmalade",
+      "name": "Orange marmalade",
+      "category": "pantry",
+      "subcategory": "sugar",
+      "summary": "Bitter orange preserve with shredded peel.",
+      "ingredients": [
+        "Orange marmalade"
       ]
     },
     {
@@ -1889,7 +2032,8 @@
         "Tabasco"
       ],
       "ingredients": [
-        "Tabasco"
+        "Tabasco",
+        "Hot sauce"
       ]
     },
     {
@@ -1934,9 +2078,10 @@
       "name": "Green olives",
       "category": "pantry",
       "subcategory": "garnish",
-      "summary": "Brined green olives.",
+      "summary": "Brined green olives. The brine goes into a Dirty Martini.",
       "ingredients": [
-        "Green olive"
+        "Green olive",
+        "Olive brine"
       ]
     }
   ]
