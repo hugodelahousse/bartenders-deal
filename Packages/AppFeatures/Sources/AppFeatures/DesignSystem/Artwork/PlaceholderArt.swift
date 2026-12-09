@@ -29,6 +29,9 @@ public struct PlaceholderArt: Hashable, Sendable {
   public var glass: Glass
   /// Color of the drink.
   public var liquid: RGBA
+  /// When set (and `key` is `.low`), the drink is drawn procedurally from its recipe instead
+  /// (`Procedural/`, #31).
+  public var drink: ProceduralDrink?
 
   public init(key: Key = .low, glass: Glass = .rocks, liquid: RGBA = Liquids.negroni) {
     self.key = key
@@ -58,6 +61,14 @@ struct PlaceholderArtView: View {
   let art: PlaceholderArt
 
   var body: some View {
+    if let drink = art.drink, art.key == .low {
+      ProceduralDrinkView(drink: drink)
+    } else {
+      symbolArt
+    }
+  }
+
+  private var symbolArt: some View {
     GeometryReader { proxy in
       let size = proxy.size
       let glassSize = min(size.width * 0.42, size.height * 0.36)

@@ -4,16 +4,15 @@ import UIKit
 
 extension Artwork {
   /// The recipe's illustration: its own `image` asset if it names one, otherwise the bundled art
-  /// keyed by recipe ID (`iba.negroni`). Falls back to placeholder art drawn for the recipe's glass.
+  /// keyed by recipe ID (`iba.negroni`). Falls back to the drink drawn
+  /// procedurally from the recipe (`Procedural/`).
   public static func cocktail(_ recipe: Recipe) -> Artwork {
     let name: String =
       switch recipe.image {
       case .asset(let name): name
       case .file, nil: recipe.id
       }
-    var fallback = PlaceholderArt(seed: recipe.id)
-    fallback.glass = PlaceholderArt.Glass(recipe.glass)
-    return .illustration(name, fallback: fallback)
+    return .illustration(name, fallback: PlaceholderArt(recipe: recipe))
   }
 
   /// Bundled art for a recipe ID, with a seeded placeholder when there is none.
