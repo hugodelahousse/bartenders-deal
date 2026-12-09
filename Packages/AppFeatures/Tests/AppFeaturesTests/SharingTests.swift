@@ -65,12 +65,53 @@ struct SharingTests {
     #expect(ShareText.nameList(["A", "B", "C", "D", "E", "F", "G"]) == "A, B, C, D, E and 2 more")
   }
 
-  @Test func cardRendersAsASmallJPEG() throws {
+  @Test func cardRendersAsASmallJPEG() async throws {
     let card = ShareCardView(subject: .recipe(Fixtures.recipe("iba.negroni")))
-    let data = try #require(card.jpegData())
+    let data = try #require(await card.jpegData())
     #expect(data.starts(with: [0xFF, 0xD8, 0xFF]))
     #expect(data.count < 800_000)  // the share service's limit
     #expect(UIImage(data: data)?.size == ShareCardView.size)
+  }
+
+  @Test func coldCacheShareCardJPEGContainsPaintedArtwork() async throws {
+    let recipe = Fixtures.recipe("iba.negroni")
+    let side = ShareCardView.size.height
+    let crop = CocktailIllustration.layout(
+      imageSize: CocktailIllustration.masterSize, in: CGSize(width: side, height: side))
+    let request = try #require(
+      CocktailThumbnails.Request(name: recipe.id, drawnSize: crop.size, scale: 1))
+    CocktailThumbnails.clearCache()
+    #expect(CocktailThumbnails.cached(request) == nil)
+
+    let data = try #require(await ShareCardView(subject: .recipe(recipe)).jpegData())
+    let region = CGRect(x: 110, y: 100, width: 390, height: 410)
+    let pixels = try artworkPixels(in: data, region: region)
+    let illuminated = stride(from: 0, to: pixels.count, by: 4).count {
+      Int(pixels[$0]) > 80 && Int(pixels[$0]) > Int(pixels[$0 + 2]) + 35
+    }
+    #expect(illuminated > 32)
+    #expect(CocktailThumbnails.cached(request) != nil)
+
+    var unpainted = recipe
+    unpainted.image = .asset("missing-share-card-art")
+    let fallback = try #require(await ShareCardView(subject: .recipe(unpainted)).jpegData())
+    let fallbackPixels = try artworkPixels(in: fallback, region: region)
+    #expect(fallbackPixels != pixels)
+    #expect(
+      stride(from: 0, to: fallbackPixels.count, by: 4).contains {
+        max(fallbackPixels[$0], fallbackPixels[$0 + 1], fallbackPixels[$0 + 2]) > 40
+      })
+  }
+
+  private func artworkPixels(in data: Data, region: CGRect) throws -> [UInt8] {
+    let image = try #require(UIImage(data: data)?.cgImage?.cropping(to: region))
+    let context = try #require(
+      CGContext(
+        data: nil, width: 16, height: 16, bitsPerComponent: 8, bytesPerRow: 16 * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+    context.draw(image, in: CGRect(x: 0, y: 0, width: 16, height: 16))
+    let pixels = try #require(context.data).assumingMemoryBound(to: UInt8.self)
+    return Array(UnsafeBufferPointer(start: pixels, count: 16 * 16 * 4))
   }
 
   // MARK: Sharer
