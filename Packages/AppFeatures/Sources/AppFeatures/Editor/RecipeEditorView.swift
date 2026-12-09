@@ -459,9 +459,10 @@ struct EditorRoute: View {
   }
 
   private final class Capture: RecipeVoiceCapture {
-    private var receive: (@MainActor (RecipeVoiceEvent) -> Void)?
-    func start(_ receive: @escaping @MainActor (RecipeVoiceEvent) -> Void) throws {
+    private var receive: RecipeVoiceReceiver?
+    func start(_ receive: @escaping RecipeVoiceReceiver) {
       self.receive = receive
+      receive(.started)
       receive(.partial(Self.transcript))
     }
     func finish() { receive?(.finished(Self.transcript)) }

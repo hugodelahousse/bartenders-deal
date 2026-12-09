@@ -14,14 +14,17 @@ protocol RecipeVoicePermissions {
 }
 
 enum RecipeVoiceEvent: Sendable {
+  case started
   case partial(String)
   case finished(String)
   case failed
 }
 
+typealias RecipeVoiceReceiver = @MainActor @Sendable (RecipeVoiceEvent) -> Void
+
 @MainActor
 protocol RecipeVoiceCapture {
-  func start(_ receive: @escaping @MainActor (RecipeVoiceEvent) -> Void) throws
+  func start(_ receive: @escaping RecipeVoiceReceiver)
   func finish()
   func cancel()
 }
@@ -48,7 +51,7 @@ struct StoredRecipeVoicePreference: RecipeVoicePreference {
 @MainActor @Observable
 final class RecipeVoiceSession {
   enum Phase: Equatable {
-    case form, offer, authorizing, listening, finishing
+    case form, offer, authorizing, preparing, listening, finishing
   }
 
   private let permissions: any RecipeVoicePermissions
@@ -95,18 +98,15 @@ final class RecipeVoiceSession {
     guard attempt == id else { return }
     guard speech == .granted else { useForm(); return }
 
-    do {
-      phase = .listening
-      try capture.start { [weak self] event in
-        guard let self, attempt == id else { return }
-        switch event {
-        case .partial(let text): partial = text
-        case .finished(let text): complete(with: text)
-        case .failed: useForm()
-        }
+    phase = .preparing
+    capture.start { [weak self] event in
+      guard let self, attempt == id else { return }
+      switch event {
+      case .started: phase = .listening
+      case .partial(let text): partial = text
+      case .finished(let text): complete(with: text)
+      case .failed: useForm()
       }
-    } catch {
-      useForm()
     }
   }
 
