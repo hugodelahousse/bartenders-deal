@@ -53,6 +53,7 @@ public struct BookPageView: View {
             stops: [.init(color: .black, location: 0.66), .init(color: .clear, location: 1)],
             center: .center, startRadius: 0, endRadius: artHeight / 2)
         }
+        .blendMode(onPaper ? .screen : .normal)
         .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
 

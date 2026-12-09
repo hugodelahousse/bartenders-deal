@@ -29,6 +29,7 @@ struct BookArtGallery: View {
             VStack(spacing: Theme.Space.xs) {
               textures.material(material, swatch: true)
                 .frame(width: Self.swatchWidth, height: Self.swatchHeight)
+                .blendMode(material == .pageBorder ? .screen : .normal)
                 .frame(maxWidth: .infinity)
                 .padding(Theme.Space.s)
                 .background(.hairline, in: .rect(cornerRadius: 6))
