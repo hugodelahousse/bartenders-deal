@@ -4,16 +4,6 @@ import SwiftUI
 // Procedural placeholder drinks (#31): a stopgap that draws every recipe from its data until
 // richer art lands. Everything lives in this folder so it can be swapped out in one go.
 
-extension PlaceholderArt {
-  /// Placeholder art for a recipe: a procedural drawing of the drink in its glass, with its ice,
-  /// color and garnish. This is what recipes without a painted illustration show.
-  public init(recipe: Recipe) {
-    self.init(seed: recipe.id)
-    glass = Glass(recipe.glass)
-    drink = ProceduralDrink(recipe: recipe)
-  }
-}
-
 /// What to draw for a drink, derived from its recipe. A small value so art stays `Hashable`.
 public struct ProceduralDrink: Hashable, Sendable {
   public enum IceKind: Hashable, Sendable { case none, bigCube, cubes, crushed, cracked }

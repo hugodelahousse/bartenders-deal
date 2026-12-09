@@ -35,11 +35,7 @@ public struct ArtworkView: View {
     case .placeholder(let art):
       PlaceholderArtView(art: art)
     case .illustration(let name, let fallback):
-      if let image = CocktailIllustration.image(named: name) {
-        CocktailIllustration(image: image)
-      } else {
-        PlaceholderArtView(art: fallback)
-      }
+      CocktailIllustration(name: name, fallback: fallback)
     }
   }
 }

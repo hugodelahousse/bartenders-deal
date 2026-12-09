@@ -1,3 +1,4 @@
+import RecipeKit
 import SwiftUI
 
 /// Stand-in artwork, drawn in code so it's deterministic and needs no assets.
@@ -31,7 +32,30 @@ public struct PlaceholderArt: Hashable, Sendable {
   public var liquid: RGBA
   /// When set (and `key` is `.low`), the drink is drawn procedurally from its recipe instead
   /// (`Procedural/`, #31).
-  public var drink: ProceduralDrink?
+  public var drink: ProceduralDrink? {
+    get {
+      switch drinkSource {
+      case .recipe(let recipe): ProceduralDrink(recipe: recipe)
+      case .drink(let drink): drink
+      case nil: nil
+      }
+    }
+    set { drinkSource = newValue.map(DrinkSource.drink) }
+  }
+
+  private enum DrinkSource: Hashable, Sendable {
+    case recipe(Recipe)
+    case drink(ProceduralDrink)
+  }
+
+  private var drinkSource: DrinkSource?
+
+  /// Placeholder art for a recipe, deriving the procedural drink only when it is needed.
+  public init(recipe: Recipe) {
+    self.init(seed: recipe.id)
+    glass = Glass(recipe.glass)
+    drinkSource = .recipe(recipe)
+  }
 
   public init(key: Key = .low, glass: Glass = .rocks, liquid: RGBA = Liquids.negroni) {
     self.key = key

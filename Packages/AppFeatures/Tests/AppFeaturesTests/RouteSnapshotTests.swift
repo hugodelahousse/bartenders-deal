@@ -7,7 +7,7 @@ import Testing
 /// Snapshots every registered route in light and dark mode. New routes are covered automatically;
 /// they render to `artifacts/snapshots/` (see `renderSnapshot`).
 @MainActor
-@Suite struct RouteSnapshotTests {
+@Suite(.serialized) struct RouteSnapshotTests {
   @Test(arguments: Routes.all.map(\.id), [UIUserInterfaceStyle.light, .dark])
   func route(_ id: String, style: UIUserInterfaceStyle) async throws {
     let route = try #require(Routes.named(id))
@@ -17,9 +17,10 @@ import Testing
         _ = await CatalogThumbnails.load(url)
       }
     }
+    let image = await captureReadySnapshot(of: route.makeView(), config: .phone(style))
     renderSnapshot(
-      of: UIHostingController(rootView: route.makeView()),
-      as: .image(on: .phone(style), precision: 0.99, perceptualPrecision: 0.98),
+      of: image,
+      as: .image(precision: 0.99, perceptualPrecision: 0.98),
       named: "\(id)-\(style == .dark ? "dark" : "light")"
     )
   }
