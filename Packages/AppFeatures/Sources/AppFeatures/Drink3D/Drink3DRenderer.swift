@@ -239,6 +239,7 @@ final class Drink3DRenderer {
       draw(i, cull: .none, blend: false)
     }
     for i in indices where scene.parts[i].kind == .glass { draw(i, cull: .front, blend: true) }
+    for i in indices where scene.parts[i].kind == .liquid { draw(i, cull: .front, blend: true) }
     for i in indices where [.liquid, .liquidTop].contains(scene.parts[i].kind) {
       draw(i, cull: .back, blend: true)
     }

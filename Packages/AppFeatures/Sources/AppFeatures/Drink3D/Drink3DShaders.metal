@@ -249,8 +249,8 @@ fragment FOut drink_fragment(VOut in [[stage_in]], bool front [[front_facing]],
   // Broken color inside each plane: diagonal strokes the paint filter can pull into marks.
   if (u.kind != kFloor && u.kind != kCitrusWheel) {
     float2 sp = float2(in.world.x * 5 + in.world.z * 3, in.world.y * 3 - in.world.x * 9) * 1.6;
-    float amp = u.take == 0 ? 0.28 : 0.14;
-    float3 tint = mix(float3(1), mix(kTeal * 2.5, kTungsten, step(0.0, ndl)), 0.35);
+    float amp = (u.take == 0 ? 0.28 : 0.14) * (u.kind == kLiquid ? 0.5 : 1.0);
+    float3 tint = mix(float3(1), mix(kTeal * 2.5, kTungsten, smoothstep(-0.25, 0.25, ndl)), 0.35);
     c *= mix(float3(1), tint, 0.5) * (1 - amp * 0.5 + amp * strokes(sp + u.seed));
   }
 
