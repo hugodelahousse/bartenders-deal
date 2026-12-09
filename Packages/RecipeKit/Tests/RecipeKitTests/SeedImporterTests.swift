@@ -19,7 +19,9 @@ struct SeedImporterTests {
 
   /// Recipes across every bundled seed (IBA + common cocktails).
   var seedCount: Int {
-    get throws { try BundledSeed.allCases.map { try SeedCatalog.bundled($0).recipes.count }.reduce(0, +) }
+    get throws {
+      try BundledSeed.allCases.map { try SeedCatalog.bundled($0).recipes.count }.reduce(0, +)
+    }
   }
 
   @Test func firstImportInsertsEverySeed() throws {
