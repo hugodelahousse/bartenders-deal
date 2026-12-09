@@ -81,7 +81,7 @@ struct BarMatcherTests {
 
   @Test(arguments: [Set<IngredientKey>(), ["gin", "campari", "sweet-vermouth"]])
   func resultsPartitionTheLibrary(_ bar: Set<IngredientKey>) {
-    let recipes = Fixtures.library.recipes
+    let recipes = Fixtures.myLibrary.recipes
     let results = matcher.results(for: recipes, bar: bar)
     let buckets = [
       results.canMake, results.missingOne, results.missingTwo, results.missingThreeOrMore,
@@ -173,6 +173,27 @@ struct MyBarModelTests {
     model.toggle("sweet-vermouth")
     #expect(model.results.missingOne.isEmpty)
     #expect(model.results.canMake.map(\.id) == [recipe.id])
+  }
+
+  @Test func regroupingUsesPersistedInventoryAfterRecreatingTheModel() throws {
+    let suite = "MyBarModelTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let recipe = Fixtures.recipe("iba.negroni")
+
+    func makeModel() -> MyBarModel {
+      MyBarModel(recipes: [recipe], bar: BarStorage.load(from: defaults)) {
+        BarStorage.save($0, to: defaults)
+      }
+    }
+
+    let first = makeModel()
+    first.toggle("gin")
+    let reopened = makeModel()
+    #expect(reopened.bar == ["gin"])
+    #expect(reopened.results.missingTwo.map(\.id) == [recipe.id])
+    reopened.toggle("campari")
+    #expect(makeModel().results.missingOne.map(\.id) == [recipe.id])
   }
 
   @Test func shelvesCoverEveryKeyOnce() {

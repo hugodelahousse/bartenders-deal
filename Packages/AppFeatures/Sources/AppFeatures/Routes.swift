@@ -26,6 +26,23 @@ public struct Route: Identifiable, Sendable {
 public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
+    Route("home") { navigationFixture() },
+    Route("recipes") {
+      let recipes = Fixtures.groupedRecipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
+        .environment(Fixtures.library)
+    },
+    Route("recipes/empty-bar") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes))
+        .environment(Fixtures.library)
+    },
+    Route("recipes/stress") {
+      let recipes = Fixtures.stressRecipes()
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
+    },
+    Route("ingredients") { navigationFixture(selection: .ingredients) },
+    Route("search") { navigationFixture(selection: .search, query: .init(text: "lime")) },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
@@ -188,21 +205,8 @@ public enum Routes {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
         .dynamicTypeSize(.accessibility1)
     },
-    Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
-    Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
-    Route("mybar/negroni-trio") {
-      MyBarView(
-        model: .init(recipes: Fixtures.library.recipes, bar: ["gin", "campari", "sweet-vermouth"]))
-    },
-    Route("mybar/stocked") {
-      MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .wellStocked))
-    },
-    Route("mybar/ingredients") {
-      MyBarView(
-        model: .init(recipes: Fixtures.library.recipes, bar: .homeBar, pane: .ingredients))
-    },
     Route("mybar/switcher") {
-      MyBarView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars(current: 1)))
+      navigationFixture(selection: .ingredients, bars: .threeBars(current: 1))
     },
     Route("mybar/bars") {
       NavigationStack {
@@ -244,6 +248,20 @@ public enum Routes {
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
+
+  @MainActor
+  private static func navigationFixture(
+    selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
+    bars: BarStore = BarStore(home: .homeBar)
+  ) -> some View {
+    let library = Fixtures.library
+    return HomeView(
+      library: library, myBar: .init(recipes: library.recipes, bar: .homeBar),
+      selection: selection, searchQuery: query, interpreter: NoSearchInterpreter()
+    )
+    .environment(\.recipeBook, Fixtures.makeEmptyBook())
+    .defaultAppStorage(DetailRoute.defaults(unit: .ml))
+  }
 }
 
 extension BrowseQuery {
