@@ -163,6 +163,9 @@ struct BrowseView: View {
   @State private var newRecipe: RecipeDraft?
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
+  @Environment(\.recipeBook) private var book
+  @Environment(\.sharer) private var sharer
+  @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
@@ -177,9 +180,12 @@ struct BrowseView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      BrowseContent(model: model, create: library == nil ? nil : { newRecipe = .new() })
-        .toolbar(.hidden, for: .navigationBar)
-        .catalogRecipeDestinations(recipes: recipes)
+      BrowseContent(
+        model: model, create: library == nil ? nil : { newRecipe = .new() },
+        shareMenu: shareMenu
+      )
+      .toolbar(.hidden, for: .navigationBar)
+      .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
@@ -189,12 +195,27 @@ struct BrowseView: View {
         .lowLightTheme()
     }
   }
+
+  /// The Library's share menu: share My book, and the name shares are sent with. `nil` (no
+  /// menu) without a sharer (routes).
+  private var shareMenu: ShareMenu? {
+    guard let sharer else { return nil }
+    let recipes = (book?.entries ?? []).compactMap { library?.recipe(id: $0.recipeID) }
+    return ShareMenu(
+      bookCount: recipes.count, displayName: sharer.displayName, isBusy: sharer.isBusy,
+      shareBook: { [volumeUnit] in
+        Task { await sharer.share(.book(recipes), volumeUnit: volumeUnit) }
+      },
+      editName: { sharer.editDisplayName() })
+  }
 }
 
 private struct BrowseContent: View {
   @Bindable var model: BrowseModel
   /// Opens the editor for a new recipe; `nil` hides the "+".
   var create: (() -> Void)?
+  /// `nil` hides the share menu.
+  var shareMenu: ShareMenu?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private let columns = Array(
@@ -208,6 +229,26 @@ private struct BrowseContent: View {
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.m)
+          if let shareMenu {
+            Menu {
+              Button(
+                shareMenu.bookCount == 0 ? "Share My Book (empty)" : "Share My Book",
+                systemImage: "bookmark", action: shareMenu.shareBook
+              )
+              .disabled(shareMenu.bookCount == 0)
+              Divider()
+              Button(action: shareMenu.editName) {
+                Label(
+                  shareMenu.displayName.map { "Sharing as \($0)" } ?? "Set Your Sharing Name",
+                  systemImage: "person.crop.circle")
+              }
+              .accessibilityIdentifier("browse.share.name")
+            } label: {
+              GlassIconLabel(systemImage: "square.and.arrow.up", isBusy: shareMenu.isBusy)
+            }
+            .accessibilityLabel("Share")
+            .accessibilityIdentifier("browse.share")
+          }
           if let create {
             GlassIconButton("New recipe", systemImage: "plus", action: create)
           }
@@ -475,4 +516,13 @@ struct LibraryHomeView: View {
     )
     .modelContainer(library.container)
   }
+}
+
+/// What the Library's share menu needs from the sharer.
+struct ShareMenu {
+  var bookCount: Int
+  var displayName: String?
+  var isBusy: Bool
+  var shareBook: () -> Void
+  var editName: () -> Void
 }

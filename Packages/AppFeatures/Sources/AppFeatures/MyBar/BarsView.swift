@@ -1,0 +1,216 @@
+import RecipeKit
+import SwiftUI
+
+extension EnvironmentValues {
+  /// The user's bars, for "You can make this at …" on recipe detail. `nil` hides the hint.
+  @Entry var bars: BarStore? = nil
+}
+
+/// Manage bars: pick the current one, add, rename, duplicate, delete, reorder.
+///
+/// Tap a row to make it current. Swipe or long-press a row for Duplicate / Rename / Delete; Edit
+/// to drag rows into order.
+struct BarsView: View {
+  let model: MyBarModel
+  @Environment(\.dismiss) private var dismiss
+  @State private var editor: Editor?
+
+  /// The add / rename alert's fields.
+  private struct Editor: Identifiable {
+    enum Kind { case add, rename(Bar.ID), duplicate(Bar.ID) }
+    let kind: Kind
+    var name: String
+    var emoji: String
+    let id = UUID()
+
+    var title: String {
+      switch kind {
+      case .add: "New bar"
+      case .rename: "Rename bar"
+      case .duplicate: "Duplicate bar"
+      }
+    }
+  }
+
+  var body: some View {
+    let bars = model.bars
+    List {
+      Section {
+        ForEach(bars.bars) { bar in
+          row(bar, isCurrent: bar.id == bars.currentID)
+        }
+        .onMove { bars.move(fromOffsets: $0, toOffset: $1) }
+      } footer: {
+        Text("Each bar keeps its own ingredients. Tap one to switch; My Bar edits the current bar.")
+          .textStyle(.meta)
+          .foregroundStyle(.textSecondary)
+      }
+    }
+    .scrollContentBackground(.hidden)
+    .background(Color.dsBackground)
+    .navigationTitle("Bars")
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+      ToolbarItem(placement: .topBarLeading) { EditButton() }
+      ToolbarItem(placement: .topBarTrailing) {
+        Button("New bar", systemImage: "plus") {
+          editor = Editor(kind: .add, name: "", emoji: "")
+        }
+        .accessibilityIdentifier("bars.add")
+      }
+      ToolbarItem(placement: .confirmationAction) {
+        Button("Done") { dismiss() }
+      }
+    }
+    .alert(
+      editor?.title ?? "", isPresented: isEditing, presenting: editor
+    ) { _ in
+      TextField("Name", text: editorBinding(\.name))
+      TextField("Emoji (optional)", text: editorBinding(\.emoji))
+      Button("Cancel", role: .cancel) {}
+      Button("Save") { commit() }
+    }
+  }
+
+  private func row(_ bar: Bar, isCurrent: Bool) -> some View {
+    let made = model.canMakeCount(bar.ingredients)
+    let count = bar.ingredients.count
+    return Button {
+      withAnimation(Theme.Motion.snappy) { model.bars.select(bar.id) }
+    } label: {
+      HStack(spacing: Theme.Space.m) {
+        Text(bar.emoji ?? "")
+          .font(.title2)
+          .frame(width: 36)
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(bar.name).textStyle(.label).foregroundStyle(.textPrimary)
+          Text(
+            "\(count) \(count == 1 ? "ingredient" : "ingredients") · makes \(made) \(made == 1 ? "drink" : "drinks")"
+          )
+          .textStyle(.meta)
+          .foregroundStyle(.textSecondary)
+        }
+        Spacer(minLength: Theme.Space.s)
+        if isCurrent {
+          Image(systemName: "checkmark")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.accent)
+        }
+      }
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .listRowBackground(Color.dsSurface)
+    .accessibilityElement(children: .combine)
+    .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    .accessibilityIdentifier("bars.row.\(bar.name)")
+    .swipeActions(edge: .trailing) {
+      if model.bars.bars.count > 1 {
+        Button("Delete", systemImage: "trash", role: .destructive) { delete(bar) }
+      }
+      Button("Duplicate", systemImage: "plus.square.on.square") { startDuplicate(bar) }
+        .tint(.accent)
+    }
+    .contextMenu {
+      Button("Rename", systemImage: "pencil") {
+        editor = Editor(kind: .rename(bar.id), name: bar.name, emoji: bar.emoji ?? "")
+      }
+      Button("Duplicate", systemImage: "plus.square.on.square") { startDuplicate(bar) }
+      if model.bars.bars.count > 1 {
+        Button("Delete", systemImage: "trash", role: .destructive) { delete(bar) }
+      }
+    }
+  }
+
+  private func startDuplicate(_ bar: Bar) {
+    editor = Editor(kind: .duplicate(bar.id), name: "\(bar.name) copy", emoji: bar.emoji ?? "")
+  }
+
+  private func delete(_ bar: Bar) {
+    withAnimation(Theme.Motion.snappy) { model.bars.delete(bar.id) }
+  }
+
+  private var isEditing: Binding<Bool> {
+    Binding(get: { editor != nil }, set: { if !$0 { editor = nil } })
+  }
+
+  private func editorBinding(_ field: WritableKeyPath<Editor, String>) -> Binding<String> {
+    Binding(
+      get: { editor?[keyPath: field] ?? "" },
+      set: { editor?[keyPath: field] = $0 })
+  }
+
+  private func commit() {
+    guard let editor else { return }
+    let bars = model.bars
+    withAnimation(Theme.Motion.snappy) {
+      switch editor.kind {
+      case .add: bars.add(name: editor.name, emoji: editor.emoji)
+      case .rename(let id): bars.rename(id, to: editor.name, emoji: editor.emoji)
+      case .duplicate(let id):
+        if let copy = bars.duplicate(id, name: editor.name) {
+          bars.rename(copy.id, to: copy.name, emoji: editor.emoji)
+        }
+      }
+    }
+    self.editor = nil
+  }
+}
+
+/// The current-bar switcher at the top of My Bar: one chip per bar, one tap to switch.
+struct BarSwitcher: View {
+  let bars: BarStore
+
+  var body: some View {
+    ChipRow {
+      ForEach(bars.bars) { bar in
+        let isCurrent = bar.id == bars.currentID
+        TagChip(bar.title, isSelected: isCurrent) {
+          withAnimation(Theme.Motion.snappy) { bars.select(bar.id) }
+        }
+        .accessibilityIdentifier("bar.\(bar.name)")
+      }
+    }
+  }
+}
+
+/// "You can make this at Home, Steven's" under a recipe's ingredients.
+struct MakeableAtHint: View {
+  let names: [String]
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
+      Image(systemName: "wineglass").foregroundStyle(.accent)
+      let list = Text(ListFormatter.localizedString(byJoining: names))
+        .foregroundStyle(Color.textPrimary)
+      Text("You can make this at \(list)").foregroundStyle(.textSecondary)
+    }
+    .textStyle(.meta)
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("detail.makeable-at")
+  }
+}
+
+extension BarStore {
+  /// Titles of the bars that have every required ingredient of `recipe`, in bar order.
+  func bars(thatCanMake recipe: Recipe, matcher: BarMatcher = .init()) -> [Bar] {
+    bars.filter { matcher.match(recipe, bar: $0.ingredients).canMake }
+  }
+}
+
+/// Route fixtures: three bars of different sizes.
+extension BarStore {
+  static func threeBars(current: Int = 0) -> BarStore {
+    let bars = [
+      Bar(name: "Home", emoji: "🏠", ingredients: .homeBar),
+      Bar(name: "Steven's", emoji: "🍸", ingredients: .wellStocked),
+      Bar(
+        name: "Cabin", emoji: "🏕️",
+        ingredients: [
+          "white-rum", "lime", "sugar", "mint", "soda-water", "tequila", "orange-liqueur",
+        ]),
+    ]
+    return BarStore(.init(bars: bars, currentID: bars[current].id))
+  }
+}
