@@ -9,8 +9,14 @@ import Testing
 @MainActor
 @Suite struct RouteSnapshotTests {
   @Test(arguments: Routes.all.map(\.id), [UIUserInterfaceStyle.light, .dark])
-  func route(_ id: String, style: UIUserInterfaceStyle) throws {
+  func route(_ id: String, style: UIUserInterfaceStyle) async throws {
     let route = try #require(Routes.named(id))
+    if id == "catalog" || id == "catalog/spirit" {
+      let catalog = try #require(Fixtures.catalog)
+      for url in catalog.items.compactMap(CatalogThumbnails.url(for:)) {
+        _ = await CatalogThumbnails.load(url)
+      }
+    }
     renderSnapshot(
       of: UIHostingController(rootView: route.makeView()),
       as: .image(on: .phone(style), precision: 0.99, perceptualPrecision: 0.98),

@@ -44,6 +44,8 @@ public enum Routes {
         .environment(Fixtures.myLibrary)
     },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
+    Route("catalog") { CatalogBrowseView(catalog: Fixtures.catalog) },
+    Route("catalog/spirit") { CatalogBrowseView(catalog: Fixtures.catalog, category: .spirit) },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
       BrowseView(recipes: Fixtures.library.recipes, path: [Fixtures.recipe("iba.mai-tai")])
