@@ -24,7 +24,8 @@ import Testing
     #expect(image.height == 630)
     #expect(image.width == 420)
 
-    let missingArt = try #require(catalog.item("cat.cachaca"))
+    var missingArt = campari
+    missingArt.id = "cat.test-missing-art"
     #expect(CatalogThumbnails.url(for: missingArt) == nil)
   }
 
