@@ -43,15 +43,22 @@ public enum Routes {
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
       BrowseView(recipes: Fixtures.library.recipes, path: [Fixtures.recipe("iba.mai-tai")])
+        .environment(\.recipeBook, Fixtures.makeEmptyBook())
         .defaultAppStorage(DetailRoute.defaults(unit: .ml))
     },
     Route("detail/iba.negroni") { DetailRoute("iba.negroni") },
+    Route("detail/iba.negroni/in-book") {
+      DetailRoute("iba.negroni", book: Fixtures.makeBook())
+    },
+    Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
-    Route("detail/iba.zombie/method") { DetailRoute("iba.zombie", startingAt: .method) },
+    Route("detail/iba.zombie/method") {
+      DetailRoute("iba.zombie", startingAt: .method)
+    },
     Route("makeit/iba.negroni") { MakeItRoute("iba.negroni") },
     Route("makeit/iba.negroni/gather") { MakeItRoute("iba.negroni", gathering: true) },
     Route("makeit/iba.negroni/step3") { MakeItRoute("iba.negroni", completedSteps: 2) },
