@@ -85,6 +85,32 @@ import Testing
     #expect(browse.results.first?.id == "iba.negroni")
   }
 
+  /// "Like a Negroni but lighter" leads with drinks made like one (Campari, vermouth), not with
+  /// every bitter highball.
+  @Test func likeANegroniStaysInTheFamily() throws {
+    let browse = BrowseModel(recipes: recipes)
+    browse.tastes = model.tastes
+    browse.query.text = "like a negroni but lighter"
+    let top = browse.results.prefix(4).map(\.id)
+    #expect(top.first == "iba.americano")
+    #expect(Set(top).isSuperset(of: ["common.negroni-sbagliato", "common.campari-soda"]))
+    let ids = browse.results.map(\.id)
+    let spritz = try #require(ids.firstIndex(of: "iba.spritz"))
+    let tonic = try #require(ids.firstIndex(of: "common.gin-and-tonic"))
+    #expect(spritz < tonic)
+    if let vodkaTonic = ids.firstIndex(of: "common.vodka-tonic") { #expect(vodkaTonic > 4) }
+  }
+
+  @Test func kinshipWeighsTellingBottles() {
+    let kinship = DrinkKinship(recipes: recipes)
+    let americano = kinship.kinship(of: "iba.americano", to: "iba.negroni")
+    let tonic = kinship.kinship(of: "common.gin-and-tonic", to: "iba.negroni")
+    let spritz = kinship.kinship(of: "iba.spritz", to: "iba.negroni")
+    #expect(americano > 0.6)
+    #expect(spritz > tonic)  // Aperol is Campari's family; gin is everywhere
+    #expect(kinship.kinship(of: "iba.negroni", to: "iba.negroni") == 1)
+  }
+
   @Test func keywordsWinWhenAsked() {
     let browse = BrowseModel(recipes: recipes)
     browse.tastes = model.tastes
