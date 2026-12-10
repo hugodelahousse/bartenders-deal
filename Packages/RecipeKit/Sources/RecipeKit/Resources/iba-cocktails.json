@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 1,
+  "seedVersion": 2,
   "attribution": {
     "name": "IBA Official Cocktails",
     "url": "https://iba-world.com/cocktails/all-cocktails/",
@@ -453,7 +453,7 @@
       "name": "Bloody Mary",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka and tomato juice seasoned with lemon, Worcestershire, hot sauce and pepper. The brunch staple.",
       "technique": "stir",
       "glass": "rocks",
@@ -507,7 +507,8 @@
           "name": "Celery salt",
           "amount": {
             "approx": "toTaste"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Black pepper",
@@ -917,7 +918,7 @@
       "name": "Casino",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Slightly sweet Old Tom gin with maraschino, lemon and orange bitters. A close relative of the Aviation.",
       "technique": "shake",
       "glass": "rocks",
@@ -959,7 +960,8 @@
           "amount": {
             "value": 2,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Lemon zest",
@@ -1187,7 +1189,7 @@
       "name": "Corpse Reviver #2",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Equal parts gin, Cointreau, Lillet and lemon with a hint of absinthe. Once sold as a hangover cure.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1237,7 +1239,8 @@
           "amount": {
             "value": 1,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Orange zest",
@@ -2317,7 +2320,7 @@
       "name": "IBA Tiki",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "The IBA's own tiki drink: two Cuban rums, nutty liqueurs, passion fruit, pineapple and fresh ginger.",
       "technique": "shake",
       "glass": "tiki",
@@ -2366,7 +2369,8 @@
           "amount": {
             "value": 5,
             "unit": "drop"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Passion fruit purée",
@@ -2419,7 +2423,7 @@
       "name": "Illegal",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Smoky mezcal and funky overproof rum in a spiced, lime-bright sour.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2462,7 +2466,8 @@
           "amount": {
             "value": 1,
             "unit": "barSpoon"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Fresh lime juice",
@@ -3134,7 +3139,7 @@
       "name": "Martinez",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "An ancestor of the Martini: gin and sweet vermouth in equal measure, with maraschino and orange bitters.",
       "technique": "stir",
       "glass": "cocktail",
@@ -3176,7 +3181,8 @@
           "amount": {
             "value": 2,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Lemon zest",
@@ -3964,7 +3970,7 @@
       "name": "Paloma",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Tequila and grapefruit soda with lime and a pinch of salt. Mexico's everyday highball.",
       "technique": "build",
       "glass": "highball",
@@ -4000,7 +4006,8 @@
           "amount": {
             "value": 1,
             "unit": "pinch"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Pink grapefruit soda",
@@ -4650,7 +4657,7 @@
       "name": "Ramos Fizz",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "A cloud-like New Orleans fizz from 1888, famous for its very long shake and towering foam.",
       "technique": "shake",
       "glass": "highball",
@@ -4721,7 +4728,8 @@
           "amount": {
             "value": 2,
             "unit": "drop"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Soda water",
@@ -5245,7 +5253,7 @@
       "name": "Singapore Sling",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin, cherry liqueur and Bénédictine with lots of pineapple. Created at Raffles Hotel, Singapore.",
       "technique": "shake",
       "glass": "hurricane",
@@ -5316,7 +5324,8 @@
           "amount": {
             "value": 1,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Pineapple",
@@ -5590,7 +5599,7 @@
       "name": "Suffering Bastard",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Brandy and gin with lime, bitters and ginger beer. Invented in 1940s Cairo as a hangover cure.",
       "technique": "shake",
       "glass": "highball",
@@ -5633,7 +5642,8 @@
           "amount": {
             "value": 2,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Ginger beer",
@@ -5719,7 +5729,7 @@
       "name": "Three Dots and a Dash",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Donn Beach's wartime tiki drink, named for Morse code V for victory: rhum agricole, honey and allspice.",
       "technique": "blend",
       "glass": "copo",
@@ -5791,7 +5801,8 @@
           "amount": {
             "value": 2,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Cherries",
@@ -5817,7 +5828,7 @@
       "name": "Tipperary",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Irish whiskey, sweet vermouth and green Chartreuse, stirred. Herbal and warming.",
       "technique": "stir",
       "glass": "cocktail",
@@ -5859,7 +5870,8 @@
           "amount": {
             "value": 2,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Orange slice",
@@ -5994,7 +6006,7 @@
       "name": "Tuxedo",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "A Martini variation from the Tuxedo Club with Old Tom gin, dry vermouth and hints of maraschino and absinthe.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6029,14 +6041,16 @@
           "amount": {
             "value": 0.5,
             "unit": "barSpoon"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Absinthe",
           "amount": {
             "value": 0.25,
             "unit": "barSpoon"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Orange bitters",
@@ -6390,7 +6404,7 @@
       "name": "Zombie",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Donn Beach's notoriously strong blend of three rums, lime, grapefruit, cinnamon and spice.",
       "technique": "blend",
       "glass": "highball",
@@ -6461,14 +6475,16 @@
           "amount": {
             "value": 1,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Pernod",
           "amount": {
             "value": 6,
             "unit": "drop"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Mint leaves",

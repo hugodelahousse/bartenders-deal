@@ -24,6 +24,7 @@ struct RecipesView: View {
         LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
           makeable
+          substitutes
           missing
         }
         .padding(.horizontal, Theme.Space.gutter)
@@ -80,6 +81,20 @@ struct RecipesView: View {
     }
   }
 
+  /// Drinks the bar covers with stand-ins, best score first. Hidden when there are none.
+  @ViewBuilder private var substitutes: some View {
+    let matches = model.results.withSubstitutes
+    if !matches.isEmpty {
+      Section {
+        ForEach(matches) { match in row(match) }
+      } header: {
+        SectionHeader("With substitutes", detail: countLabel(matches.count))
+          .padding(.horizontal, Theme.Space.xs)
+          .padding(.top, Theme.Space.l)
+      }
+    }
+  }
+
   private var missing: some View {
     let results = model.results
     let groups = [
@@ -113,10 +128,23 @@ struct RecipesView: View {
   }
 
   private func row(_ match: BarMatch) -> some View {
-    let meta =
-      match.canMake
-      ? match.missingExtras.first.map { "No \($0.line.lowercased())" }
-      : "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+    let swaps = match.tier.canMake && !match.canMake ? CoverageText.swaps(in: match) : []
+    // (shown, spoken): stand-ins read as "Bourbon ⇄ Rye whiskey", spoken in words.
+    let meta: (Text, String)? =
+      switch match.tier {
+      case .makeable:
+        match.missingExtras.first.map {
+          let text = "No \($0.line.lowercased())"
+          return (Text(text), text)
+        }
+      case .substitutes:
+        CoverageText.swapsText(swaps).map { ($0, CoverageText.spokenSwaps(swaps)) }
+      case .missing:
+        {
+          let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+          return (Text(text), text)
+        }()
+      }
     return HStack(spacing: Theme.Space.s) {
       CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
         HStack(spacing: Theme.Space.m) {
@@ -129,9 +157,10 @@ struct RecipesView: View {
               .textStyle(.cardTitle)
               .foregroundStyle(.textPrimary)
             if let meta {
-              Text(meta)
+              meta.0
                 .textStyle(.meta)
                 .foregroundStyle(.textSecondary)
+                .accessibilityLabel(meta.1)
             }
           }
           .accessibilityElement(children: .combine)
