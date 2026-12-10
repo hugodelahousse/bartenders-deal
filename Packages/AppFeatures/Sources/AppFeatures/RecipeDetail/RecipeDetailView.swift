@@ -22,6 +22,7 @@ public struct RecipeDetailView: View {
 
   @Environment(\.recipeBook) private var book
   @Environment(\.bars) private var bars
+  @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.catalogRecipeContext) private var catalogContext
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
@@ -78,6 +79,7 @@ public struct RecipeDetailView: View {
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
+        status
         ingredients.id(Section.ingredients)
         makeableAt
         if !recipe.garnishes.isEmpty { garnish }
@@ -95,7 +97,7 @@ public struct RecipeDetailView: View {
       .padding(.bottom, Theme.Space.xxl)
     }
     .scrollPosition($position)
-    .cornerAction("Make it", systemImage: "play.fill") { isMaking = true }
+    .safeAreaInset(edge: .bottom, spacing: 0) { makeBar }
     .fullScreenCover(isPresented: $isMaking) {
       MakeItView(
         recipe: recipe, servings: servings, volumeUnit: volumeUnit, center: .shared,
@@ -214,7 +216,6 @@ public struct RecipeDetailView: View {
   private var ingredients: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack {
-        ServingsStepper(count: $servings)
         Spacer(minLength: Theme.Space.s)
         SegmentedToggle(VolumeUnit.allCases.map { ($0, $0.rawValue) }, selection: $volumeUnit)
           .accessibilityLabel("Units")
@@ -229,10 +230,86 @@ public struct RecipeDetailView: View {
     .padding(.horizontal, Theme.Space.textInset)
   }
 
-  /// "You can make this at Home, Steven's": the bars that have every required ingredient.
+  // MARK: Can I make it?
+
+  /// How the current bar stands on this recipe; `nil` without bars or with an empty bar.
+  private var barMatch: BarMatch? {
+    guard let bar = bars?.current.ingredients, !bar.isEmpty else { return nil }
+    return BarMatcher().match(recipe, bar: bar)
+  }
+
+  /// One line under the title answers "can I make it?" (journey 2). When something's missing,
+  /// one tap puts it on the shopping list.
+  @ViewBuilder private var status: some View {
+    if let match = barMatch, let bars {
+      let status = CoverageText.status(for: match, barName: bars.current.name)
+      let toBuy = match.missing.map(\.purchaseKey)
+      let listed = !toBuy.isEmpty && toBuy.allSatisfy { shoppingList?.contains($0) ?? false }
+      HStack(alignment: .center, spacing: Theme.Space.m) {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
+          Image(systemName: match.tier.canMake ? "checkmark" : "circle.dashed")
+            .imageScale(.small)
+            .foregroundStyle(match.tier.canMake ? Color.accent : Color.textSecondary)
+            .accessibilityHidden(true)
+          status.text
+            .foregroundStyle(match.tier.canMake ? Color.textPrimary : Color.textSecondary)
+        }
+        .textStyle(.meta)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(status.spoken)
+        .accessibilityIdentifier("detail.status")
+        Spacer(minLength: Theme.Space.s)
+        if let shoppingList, !toBuy.isEmpty {
+          Button {
+            withAnimation(Theme.Motion.snappy) {
+              for key in toBuy {
+                if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
+              }
+            }
+          } label: {
+            Label(
+              listed ? "On your list" : "Add to list",
+              systemImage: listed ? "cart.fill" : "cart.badge.plus")
+          }
+          .buttonStyle(.textAction)
+          .accessibilityIdentifier("detail.shop")
+          .sensoryFeedback(.selection, trigger: listed)
+        }
+      }
+      .padding(.horizontal, Theme.Space.textInset)
+      .padding(.top, Theme.Space.l)
+    }
+  }
+
+  /// Make it, the page's one primary action, with the servings it makes (journey 2).
+  private var makeBar: some View {
+    HStack(spacing: Theme.Space.m) {
+      ServingsStepper(count: $servings)
+      Button {
+        isMaking = true
+      } label: {
+        Label("Make it", systemImage: "play.fill")
+      }
+      .buttonStyle(.primaryAction)
+      .accessibilityIdentifier("detail.make-it")
+    }
+    .padding(.horizontal, Theme.Space.gutter)
+    .padding(.top, Theme.Space.l)
+    .padding(.bottom, Theme.Space.s)
+    .background {
+      LinearGradient(
+        colors: [Color.dsBackground.opacity(0), Color.dsBackground.opacity(0.92), .dsBackground],
+        startPoint: .top, endPoint: .bottom
+      )
+      .ignoresSafeArea()
+    }
+  }
+
+  /// "You can make this at Home, Steven's": the bars that have every required ingredient. Only
+  /// when it adds to the status line: another bar than the current one makes it.
   @ViewBuilder private var makeableAt: some View {
     let names = bars?.bars(thatCanMake: recipe).map(\.title) ?? []
-    if !names.isEmpty {
+    if !names.isEmpty, names != [bars?.current.title ?? ""] {
       MakeableAtHint(names: names)
         .padding(.horizontal, Theme.Space.textInset)
         .padding(.top, Theme.Space.l)

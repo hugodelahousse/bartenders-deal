@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 2,
+  "seedVersion": 3,
   "attribution": {
     "name": "IBA Official Cocktails",
     "url": "https://iba-world.com/cocktails/all-cocktails/",
@@ -13,7 +13,7 @@
       "name": "Alexander",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Cognac, chocolate liqueur and cream shaken into a rich, dessert-like after-dinner drink.",
       "technique": "shake",
       "glass": "cocktail",
@@ -27,6 +27,10 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 3,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -70,7 +74,7 @@
       "name": "Americano",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "A low-proof Italian aperitivo: bitter Campari and sweet vermouth lengthened with soda.",
       "technique": "build",
       "glass": "rocks",
@@ -84,6 +88,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 3,
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -129,7 +139,7 @@
       "name": "Angel Face",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Equal parts gin, apricot brandy and apple brandy: an all-spirit drink with orchard-fruit warmth.",
       "technique": "shake",
       "glass": "cocktail",
@@ -144,6 +154,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "boozy": 3,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -180,7 +195,7 @@
       "name": "Aviation",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "A gin sour tinted pale violet, with cherry and floral notes from maraschino and crème de violette.",
       "technique": "shake",
       "glass": "cocktail",
@@ -194,6 +209,13 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -243,7 +265,7 @@
       "name": "Bee's Knees",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A Prohibition-era gin sour sweetened with honey and softened with orange juice.",
       "technique": "shake",
       "glass": "cocktail",
@@ -258,6 +280,12 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -307,7 +335,7 @@
       "name": "Bellini",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "White peach purée and Prosecco, from Harry's Bar in Venice. Soft, fruity and sparkling.",
       "technique": "stir",
       "glass": "flute",
@@ -321,6 +349,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -351,7 +384,7 @@
       "name": "Between the Sheets",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "A Sidecar that splits its base between cognac and white rum. Bright, dry and potent.",
       "technique": "shake",
       "glass": "cocktail",
@@ -366,6 +399,12 @@
           "citrus"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 3,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -409,7 +448,7 @@
       "name": "Black Russian",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka and coffee liqueur over ice. Add cream and it becomes a White Russian.",
       "technique": "build",
       "glass": "rocks",
@@ -423,6 +462,11 @@
           "sweet"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 1,
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -453,7 +497,7 @@
       "name": "Bloody Mary",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka and tomato juice seasoned with lemon, Worcestershire, hot sauce and pepper. The brunch staple.",
       "technique": "stir",
       "glass": "rocks",
@@ -467,6 +511,11 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -539,7 +588,7 @@
       "name": "Boulevardier",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "The Negroni's whiskey cousin: bourbon or rye in place of gin makes it rounder and warmer.",
       "technique": "stir",
       "glass": "cocktail",
@@ -554,6 +603,12 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -600,7 +655,7 @@
       "name": "Bramble",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A gin sour over crushed ice, streaked with blackberry liqueur. Dick Bradsell's 1980s London classic.",
       "technique": "shake",
       "glass": "rocks",
@@ -614,6 +669,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -668,7 +729,7 @@
       "name": "Brandy Crusta",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "A New Orleans original from the 1850s: a brandy sour dressed in a sugared rim and a long citrus peel.",
       "technique": "stir",
       "glass": "cocktail",
@@ -682,6 +743,13 @@
           "citrus"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 1,
+        "boozy": 3,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -750,7 +818,7 @@
       "name": "Caipirinha",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Cachaça, lime and sugar muddled in the glass. Brazil's national cocktail.",
       "technique": "muddle",
       "glass": "doubleRocks",
@@ -764,6 +832,12 @@
           "refreshing"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -801,7 +875,7 @@
       "name": "Canchanchara",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Cuban sugarcane spirit with honey, lime and water. A rustic drink from Trinidad, Cuba.",
       "technique": "build",
       "glass": "rocks",
@@ -815,6 +889,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -863,7 +942,7 @@
       "name": "Cardinale",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "A dry, gin-heavy take on the Negroni, with dry vermouth and only a touch of Campari.",
       "technique": "stir",
       "glass": "cocktail",
@@ -877,6 +956,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -918,7 +1002,7 @@
       "name": "Casino",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Slightly sweet Old Tom gin with maraschino, lemon and orange bitters. A close relative of the Aviation.",
       "technique": "shake",
       "glass": "rocks",
@@ -932,6 +1016,12 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 3,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -985,7 +1075,7 @@
       "name": "Champagne Cocktail",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "A bitters-soaked sugar cube fizzing at the bottom of a glass of Champagne, with a little cognac.",
       "technique": "build",
       "glass": "flute",
@@ -999,6 +1089,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 1,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -1060,7 +1155,7 @@
       "name": "Chartreuse Swizzle",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Green Chartreuse swizzled with pineapple, lime and falernum. Herbal meets tiki.",
       "technique": "swizzle",
       "glass": "highball",
@@ -1074,6 +1169,13 @@
           "tropical"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 3,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1127,7 +1229,7 @@
       "name": "Clover Club",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "A pink, silky gin sour sweetened with raspberry, from a Philadelphia gentlemen's club.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1141,6 +1243,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1189,7 +1297,7 @@
       "name": "Corpse Reviver #2",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Equal parts gin, Cointreau, Lillet and lemon with a hint of absinthe. Once sold as a hangover cure.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1204,6 +1312,13 @@
           "herbal"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1260,7 +1375,7 @@
       "name": "Cosmopolitan",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Citrus vodka, Cointreau, lime and cranberry. Pink, tart and very much of the 1990s.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1274,6 +1389,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1322,7 +1443,7 @@
       "name": "Cuba Libre",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rum and cola sharpened with fresh lime.",
       "technique": "build",
       "glass": "highball",
@@ -1336,6 +1457,11 @@
           "sweet"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -1377,7 +1503,7 @@
       "name": "Daiquiri",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Rum, lime and sugar in balance. The simplest sour, and a test of any bartender.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1391,6 +1517,11 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 3,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -1427,7 +1558,7 @@
       "name": "Dark 'N' Stormy",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Dark Bermuda rum floated on spicy ginger beer. Bermuda's national drink.",
       "technique": "build",
       "glass": "highball",
@@ -1441,6 +1572,11 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -1474,7 +1610,7 @@
       "name": "Don's Special Daiquiri",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Donn Beach's two-rum daiquiri with passion fruit and honey, blended with crushed ice.",
       "technique": "blend",
       "glass": "copo",
@@ -1488,6 +1624,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1544,7 +1686,7 @@
       "name": "Dry Martini",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Cold gin with a whisper of dry vermouth. Clean, sharp and endlessly argued over.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1557,6 +1699,10 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -1598,7 +1744,7 @@
       "name": "Espresso Martini",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vodka, coffee liqueur and fresh espresso shaken to a creamy foam. Bradsell's 1980s pick-me-up.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1612,6 +1758,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -1663,7 +1814,7 @@
       "name": "Fernandito",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Fernet and cola. Bittersweet, minty and hugely popular in Argentina.",
       "technique": "build",
       "glass": "doubleRocks",
@@ -1678,6 +1829,11 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 3,
+        "herbal": 3
       },
       "ingredients": [
         {
@@ -1705,7 +1861,7 @@
       "name": "French 75",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "A gin sour topped with Champagne, named after a First World War field gun.",
       "technique": "shake",
       "glass": "flute",
@@ -1720,6 +1876,12 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -1763,7 +1925,7 @@
       "name": "French Connection",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Cognac and amaretto over ice. Nutty, warm and simple.",
       "technique": "build",
       "glass": "rocks",
@@ -1777,6 +1939,10 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -1806,7 +1972,7 @@
       "name": "French Martini",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vodka, raspberry liqueur and pineapple shaken to a light foam. Fruity and smooth.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1819,6 +1985,11 @@
           "fruity"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 2,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -1861,7 +2032,7 @@
       "name": "Garibaldi",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Campari and fresh orange juice, ideally fluffy and just squeezed. Named after Italy's unifier.",
       "technique": "build",
       "glass": "highball",
@@ -1876,6 +2047,11 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "bitter": 2,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -1910,7 +2086,7 @@
       "name": "Gin Basil Smash",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A bright green gin sour packed with fresh basil, from Hamburg's Le Lion bar.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1924,6 +2100,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 3
       },
       "ingredients": [
         {
@@ -1967,7 +2149,7 @@
       "name": "Gin Fizz",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "A gin sour lifted with soda and served without ice. Tart, light and fizzy.",
       "technique": "shake",
       "glass": "highball",
@@ -1982,6 +2164,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -2034,7 +2221,7 @@
       "name": "Grand Margarita",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A Margarita made with Grand Marnier, which adds cognac depth to the orange.",
       "technique": "shake",
       "glass": "rocks",
@@ -2048,6 +2235,12 @@
           "sour"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 3,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -2094,7 +2287,7 @@
       "name": "Grasshopper",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Mint and chocolate liqueurs shaken with cream. Green, sweet and dessert-like.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2109,6 +2302,10 @@
           "herbal"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -2151,7 +2348,7 @@
       "name": "Hanky Panky",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Gin and sweet vermouth sharpened with a dash of Fernet. Created at the Savoy by Ada Coleman.",
       "technique": "stir",
       "glass": "cocktail",
@@ -2166,6 +2363,12 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -2207,7 +2410,7 @@
       "name": "Hemingway Special",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "A sugar-free daiquiri with grapefruit and maraschino, made for Hemingway at El Floridita in Havana.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2221,6 +2424,12 @@
           "citrus"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sour": 3,
+        "bitter": 1,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -2264,7 +2473,7 @@
       "name": "Horse's Neck",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Cognac and ginger ale, served long with a dramatic spiral of lemon peel.",
       "technique": "build",
       "glass": "highball",
@@ -2278,6 +2487,11 @@
           "spicy"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -2320,7 +2534,7 @@
       "name": "IBA Tiki",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "The IBA's own tiki drink: two Cuban rums, nutty liqueurs, passion fruit, pineapple and fresh ginger.",
       "technique": "shake",
       "glass": "tiki",
@@ -2334,6 +2548,12 @@
           "fruity"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 2,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -2423,7 +2643,7 @@
       "name": "Illegal",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Smoky mezcal and funky overproof rum in a spiced, lime-bright sour.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2438,6 +2658,12 @@
           "sour"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -2504,7 +2730,7 @@
       "name": "Irish Coffee",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Hot coffee, Irish whiskey and sugar under a cap of cold cream. Drink the coffee through the cream.",
       "technique": "build",
       "glass": "irishCoffee",
@@ -2518,6 +2744,11 @@
           "creamy"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 1,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -2562,7 +2793,7 @@
       "name": "John Collins",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Gin lemonade for grown-ups: gin, lemon, sugar and soda built over ice.",
       "technique": "build",
       "glass": "highball",
@@ -2577,6 +2808,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -2630,7 +2866,7 @@
       "name": "Jungle Bird",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Dark rum, Campari and pineapple: a bitter tiki drink from 1970s Kuala Lumpur.",
       "technique": "shake",
       "glass": "rocks",
@@ -2644,6 +2880,13 @@
           "tropical"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "bitter": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -2699,7 +2942,7 @@
       "name": "Kir",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Dry white wine tinted with blackcurrant liqueur. A Burgundy aperitif.",
       "technique": "build",
       "glass": "wine",
@@ -2712,6 +2955,12 @@
           "fruity"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -2741,7 +2990,7 @@
       "name": "Last Word",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Four equal parts that add up to something sharp, herbal and pale green. A Prohibition-era Detroit drink.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2756,6 +3005,12 @@
           "sour"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 3
       },
       "ingredients": [
         {
@@ -2799,7 +3054,7 @@
       "name": "Lemon Drop Martini",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka, orange liqueur and lemon. Sweet-tart, like the candy it's named after.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2814,6 +3069,12 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -2850,7 +3111,7 @@
       "name": "Long Island Iced Tea",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Five white spirits with lemon and a splash of cola. It looks like iced tea and contains none.",
       "technique": "build",
       "glass": "highball",
@@ -2867,6 +3128,11 @@
           "sweet"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -2943,7 +3209,7 @@
       "name": "Mai Tai",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Trader Vic's 1944 blend of two rums with lime, orange curaçao and almond orgeat.",
       "technique": "shake",
       "glass": "doubleRocks",
@@ -2957,6 +3223,12 @@
           "sour"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -3027,7 +3299,7 @@
       "name": "Manhattan",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rye, sweet vermouth and bitters, stirred. The template for a whole family of whiskey cocktails.",
       "technique": "stir",
       "glass": "cocktail",
@@ -3040,6 +3312,12 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 1,
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -3081,7 +3359,7 @@
       "name": "Margarita",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Tequila, orange liqueur and lime, with or without salt. Mexico's best-known cocktail.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3095,6 +3373,12 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -3139,7 +3423,7 @@
       "name": "Martinez",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "An ancestor of the Martini: gin and sweet vermouth in equal measure, with maraschino and orange bitters.",
       "technique": "stir",
       "glass": "cocktail",
@@ -3153,6 +3437,11 @@
           "sweet"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 2,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -3202,7 +3491,7 @@
       "name": "Mary Pickford",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "A pink, pineapple-led rum drink from Prohibition-era Havana, named after the silent film star.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3216,6 +3505,11 @@
           "tropical"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -3259,7 +3553,7 @@
       "name": "Mimosa",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Equal parts orange juice and sparkling wine. Bright, easy and made for brunch.",
       "technique": "build",
       "glass": "flute",
@@ -3273,6 +3567,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -3308,7 +3607,7 @@
       "name": "Mint Julep",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Bourbon, mint and sugar over packed ice in a frosted metal cup. The Kentucky Derby drink.",
       "technique": "muddle",
       "glass": "julepCup",
@@ -3322,6 +3621,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -3370,7 +3674,7 @@
       "name": "Missionary's Downfall",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Donn Beach's frozen blend of rum, peach, pineapple, honey and lots of mint.",
       "technique": "blend",
       "glass": "copo",
@@ -3385,6 +3689,13 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -3451,7 +3762,7 @@
       "name": "Mojito",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rum, lime, sugar and mint lengthened with soda. Havana's most famous highball.",
       "technique": "muddle",
       "glass": "highball",
@@ -3466,6 +3777,12 @@
           "sour"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -3525,7 +3842,7 @@
       "name": "Monkey Gland",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin and orange juice with a touch of absinthe and grenadine. A 1920s Paris creation from Harry's New York Bar.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3539,6 +3856,12 @@
           "herbal"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "boozy": 2,
+        "herbal": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -3582,7 +3905,7 @@
       "name": "Moscow Mule",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vodka, spicy ginger beer and lime, traditionally served in a copper mug.",
       "technique": "build",
       "glass": "copperMug",
@@ -3596,6 +3919,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -3637,7 +3966,7 @@
       "name": "Naked and Famous",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Equal parts mezcal, yellow Chartreuse, Aperol and lime. Smoky, bittersweet and herbal.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3652,6 +3981,13 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 2,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -3695,7 +4031,7 @@
       "name": "Negroni",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Equal parts gin, Campari and sweet vermouth. Bitter, sweet and strong, the Florentine classic.",
       "technique": "build",
       "glass": "rocks",
@@ -3710,6 +4046,12 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 3,
+        "boozy": 2,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -3752,7 +4094,7 @@
       "name": "New York Sour",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A whiskey sour with a layer of dry red wine floated on top.",
       "technique": "shake",
       "glass": "rocks",
@@ -3766,6 +4108,12 @@
           "fruity"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -3826,7 +4174,7 @@
       "name": "Old Cuban",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Audrey Saunders' mash-up of a Mojito and a French 75: aged rum, mint and lime topped with Champagne.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3841,6 +4189,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -3904,7 +4258,7 @@
       "name": "Old Fashioned",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Spirit, sugar, bitters and water: the original definition of a cocktail, made with American whiskey.",
       "technique": "muddle",
       "glass": "rocks",
@@ -3917,6 +4271,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "bitter": 1,
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -3970,7 +4329,7 @@
       "name": "Paloma",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Tequila and grapefruit soda with lime and a pinch of salt. Mexico's everyday highball.",
       "technique": "build",
       "glass": "highball",
@@ -3984,6 +4343,13 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 1,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -4034,7 +4400,7 @@
       "name": "Paper Plane",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Equal parts bourbon, Amaro Nonino, Aperol and lemon. Sam Ross's bittersweet modern classic.",
       "technique": "shake",
       "glass": "cocktail",
@@ -4048,6 +4414,13 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -4091,7 +4464,7 @@
       "name": "Paradise",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin softened with apricot and a little orange juice. Fruity and easygoing.",
       "technique": "shake",
       "glass": "cocktail",
@@ -4105,6 +4478,11 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 2,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -4141,7 +4519,7 @@
       "name": "Penicillin",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Blended Scotch with honey, lemon and ginger under a smoky Islay float. Sam Ross's modern classic.",
       "technique": "shake",
       "glass": "rocks",
@@ -4156,6 +4534,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -4215,7 +4599,7 @@
       "name": "Pisco Punch",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "Pisco with pineapple, lemon, clove and white wine. A Gold Rush-era San Francisco favourite.",
       "technique": "shake",
       "glass": "goblet",
@@ -4229,6 +4613,12 @@
           "spicy"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -4287,7 +4677,7 @@
       "name": "Pisco Sour",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 2,
+      "revision": 3,
       "summary": "Pisco shaken with citrus, sugar and egg white under a fragrant, bitters-dotted foam.",
       "technique": "shake",
       "glass": "goblet",
@@ -4300,6 +4690,11 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 3,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -4349,7 +4744,7 @@
       "name": "Piña Colada",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rum, coconut cream and pineapple blended smooth. Puerto Rico's national drink.",
       "technique": "blend",
       "glass": "hurricane",
@@ -4364,6 +4759,11 @@
           "sweet"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 3,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -4409,7 +4809,7 @@
       "name": "Planter's Punch",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "The Jamaican punch formula of sour, sweet and strong: rum, lime and cane juice.",
       "technique": "build",
       "glass": "rocks",
@@ -4423,6 +4823,12 @@
           "tropical"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -4463,7 +4869,7 @@
       "name": "Porn Star Martini",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vanilla vodka and passion fruit, with a sidecar of Champagne. Douglas Ankrah's 2000s London hit.",
       "technique": "shake",
       "glass": "cocktail",
@@ -4478,6 +4884,12 @@
           "fruity"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 3,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -4514,7 +4926,8 @@
             "value": 50,
             "unit": "ml"
           },
-          "note": "served on the side"
+          "note": "served on the side",
+          "optional": true
         },
         {
           "name": "Passion fruit",
@@ -4536,7 +4949,7 @@
       "name": "Porto Flip",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Tawny port and brandy shaken with egg yolk into a velvety, nog-like nightcap.",
       "technique": "shake",
       "glass": "cocktail",
@@ -4551,6 +4964,11 @@
           "sweet"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 3,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -4593,7 +5011,7 @@
       "name": "Rabo de Galo",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Brazil's answer to the Manhattan: cachaça, sweet vermouth and artichoke-based Cynar.",
       "technique": "build",
       "glass": "rocks",
@@ -4608,6 +5026,12 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -4657,7 +5081,7 @@
       "name": "Ramos Fizz",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "A cloud-like New Orleans fizz from 1888, famous for its very long shake and towering foam.",
       "technique": "shake",
       "glass": "highball",
@@ -4672,6 +5096,11 @@
           "floral"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -4751,7 +5180,7 @@
       "name": "Remember the Maine",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rye, sweet vermouth and cherry brandy in an absinthe-rinsed glass. A rich, spirituous drink.",
       "technique": "stir",
       "glass": "cocktail",
@@ -4765,6 +5194,12 @@
           "fruity"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3,
+        "herbal": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -4815,7 +5250,7 @@
       "name": "Russian Spring Punch",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vodka, lemon and blackcurrant topped with sparkling wine. Dick Bradsell's 1980s London punch.",
       "technique": "shake",
       "glass": "highball",
@@ -4829,6 +5264,12 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -4888,7 +5329,7 @@
       "name": "Rusty Nail",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Scotch sweetened with Drambuie's honey and herbs. Two ingredients, built over ice.",
       "technique": "build",
       "glass": "rocks",
@@ -4902,6 +5343,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -4936,7 +5382,7 @@
       "name": "Sazerac",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "New Orleans' signature drink: cognac, Peychaud's bitters and sugar in an absinthe-rinsed glass. Rye whiskey replaced cognac after the Civil War.",
       "technique": "stir",
       "glass": "rocks",
@@ -4950,6 +5396,12 @@
           "herbal"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "bitter": 1,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -5000,7 +5452,7 @@
       "name": "Sea Breeze",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vodka with cranberry and grapefruit juice. Tart, pink and easy.",
       "technique": "build",
       "glass": "highball",
@@ -5014,6 +5466,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -5059,7 +5517,7 @@
       "name": "Sex on the Beach",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vodka and peach schnapps with orange and cranberry juice. Sweet, fruity and long.",
       "technique": "build",
       "glass": "highball",
@@ -5073,6 +5531,11 @@
           "sweet"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 3,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -5122,7 +5585,7 @@
       "name": "Sherry Cobbler",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Sherry, sugar and citrus over crushed ice. A 19th-century hit, and one of the drinks that made the drinking straw popular.",
       "technique": "shake",
       "glass": "julepCup",
@@ -5136,6 +5599,11 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -5203,7 +5671,7 @@
       "name": "Sidecar",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "Cognac, orange liqueur and lemon. The classic brandy sour from 1920s Paris and London.",
       "technique": "shake",
       "glass": "cocktail",
@@ -5217,6 +5685,12 @@
           "citrus"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 3,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -5253,7 +5727,7 @@
       "name": "Singapore Sling",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Gin, cherry liqueur and Bénédictine with lots of pineapple. Created at Raffles Hotel, Singapore.",
       "technique": "shake",
       "glass": "hurricane",
@@ -5267,6 +5741,13 @@
           "tropical"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -5349,7 +5830,7 @@
       "name": "South Side",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A gin sour with fresh mint, like a Mojito made with gin and served up.",
       "technique": "shake",
       "glass": "cocktail",
@@ -5364,6 +5845,12 @@
           "refreshing"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -5422,7 +5909,7 @@
       "name": "Spicy Fifty",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vanilla vodka with elderflower, honey and lime, warmed with fresh red chili.",
       "technique": "shake",
       "glass": "cocktail",
@@ -5437,6 +5924,13 @@
           "floral"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 2,
+        "herbal": 1,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -5493,7 +5987,7 @@
       "name": "Spritz",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Prosecco, Aperol and soda over ice. The Venetian aperitivo.",
       "technique": "build",
       "glass": "wine",
@@ -5509,6 +6003,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 1,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -5550,7 +6050,7 @@
       "name": "Stinger",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Cognac cooled with white crème de menthe. A minty, high-society digestif.",
       "technique": "stir",
       "glass": "cocktail",
@@ -5564,6 +6064,11 @@
           "sweet"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -5599,7 +6104,7 @@
       "name": "Suffering Bastard",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Brandy and gin with lime, bitters and ginger beer. Invented in 1940s Cairo as a hangover cure.",
       "technique": "shake",
       "glass": "highball",
@@ -5614,6 +6119,12 @@
           "refreshing"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -5674,7 +6185,7 @@
       "name": "Tequila Sunrise",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Tequila and orange juice with grenadine sinking through it in a sunrise gradient.",
       "technique": "build",
       "glass": "highball",
@@ -5688,6 +6199,11 @@
           "sweet"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -5729,7 +6245,7 @@
       "name": "Three Dots and a Dash",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Donn Beach's wartime tiki drink, named for Morse code V for victory: rhum agricole, honey and allspice.",
       "technique": "blend",
       "glass": "copo",
@@ -5744,6 +6260,13 @@
           "spicy"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 2,
+        "herbal": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -5828,7 +6351,7 @@
       "name": "Tipperary",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Irish whiskey, sweet vermouth and green Chartreuse, stirred. Herbal and warming.",
       "technique": "stir",
       "glass": "cocktail",
@@ -5842,6 +6365,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -5891,7 +6419,7 @@
       "name": "Tommy's Margarita",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "A Margarita that swaps orange liqueur for agave nectar so the tequila comes through. From Tommy's in San Francisco.",
       "technique": "shake",
       "glass": "rocks",
@@ -5905,6 +6433,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -5947,7 +6480,7 @@
       "name": "Trinidad Sour",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 2,
+      "revision": 3,
       "summary": "A sour built on a full measure of Angostura bitters, balanced with almond orgeat and a little rye.",
       "technique": "shake",
       "glass": "cocktail",
@@ -5963,6 +6496,13 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "bitter": 3,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -6006,7 +6546,7 @@
       "name": "Tuxedo",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A Martini variation from the Tuxedo Club with Old Tom gin, dry vermouth and hints of maraschino and absinthe.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6020,6 +6560,10 @@
           "herbal"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -6081,7 +6625,7 @@
       "name": "Ve.N.To",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Grappa with honey, lemon and chamomile. An Italian sour named for the Veneto region.",
       "technique": "shake",
       "glass": "rocks",
@@ -6095,6 +6639,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -6157,7 +6707,7 @@
       "name": "Vesper",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Gin and vodka with Lillet Blanc, shaken. The Martini James Bond orders in Casino Royale.",
       "technique": "shake",
       "glass": "cocktail",
@@ -6171,6 +6721,10 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -6212,7 +6766,7 @@
       "name": "Vieux Carré",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rye, cognac and sweet vermouth with Bénédictine and Peychaud's, from the Hotel Monteleone in the French Quarter.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6227,6 +6781,12 @@
           "herbal"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 1,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -6286,7 +6846,7 @@
       "name": "Whiskey Sour",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Bourbon, lemon and sugar, optionally silkened with egg white. The sour most people learn first.",
       "technique": "shake",
       "glass": "goblet",
@@ -6299,6 +6859,11 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -6354,7 +6919,7 @@
       "name": "White Lady",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 2,
+      "revision": 3,
       "summary": "A gin Sidecar: crisp gin, orange liqueur and lemon.",
       "technique": "shake",
       "glass": "cocktail",
@@ -6368,6 +6933,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -6404,7 +6975,7 @@
       "name": "Zombie",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Donn Beach's notoriously strong blend of three rums, lime, grapefruit, cinnamon and spice.",
       "technique": "blend",
       "glass": "highball",
@@ -6418,6 +6989,13 @@
           "spicy"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 3,
+        "herbal": 1,
+        "fruity": 2
       },
       "ingredients": [
         {

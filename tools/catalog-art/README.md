@@ -14,7 +14,7 @@ tools/catalog-art/generate.py print cat.campari            # full prompt, nothin
 tools/catalog-art/generate.py gen --missing -j 4           # every item without art
 tools/catalog-art/generate.py gen cat.campari -n 2         # candidates in artifacts/catalog-art/
 tools/catalog-art/generate.py pick cat.campari artifacts/catalog-art/cat.campari-2.jpg
-tools/catalog-art/generate.py sheet                        # contact sheet in docs/screenshots/issue-23/
+tools/catalog-art/generate.py sheet                        # contact sheet in artifacts/catalog-art/
 ```
 
 `words` is the only text allowed in the image: the real product name when the item has one (its first `references` entry, roughly), otherwise a generic word. Labels echo the real colors and layout, painted in the #13 style, not reproduced logos.

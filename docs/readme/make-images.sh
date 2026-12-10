@@ -36,8 +36,10 @@ frame() { # in out height
 }
 
 # Framed screenshots for the README grid.
+# Saved as 256-colour palette PNGs (~70% smaller; no visible loss at README size, #133).
 for f in "$src"/*.png; do
-  frame "$f" "$out/$(basename "$f")" 1000
+  frame "$f" "$tmp/framed.png" 1000
+  magick "$tmp/framed.png" -strip -colors 256 -define png:compression-level=9 "$out/$(basename "$f")"
 done
 
 # Hero banner: title on the left, three phones on the right, warm low light behind.
