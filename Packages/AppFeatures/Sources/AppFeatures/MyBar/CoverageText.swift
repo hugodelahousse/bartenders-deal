@@ -1,47 +1,69 @@
 import CatalogKit
 import Foundation
+import SwiftUI
 
 /// How a bar covers recipe lines, in plain words: row captions on the recipe page and summaries
-/// in the Recipes tab. No scores or percentages: a fit reads as "close match" or "in a pinch".
-/// Ingredient names keep their catalog capitalization ("Bourbon instead of Rye whiskey").
+/// in the Recipes tab. No scores or percentages. A substitute is shown with a swap icon
+/// ("Bourbon ⇄ Rye whiskey") and read out in words ("Bourbon instead of Rye whiskey").
+/// Ingredient names keep their catalog capitalization.
 enum CoverageText {
+  /// The SF Symbol for "stands in for".
+  static let swapSymbol = "arrow.left.arrow.right"
+
   /// The caption under a recipe line, or `nil` when it needs none (owned as written, a staple).
   ///
   /// - "Squeeze the limes": made from what you own (the derivation's how-to).
   /// - "Your White rum works": a kind or the generic of what the recipe asks for.
-  /// - "Use Bourbon instead · rounder, sweeter": a curated substitute, with its note.
-  /// - "In a pinch, use Soda water · no quinine, not sweet": a last-resort substitute.
+  /// - "⇄ Bourbon · rounder, sweeter": a curated substitute, with its note.
+  /// - "⇄ Soda water · in a pinch · no quinine, not sweet": a last-resort substitute.
   /// - "Not in your bar": nothing covers it.
   static func caption(
     for line: LineMatch, catalog: any IngredientCatalog = BundledIngredientCatalog.shared
-  ) -> String? {
+  ) -> IngredientRow.Status? {
     guard let coverage = line.coverage else {
       // Optional lines already say so in their note.
-      return line.isMissing ? "Not in your bar" : nil
+      return line.isMissing ? .init("Not in your bar") : nil
     }
     let name = catalog.displayName(of: coverage.key)
     switch coverage.relation {
     case .exact:
       guard case .derived(let derivation) = coverage.source else { return nil }
-      return derivation.how ?? "From your \(inputs(derivation, catalog))"
+      return .init(derivation.how ?? "From your \(inputs(derivation, catalog))")
     case .kind, .parent:
-      return "Your \(name) works"
+      return .init("Your \(name) works")
     case .substitute(let substitution):
-      let use =
-        coverage.fit == .lastResort ? "In a pinch, use \(name)" : "Use \(name) instead"
-      return join(use, substitution.note)
+      let pinch = coverage.fit == .lastResort ? "in a pinch" : nil
+      return .init(
+        join(name, pinch, substitution.note), symbol: swapSymbol,
+        spoken: join(
+          pinch == nil ? "Use \(name) instead" : "In a pinch, use \(name)",
+          substitution.note
+        ).replacingOccurrences(of: " · ", with: ", "))
     }
   }
 
-  /// "Bourbon instead of Rye whiskey, Aperol instead of Campari": the stand-ins a drink uses.
-  static func substitutes(
+  /// The stand-ins a drink uses: what you'd pour, and what it replaces.
+  static func swaps(
     in match: BarMatch, catalog: any IngredientCatalog = BundledIngredientCatalog.shared
-  ) -> String? {
-    let swaps = match.substitutes.map {
-      "\(catalog.displayName(of: $0.coverage.key)) instead of \(name(of: $0.requirement, $0.coverage, catalog))"
+  ) -> [(use: String, replaces: String)] {
+    match.substitutes.map {
+      (catalog.displayName(of: $0.coverage.key), name(of: $0.requirement, $0.coverage, catalog))
     }
+  }
+
+  /// "Bourbon ⇄ Rye whiskey, Aperol ⇄ Campari" as a `Text`, or `nil` without stand-ins.
+  static func swapsText(_ swaps: [(use: String, replaces: String)]) -> Text? {
     guard !swaps.isEmpty else { return nil }
-    return swaps.joined(separator: ", ")
+    let icon = Text(Image(systemName: swapSymbol))
+    return swaps.enumerated().reduce(Text("")) { text, swap in
+      text + Text(swap.offset == 0 ? "" : ", ") + Text("\(swap.element.use) ") + icon
+        + Text(" \(swap.element.replaces)")
+    }
+  }
+
+  /// "Bourbon instead of Rye whiskey, Aperol instead of Campari": the same, for VoiceOver.
+  static func spokenSwaps(_ swaps: [(use: String, replaces: String)]) -> String {
+    swaps.map { "\($0.use) instead of \($0.replaces)" }.joined(separator: ", ")
   }
 
   /// How good a stand-in is, in words.

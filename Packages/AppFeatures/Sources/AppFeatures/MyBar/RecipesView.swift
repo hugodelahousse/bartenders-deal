@@ -128,12 +128,22 @@ struct RecipesView: View {
   }
 
   private func row(_ match: BarMatch) -> some View {
-    let meta: String? =
+    let swaps = match.tier.canMake && !match.canMake ? CoverageText.swaps(in: match) : []
+    // (shown, spoken): stand-ins read as "Bourbon ⇄ Rye whiskey", spoken in words.
+    let meta: (Text, String)? =
       switch match.tier {
-      case .makeable: match.missingExtras.first.map { "No \($0.line.lowercased())" }
-      case .substitutes: CoverageText.substitutes(in: match).map { "Using \($0)" }
+      case .makeable:
+        match.missingExtras.first.map {
+          let text = "No \($0.line.lowercased())"
+          return (Text(text), text)
+        }
+      case .substitutes:
+        CoverageText.swapsText(swaps).map { ($0, CoverageText.spokenSwaps(swaps)) }
       case .missing:
-        "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+        {
+          let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+          return (Text(text), text)
+        }()
       }
     return HStack(spacing: Theme.Space.s) {
       CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
@@ -147,9 +157,10 @@ struct RecipesView: View {
               .textStyle(.cardTitle)
               .foregroundStyle(.textPrimary)
             if let meta {
-              Text(meta)
+              meta.0
                 .textStyle(.meta)
                 .foregroundStyle(.textSecondary)
+                .accessibilityLabel(meta.1)
             }
           }
           .accessibilityElement(children: .combine)

@@ -3,23 +3,37 @@ import SwiftUI
 /// One ingredient line: name on the left, NY quantity in tungsten with its unit on the right.
 /// Quantities use tabular figures so a column of rows lines up.
 public struct IngredientRow: View {
+  /// How My Bar covers the line: a short text, optionally led by an SF Symbol ("⇄ Bourbon"), and
+  /// what VoiceOver reads instead ("Use Bourbon instead").
+  public struct Status: Hashable, Sendable {
+    public var text: String
+    public var symbol: String?
+    public var spoken: String
+
+    public init(_ text: String, symbol: String? = nil, spoken: String? = nil) {
+      self.text = text
+      self.symbol = symbol
+      self.spoken = spoken ?? text
+    }
+  }
+
   let name: String
   let quantity: String
   let unit: String?
   var note: String?
   var isMissing: Bool
-  var status: String?
+  var status: Status?
   var showsDivider: Bool
 
   /// - Parameters:
   ///   - quantity: already formatted ("60", "½", "2 dashes" → quantity "2", unit "dashes").
   ///   - note: optional detail under the name ("London dry").
   ///   - isMissing: the user doesn't have it in My Bar: dimmed, with a marker.
-  ///   - status: how My Bar covers it ("Squeeze the limes", "Use Bourbon instead"), shown after
-  ///     the note. Replaces the missing marker's text when given.
+  ///   - status: how My Bar covers it ("Squeeze the limes", "⇄ Bourbon"), shown after the note.
+  ///     Replaces the missing marker's text when given.
   public init(
     _ name: String, quantity: String, unit: String? = nil, note: String? = nil,
-    isMissing: Bool = false, status: String? = nil, showsDivider: Bool = true
+    isMissing: Bool = false, status: Status? = nil, showsDivider: Bool = true
   ) {
     self.name = name
     self.quantity = quantity
@@ -36,10 +50,14 @@ public struct IngredientRow: View {
         Text(name)
           .textStyle(.ingredient)
           .foregroundStyle(isMissing ? Color.textSecondary : Color.textPrimary)
-        if let detail = [note, status ?? (isMissing ? "Not in your bar" : nil)].compactMap({ $0 })
-          .joined(separator: " · ").nilIfEmpty
-        {
-          Text(detail).textStyle(.meta).foregroundStyle(.textSecondary)
+        if let status = status ?? (isMissing ? Status("Not in your bar") : nil) {
+          let lead = note.map { Text("\($0) · ") } ?? Text("")
+          let symbol = status.symbol.map { Text("\(Image(systemName: $0)) ") } ?? Text("")
+          (lead + symbol + Text(status.text))
+            .textStyle(.meta).foregroundStyle(.textSecondary)
+            .accessibilityLabel([note, status.spoken].compactMap { $0 }.joined(separator: ", "))
+        } else if let note {
+          Text(note).textStyle(.meta).foregroundStyle(.textSecondary)
         }
       }
       Spacer(minLength: Theme.Space.s)
