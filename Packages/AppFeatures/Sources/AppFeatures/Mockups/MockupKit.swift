@@ -8,13 +8,14 @@ import SwiftUI
 
 // MARK: Coverage (#121 stand-in)
 
-/// How the bar covers one ingredient line, as #121's engine will report it.
+/// How the bar covers one ingredient line, as #121's engine will report it. Match quality is
+/// words, never numbers, in #121's terms (`CoverageText`): "Use Bourbon instead", "In a pinch".
 enum MockCoverage: Hashable {
   case owned
-  /// "Limes → lime juice".
-  case derived(from: String)
-  /// "Bourbon for rye · 85%".
-  case substitute(with: String, percent: Int)
+  /// Made from something you own; `how` is the derivation's how-to ("Squeeze the limes").
+  case derived(how: String)
+  /// A stand-in; `inAPinch` for a last-resort fit.
+  case substitute(with: String, inAPinch: Bool = false)
   case optionalMissing
   case missing
 
@@ -37,9 +38,10 @@ enum MockCoverage: Hashable {
   var note: String? {
     switch self {
     case .owned: nil
-    case .derived(let from): "From your \(from.lowercased())"
-    case .substitute(let with, let percent): "Using \(with.lowercased()) · \(percent)% match"
-    case .optionalMissing: "Optional · skip it"
+    case .derived(let how): how
+    case .substitute(let with, let inAPinch):
+      inAPinch ? "In a pinch, use \(with)" : "Use \(with) instead"
+    case .optionalMissing: "Optional"
     case .missing: "Not in your bar"
     }
   }
@@ -81,20 +83,21 @@ enum MockBar {
 
   static var ready: [MockDrink] {
     [
-      drink("iba.negroni"), drink("iba.daiquiri", [1: .derived(from: "Limes")]),
-      drink("common.gimlet", [1: .derived(from: "Limes")]), drink("iba.dry-martini"),
-      drink("iba.old-fashioned"), drink("iba.whiskey-sour", [1: .derived(from: "Lemons")]),
+      drink("iba.negroni"), drink("iba.daiquiri", [1: .derived(how: "Squeeze the limes")]),
+      drink("common.gimlet", [1: .derived(how: "Squeeze the limes")]), drink("iba.dry-martini"),
+      drink("iba.old-fashioned"),
+      drink("iba.whiskey-sour", [1: .derived(how: "Squeeze the lemons")]),
     ]
   }
 
   static var withSwap: [MockDrink] {
     [
-      drink("iba.manhattan", [0: .substitute(with: "Bourbon", percent: 85)]),
-      drink("iba.sidecar", [0: .substitute(with: "Bourbon", percent: 70)]),
+      drink("iba.manhattan", [0: .substitute(with: "Bourbon")]),
+      drink("iba.sidecar", [0: .substitute(with: "Bourbon", inAPinch: true)]),
     ]
   }
 
-  /// "One bottle away", grouped by the bottle that unlocks them.
+  /// "One ingredient away", grouped by the bottle that unlocks them.
   static var oneAway: [(bottle: String, drinks: [MockDrink])] {
     [
       (
