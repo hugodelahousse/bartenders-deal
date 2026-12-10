@@ -8,21 +8,25 @@ public struct IngredientRow: View {
   let unit: String?
   var note: String?
   var isMissing: Bool
+  var status: String?
   var showsDivider: Bool
 
   /// - Parameters:
   ///   - quantity: already formatted ("60", "½", "2 dashes" → quantity "2", unit "dashes").
   ///   - note: optional detail under the name ("London dry").
   ///   - isMissing: the user doesn't have it in My Bar: dimmed, with a marker.
+  ///   - status: how My Bar covers it ("Squeeze the limes", "Use Bourbon instead"), shown after
+  ///     the note. Replaces the missing marker's text when given.
   public init(
     _ name: String, quantity: String, unit: String? = nil, note: String? = nil,
-    isMissing: Bool = false, showsDivider: Bool = true
+    isMissing: Bool = false, status: String? = nil, showsDivider: Bool = true
   ) {
     self.name = name
     self.quantity = quantity
     self.unit = unit
     self.note = note
     self.isMissing = isMissing
+    self.status = status
     self.showsDivider = showsDivider
   }
 
@@ -32,7 +36,7 @@ public struct IngredientRow: View {
         Text(name)
           .textStyle(.ingredient)
           .foregroundStyle(isMissing ? Color.textSecondary : Color.textPrimary)
-        if let detail = [note, isMissing ? "Not in your bar" : nil].compactMap({ $0 })
+        if let detail = [note, status ?? (isMissing ? "Not in your bar" : nil)].compactMap({ $0 })
           .joined(separator: " · ").nilIfEmpty
         {
           Text(detail).textStyle(.meta).foregroundStyle(.textSecondary)
