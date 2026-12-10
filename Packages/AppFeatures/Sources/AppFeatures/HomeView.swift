@@ -45,6 +45,7 @@ struct HomeView: View {
       myBar
       ?? MyBarModel(
         recipes: library.recipes, bars: services?.bars ?? BarStore())
+    LaunchTrace.mark("bar matched")
     _myBar = State(initialValue: model)
     _selection = State(initialValue: selection)
     _sharer = State(initialValue: sharer ?? Sharer())
@@ -52,6 +53,7 @@ struct HomeView: View {
       Artwork.prefetch(
         model.results.all.prefix(Artwork.lookahead).lazy.map(\.recipe), slot: .centered)
     }
+    LaunchTrace.mark("home ready")
   }
 
   var body: some View {

@@ -22,6 +22,7 @@ public final class AppServices {
 
   private static func make() -> AppServices {
     let library = RecipeLibrary.live()
+    defer { LaunchTrace.mark("bars loaded") }
     return AppServices(library: library, bars: .live(context: library.container.mainContext))
   }
 
