@@ -47,6 +47,15 @@ import Testing
     #expect(spritz[.boozy] < negroni[.boozy] - 0.3)
   }
 
+  @Test func sweetnessLeadsOnlyWhenItDominates() {
+    let bittersweet = Taste([.sweet: 0.9, .bitter: 0.9])
+    #expect(bittersweet.headline() == [.bitter, .sweet])
+    let mild = Taste([.sweet: 0.4, .sour: 0.3, .boozy: 0.35])
+    #expect(mild.headline() == [.sour])
+    let syrupy = Taste([.sweet: 0.9, .fruity: 0.5])
+    #expect(syrupy.headline() == [.sweet, .fruity])
+  }
+
   @Test func shakingDilutesMoreThanBuilding() {
     let built = taste([("gin", 60)], "build")
     let shaken = taste([("gin", 60)], "shake")

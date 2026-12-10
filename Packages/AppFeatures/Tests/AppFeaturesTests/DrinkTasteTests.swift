@@ -26,6 +26,16 @@ import Testing
     #expect(try taste("iba.old-fashioned")[.boozy] > taste("iba.mojito")[.boozy])
   }
 
+  /// Sodas are only mildly sweet, and sweetness says the least, so highballs read by what the
+  /// mixer and the citrus bring.
+  @Test func highballsReadByTheirMixer() throws {
+    #expect(try taste("common.gin-and-tonic").headline() == [.bitter])
+    #expect(try taste("iba.americano").headline().first == .bitter)
+    #expect(try taste("iba.paloma").headline().first == .fruity)
+    #expect(try taste("iba.cuba-libre").headline().first != .sweet)
+    #expect(try taste("iba.moscow-mule").headline().first != .sweet)
+  }
+
   @Test func axesUseTheirRange() {
     // Calibrated on the seed: each axis has drinks near the top and near the bottom.
     for axis in TasteAxis.allCases {
