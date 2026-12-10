@@ -316,7 +316,7 @@ struct MockDetail: View {
         Group {
           if case .substitute(let with, let note, _) = pair.1 {
             Text("\(MockCoverage.swapsText([(with, pair.0.name)]))\(note.map { " · \($0)" } ?? "")")
-          } else if let caption = pair.1.caption {
+          } else if let caption = pair.1.caption(line: pair.0.name) {
             Text("\(pair.0.name) · \(caption)")
           }
         }
@@ -338,8 +338,9 @@ struct MockDetail: View {
       }
       MockIngredientRow(
         name: ingredient.name, quantity: q.quantity, unit: q.unit,
-        caption: self.coverage == .perLine ? coverage.caption : nil,
-        spoken: coverage.spoken, isMissing: coverage == .missing, showsDivider: !isLast)
+        caption: self.coverage == .perLine ? coverage.caption(line: ingredient.name) : nil,
+        spoken: coverage.spoken(line: ingredient.name), isMissing: coverage == .missing,
+        showsDivider: !isLast)
     }
   }
 
@@ -395,44 +396,56 @@ struct MockTasteSection: View {
   }
 }
 
-// MARK: J6 · B: an Explore page
+// MARK: J6 · B: Explore, in the Search tab
 
-/// Option B: taste gets its own page: your profile (from what you made and liked), drinks it
-/// suggests, and the bottle that would unlock the most drinks you'd like.
+/// Explore is what the Search tab shows before you type: your taste, drinks you'd like, and the
+/// bottle to buy next. The search field takes plain language ("something like a Negroni, but
+/// lighter"), so asking and browsing share one place, and there's no fourth tab.
+///
+/// Day one (`coldStart`): no history yet, so the profile is seeded from the bar's bottles and any
+/// saved drinks, and one row of drinks invites a tap on the ones you like. No questionnaire.
 struct MockExplore: View {
+  var coldStart = false
+
   var body: some View {
-    let liked = ["iba.negroni", "iba.boulevardier", "iba.manhattan"].map(Fixtures.recipe)
+    let seeds =
+      coldStart
+      ? MockBar.ready.map(\.recipe)
+      : ["iba.negroni", "iba.boulevardier", "iba.manhattan"].map(Fixtures.recipe)
     let profile = MockTaste(
       values: Dictionary(
         uniqueKeysWithValues: MockTaste.Axis.allCases.map { axis in
-          (axis, liked.map { MockTaste($0)[axis] }.reduce(0, +) / Double(liked.count))
+          (axis, seeds.map { MockTaste($0)[axis] }.reduce(0, +) / Double(seeds.count))
         }))
     ScrollView {
       VStack(alignment: .leading, spacing: Theme.Space.l) {
-        Text("Explore").textStyle(.display).foregroundStyle(.textPrimary)
-        VStack(alignment: .leading, spacing: Theme.Space.m) {
-          HStack {
-            Text("Your taste").textStyle(.title2).foregroundStyle(.textPrimary)
-            Spacer()
-            Text("from 9 drinks you made").textStyle(.meta).foregroundStyle(.textSecondary)
-          }
-          TasteBars(taste: profile)
-        }
-        .padding(Theme.Space.l)
-        .background(RoundedRectangle(cornerRadius: Theme.Radius.surface).fill(Color.dsSurface))
+        Text("Search").textStyle(.display).foregroundStyle(.textPrimary)
         HStack(spacing: Theme.Space.s) {
-          Image(systemName: "sparkle").foregroundStyle(Color.accent)
+          Image(systemName: "magnifyingglass").foregroundStyle(Color.textSecondary)
           Text("Something like a Negroni, but lighter").textStyle(.body).foregroundStyle(
-            .textSecondary)
+            .textTertiary)
         }
         .padding(.horizontal, Theme.Space.l)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .glassControl()
-        SectionHeader("You'd like", detail: "can make").padding(.top, Theme.Space.s)
+        VStack(alignment: .leading, spacing: Theme.Space.m) {
+          HStack(alignment: .firstTextBaseline) {
+            Text("Your taste").textStyle(.title2).foregroundStyle(.textPrimary)
+            Spacer()
+            Text(coldStart ? "from your bar" : "from 9 drinks you made")
+              .textStyle(.meta).foregroundStyle(.textSecondary)
+          }
+          TasteBars(taste: profile)
+          if coldStart { favourites }
+        }
+        .padding(Theme.Space.l)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.surface).fill(Color.dsSurface))
+        SectionHeader("You'd like").padding(.top, Theme.Space.s)
         VStack(spacing: 0) {
           ForEach(
             MockTaste.similar(
-              to: Fixtures.recipe("iba.boulevardier"), in: Fixtures.library.recipes, limit: 3),
+              to: Fixtures.recipe(coldStart ? "iba.daiquiri" : "iba.boulevardier"),
+              in: Fixtures.library.recipes, limit: 3),
             id: \.id
           ) { MockDrinkRow(drink: MockBar.drink($0.id), showsCoverage: false) }
         }
@@ -447,7 +460,26 @@ struct MockExplore: View {
     }
     .scrollIndicators(.hidden)
     .background(Color.dsBackground)
-    .mockLabel("J6·B explore")
+    .mockLabel(coldStart ? "J6·B day one" : "J6·B explore")
+  }
+
+  /// One tap each, as many as you like: the profile moves as you tap.
+  private var favourites: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.s) {
+      Text("Tap drinks you already love").textStyle(.label).foregroundStyle(.textPrimary)
+        .padding(.top, Theme.Space.s)
+      ScrollView(.horizontal) {
+        HStack(spacing: Theme.Space.s) {
+          ForEach(
+            ["Negroni", "Daiquiri", "Old Fashioned", "Margarita", "Mojito", "Espresso Martini"],
+            id: \.self
+          ) { name in
+            TagChip(name, isSelected: name == "Daiquiri") {}
+          }
+        }
+      }
+      .scrollIndicators(.hidden)
+    }
   }
 
   private func buyRow(_ bottle: String, _ gain: String, _ drinks: String) -> some View {
@@ -467,7 +499,7 @@ struct MockExplore: View {
   }
 }
 
-/// `IngredientRow` with a caption that can carry the swap icon ("⇄ Bourbon · rounder, sweeter"),
+/// `IngredientRow` with a caption that can carry the swap glyph ("⇆ Bourbon for rye whiskey"),
 /// as #121's `IngredientRow.Status` does.
 struct MockIngredientRow: View {
   let name: String

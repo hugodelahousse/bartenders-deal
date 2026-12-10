@@ -9,9 +9,8 @@ import SwiftUI
 // MARK: Coverage (#121 stand-in)
 
 /// How the bar covers one ingredient line, as #121's engine will report it. Match quality is
-/// words, never numbers, in #121's pattern (`CoverageText`): a substitute is "Bourbon ⇄ Rye
-/// whiskey" in lists and "⇄ Bourbon · rounder, sweeter" under a recipe line, read out as
-/// "Bourbon instead of Rye whiskey" / "Use Bourbon instead".
+/// words, never numbers. A substitute reads "⇆ Bourbon for rye whiskey": a small accent swap
+/// glyph leading, then the words; VoiceOver says "Bourbon instead of rye whiskey".
 enum MockCoverage: Hashable {
   case owned
   /// Made from something you own; `how` is the derivation's how-to ("Squeeze the limes").
@@ -37,14 +36,28 @@ enum MockCoverage: Hashable {
 
   static let swapSymbol = "arrow.left.arrow.right"
 
-  /// The caption under a recipe line: "⇄ Bourbon · rounder, sweeter", "Squeeze the limes".
-  var caption: Text? {
+  /// The swap icon as a glyph leading the words: tungsten, about the caption's x-height
+  /// (caption2 beside 14 pt meta, so it scales with Dynamic Type), on its baseline. Never louder
+  /// than the words after it.
+  static var swapGlyph: Text {
+    Text(Image(systemName: swapSymbol)).font(.caption2.weight(.semibold))
+      .foregroundStyle(Color.accent)
+  }
+
+  /// "Bourbon for rye whiskey": the replaced ingredient in running text, lowercased.
+  static func phrase(_ use: String, for replaces: String) -> String {
+    "\(use) for \(replaces.lowercased())"
+  }
+
+  /// The caption under a recipe line: "⇆ Bourbon for rye whiskey · rounder, sweeter",
+  /// "Squeeze the limes".
+  func caption(line: String) -> Text? {
     switch self {
     case .owned: nil
     case .derived(let how): Text(how)
     case .substitute(let with, let note, let inAPinch):
       Text(
-        "\(Image(systemName: Self.swapSymbol)) \([with, inAPinch ? "in a pinch" : nil, note].compactMap { $0 }.joined(separator: " · "))"
+        "\(Self.swapGlyph) \([Self.phrase(with, for: line), inAPinch ? "in a pinch" : nil, note].compactMap { $0 }.joined(separator: " · "))"
       )
     case .optionalMissing: Text("Optional")
     case .missing: Text("Not in your bar")
@@ -52,28 +65,25 @@ enum MockCoverage: Hashable {
   }
 
   /// What VoiceOver reads for the caption.
-  var spoken: String? {
+  func spoken(line: String) -> String? {
     switch self {
     case .substitute(let with, let note, let inAPinch):
-      ([inAPinch ? "In a pinch, use \(with)" : "Use \(with) instead"] + [note].compactMap { $0 })
-        .joined(separator: ", ")
+      ([(inAPinch ? "In a pinch, " : "") + "\(with) instead of \(line.lowercased())"]
+        + [note].compactMap { $0 }).joined(separator: ", ")
     default: nil
     }
   }
 
-  /// "Bourbon ⇄ Rye whiskey, Aperol ⇄ Campari": a drink's stand-ins in a list row.
+  /// "⇆ Bourbon for rye whiskey, Aperol for Campari": a drink's stand-ins in a list row, one
+  /// glyph leading.
   static func swapsText(_ swaps: [(use: String, replaces: String)]) -> Text {
-    let icon = Image(systemName: swapSymbol)
-    return swaps.enumerated().reduce(Text("")) { text, swap in
-      Text(
-        "\(text)\(swap.offset == 0 ? "" : ", ")\(swap.element.use) \(icon) \(swap.element.replaces)"
-      )
-    }
+    Text(
+      "\(swapGlyph) \(swaps.map { phrase($0.use, for: $0.replaces) }.joined(separator: ", "))")
   }
 
-  /// "Bourbon instead of Rye whiskey": the same, for VoiceOver.
+  /// "Bourbon instead of rye whiskey": the same, for VoiceOver.
   static func spokenSwaps(_ swaps: [(use: String, replaces: String)]) -> String {
-    swaps.map { "\($0.use) instead of \($0.replaces)" }.joined(separator: ", ")
+    swaps.map { "\($0.use) instead of \($0.replaces.lowercased())" }.joined(separator: ", ")
   }
 }
 

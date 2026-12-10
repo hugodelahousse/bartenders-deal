@@ -307,6 +307,7 @@ public enum Routes {
       MockDetail(drink: MockBar.ready[0], startsAtTaste: true, showsTaste: true)
     },
     Route("mockup/taste/b") { MockExplore() },
+    Route("mockup/taste/b/day-one") { MockExplore(coldStart: true) },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
