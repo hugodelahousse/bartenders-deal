@@ -1,0 +1,100 @@
+#!/bin/bash
+# Publish review images to the media repo (never into this repo) and print the markdown to paste.
+#
+#   scripts/publish-shots <issue> [--png] [--width PX] [--quality Q] <file>...
+#
+# Each image is shrunk to about 1x: at most 900 px tall (a phone screen at 1x is 874 pt, so a 3x
+# screenshot or a side-by-side composite of them comes out at ~400 px per screen) and 2000 px wide,
+# never enlarged; --width PX sets the width instead. It's saved as JPEG (quality 85), or as PNG with
+# --png (transparency, or small text that must stay crisp). It lands in media/issue-<n>/ of
+# hugodelahousse/bartenders-deal-media, and the printed URLs are pinned to that commit, so
+# republishing a file under the same name later doesn't change what an older comment shows. Uses only sips and git; no simulator.
+source "$(dirname "$0")/lib.sh"
+
+MEDIA_REPO="${BD_MEDIA_REPO:-hugodelahousse/bartenders-deal-media}"
+MEDIA_CLONE="$SHARED_CACHE/media-repo"   # machine-wide, blobless, sparse (only the issue's folder)
+MAX_H=900 MAX_W=2000                     # px
+
+usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+issue="" png="" width="" quality=85 files=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage ;;
+    --png) png=1 ;;
+    --width) width="${2:?--width needs a value}"; shift ;;
+    --quality) quality="${2:?--quality needs a value}"; shift ;;
+    -*) die "unknown option $1" ;;
+    *) if [ -z "$issue" ]; then issue="${1#\#}"; else files+=("$1"); fi ;;
+  esac
+  shift
+done
+case "$issue" in ''|*[!0-9]*) usage 1 ;; esac
+[ ${#files[@]} -gt 0 ] || usage 1
+for f in "${files[@]}"; do [ -f "$f" ] || die "no such file: $f"; done
+
+dir="media/issue-$issue"
+lock "$SHARED_CACHE/media-repo.lock"   # one publisher at a time on this machine
+
+if [ ! -d "$MEDIA_CLONE/.git" ]; then
+  info "cloning $MEDIA_REPO (blobless, sparse; one-time)"
+  rm -rf "$MEDIA_CLONE"
+  git clone -q --filter=blob:none --sparse "https://github.com/$MEDIA_REPO.git" "$MEDIA_CLONE"
+fi
+g() { git -C "$MEDIA_CLONE" "$@"; }
+g sparse-checkout set --no-cone "/$dir/" >/dev/null 2>&1 || g sparse-checkout set "$dir"
+g fetch -q origin
+if g rev-parse -q --verify origin/main >/dev/null; then
+  g checkout -q -B main origin/main
+  g reset -q --hard origin/main
+fi
+mkdir -p "$MEDIA_CLONE/$dir"
+
+px() { sips -g "$1" "$2" | awk -v k="$1:" '$1 == k { print $2 }'; }
+kb() { echo $(( ($(stat -f %z "$1") + 1023) / 1024 )); }
+
+names=() before=0 after=0
+for f in "${files[@]}"; do
+  w="$(px pixelWidth "$f")"; h="$(px pixelHeight "$f")"
+  [ -n "$w" ] && [ -n "$h" ] || die "not an image sips can read: $f"
+  if [ -n "$width" ]; then tw="$width"
+  else
+    tw=$(( w * MAX_H / h )); [ "$tw" -le "$MAX_W" ] || tw="$MAX_W"
+  fi
+  [ "$tw" -lt "$w" ] || tw="$w"
+
+  stem="$(basename "$f")"; stem="${stem%.*}"
+  stem="$(printf '%s' "$stem" | tr -c 'A-Za-z0-9._-' '-')"
+  if [ -n "$png" ]; then
+    out="$dir/$stem.png"; fmt=(-s format png)
+  else
+    out="$dir/$stem.jpg"; fmt=(-s format jpeg -s formatOptions "$quality")
+  fi
+  sips --resampleWidth "$tw" "${fmt[@]}" "$f" --out "$MEDIA_CLONE/$out" >/dev/null ||
+    die "sips failed on $f"
+  before=$((before + $(kb "$f"))); after=$((after + $(kb "$MEDIA_CLONE/$out")))
+  info "$(basename "$f"): ${w}x$h $(kb "$f") KB -> $tw px $(kb "$MEDIA_CLONE/$out") KB  $out"
+  names+=("$out")
+done
+
+g add -- "${names[@]}"
+if g diff --cached --quiet; then
+  info "no changes (identical images already published)"
+else
+  g -c user.name="$(git -C "$ROOT" config user.name || echo bartenders-deal)" \
+    -c user.email="$(git -C "$ROOT" config user.email || echo noreply@users.noreply.github.com)" \
+    commit -q -m "issue-$issue: ${#names[@]} image(s)"
+  tries=0
+  until g push -q origin HEAD:main 2>/dev/null; do   # another machine pushed: rebase and retry
+    tries=$((tries + 1)); [ "$tries" -lt 4 ] || die "push to $MEDIA_REPO failed"
+    g pull -q --rebase origin main
+  done
+fi
+sha="$(g rev-parse HEAD)"
+saved=0; [ "$before" -gt 0 ] && saved=$(( 100 - after * 100 / before ))
+info "published ${#names[@]} image(s): $before KB -> $after KB (-$saved%) at $MEDIA_REPO@${sha:0:7}"
+
+for n in "${names[@]}"; do
+  alt="$(basename "$n")"; alt="${alt%.*}"
+  echo "![${alt}](https://raw.githubusercontent.com/$MEDIA_REPO/$sha/$n)"
+done
