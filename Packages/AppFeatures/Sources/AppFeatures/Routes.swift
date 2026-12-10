@@ -58,9 +58,23 @@ public enum Routes {
       )
       .environment(Fixtures.library)
     },
+    Route("recipes/home") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
+        .environment(Fixtures.library)
+        .environment(ShoppingList.preview(["lager"]))
+    },
+    // Three bars: `scripts/shot recipes/bars --do tap:bar.menu` opens the bar switcher.
+    Route("recipes/bars") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bars: .threeBars()))
+        .environment(Fixtures.library)
+        .environment(ShoppingList.preview())
+    },
     Route("recipes/stress") {
+      // Recipes only lists what's close, so a full home bar keeps the list long enough to scroll.
       let recipes = Fixtures.stressRecipes()
-      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
     },
     Route("ingredients") { navigationFixture(selection: .ingredients) },
     Route("ingredients/search") {
@@ -159,6 +173,16 @@ public enum Routes {
     Route("detail/iba.daiquiri/coverage") {
       DetailRoute(
         "iba.daiquiri", startingAt: .ingredients, bars: BarStore(home: Fixtures.substitutesDemoBar))
+    },
+    Route("detail/iba.americano/missing") {
+      DetailRoute(
+        "iba.americano", bars: BarStore(home: Fixtures.homeBar.subtracting(["tonic-water"]))
+      )
+      .environment(ShoppingList.preview())
+    },
+    Route("detail/iba.manhattan/substitute") {
+      DetailRoute("iba.manhattan", bars: BarStore(home: Fixtures.homeBar))
+        .environment(ShoppingList.preview())
     },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
