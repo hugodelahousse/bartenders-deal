@@ -42,6 +42,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   substitutes, and One ingredient away (grouped by ingredient, adding to a shopping list, never to
   the bar). Each row has a name, a line ("Stirred · 3 min · Bitter · Boozy" or the substitute)
   and a strength meter.
+  - Built in #123: the Recipes tab became Tonight. Mood chips (Bitter, Sour, Fruity, Light,
+    Strong, Quick) narrow every section. Can make is ranked by the taste model, with some range
+    at the top. The shopping list shows at the top of Ingredients, where "tap when you've got it"
+    moves an item into the bar.
 
 ### 2. "I want a Negroni"
 

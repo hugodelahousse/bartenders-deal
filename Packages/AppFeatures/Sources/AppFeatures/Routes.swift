@@ -58,9 +58,16 @@ public enum Routes {
       )
       .environment(Fixtures.library)
     },
+    Route("tonight") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
+        .environment(Fixtures.library)
+        .environment(ShoppingList.preview(["lager"]))
+    },
     Route("recipes/stress") {
+      // Tonight only lists what's close, so a full home bar keeps the list long enough to scroll.
       let recipes = Fixtures.stressRecipes()
-      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
     },
     Route("ingredients") { navigationFixture(selection: .ingredients) },
     Route("ingredients/search") {
