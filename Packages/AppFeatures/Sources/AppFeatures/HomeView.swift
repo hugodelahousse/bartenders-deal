@@ -91,6 +91,7 @@ struct HomeView: View {
           explore: ExploreSource(model: myBar, madeDrinks: madeDrinks))
       }
     }
+    .tabViewSearchActivation(.searchTabSelection)
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
     .environment(shoppingList)

@@ -143,8 +143,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - On a recipe, under the method: "Like this, but…" with three chips that move away from the
     drink (Lighter or Stronger, Drier or Sweeter, Less bitter / Less sour / More bitter). A tap
     opens Search with that phrase.
-  - Selecting the Search tab shows Explore with the keyboard down; tapping the field focuses it
-    (one tap more for J2, in exchange for seeing Explore on arrival).
+  - Selecting the Search tab still focuses the field (fast for J2); scrolling dismisses the
+    keyboard and shows Explore.
 - **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.
   - **Human judgment is the source of truth.** A drink's taste is what people say it tastes like:
     `Recipe.taste`, six profiles (sweet, sour, bitter, boozy, herbal, fruity) from 0 to 3, several
