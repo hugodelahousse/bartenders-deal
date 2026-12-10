@@ -159,6 +159,9 @@ public enum Routes {
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.mai-tai/method-oz-x2") {
+      DetailRoute("iba.mai-tai", unit: .oz, servings: 2, startingAt: .method)
+    },
     Route("detail/iba.monkey-gland/ingredients") {
       DetailRoute("iba.monkey-gland", startingAt: .ingredients)
     },
