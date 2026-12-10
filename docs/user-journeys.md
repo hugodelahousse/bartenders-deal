@@ -1,0 +1,119 @@
+# User journeys
+
+The canonical reference for UX decisions in Bartenders Deal. Every screen exists to serve one of
+the journeys below. When you change the UI, name the journey it serves, and run the checklist at
+the end of this file.
+
+This doc describes intent, not implementation. Screens will change; the journeys, the information
+each step needs and the principles should not. When a design is picked or a journey changes, update
+this file in the same PR.
+
+## Who we design for
+
+**Home enthusiasts with roughly 10–30 bottles.** They know a Negroni from a Manhattan, own a jigger
+and a shaker, and make drinks for themselves and friends a few evenings a week. They are not
+professional bartenders: no batching, no 200-bottle back bar, no speed rail.
+
+What that means:
+- Their bar is small, so "can I make it?" is the first question about any drink.
+- They mix at a kitchen counter with wet, busy hands and a phone propped up an arm's length away.
+- They like to learn (why it's stirred, what a swap does to the drink) but not mid-pour.
+- They buy a bottle every few weeks and want it to count.
+
+## Priority journeys
+
+Numbered as in #123, which keeps the numbers of journeys that aren't priorities yet (4 and 5).
+Don't design those out, but don't optimise for them at the priorities' expense.
+
+### 1. What can I make right now?
+
+- **Goal:** pick a drink I can make tonight, with what's on the shelf.
+- **Context:** at home, in the mood for a drink, often undecided. Wants an answer in seconds.
+- **Entry points:** app launch (the first screen), Siri and Shortcuts "what can I make".
+- **Information, in order:**
+  1. Drinks I can make now, best first (taste match, then effort).
+  2. Per drink: can I make it (and with which swap), strength, effort/time, a word or two of taste.
+  3. Then drinks that need a swap, then drinks one bottle away, grouped by the bottle.
+- **Leave out:** drinks three or more bottles away (they belong to browsing, not tonight),
+  garnish nags ("No orange slice") as the headline, settings and art controls in the header.
+- **Target:** answer on screen with **0 taps**; recipe open in **1**; first step in **2**.
+
+### 2. "I want a Negroni"
+
+- **Goal:** get to a specific drink, see whether I can make it, then make it or note what to buy.
+- **Context:** I know the name (or part of it, or a misspelling). A friend asked for it, or I'm
+  following a craving.
+- **Entry points:** search (tab and Siri), a share link, a recipe linked from another recipe.
+- **Information, in order:**
+  1. Search results that already say "ready", "with a swap" or "needs X".
+  2. On the recipe: one line answering "can I make it?", then each ingredient's coverage
+     (owned, made from something you own, swapped at N%, optional, missing).
+  3. The fix for what's missing: add it to the shopping list in one tap.
+  4. Make it, with servings, as the page's one primary action.
+- **Leave out:** a coverage legend; explanations of matching; percentages on owned items.
+- **Target:** results while typing; recipe in **1 tap** after typing; Make it in **2**.
+
+### 3. Making it
+
+- **Goal:** make the drink right, without fiddling, scrolling back or reading twice.
+- **Context:** hands wet or full, phone 50 cm away on the counter, glance-and-pour. Often a second
+  round at 2 servings.
+- **Entry points:** Make it on the recipe; resuming from the Live Activity; Siri "how do I make…".
+- **Information, in order:**
+  1. The current step, big, with **its quantities inline** ("Pour **30 ml** gin…") at the chosen
+     servings and unit. A step that pours more than three things lists them as a pour list.
+  2. Where I am (step n of m) and what's next, quietly.
+  3. Servings and ml/oz, changeable mid-way without leaving.
+  4. A timer only where you'd otherwise count (stir, shake).
+- **Finish:** the drink, "made", and one tap of feedback (again / fine / not for me) that feeds
+  journey 6. A note is optional, never required.
+- **Live Activity:** the same step text with inline quantities and a Next button on the Lock
+  Screen; what to pour now in the compact island.
+- **Leave out:** tick-every-ingredient chores, scrolling lists of finished steps, anything that
+  needs two hands or precise taps, decorative motion.
+- **Target:** **1 tap per step**; any big target advances; back is always reachable.
+
+### 6. Explore by taste: what to make or shop for
+
+- **Goal:** find drinks I'll like, and the bottle that unlocks the most of them.
+- **Context:** curious, not rushed. "Something like a Negroni but lighter", "what would I like if I
+  like Daiquiris", "what should I buy next".
+- **Entry points:** a recipe's taste section ("Like this, but…"), search in plain language,
+  the "buy next" list, feedback after making a drink.
+- **Information, in order:**
+  1. A drink's taste on a few fixed axes (sweet, sour, bitter, boozy, herbal, fruity), shown the
+     same way everywhere.
+  2. Nearby drinks, with the one dimension that differs ("lighter", "more bitter").
+  3. Bottles ranked by how many drinks *I'd like* they unlock, not raw counts.
+- **Leave out:** star ratings, social signals, scores to two decimals.
+- **Target:** from any recipe to a similar drink in **1 tap**.
+
+## UI principles
+
+- **Relevant information first.** Each screen answers its journey's question above the fold;
+  everything else is a scroll or a tap away. If something doesn't help the journey, cut it.
+- **Slick, premium, restrained.** Few elements, generous space, one accent (tungsten) for what
+  matters (quantities, the current step, the primary action). One primary action per screen.
+- **Precise, not cartoony.** Real quantities, tabular figures, honest words ("85% match", "needs
+  soda water"). No mascots, confetti, badges or exclamation marks.
+- **Read at arm's length when making.** Step text is large; the target to advance is huge; nothing
+  in make mode needs a precise tap.
+- **Quiet when fine, loud when it matters.** Owned ingredients get a soft mark; a missing one gets
+  the warning hue. Only blockers interrupt.
+- **Show, don't explain.** If a screen needs a legend or a tip, redesign it.
+- **The bar is what you bought.** Derived items and swaps are shown as such (#121), never silently
+  treated as owned.
+- **Same thing, same look.** Quantities, coverage marks, strength and taste render the same in
+  lists, detail, make mode, the Live Activity and Siri.
+
+## Checklist before shipping a UI change
+
+Copy this into the PR and answer each line:
+
+1. **Journey:** which journey (1, 2, 3, 6, or other) does this serve? If none, why ship it?
+2. **Hierarchy:** does the screen still show that journey's information in the order above?
+3. **Taps:** does it add a tap to any journey's path? Do the target tap counts still hold?
+4. **Noise:** does it add an element, label or control? What did you remove or demote for it?
+5. **Consistency:** do quantities, coverage, strength and taste look like they do elsewhere?
+6. **Context:** does it work one-handed, at arm's length (journey 3), at 2 servings and in oz?
+7. **Proof:** screenshots of the affected journey (`scripts/shot`), light and dark.
