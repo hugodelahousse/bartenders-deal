@@ -69,13 +69,13 @@ enum DrinkTaste {
 enum TasteSignals {
   @MainActor
   static func gather(
-    made: MadeDrinks, saved: [RecipeID], loved: Set<RecipeID>, canMake: [RecipeID]
+    made: MadeDrinks?, saved: [RecipeID], loved: Set<RecipeID>, canMake: [RecipeID]
   ) -> [String: [TasteProfile.Signal]] {
     var signals: [String: [TasteProfile.Signal]] = [:]
     for id in canMake { signals[id, default: []].append(.canMake) }
     for id in saved { signals[id, default: []].append(.saved) }
     for id in loved { signals[id, default: []].append(.loved) }
-    for (id, entry) in made.entries {
+    for (id, entry) in made?.entries ?? [:] {
       if entry.timesMade > 0 { signals[id, default: []].append(.made(count: entry.timesMade)) }
       switch entry.feedback {
       case .again?: signals[id, default: []].append(.again)
