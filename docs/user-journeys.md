@@ -111,6 +111,13 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - The search field invites plain language.
   - Then come "Your taste", "You'd like" and "Buy next".
   - Typing turns the page into results.
+- **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.
+  - Each catalog ingredient has a flavour and an ABV (`taste.json`). A drink's taste is its
+    ingredients blended by volume, watered down by its technique.
+  - The profile learns from what you did: drinks loved, saved, made, the after-making feedback,
+    and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
+  - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".
+  - Taste is never shown as a number: bars, and words ("Bitter · Boozy", "lighter").
 
 ## UI principles
 
