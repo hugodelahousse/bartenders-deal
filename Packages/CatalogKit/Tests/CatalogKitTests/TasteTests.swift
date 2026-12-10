@@ -47,13 +47,12 @@ import Testing
     #expect(spritz[.boozy] < negroni[.boozy] - 0.3)
   }
 
-  @Test func sweetnessLeadsOnlyWhenItDominates() {
-    let bittersweet = Taste([.sweet: 0.9, .bitter: 0.9])
-    #expect(bittersweet.headline() == [.bitter, .sweet])
-    let mild = Taste([.sweet: 0.4, .sour: 0.3, .boozy: 0.35])
-    #expect(mild.headline() == [.sour])
-    let syrupy = Taste([.sweet: 0.9, .fruity: 0.5])
-    #expect(syrupy.headline() == [.sweet, .fruity])
+  @Test func headlineNamesEveryClearProfileStrongestFirst() {
+    #expect(Taste([.bitter: 0.7, .sweet: 0.32, .sour: 0.1]).headline() == [.bitter, .sweet])
+    #expect(Taste([.sweet: 0.9, .bitter: 0.9, .boozy: 0.5]).headline() == [.sweet, .bitter])
+    #expect(Taste([.sour: 0.6, .sweet: 0.5, .fruity: 0.4]).headline(limit: 3).count == 3)
+    // Nothing clear: the strongest flavour, never "Boozy" alone.
+    #expect(Taste([.sweet: 0.2, .sour: 0.1, .boozy: 0.25]).headline() == [.sweet])
   }
 
   @Test func shakingDilutesMoreThanBuilding() {
