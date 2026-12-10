@@ -15,7 +15,7 @@ with the slots from shots.json. Generation and the edge check are #13's scripts:
   tools/catalog-art/generate.py pick cat.campari artifacts/catalog-art/cat.campari-2.jpg
   tools/catalog-art/generate.py manifest                    # refresh Assets/catalog/manifest.json
   tools/catalog-art/generate.py bundle [ids]                # re-encode sources into the app (gen/pick do it)
-  tools/catalog-art/generate.py sheet [ids]                 # contact sheet -> docs/screenshots/issue-23/
+  tools/catalog-art/generate.py sheet [ids]                 # contact sheet -> artifacts/catalog-art/
 """
 import argparse, concurrent.futures as cf, datetime, hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -31,7 +31,7 @@ BUNDLE = os.path.join(ROOT, "Packages/AppFeatures/Sources/AppFeatures/Resources/
 BUNDLE_LONG_SIDE = 630
 BUNDLE_QUALITY = 82
 CANDIDATES = os.path.join(ROOT, "artifacts/catalog-art")
-SHEET = os.path.join(ROOT, "docs/screenshots/issue-23/catalog.jpg")
+SHEET = os.path.join(ROOT, "artifacts/catalog-art/catalog.jpg")
 
 
 def load():

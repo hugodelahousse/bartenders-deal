@@ -46,6 +46,32 @@ struct ShareTests {
     #expect(decoded.version == SharePayload.currentVersion)
   }
 
+  @Test func tasteTravelsWithTheRecipe() throws {
+    var recipe = try friendsRecipe()
+    recipe.taste = RecipeTaste([.bitter: 3, .sweet: 2, .boozy: 2])
+    let shared = try roundTrip(.recipe(recipe)).recipes[0]
+    #expect(shared.taste == recipe.taste)
+  }
+
+  /// Version 1 links (before tastes) still open; their recipes just have no taste.
+  @Test func readsVersionOnePayloads() throws {
+    var recipe = try friendsRecipe()
+    recipe.taste = nil
+    var payload = SharePayload.recipe(recipe)
+    payload.version = 1
+    let decoded = try SharePayload.decode(try payload.encoded())
+    #expect(decoded.version == 1)
+    #expect(decoded.recipes[0].taste == nil)
+  }
+
+  @Test func tasteEncodesWithoutZeros() throws {
+    let json = try JSONEncoder().encode(RecipeTaste([.bitter: 2, .sour: 0, .fruity: 9]))
+    #expect(String(decoding: json, as: UTF8.self).contains("\"fruity\":3"))
+    #expect(!String(decoding: json, as: UTF8.self).contains("sour"))
+    let decoded = try JSONDecoder().decode(RecipeTaste.self, from: json)
+    #expect(decoded[.bitter] == 2 && decoded[.fruity] == 3 && decoded[.sour] == 0)
+  }
+
   @Test func bookRoundTripsInOrder() throws {
     let recipes = [try friendsRecipe(), try #require(try stored("iba.mojito"))]
     let decoded = try roundTrip(.book(title: "Summer", recipes: recipes, sharedAt: date))
@@ -94,8 +120,8 @@ struct ShareTests {
   }
 
   @Test func newerVersionAsksForAnUpdate() {
-    let json = #"{"format": "bartendersdeal.share", "version": 2, "kind": "hologram"}"#
-    #expect(throws: ShareError.newerVersion(2)) { try SharePayload.decode(Data(json.utf8)) }
+    let json = #"{"format": "bartendersdeal.share", "version": 99, "kind": "hologram"}"#
+    #expect(throws: ShareError.newerVersion(99)) { try SharePayload.decode(Data(json.utf8)) }
   }
 
   @Test func rejectsOversizedData() {
