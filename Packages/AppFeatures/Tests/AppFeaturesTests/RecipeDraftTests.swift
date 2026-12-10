@@ -1,3 +1,4 @@
+import CatalogKit
 import Foundation
 import RecipeKit
 import Testing
@@ -32,6 +33,31 @@ struct RecipeDraftTests {
     #expect(recipe.steps == negroni.plainTextSteps)
     #expect(recipe.tags == negroni.tags)
     #expect(draft.canSave)
+  }
+
+  @Test func aRemixKeepsItsParentsTaste() {
+    let tonic = Fixtures.recipe("common.gin-and-tonic")
+    let draft = RecipeDraft.remix(of: tonic, id: "user.remix")
+    #expect(draft.taste == tonic.taste)
+    #expect(draft.recipe().taste == tonic.taste)
+  }
+
+  /// The guess is a suggestion: saved only once the user takes it or changes it.
+  @Test func theGuessIsNeverSavedUnasked() {
+    var draft = RecipeDraft.new(id: "user.new")
+    draft.name = "House Tonic"
+    draft.ingredients = [
+      .init(name: "Gin", quantity: "50"), .init(name: "Tonic water", quantity: "150"),
+    ]
+    #expect(draft.suggestedTaste?[.bitter] ?? 0 > 0)
+    #expect(draft.recipe().taste == nil)
+
+    draft.taste = draft.suggestedTaste
+    draft.taste?[.sweet] = 2
+    #expect(draft.recipe().taste?[.sweet] == 2)
+
+    draft.taste = RecipeTaste()
+    #expect(draft.recipe().taste == nil)  // cleared all: back to guessing
   }
 
   @Test func everySeedRecipeRoundTripsThroughTheEditor() {

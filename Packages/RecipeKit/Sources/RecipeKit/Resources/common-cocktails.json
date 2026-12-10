@@ -12,7 +12,7 @@
       "id": "common.gin-and-tonic",
       "name": "Gin & Tonic",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin topped with cold tonic over lots of ice. The two-ingredient highball most people order first.",
       "technique": "build",
       "glass": "highball",
@@ -26,6 +26,12 @@
           "bitter"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -59,7 +65,7 @@
       "id": "common.vodka-tonic",
       "name": "Vodka Tonic",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka and tonic over ice: clean, bitter-edged and bubbly.",
       "technique": "build",
       "glass": "highball",
@@ -73,6 +79,11 @@
           "bitter"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -106,7 +117,7 @@
       "id": "common.vodka-soda",
       "name": "Vodka Soda",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka lengthened with soda and a squeeze of lime. About as light as a mixed drink gets.",
       "technique": "build",
       "glass": "highball",
@@ -119,6 +130,9 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -152,7 +166,7 @@
       "id": "common.whisky-highball",
       "name": "Whisky Highball",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Scotch and sparkling water, built cold and carefully so the bubbles last. Japan made it an art form.",
       "technique": "build",
       "glass": "highball",
@@ -166,6 +180,9 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -201,7 +218,7 @@
       "id": "common.whiskey-ginger",
       "name": "Whiskey Ginger",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Whiskey and ginger ale with a wedge of lime. Easy, sweet and a little spicy.",
       "technique": "build",
       "glass": "highball",
@@ -216,6 +233,11 @@
           "spicy"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -249,7 +271,7 @@
       "id": "common.screwdriver",
       "name": "Screwdriver",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka and orange juice on ice. Fresh-squeezed juice makes all the difference.",
       "technique": "build",
       "glass": "highball",
@@ -263,6 +285,12 @@
           "citrus"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -295,7 +323,7 @@
       "id": "common.greyhound",
       "name": "Greyhound",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka and grapefruit juice over ice: tart, a little bitter and very refreshing.",
       "technique": "build",
       "glass": "highball",
@@ -309,6 +337,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sour": 2,
+        "bitter": 1,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -343,7 +377,7 @@
       "id": "common.salty-dog",
       "name": "Salty Dog",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "A Greyhound with a salted rim, which softens the grapefruit's bitterness.",
       "technique": "build",
       "glass": "highball",
@@ -357,6 +391,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sour": 2,
+        "bitter": 1,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -392,7 +432,7 @@
       "id": "common.cape-codder",
       "name": "Cape Codder",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka and cranberry with a squeeze of lime. Better known as a vodka cranberry.",
       "technique": "build",
       "glass": "highball",
@@ -406,6 +446,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -438,7 +484,7 @@
       "id": "common.bay-breeze",
       "name": "Bay Breeze",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka with cranberry and pineapple juice. A softer, tropical cousin of the Sea Breeze.",
       "technique": "build",
       "glass": "highball",
@@ -452,6 +498,12 @@
           "tropical"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -491,7 +543,7 @@
       "id": "common.madras",
       "name": "Madras",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Vodka with cranberry and orange juice: sweet-tart, ruby and orange.",
       "technique": "build",
       "glass": "highball",
@@ -505,6 +557,12 @@
           "citrus"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -544,7 +602,7 @@
       "id": "common.harvey-wallbanger",
       "name": "Harvey Wallbanger",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "A Screwdriver with a float of vanilla-and-anise Galliano. A 1970s favourite.",
       "technique": "build",
       "glass": "highball",
@@ -559,6 +617,12 @@
           "herbal"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -602,7 +666,7 @@
       "id": "common.gin-rickey",
       "name": "Gin Rickey",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin, lime and soda with no sugar at all. Bone-dry and sharp, made for hot days.",
       "technique": "build",
       "glass": "highball",
@@ -616,6 +680,11 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sour": 2,
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -657,7 +726,7 @@
       "id": "common.ranch-water",
       "name": "Ranch Water",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Tequila, lime and very fizzy mineral water. A West Texas porch drink.",
       "technique": "build",
       "glass": "highball",
@@ -671,6 +740,10 @@
           "citrus"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sour": 2,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -712,7 +785,7 @@
       "id": "common.campari-soda",
       "name": "Campari Soda",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Campari lengthened with soda: bitter, bright red and low in alcohol. Milan's aperitivo staple.",
       "technique": "build",
       "glass": "highball",
@@ -726,6 +799,11 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 3,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -758,7 +836,7 @@
       "id": "common.gimlet",
       "name": "Gimlet",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin, lime and sugar, shaken cold. Originally made with lime cordial; fresh lime and syrup is the modern way.",
       "technique": "shake",
       "glass": "cocktail",
@@ -772,6 +850,11 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -811,7 +894,7 @@
       "id": "common.kamikaze",
       "name": "Kamikaze",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Equal parts vodka, orange liqueur and lime. Served up or as a round of shots.",
       "technique": "shake",
       "glass": "cocktail",
@@ -825,6 +908,12 @@
           "citrus"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -864,7 +953,7 @@
       "id": "common.amaretto-sour",
       "name": "Amaretto Sour",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Almond liqueur and lemon, with a little bourbon to keep it from being too sweet and egg white for a silky foam.",
       "technique": "shake",
       "glass": "rocks",
@@ -879,6 +968,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1
       },
       "ingredients": [
         {
@@ -938,7 +1032,7 @@
       "id": "common.gold-rush",
       "name": "Gold Rush",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Bourbon, honey and lemon. A whiskey sour that swaps sugar for honey, from New York's Milk & Honey bar.",
       "technique": "shake",
       "glass": "rocks",
@@ -952,6 +1046,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -993,7 +1092,7 @@
       "id": "common.brown-derby",
       "name": "Brown Derby",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Bourbon with grapefruit and honey, shaken and served up. A 1930s Hollywood drink.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1007,6 +1106,12 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1047,7 +1152,7 @@
       "id": "common.whiskey-smash",
       "name": "Whiskey Smash",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Muddled lemon and mint shaken with bourbon and poured over crushed ice. A julep with citrus.",
       "technique": "shake",
       "glass": "rocks",
@@ -1062,6 +1167,12 @@
           "refreshing"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -1110,7 +1221,7 @@
       "id": "common.jack-rose",
       "name": "Jack Rose",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Apple brandy, lime and grenadine: tart, rosy and pre-Prohibition.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1124,6 +1235,12 @@
           "sour"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1165,7 +1282,7 @@
       "id": "common.blood-and-sand",
       "name": "Blood and Sand",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Scotch, cherry liqueur, sweet vermouth and orange juice in equal parts. Named after a 1922 bullfighting film.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1179,6 +1296,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1226,7 +1348,7 @@
       "id": "common.breakfast-martini",
       "name": "Breakfast Martini",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin, orange liqueur, lemon and a spoonful of marmalade. Bittersweet, like toast and marmalade in a glass.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1241,6 +1363,13 @@
           "bitter"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "bitter": 1,
+        "boozy": 2,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1289,7 +1418,7 @@
       "id": "common.hurricane",
       "name": "Hurricane",
       "source": "classic",
-      "revision": 3,
+      "revision": 4,
       "summary": "Light and dark rum with passion fruit, citrus and a touch of grenadine. New Orleans' big, fruity party drink.",
       "technique": "shake",
       "glass": "hurricane",
@@ -1304,6 +1433,12 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -1369,7 +1504,7 @@
       "id": "common.painkiller",
       "name": "Painkiller",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Navy rum, pineapple, orange and coconut cream under a dusting of nutmeg. From the British Virgin Islands.",
       "technique": "shake",
       "glass": "tiki",
@@ -1384,6 +1519,11 @@
           "fruity"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "fruity": 3
       },
       "ingredients": [
         {
@@ -1437,7 +1577,7 @@
       "id": "common.el-diablo",
       "name": "El Diablo",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Tequila with blackcurrant liqueur and lime, lengthened with ginger beer. Fruity, spicy and deep purple.",
       "technique": "shake",
       "glass": "highball",
@@ -1452,6 +1592,13 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -1499,7 +1646,7 @@
       "id": "common.rob-roy",
       "name": "Rob Roy",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "A Manhattan made with Scotch. Smooth, a little sweet, with a hint of malt.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1512,6 +1659,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 1,
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -1551,7 +1703,7 @@
       "id": "common.old-pal",
       "name": "Old Pal",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Rye, Campari and dry vermouth in equal parts. A drier, spicier relative of the Boulevardier.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1566,6 +1718,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -1605,7 +1762,7 @@
       "id": "common.black-manhattan",
       "name": "Black Manhattan",
       "source": "classic",
-      "revision": 3,
+      "revision": 4,
       "summary": "A Manhattan with bittersweet Averna in place of vermouth. Darker, richer and more bitter.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1620,6 +1777,12 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -1667,7 +1830,7 @@
       "id": "common.godfather",
       "name": "Godfather",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Scotch softened with almond liqueur, served over ice. Two bottles, no fuss.",
       "technique": "build",
       "glass": "rocks",
@@ -1681,6 +1844,10 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -1708,7 +1875,7 @@
       "id": "common.dirty-martini",
       "name": "Dirty Martini",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "A dry Martini clouded with olive brine. Savoury and salty, with olives to finish.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1721,6 +1888,9 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -1763,7 +1933,7 @@
       "id": "common.white-negroni",
       "name": "White Negroni",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Gin with Lillet Blanc and gentian-bitter Suze. A pale, floral Negroni first mixed in London in 2001.",
       "technique": "stir",
       "glass": "rocks",
@@ -1779,6 +1949,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "bitter": 2,
+        "boozy": 3,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -1818,7 +1993,7 @@
       "id": "common.oaxaca-old-fashioned",
       "name": "Oaxaca Old Fashioned",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Reposado tequila and a little mezcal, sweetened with agave and stirred with bitters. Smoky and smooth.",
       "technique": "stir",
       "glass": "rocks",
@@ -1833,6 +2008,11 @@
           "spiritForward"
         ],
         "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "bitter": 1,
+        "boozy": 3
       },
       "ingredients": [
         {
@@ -1881,7 +2061,7 @@
       "id": "common.el-presidente",
       "name": "El Presidente",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Rum, dry vermouth, orange curaçao and a dash of grenadine. Elegant and lightly fruity, from 1920s Havana.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1895,6 +2075,12 @@
           "spiritForward"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 2,
+        "herbal": 1,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -1943,7 +2129,7 @@
       "id": "common.bamboo",
       "name": "Bamboo",
       "source": "classic",
-      "revision": 3,
+      "revision": 4,
       "summary": "Dry sherry and dry vermouth with two kinds of bitters. Low in alcohol, nutty and aromatic.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1957,6 +2143,11 @@
           "spiritForward"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "bitter": 1,
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -2004,7 +2195,7 @@
       "id": "common.negroni-sbagliato",
       "name": "Negroni Sbagliato",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "A Negroni with sparkling wine in place of gin. \"Sbagliato\" means \"mistaken\": a happy accident from Milan.",
       "technique": "build",
       "glass": "rocks",
@@ -2019,6 +2210,12 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "bitter": 2,
+        "boozy": 1,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -2059,7 +2256,7 @@
       "id": "common.kir-royale",
       "name": "Kir Royale",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Blackcurrant liqueur topped with Champagne. The Kir's celebratory version.",
       "technique": "build",
       "glass": "flute",
@@ -2073,6 +2270,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "boozy": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -2100,7 +2302,7 @@
       "id": "common.hugo-spritz",
       "name": "Hugo Spritz",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Prosecco with elderflower, mint and a splash of soda. A light, floral spritz from the Alps.",
       "technique": "build",
       "glass": "wine",
@@ -2115,6 +2317,11 @@
           "sparkling"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -2161,7 +2368,7 @@
       "id": "common.air-mail",
       "name": "Air Mail",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Rum, lime and honey shaken and topped with Champagne. A rum cousin of the French 75.",
       "technique": "shake",
       "glass": "flute",
@@ -2176,6 +2383,12 @@
           "sparkling"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 1
       },
       "ingredients": [
         {
@@ -2224,7 +2437,7 @@
       "id": "common.pimms-cup",
       "name": "Pimm's Cup",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Pimm's No. 1 and lemonade loaded with cucumber, fruit and mint. England's summer garden-party drink.",
       "technique": "build",
       "glass": "highball",
@@ -2238,6 +2451,12 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 1,
+        "fruity": 2
       },
       "ingredients": [
         {
@@ -2284,7 +2503,7 @@
       "id": "common.michelada",
       "name": "Michelada",
       "source": "classic",
-      "revision": 3,
+      "revision": 4,
       "summary": "Mexican lager with lime, hot sauce and Worcestershire in a salted glass. Spicy, savoury and thirst-quenching.",
       "technique": "build",
       "glass": "highball",
@@ -2297,6 +2516,10 @@
           "refreshing"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sour": 2,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -2349,7 +2572,7 @@
       "id": "common.white-russian",
       "name": "White Russian",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Vodka and coffee liqueur topped with cream. A Black Russian made smooth.",
       "technique": "build",
       "glass": "rocks",
@@ -2364,6 +2587,11 @@
           "sweet"
         ],
         "strength": "medium"
+      },
+      "taste": {
+        "sweet": 3,
+        "bitter": 1,
+        "boozy": 2
       },
       "ingredients": [
         {
@@ -2399,7 +2627,7 @@
       "id": "common.hot-toddy",
       "name": "Hot Toddy",
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Whisky, honey and lemon in hot water. A winter warmer and a cold remedy in one.",
       "technique": "build",
       "glass": "irishCoffee",
@@ -2414,6 +2642,12 @@
           "spicy"
         ],
         "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {

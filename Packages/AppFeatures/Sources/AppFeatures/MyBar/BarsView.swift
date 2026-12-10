@@ -160,25 +160,24 @@ struct BarsView: View {
   }
 }
 
-/// The current bar, a round button at the top of Ingredients (its emoji, or a stack of glasses):
-/// a menu that switches bars and opens the bars manager (add, rename, delete).
-struct BarMenu: View {
+/// The current bar: a menu that switches bars and opens the bars manager (add, rename, delete).
+/// Screens show it through `BarLine`.
+struct BarMenu<Label: View>: View {
   let bars: BarStore
   let manage: () -> Void
+  @ViewBuilder let label: () -> Label
+
+  init(bars: BarStore, manage: @escaping () -> Void, @ViewBuilder label: @escaping () -> Label) {
+    self.bars = bars
+    self.manage = manage
+    self.label = label
+  }
 
   var body: some View {
     Menu {
       items
     } label: {
-      if let emoji = bars.current.emoji, !emoji.isEmpty {
-        Text(emoji)
-          .font(.system(size: Theme.Size.iconButton * 0.46))
-          .frame(width: Theme.Size.iconButton, height: Theme.Size.iconButton)
-          .glassControl(in: Circle())
-          .contentShape(Circle())
-      } else {
-        GlassIconLabel(systemImage: "square.stack")
-      }
+      label()
     }
     .accessibilityLabel("Bar: \(bars.current.name)")
     .accessibilityIdentifier("bar.menu")
@@ -198,6 +197,51 @@ struct BarMenu: View {
     Divider()
     Button("Manage Bars…", systemImage: "square.stack", action: manage)
       .accessibilityIdentifier("bars.manage")
+  }
+}
+
+/// The line under a screen's title that says which bar you're looking at: "Home ⌄ · 21
+/// ingredients · can make 25". The bar's name opens `BarMenu` (switch bar, Manage Bars…). Recipes
+/// and Ingredients both show it, so there's one way to switch bar, and switching in one switches
+/// both. It presents the bars manager itself.
+struct BarLine: View {
+  let model: MyBarModel
+  @State private var isManagingBars = false
+
+  /// What follows the bar's name: "21 ingredients · can make 25".
+  private var detail: String {
+    let count = model.bar.count
+    guard count > 0 else { return "nothing in it yet" }
+    let drinks = model.results.canMake.count
+    return "\(count) \(count == 1 ? "ingredient" : "ingredients") · can make \(drinks)"
+  }
+
+  var body: some View {
+    HStack(spacing: 0) {
+      BarMenu(bars: model.bars) {
+        isManagingBars = true
+      } label: {
+        HStack(spacing: Theme.Space.xxs) {
+          Text(model.bars.current.name)
+          Image(systemName: "chevron.down")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.textSecondary)
+        }
+        .foregroundStyle(.textPrimary)
+        .contentShape(Rectangle())
+      }
+      Text(" · \(detail)")
+        .foregroundStyle(.textSecondary)
+        .contentTransition(.numericText())
+        .accessibilityLabel(detail)
+    }
+    .textStyle(.meta)
+    .lineLimit(1)
+    .sheet(isPresented: $isManagingBars) {
+      NavigationStack { BarsView(model: model) }
+        .presentationDetents([.medium, .large])
+        .lowLightTheme()
+    }
   }
 }
 
