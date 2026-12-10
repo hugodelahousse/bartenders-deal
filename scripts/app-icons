@@ -1,0 +1,54 @@
+#!/bin/bash
+# Redraws the alternate app icons from the plate renderer: App/AppIcon-Engraved.icon and
+# App/AppIcon-Riso.icon (Icon Composer documents, one flat full-bleed layer each). The app
+# switches to the one matching the art style (`AppIconSync`). Run after changing the plates.
+source "$(dirname "$0")/lib.sh"
+cd "$ROOT"
+
+# The house icon's drink: an orange coupe.
+RECIPE=iba.paper-plane
+
+swift build -c release --package-path Packages/CocktailPlates --product plate-icon \
+  >"$ROOT/artifacts/logs/app-icons.log" 2>&1 || { tail -20 "$ROOT/artifacts/logs/app-icons.log"; exit 1; }
+BIN="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/plate-icon"
+
+# make_icon <name> <style> <ground> <ground colour as srgb:r,g,b,a>
+make_icon() {
+  local dir="App/$1.icon"
+  mkdir -p "$dir/Assets"
+  "$BIN" "$dir/Assets/plate.png" "$2" "$RECIPE" "$3" || exit 1
+  cat >"$dir/icon.json" <<JSON
+{
+  "fill" : {
+    "solid" : "$4"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "plate.png",
+          "name" : "plate"
+        }
+      ],
+      "shadow" : {
+        "kind" : "none",
+        "opacity" : 0
+      },
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
+JSON
+  echo "$dir"
+}
+
+# Engraved is white line on black, as in the app; riso prints on its own paper.
+make_icon AppIcon-Engraved engraved black "srgb:0.00000,0.00000,0.00000,1.00000"
+make_icon AppIcon-Riso riso paper "srgb:0.91373,0.87843,0.82353,1.00000"
