@@ -51,14 +51,30 @@ enum CoverageText {
     }
   }
 
-  /// "Bourbon ⇄ Rye whiskey, Aperol ⇄ Campari" as a `Text`, or `nil` without stand-ins.
+  /// "⇄ Bourbon for rye whiskey, aperol… " as a `Text`: one small accent glyph leading the line,
+  /// then the swaps in words. `nil` without stand-ins.
   static func swapsText(_ swaps: [(use: String, replaces: String)]) -> Text? {
     guard !swaps.isEmpty else { return nil }
-    let icon = Text(Image(systemName: swapSymbol))
-    return swaps.enumerated().reduce(Text("")) { text, swap in
-      text + Text(swap.offset == 0 ? "" : ", ") + Text("\(swap.element.use) ") + icon
-        + Text(" \(swap.element.replaces)")
+    return Text.inlineSymbol(swapSymbol, accent: true) + Text(" ") + Text(swapsLine(swaps))
+  }
+
+  /// "Bourbon for rye whiskey, ginger ale for ginger beer".
+  static func swapsLine(_ swaps: [(use: String, replaces: String)]) -> String {
+    swaps.enumerated().map { index, swap in
+      let use = index == 0 ? swap.use : midSentence(swap.use)
+      return "\(use) for \(midSentence(swap.replaces))"
+    }.joined(separator: ", ")
+  }
+
+  /// Lowercases the first letter of a common name ("Rye whiskey" → "rye whiskey") so it reads in
+  /// a sentence. One-word names ("Campari", "Cognac", "Bourbon") keep their capital, since many
+  /// are brands or places.
+  static func midSentence(_ name: String) -> String {
+    let words = name.split(separator: " ")
+    guard words.count > 1, words.dropFirst().allSatisfy({ $0.first?.isLowercase ?? false }) else {
+      return name
     }
+    return name.prefix(1).lowercased() + name.dropFirst()
   }
 
   /// "Bourbon instead of Rye whiskey, Aperol instead of Campari": the same, for VoiceOver.

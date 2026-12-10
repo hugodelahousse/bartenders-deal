@@ -23,7 +23,19 @@ struct IngredientRelationshipTests {
     let swaps = CoverageText.swaps(in: manhattan)
     #expect(swaps.map(\.use) == ["Bourbon"] && swaps.map(\.replaces) == ["Rye whiskey"])
     #expect(CoverageText.spokenSwaps(swaps) == "Bourbon instead of Rye whiskey")
+    #expect(CoverageText.swapsLine(swaps) == "Bourbon for rye whiskey")
     #expect(results.all.count == Fixtures.substitutesRecipes.count)
+  }
+
+  @Test func swapsReadAsASentence() {
+    let swaps = [
+      ("Lemon juice", "Lime juice"), ("Ginger ale", "Ginger beer"), ("Aperol", "Campari"),
+    ]
+    .map { (use: $0.0, replaces: $0.1) }
+    #expect(
+      CoverageText.swapsLine(swaps)
+        == "Lemon juice for lime juice, ginger ale for ginger beer, Aperol for Campari")
+    #expect(CoverageText.midSentence("Old Tom gin") == "Old Tom gin")
   }
 
   @Test func derivedIngredientsCountAsOwned() {
