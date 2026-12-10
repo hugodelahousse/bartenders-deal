@@ -40,6 +40,86 @@ final class MyBarModel {
   }
 
   @ObservationIgnored private var cached: (bar: Set<IngredientKey>, results: BarResults)?
+
+  /// How the current bar stands on one recipe, from the cached results; `nil` for recipes not in
+  /// the library.
+  func match(for id: RecipeID) -> BarMatch? {
+    let bar = bar
+    if let cachedMatches, cachedMatches.bar == bar { return cachedMatches.matches[id] }
+    let matches = Dictionary(results.all.map { ($0.id, $0) }) { first, _ in first }
+    cachedMatches = (bar, matches)
+    return matches[id]
+  }
+  @ObservationIgnored private var cachedMatches:
+    (bar: Set<IngredientKey>, matches: [RecipeID: BarMatch])?
+
+  /// Every recipe's taste (journey 6's model), computed on first use and kept with `recipes`.
+  var tastes: [RecipeID: Taste] {
+    if let cachedTastes { return cachedTastes }
+    let tastes = DrinkTaste.tastes(of: recipes, graph: matcher.graph)
+    cachedTastes = tastes
+    return tastes
+  }
+  @ObservationIgnored private var cachedTastes: [RecipeID: Taste]?
+
+  /// `matches` best first for someone with `signals`: how near each is to what they like, then
+  /// the quicker one. Day one, with nothing but the bar to go on, the drinks most like the rest of
+  /// what the bar makes come first.
+  func ranked(_ matches: [BarMatch], signals: [String: [TasteProfile.Signal]]) -> [BarMatch] {
+    let key = RankingKey(ids: matches.map(\.id), signals: signals)
+    if let cachedRanking, cachedRanking.key == key { return cachedRanking.matches }
+    let tastes = tastes
+    let profile = TasteProfile(signals: signals, tastes: tastes)
+    let scored = matches.enumerated().map { offset, match in
+      let affinity = tastes[match.id].map(profile.affinity) ?? 0
+      // Affinity is continuous; minutes only break near-ties.
+      return (match, (affinity * 10).rounded() / 10, Effort.minutes(match.recipe), offset)
+    }
+    let sorted = scored.sorted {
+      $0.1 != $1.1 ? $0.1 > $1.1 : $0.2 != $1.2 ? $0.2 < $1.2 : $0.3 < $1.3
+    }.map(\.0)
+    let ranked = Self.varied(sorted, tastes: tastes)
+    cachedRanking = (key, ranked)
+    return ranked
+  }
+
+  /// The top of a ranking with some range: each of the first `count` picks is the best left
+  /// after a penalty for tasting like the picks above it, so a bar full of sours doesn't open on
+  /// six sours in a row. Past that, the plain order.
+  static func varied(_ ranked: [BarMatch], tastes: [RecipeID: Taste], count: Int = 8)
+    -> [BarMatch]
+  {
+    var remaining = ranked
+    var picked: [BarMatch] = []
+    while picked.count < count, !remaining.isEmpty {
+      let total = Double(ranked.count)
+      let best = remaining.indices.min { a, b in
+        penalty(a, remaining, picked, tastes, total) < penalty(b, remaining, picked, tastes, total)
+      }!
+      picked.append(remaining.remove(at: best))
+    }
+    return picked + remaining
+  }
+
+  /// How far down the ranking the drink is (0…1), plus how alike it is to the nearest one already
+  /// picked (the profile's closeness: 1 for the same taste, fading over about a third of the
+  /// scale).
+  private static func penalty(
+    _ index: Int, _ remaining: [BarMatch], _ picked: [BarMatch], _ tastes: [RecipeID: Taste],
+    _ total: Double
+  ) -> Double {
+    let position = Double(index) / total
+    guard let taste = tastes[remaining[index].id] else { return position }
+    let nearest = picked.compactMap { tastes[$0.id]?.distance(to: taste) }.min() ?? .infinity
+    guard nearest.isFinite else { return position }
+    return position + 1.5 * exp(-(nearest * nearest) / (2 * 0.35 * 0.35))
+  }
+
+  private struct RankingKey: Equatable {
+    var ids: [RecipeID]
+    var signals: [String: [TasteProfile.Signal]]
+  }
+  @ObservationIgnored private var cachedRanking: (key: RankingKey, matches: [BarMatch])?
   /// Observed, so a library change (a user recipe added or edited) refreshes `results`.
   private(set) var recipes: [Recipe]
   /// The recipes prepared for matching; rebuilt with `recipes`.
@@ -61,6 +141,9 @@ final class MyBarModel {
     self.recipes = recipes
     index = matcher.index(recipes)
     cached = nil
+    cachedTastes = nil
+    cachedRanking = nil
+    cachedMatches = nil
     rebuildShelves()
   }
 

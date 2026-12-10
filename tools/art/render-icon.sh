@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Render App/AppIcon.icon in every iOS appearance with Icon Composer's ictool, plus a preview strip.
-# Usage: tools/art/render-icon.sh [out-dir]   (default docs/screenshots/issue-8)
+# Usage: tools/art/render-icon.sh [out-dir]   (default artifacts/art)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-out="${1:-$root/docs/screenshots/issue-8}"; mkdir -p "$out"
+out="${1:-$root/artifacts/art}"; mkdir -p "$out"
 ictool="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 renditions=(Default Dark TintedLight TintedDark ClearLight ClearDark)
