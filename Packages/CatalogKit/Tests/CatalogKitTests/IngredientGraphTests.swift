@@ -77,13 +77,16 @@ struct IngredientGraphTests {
     #expect(Fit.percent(coverage.score) == "~85%")
 
     #expect(match([line("Campari")], ["aperol"]).tier == .substitutes(.works))
-    #expect(match([line("Tonic water")], ["soda-water"]).tier == .substitutes(.lastResort))
+    #expect(match([line("Soda water")], ["tonic-water"]).tier == .substitutes(.lastResort))
+    // Soda for tonic is a gin and soda, not a G&T; soda for champagne is no wine at all.
+    #expect(match([line("Tonic water")], ["soda-water"]).tier == .missing(1))
+    #expect(match([line("Champagne")], ["soda-water"]).tier == .missing(1))
   }
 
   @Test func symmetricSubstitutesGoBothWays() {
     #expect(match([line("Bourbon whiskey")], ["rye"]).tier == .substitutes(.close))
-    #expect(match([line("Ginger ale")], ["ginger-beer"]).tier == .substitutes(.close))
-    #expect(match([line("Ginger beer")], ["ginger-ale"]).tier == .substitutes(.close))
+    #expect(match([line("Ginger ale")], ["ginger-beer"]).tier == .substitutes(.works))
+    #expect(match([line("Ginger beer")], ["ginger-ale"]).tier == .substitutes(.works))
   }
 
   @Test func asymmetricSubstitutesDont() {
