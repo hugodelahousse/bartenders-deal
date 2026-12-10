@@ -93,6 +93,17 @@ public enum Routes {
       ) { _ in }
     },
     Route("search") { navigationFixture(selection: .search, query: .init(text: "lime")) },
+    // Journey 6: Explore, the Search tab before typing. Day one (the bar only), after loving a
+    // few drinks, and a plain-language taste search.
+    Route("search/explore") { navigationFixture(selection: .search) },
+    Route("search/explore/learned") {
+      navigationFixture(
+        selection: .search,
+        loved: .preview(["iba.negroni", "iba.paper-plane", "common.old-pal", "iba.americano"]))
+    },
+    Route("search/taste") {
+      navigationFixture(selection: .search, query: .init(text: "like a negroni but lighter"))
+    },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
@@ -185,6 +196,10 @@ public enum Routes {
         .environment(ShoppingList.preview())
     },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    // "Like this, but…" under the method (journey 6); it needs the app's navigator.
+    Route("detail/iba.negroni/like-but") {
+      DetailRoute("iba.negroni", startingAt: .method).environment(AppNavigator())
+    },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
     Route("detail/iba.mojito/riso", style: .riso) { DetailRoute("iba.mojito") },
@@ -370,7 +385,7 @@ public enum Routes {
   private static func navigationFixture(
     selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
     ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar),
-    navigator: AppNavigator? = nil
+    navigator: AppNavigator? = nil, loved: LovedDrinks = .preview()
   ) -> some View {
     let library = Fixtures.library
     let myBar = MyBarModel(recipes: library.recipes, bars: bars)
@@ -383,7 +398,7 @@ public enum Routes {
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
       book: Fixtures.makeEmptyBook(),
       sharer: Sharer(client: OfflineShareClient(), defaults: defaults),
-      navigator: navigator
+      navigator: navigator, lovedDrinks: loved
     )
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }

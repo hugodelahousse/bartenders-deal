@@ -1,3 +1,4 @@
+import CatalogKit
 import Observation
 import RecipeKit
 import SwiftData
@@ -20,7 +21,7 @@ final class BrowseModel {
     didSet {
       guard query != oldValue else { return }
       if query.text != oldValue.text { textDidChange() }
-      if !isInterpreting { results = query.apply(to: items, saved: savedIDs) }
+      if !isInterpreting { results = currentResults() }
     }
   }
   private(set) var results: [BrowseItem] {
@@ -34,6 +35,15 @@ final class BrowseModel {
   private(set) var savedIDs: Set<RecipeID>
   /// The model is reading the current text; results are the previous ones until it answers.
   private(set) var isInterpreting = false
+  /// The text read as a taste search ("like a Negroni but lighter", "bitter and boozy",
+  /// journey 6): results are ranked by taste instead of matched by name.
+  private(set) var tasteQuery: TasteQuery?
+  /// Each taste result's line: how it differs from the drink it's like ("Lighter"), or its taste.
+  private(set) var tasteNotes: [RecipeID: String] = [:]
+  /// Every drink's taste, for taste searches; empty turns them off (the Library).
+  @ObservationIgnored var tastes: [RecipeID: Taste] = [:] {
+    didSet { if !query.text.isEmpty { textDidChange() } }
+  }
 
   @ObservationIgnored private let interpreter: any SearchInterpreter
   @ObservationIgnored private var vocabulary: IngredientVocabulary
@@ -86,7 +96,7 @@ final class BrowseModel {
     let ids = Self.ids(in: book)
     guard ids != savedIDs else { return }
     savedIDs = ids
-    if query.savedOnly && !isInterpreting { results = query.apply(to: items, saved: savedIDs) }
+    if query.savedOnly && !isInterpreting { results = currentResults() }
   }
 
   private static func ids(in book: RecipeBook?) -> Set<RecipeID> {
@@ -101,7 +111,7 @@ final class BrowseModel {
     if !hasMine { query.onlyMine = false }
     vocabulary = IngredientVocabulary(recipes: recipes)
     savedIDs = Self.ids(in: book)
-    if !isInterpreting { results = query.apply(to: items, saved: savedIDs) }
+    if !isInterpreting { results = currentResults() }
   }
 
   private static func facetOptions(_ recipes: [Recipe]) -> [BrowseFacet: [BrowseFilterValue]] {
@@ -120,10 +130,12 @@ final class BrowseModel {
   /// Search the current text as keywords, ignoring (or cancelling) the interpretation.
   func useKeywords() {
     keywordText = query.text
+    tasteQuery = nil
+    tasteNotes = [:]
     interpretTask?.cancel()
     isInterpreting = false
     query.interpretation = nil
-    results = query.apply(to: items, saved: savedIDs)
+    results = currentResults()
   }
 
   /// Waits for the interpretation of the current text, if one is running. For tests.
@@ -133,6 +145,13 @@ final class BrowseModel {
     interpretTask?.cancel()
     query.interpretation = nil
     let text = query.text
+    tasteQuery = readTaste(text)
+    if tasteQuery != nil {
+      isInterpreting = false
+      results = currentResults()
+      return
+    }
+    tasteNotes = [:]
     guard shouldInterpret(text) else {
       isInterpreting = false
       return
@@ -155,9 +174,58 @@ final class BrowseModel {
     }
   }
 
+  /// The results for the current query: ranked by taste for a taste search, else matched.
+  private func currentResults() -> [BrowseItem] {
+    guard let tasteQuery else { return query.apply(to: items, saved: savedIDs) }
+    let byID = Dictionary(items.map { ($0.id, $0) }) { first, _ in first }
+    let ranked = tasteQuery.rank(tastes, limit: Self.tasteResultLimit).compactMap { byID[$0] }
+    var filters = query
+    filters.text = ""
+    filters.interpretation = nil
+    let results = filters.apply(to: ranked, saved: savedIDs)
+    let anchor = tasteQuery.anchor.flatMap { tastes[$0] }
+    tasteNotes = Dictionary(
+      uniqueKeysWithValues: results.compactMap { item -> (RecipeID, String)? in
+        guard let taste = tastes[item.id] else { return nil }
+        if let anchor {
+          let note = Self.tasteNote(taste, anchor: anchor, shifts: tasteQuery.shifts)
+          return note.map { (item.id, $0) }
+        }
+        let words = taste.headline().map(\.title)
+        return words.isEmpty ? nil : (item.id, words.joined(separator: " · "))
+      })
+    return results
+  }
+
+  static let tasteResultLimit = 20
+
+  /// How a result compares with the drink it's like: what was asked first ("Lighter"), then the
+  /// clearest other difference ("Lighter · more herbal"). `nil` when it's just alike.
+  static func tasteNote(
+    _ taste: Taste, anchor: Taste, shifts: [TasteAxis: TasteDirection], threshold: Double = 0.15
+  ) -> String? {
+    var words = TasteAxis.allCases.compactMap { axis in shifts[axis].map(axis.comparison) }
+    let other = TasteAxis.allCases.filter { shifts[$0] == nil }
+      .map { ($0, taste[$0] - anchor[$0]) }
+      .max { abs($0.1) < abs($1.1) }
+    if let (axis, delta) = other, abs(delta) >= threshold {
+      words.append(axis.comparison(delta < 0 ? .less : .more))
+    }
+    guard let first = words.first else { return nil }
+    return ([first.prefix(1).uppercased() + first.dropFirst()] + words.dropFirst())
+      .joined(separator: " · ")
+  }
+
+  /// The text as a taste search, if it is one and taste searches are on.
+  private func readTaste(_ text: String) -> TasteQuery? {
+    guard !tastes.isEmpty, text != keywordText else { return nil }
+    let names = Dictionary(items.map { ($0.id, $0.recipe.name) }) { first, _ in first }
+    return TasteQuery.parse(text, names: names)
+  }
+
   private func show(_ interpretation: SearchInterpretation?) {
     query.interpretation = interpretation
-    results = query.apply(to: items, saved: savedIDs)
+    results = currentResults()
   }
 
   private func shouldInterpret(_ text: String) -> Bool {
@@ -180,18 +248,21 @@ struct BrowseView: View {
   private let usesTabSearch: Bool
   /// A result's line from the current bar ("Can make", "Missing: Soda water"); `nil` shows none.
   private let availability: ((RecipeID) -> String?)?
+  /// The Search tab's Explore page before you type (journey 6); `nil` in the Library.
+  private let explore: ExploreSource?
   @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.recipeBook) private var book
   @Environment(\.sharer) private var sharer
+  @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
     path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter(),
     title: String = "Library", usesTabSearch: Bool = false,
-    availability: ((RecipeID) -> String?)? = nil
+    availability: ((RecipeID) -> String?)? = nil, explore: ExploreSource? = nil
   ) {
     self.recipes = recipes
     _model = State(
@@ -201,6 +272,7 @@ struct BrowseView: View {
     self.title = title
     self.usesTabSearch = usesTabSearch
     self.availability = availability
+    self.explore = explore
   }
 
   var body: some View {
@@ -211,6 +283,15 @@ struct BrowseView: View {
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
+    .task(id: recipes.count) { if let explore { model.tastes = explore.model.tastes } }
+    // "Like this, but lighter" on a recipe: search for it here, from the top.
+    .onChange(of: explore == nil ? nil : navigator?.pending, initial: true) { _, pending in
+      guard case .search(let text) = pending else { return }
+      if let explore { model.tastes = explore.model.tastes }
+      path = NavigationPath()
+      model.query = BrowseQuery(text: text)
+      navigator?.pending = nil
+    }
     .sheet(isPresented: $creatingRecipe) {
       FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
         .lowLightTheme()
@@ -234,9 +315,11 @@ struct BrowseView: View {
     let content = BrowseContent(
       model: model, title: title, showsSearchField: !usesTabSearch,
       create: library == nil ? nil : { creatingRecipe = true }, shareMenu: shareMenu,
-      availability: availability)
+      availability: availability, explore: explore)
     if usesTabSearch {
-      content.searchable(text: $model.query.text, prompt: "Search drinks or ingredients")
+      content.searchable(
+        text: $model.query.text,
+        prompt: explore == nil ? "Search drinks or ingredients" : "Like a Negroni, but lighter…")
     } else {
       content
     }
@@ -252,7 +335,9 @@ private struct BrowseContent: View {
   /// `nil` hides the share menu.
   var shareMenu: ShareMenu?
   var availability: ((RecipeID) -> String?)?
+  var explore: ExploreSource?
   @Namespace private var cardNamespace
+  @Environment(LovedDrinks.self) private var loved: LovedDrinks?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private let columns = Array(
@@ -261,6 +346,14 @@ private struct BrowseContent: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
+        if let explore, model.query.isEmpty {
+          ExploreSections(explore: explore.explore(saved: model.savedIDs, loved: loved?.ids ?? []))
+            .padding(.top, Theme.Space.m)
+          SectionHeader("All drinks")
+            .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
+            .padding(.top, Theme.Space.section)
+            .padding(.bottom, Theme.Space.m)
+        }
         LazyVGrid(columns: columns, spacing: Theme.Space.cardGap) {
           ForEach(model.results) { item in
             card(item)
@@ -376,7 +469,10 @@ private struct BrowseContent: View {
       value: item.recipe, namespace: cardNamespace,
       headroom: Appearance.shared.current.plateStyle == nil ? 0 : RecipeHeader.zoomHeadroom
     ) {
-      RecipeCard(item.recipe.name, artwork: item.artwork, meta: availability?(item.id)) {
+      RecipeCard(
+        item.recipe.name, artwork: item.artwork,
+        meta: model.tasteNotes[item.id] ?? availability?(item.id)
+      ) {
         if item.recipe.isUserRecipe { MineMarker() }
       }
     }
@@ -454,7 +550,7 @@ private struct BrowseContent: View {
             .accessibilityLabel("Reading your search")
         }
         Spacer()
-        if model.query.interpretation != nil || model.isInterpreting {
+        if model.query.interpretation != nil || model.isInterpreting || model.tasteQuery != nil {
           Button("Search as keywords") {
             withAnimation(motion) { model.useKeywords() }
           }

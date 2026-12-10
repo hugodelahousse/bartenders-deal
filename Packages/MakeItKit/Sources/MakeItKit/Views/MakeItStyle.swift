@@ -13,7 +13,6 @@ public enum MakeItStyle {
   static var background: Color { Color(hex: ink) }
   static var primary: Color { Color(hex: text) }
   static var secondary: Color { Color(hex: text).opacity(0.62) }
-  static var tertiary: Color { Color(hex: text).opacity(0.5) }
   static var accent: Color { Color(hex: tungsten) }
   static var action: Color { Color(hex: ember) }
   static var onAction: Color { Color(hex: char) }

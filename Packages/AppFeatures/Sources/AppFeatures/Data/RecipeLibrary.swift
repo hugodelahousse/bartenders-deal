@@ -99,14 +99,18 @@ public final class RecipeLibrary {
         return inMemory()
       }
     }
+    LaunchTrace.mark("stores opened")
     UserDataMigration.runIfNeeded(
       legacyStore: RecipeStore.legacyStoreURL(in: directory), defaults: defaults,
       into: container.mainContext)
+    LaunchTrace.mark("user data migrated")
     do {
       try SeedImporter.importBundledSeedIfChanged(into: container.mainContext, defaults: defaults)
     } catch {
       log.fault("Importing the seed failed: \(error)")
     }
+    LaunchTrace.mark("seed checked")
+    defer { LaunchTrace.mark("recipes read") }
     return RecipeLibrary(container: container, sync: sync)
   }
 

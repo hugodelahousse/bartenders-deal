@@ -15,7 +15,6 @@ public enum PlateGarnish: String, Codable, Hashable, Sendable, CaseIterable {
   case cherry, olives, berry, mint, rosemary, celery, anise, beans
 
   var isWheel: Bool { rawValue.hasPrefix("wheel") }
-  var isWedge: Bool { rawValue.hasPrefix("wedge") }
   /// The fruit of a wheel or wedge: lime, lemon, orange, grapefruit.
   var citrus: String { String(rawValue.split(separator: "-").last ?? "") }
 }
