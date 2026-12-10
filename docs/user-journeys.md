@@ -29,7 +29,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 
 - **Goal:** pick a drink I can make tonight, with what's on the shelf.
 - **Context:** at home, in the mood for a drink, often undecided. Wants an answer in seconds.
-- **Entry points:** app launch (the first screen), Siri and Shortcuts "what can I make".
+- **Entry points:** app launch (the first screen, the Recipes tab), Siri and Shortcuts "what can
+  I make". At a friend's place: switch bar from the bar's name under the title.
 - **Information, in order:**
   1. Drinks I can make now, best first (taste match, then effort).
   2. Per drink: can I make it (and with which substitute), strength, effort/time, a word or two
@@ -38,10 +39,19 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Leave out:** drinks three or more bottles away (they belong to browsing, not tonight),
   garnish nags ("No orange slice") as the headline, settings and art controls in the header.
 - **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
-- **Design (picked in #123):** a "Tonight" list. Sections are Can make (ranked), With
+- **Design (picked in #123):** the Recipes screen, a "what can I make" list. Sections are Can make (ranked), With
   substitutes, and One ingredient away (grouped by ingredient, adding to a shopping list, never to
   the bar). Each row has a name, a line ("Stirred · 3 min · Bitter · Boozy" or the substitute)
   and a strength meter.
+  - Built in #123. The screen keeps the name Recipes (Hugo, on #131). **One bar switcher
+    pattern, used everywhere:** under the title of Recipes and of Ingredients, the same quiet line
+    "Home ⌄ · 21 ingredients · can make 25" (`BarLine`). The bar's name opens the bar menu
+    (switch bar, Manage Bars… to add, rename or delete). It's one current bar, so switching in
+    either screen switches both and re-ranks the list. No round bar button in headers. Mood chips (Bitter, Sour, Fruity, Light,
+    Strong, Quick) narrow every section. Can make is ranked by the taste model, with some range
+    at the top. The shopping list shows at the top of Ingredients, where "tap when you've got it"
+    moves an item into the bar. Taste words name every clear profile, strongest first, two
+    at most: "Bitter · Sweet" for a Gin & Tonic. Sodas count as only mildly sweet.
 
 ### 2. "I want a Negroni"
 
@@ -60,6 +70,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Design (picked in #123):** coverage on each ingredient line. A quiet mark leads each line,
   and a caption appears only when the line needs one. One status line sits under the title, and
   Make it is a labelled bottom bar with servings, not a corner icon.
+  - Built in #123. Search cards say "Can make", "Can make with a substitute", "Missing: Soda
+    water" or "Missing 3 ingredients" for the current bar, and nothing when the bar is empty. On
+    the recipe, the status line reads "Can make it at Home", "Can make it with ⇆ Bourbon for rye
+    whiskey" or "Missing: Soda water" with "Add to list" (the shopping list from J1). "You can make
+    this at …" only shows when another bar makes it. Servings moved from the ingredients header
+    to the Make it bar.
 
 ### 3. Making it
 
@@ -111,6 +127,13 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - The search field invites plain language.
   - Then come "Your taste", "You'd like" and "Buy next".
   - Typing turns the page into results.
+- **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.
+  - Each catalog ingredient has a flavour and an ABV (`taste.json`). A drink's taste is its
+    ingredients blended by volume, watered down by its technique.
+  - The profile learns from what you did: drinks loved, saved, made, the after-making feedback,
+    and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
+  - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".
+  - Taste is never shown as a number: bars, and words ("Bitter · Boozy", "lighter").
 
 ## UI principles
 
