@@ -58,8 +58,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Bartenders Deal
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: Bartenders Deal uses the microphone when you choose to read a new cocktail recipe aloud.
-        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Bartenders Deal fills recipe fields from your narration on your iPhone. Nothing is saved until you tap Save.
         # App/AppIcon.icon: Icon Composer document (layered, Liquid Glass, light/dark/tinted).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The art styles' icons (scripts/app-icons draws them); the app switches with the style.

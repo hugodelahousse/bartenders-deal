@@ -56,7 +56,7 @@ struct RecipesView: View {
       navigator?.pending = nil
     }
     .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
+      RecipeEditorView(newFrom: recipes) { saved in path.append(saved) }
         .lowLightTheme()
     }
   }
