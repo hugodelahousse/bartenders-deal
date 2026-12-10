@@ -175,6 +175,11 @@ public enum Routes {
     Route("makeit/iba.negroni/gather") { MakeItRoute("iba.negroni", gathering: true) },
     Route("makeit/iba.negroni/step3") { MakeItRoute("iba.negroni", completedSteps: 2) },
     Route("makeit/iba.negroni/cheers") { MakeItRoute("iba.negroni", completedSteps: 4) },
+    Route("makeit/iba.negroni/oz-x2") {
+      MakeItRoute("iba.negroni", completedSteps: 1, servings: 2, unit: .oz)
+    },
+    Route("makeit/iba.zombie") { MakeItRoute("iba.zombie") },
+    Route("makeit/iba.dry-martini/stir") { MakeItRoute("iba.dry-martini", completedSteps: 1) },
     Route("activity/lockscreen") {
       LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .lockScreen)
     },
