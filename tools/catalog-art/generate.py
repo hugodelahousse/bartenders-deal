@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Catalog bottle art (#23), built on the illustration style guide (#13).
 
-Each CatalogKit item gets one 2:3 painting in Assets/catalog/<id>.jpg. The prompt is #13's master
+Each CatalogKit item gets one 2:3 painting in Assets/catalog/<id>.jpg (the 1024x1536 source). The app
+bundles a copy sized for its largest slot (210 pt, 3x) in AppFeatures' Resources/Catalog/. The prompt is #13's master
 prompt + prompts/bottle.txt (bottled items) or prompts/object.txt (produce, eggs, pantry still lifes),
 with the slots from shots.json. Generation and the edge check are #13's scripts:
   docs/illustration-style/generate.sh       master + subject -> image -> JPEG
@@ -13,6 +14,7 @@ with the slots from shots.json. Generation and the edge check are #13's scripts:
   tools/catalog-art/generate.py gen cat.campari -n 2        # 2 candidates in artifacts/catalog-art/, keep none
   tools/catalog-art/generate.py pick cat.campari artifacts/catalog-art/cat.campari-2.jpg
   tools/catalog-art/generate.py manifest                    # refresh Assets/catalog/manifest.json
+  tools/catalog-art/generate.py bundle [ids]                # re-encode sources into the app (gen/pick do it)
   tools/catalog-art/generate.py sheet [ids]                 # contact sheet -> artifacts/catalog-art/
 """
 import argparse, concurrent.futures as cf, datetime, hashlib, json, os, shutil, subprocess, sys, tempfile
@@ -24,6 +26,10 @@ CATALOG = os.path.join(ROOT, "Packages/CatalogKit/Sources/CatalogKit/Resources/c
 SHOTS = os.path.join(HERE, "shots.json")
 SOURCES = os.path.join(ROOT, "Assets/catalog")
 MANIFEST = os.path.join(SOURCES, "manifest.json")
+# What the app ships: CatalogThumbnails.height (210 pt) at 3x, so the largest slot decodes it as is.
+BUNDLE = os.path.join(ROOT, "Packages/AppFeatures/Sources/AppFeatures/Resources/Catalog")
+BUNDLE_LONG_SIDE = 630
+BUNDLE_QUALITY = 82
 CANDIDATES = os.path.join(ROOT, "artifacts/catalog-art")
 SHEET = os.path.join(ROOT, "artifacts/catalog-art/catalog.jpg")
 
@@ -83,6 +89,15 @@ def generate_one(item, shot, bottles, dest):
     return True, ("" if ok else "EDGE CHECK FAILED ") + edges
 
 
+def bundle_one(item_id):
+    """Source JPEG -> the app's copy, BUNDLE_LONG_SIDE px on the long side."""
+    os.makedirs(BUNDLE, exist_ok=True)
+    out = os.path.join(BUNDLE, f"{item_id}.jpg")
+    run(["sips", "-Z", str(BUNDLE_LONG_SIDE), "-s", "format", "jpeg", "-s", "formatOptions", str(BUNDLE_QUALITY),
+         os.path.join(SOURCES, f"{item_id}.jpg"), "--out", out], check=True)
+    return os.path.getsize(out)
+
+
 def write_manifest(items, notes):
     old = {}
     if os.path.exists(MANIFEST):
@@ -133,6 +148,7 @@ def main():
     k = sub.add_parser("pick"); k.add_argument("id"); k.add_argument("image")
     k.add_argument("--origin", default="picked candidate")
     sub.add_parser("manifest")
+    b = sub.add_parser("bundle"); b.add_argument("ids", nargs="*")
     s = sub.add_parser("sheet"); s.add_argument("ids", nargs="*"); s.add_argument("-o", "--out", default=SHEET)
     a = ap.parse_args()
 
@@ -151,6 +167,11 @@ def main():
         return
     if a.cmd == "sheet":
         return sheet(items, ids or list(items), a.out)
+    if a.cmd == "bundle":
+        ids = ids or sorted(i for i in items if os.path.exists(os.path.join(SOURCES, f"{i}.jpg")))
+        total = sum(bundle_one(i) for i in ids)
+        print(f"bundled {len(ids)} images, {total // 1024} KB, in {os.path.relpath(BUNDLE, ROOT)}/")
+        return
 
     notes = {}
     if a.cmd == "pick":
@@ -158,6 +179,7 @@ def main():
         shutil.copy(a.image, dest)
         ok, edges = check_edges(dest)
         notes[a.id] = {"origin": a.origin, "edges": edges}
+        bundle_one(a.id)
         print(("ok  " if ok else "EDGE CHECK FAILED ") + a.id, edges)
 
     if a.cmd == "gen":
@@ -176,6 +198,7 @@ def main():
                 print(("ok  " if ok else "FAIL"), os.path.relpath(dest(i, n), ROOT), msg, flush=True)
                 if ok and a.candidates == 1:
                     notes[i] = {"origin": "generated", "edges": msg}
+                    bundle_one(i)
         if a.candidates > 1:
             print(f"review {os.path.relpath(CANDIDATES, ROOT)}/, then: tools/catalog-art/generate.py pick <id> <file>")
             return
