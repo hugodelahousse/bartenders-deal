@@ -7,7 +7,6 @@ struct IngredientsView: View {
   @Bindable var model: MyBarModel
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var isManagingBars = false
   @State private var isScanning = false
 
   var body: some View {
@@ -32,11 +31,6 @@ struct IngredientsView: View {
           height: IngredientArtworkIndex.height, style: style)
       }
     }
-    .sheet(isPresented: $isManagingBars) {
-      NavigationStack { BarsView(model: model) }
-        .presentationDetents([.medium, .large])
-        .lowLightTheme()
-    }
     .sheet(isPresented: $isScanning) {
       if let matcher = BarScanMatcher.bundled {
         BarScanView(model: BarScanModel(bars: model.bars, matcher: matcher))
@@ -54,24 +48,11 @@ struct IngredientsView: View {
         Spacer(minLength: Theme.Space.s)
         GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
           .accessibilityIdentifier("bar.scan")
-        BarMenu(bars: model.bars) { isManagingBars = true }
       }
-      Text(summary)
-        .textStyle(.meta)
-        .foregroundStyle(.textSecondary)
-        .contentTransition(.numericText())
+      BarLine(model: model)
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.bottom, Theme.Space.m)
-  }
-
-  private var summary: String {
-    let bar = model.bars.current.name
-    let ingredients = model.bar.count
-    guard ingredients > 0 else { return "Nothing in \(bar) yet" }
-    let drinks = model.results.canMake.count
-    return
-      "\(bar) · \(ingredients) \(ingredients == 1 ? "ingredient" : "ingredients") · makes \(drinks) \(drinks == 1 ? "drink" : "drinks")"
   }
 
   private var motion: Animation {
