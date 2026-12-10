@@ -98,6 +98,12 @@ public enum Fixtures {
     return recipe
   }
 
+  static var groupedRecipes: [Recipe] {
+    ["iba.americano", "iba.daiquiri", "iba.negroni", "iba.zombie"].map(recipe)
+  }
+
+  static let groupingDemoBar: Set<IngredientKey> = ["gin", "campari", "sweet-vermouth", "sugar"]
+
   /// The seed repeated until there are `count` rows, with unique IDs and names
   /// ("Negroni No. 2"…). For scroll perf: ~150 rows scroll by too fast to catch hitches.
   public static func stressRecipes(count: Int = 1_000) -> [Recipe] {

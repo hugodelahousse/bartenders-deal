@@ -79,6 +79,22 @@ struct BarMatcherTests {
     #expect(results.missingOne.isEmpty)
   }
 
+  @Test(arguments: [Set<IngredientKey>(), ["gin", "campari", "sweet-vermouth"]])
+  func resultsPartitionTheLibrary(_ bar: Set<IngredientKey>) {
+    let recipes = Fixtures.myLibrary.recipes
+    let results = matcher.results(for: recipes, bar: bar)
+    let buckets = [
+      results.canMake, results.missingOne, results.missingTwo, results.missingThreeOrMore,
+    ]
+    let all = buckets.flatMap { $0 }
+    #expect(all.count == recipes.count)
+    #expect(Set(all.map(\.id)) == Set(recipes.map(\.id)))
+    for (index, bucket) in buckets.enumerated() {
+      #expect(bucket.allSatisfy { min($0.missing.count, 3) == index })
+    }
+    #expect(results.missingThreeOrMore.contains { $0.missing.count > 3 })
+  }
+
   @Test func matchingAllOfTheLibraryIsFast() {
     let clock = ContinuousClock()
     let elapsed = clock.measure {
@@ -126,6 +142,19 @@ struct StarterIngredientCatalogTests {
 
 @MainActor
 struct MyBarModelTests {
+  @Test func ingredientArtworkUsesCatalogAliasesAndTheBundledPainting() async throws {
+    let artwork = IngredientArtworkIndex.bundled
+    let gin = try #require(artwork.items["gin"])
+    #expect(gin.id == "cat.gin.london-dry")
+    #expect(artwork.items["lemon"]?.id == "cat.juice.lemon")
+    #expect(artwork.item(named: "Limes")?.id == "cat.juice.lime")
+    #expect(artwork.item(named: "Fresh lime juice")?.id == "cat.juice.lime")
+    #expect(artwork.item(named: "other ingredient not in the catalog") == nil)
+    let url = try #require(CatalogThumbnails.url(for: gin))
+    let thumbnail = await CatalogThumbnails.load(url, height: IngredientArtworkIndex.height)
+    #expect(thumbnail != nil)
+  }
+
   @Test func togglingRecomputesAndSaves() {
     var saved: [BarStore.Snapshot] = []
     let model = MyBarModel(
@@ -142,6 +171,42 @@ struct MyBarModelTests {
     let americano = try #require(model.results.missingOne.first { $0.id == "iba.americano" })
     model.add(americano.missing[0])
     #expect(model.results.canMake.contains { $0.id == "iba.americano" })
+  }
+
+  @Test func togglingMovesNegroniThroughEveryBucket() {
+    let recipe = Fixtures.recipe("iba.negroni")
+    let model = MyBarModel(recipes: [recipe])
+    #expect(model.results.missingThreeOrMore.map(\.id) == [recipe.id])
+    model.toggle("gin")
+    #expect(model.results.missingThreeOrMore.isEmpty)
+    #expect(model.results.missingTwo.map(\.id) == [recipe.id])
+    model.toggle("campari")
+    #expect(model.results.missingTwo.isEmpty)
+    #expect(model.results.missingOne.map(\.id) == [recipe.id])
+    model.toggle("sweet-vermouth")
+    #expect(model.results.missingOne.isEmpty)
+    #expect(model.results.canMake.map(\.id) == [recipe.id])
+  }
+
+  @Test func regroupingUsesPersistedInventoryAfterRecreatingTheModel() throws {
+    let suite = "MyBarModelTests.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let recipe = Fixtures.recipe("iba.negroni")
+    let container = try RecipeStore.makeContainer(inMemory: true)
+
+    func makeModel() -> MyBarModel {
+      let bars = BarStore.live(context: ModelContext(container), defaults: defaults)
+      return MyBarModel(recipes: [recipe], bars: bars)
+    }
+
+    let first = makeModel()
+    first.toggle("gin")
+    let reopened = makeModel()
+    #expect(reopened.bar == ["gin"])
+    #expect(reopened.results.missingTwo.map(\.id) == [recipe.id])
+    reopened.toggle("campari")
+    #expect(makeModel().results.missingOne.map(\.id) == [recipe.id])
   }
 
   @Test func shelvesCoverEveryKeyOnce() {
