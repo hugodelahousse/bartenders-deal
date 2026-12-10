@@ -7,7 +7,7 @@ Bottle and ingredient art for the catalog (#23), one painting per CatalogKit ite
 | `prompts/bottle.txt` | Subject template for bottled items. Relaxes #13's no-text rule for the bottle's own label only. |
 | `prompts/object.txt` | Subject template for produce, eggs and pantry still lifes. No text. |
 | `shots.json` | Slots per catalog item ID. `_bottles` holds the default bottle shape per category or subcategory, so each shelf has its own look (squat spirit bottles, apothecary liqueurs, dasher-capped bitters, juice flasks…). |
-| `generate.py` | Fills the template, then runs #13's `generate.sh` and `check-edges.sh`. Writes `Assets/catalog/<id>.jpg` and `manifest.json`. |
+| `generate.py` | Fills the template, then runs #13's `generate.sh` and `check-edges.sh`. Writes `Assets/catalog/<id>.jpg` and `manifest.json`, and the app's 630 px copy in `Packages/AppFeatures/Sources/AppFeatures/Resources/Catalog/` (`generate.py bundle` redoes them all). |
 
 ```sh
 tools/catalog-art/generate.py print cat.campari            # full prompt, nothing generated

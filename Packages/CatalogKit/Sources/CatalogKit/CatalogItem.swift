@@ -18,7 +18,8 @@ public struct CatalogItem: Codable, Hashable, Sendable, Identifiable {
   /// Ingredient names, exactly as they appear in recipes, that this item satisfies.
   public var ingredients: [String]
 
-  /// Asset name of the bottle illustration (`Assets/catalog/<id>.jpg`).
+  /// Asset name of the bottle illustration (`Assets/catalog/<id>.jpg`, bundled resized in
+  /// AppFeatures' `Resources/Catalog/`).
   public var imageName: String { id }
 
   enum CodingKeys: String, CodingKey {
