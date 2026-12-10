@@ -136,7 +136,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     those choices count, not what the bar already makes; the cart adds to the J1 shopping list).
   - The field reads plain taste phrases ("like a Negroni but lighter", "bitter and boozy") and
     ranks by taste; each card says how it differs, what you asked first ("Lighter · more
-    herbal"). "Search as keywords" turns that off. Other text searches as before.
+    herbal"). "Like X but…" also weighs the bottles a drink shares with X (its base spirit,
+    bitter liqueur, vermouth; rarer bottles count more, a sibling from the same category counts
+    part), so a lighter Negroni is the Americano, Sbagliato, Campari Soda or Spritz before a
+    Gin & Tonic. "Search as keywords" turns that off. Other text searches as before.
   - On a recipe, under the method: "Like this, but…" with three chips that move away from the
     drink (Lighter or Stronger, Drier or Sweeter, Less bitter / Less sour / More bitter). A tap
     opens Search with that phrase.
