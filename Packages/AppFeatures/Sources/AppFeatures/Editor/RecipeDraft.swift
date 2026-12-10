@@ -1,3 +1,4 @@
+import CatalogKit
 import Foundation
 import RecipeKit
 
@@ -59,6 +60,9 @@ struct RecipeDraft: Equatable {
   var ingredients: [Line]
   var garnishes: [Line]
   var steps: [Step]
+  /// How it tastes, as the user says. `nil` until they set it: the editor shows a guess from the
+  /// ingredients meanwhile, which is never saved as theirs.
+  var taste: RecipeTaste?
 
   /// A field the free-text parser guessed; the editor highlights it until the user edits it.
   enum UncertainField: Hashable {
@@ -89,6 +93,7 @@ struct RecipeDraft: Equatable {
     ingredients = recipe.mixIngredients.map(Line.init)
     garnishes = recipe.garnishes.map(Line.init)
     steps = recipe.plainTextSteps.map { Step(text: $0) }
+    taste = recipe.taste
   }
 
   /// A blank recipe with one empty ingredient and step to start typing into.
@@ -146,6 +151,11 @@ struct RecipeDraft: Equatable {
 
   var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+  /// The taste the app would guess from the ingredients so far: the taste input's suggestion.
+  var suggestedTaste: RecipeTaste? {
+    DrinkTaste.estimate(of: recipe()).map(RecipeTaste.init)
+  }
+
   /// A name and at least one named ingredient.
   var canSave: Bool {
     !trimmedName.isEmpty && ingredients.contains { !$0.trimmedName.isEmpty }
@@ -166,6 +176,7 @@ struct RecipeDraft: Equatable {
     if tagsIngredientsInSteps {
       recipe.steps = StepTagger.tag(recipe.steps, ingredients: recipe.ingredients)
     }
+    recipe.taste = taste.flatMap { $0.isEmpty ? nil : $0 }
     let spirits = BaseSpirit.detect(in: mix.map(\.name))
     if !spirits.isEmpty || mode == .new { recipe.tags.baseSpirits = spirits }
     return recipe
