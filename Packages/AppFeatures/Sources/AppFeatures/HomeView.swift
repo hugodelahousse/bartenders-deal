@@ -9,7 +9,7 @@ struct HomeView: View {
   private let services: AppServices?
   private let navigator: AppNavigator
   private let searchQuery: BrowseQuery
-  private let interpreter: (any SearchInterpreter)?
+  private let interpreter: any SearchInterpreter
   private let book: RecipeBook
   @State private var myBar: MyBarModel
   @State private var selection: Destination
@@ -39,7 +39,9 @@ struct HomeView: View {
     self.services = services
     self.navigator = services?.navigator ?? navigator ?? AppNavigator()
     self.searchQuery = searchQuery
-    self.interpreter = interpreter
+    // Made here, not in `body`: getting the system language model isn't free, and the Search
+    // tab keeps the first one it's given.
+    self.interpreter = interpreter ?? OnDeviceSearchInterpreter()
     self.book = book ?? library.book
     let model =
       myBar
@@ -67,7 +69,7 @@ struct HomeView: View {
       Tab(value: .search, role: .search) {
         BrowseView(
           recipes: library.recipes, query: searchQuery, book: book,
-          interpreter: interpreter ?? OnDeviceSearchInterpreter(), title: "Search",
+          interpreter: interpreter, title: "Search",
           usesTabSearch: true)
       }
     }
