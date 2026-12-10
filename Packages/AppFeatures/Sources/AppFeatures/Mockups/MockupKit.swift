@@ -9,13 +9,15 @@ import SwiftUI
 // MARK: Coverage (#121 stand-in)
 
 /// How the bar covers one ingredient line, as #121's engine will report it. Match quality is
-/// words, never numbers, in #121's terms (`CoverageText`): "Use Bourbon instead", "In a pinch".
+/// words, never numbers, in #121's pattern (`CoverageText`): a substitute is "Bourbon ⇄ Rye
+/// whiskey" in lists and "⇄ Bourbon · rounder, sweeter" under a recipe line, read out as
+/// "Bourbon instead of Rye whiskey" / "Use Bourbon instead".
 enum MockCoverage: Hashable {
   case owned
   /// Made from something you own; `how` is the derivation's how-to ("Squeeze the limes").
   case derived(how: String)
-  /// A stand-in; `inAPinch` for a last-resort fit.
-  case substitute(with: String, inAPinch: Bool = false)
+  /// A stand-in, with the relationship's note; `inAPinch` for a last-resort fit.
+  case substitute(with: String, note: String? = nil, inAPinch: Bool = false)
   case optionalMissing
   case missing
 
@@ -24,10 +26,8 @@ enum MockCoverage: Hashable {
   /// The small mark in front of an ingredient: quiet when fine, loud only when it matters.
   @ViewBuilder var mark: some View {
     switch self {
-    case .owned, .derived:
+    case .owned, .derived, .substitute:
       Image(systemName: "checkmark").foregroundStyle(Color.textTertiary)
-    case .substitute:
-      Image(systemName: "arrow.left.arrow.right").foregroundStyle(Color.accent)
     case .optionalMissing:
       Image(systemName: "minus").foregroundStyle(Color.textTertiary)
     case .missing:
@@ -35,15 +35,45 @@ enum MockCoverage: Hashable {
     }
   }
 
-  var note: String? {
+  static let swapSymbol = "arrow.left.arrow.right"
+
+  /// The caption under a recipe line: "⇄ Bourbon · rounder, sweeter", "Squeeze the limes".
+  var caption: Text? {
     switch self {
     case .owned: nil
-    case .derived(let how): how
-    case .substitute(let with, let inAPinch):
-      inAPinch ? "In a pinch, use \(with)" : "Use \(with) instead"
-    case .optionalMissing: "Optional"
-    case .missing: "Not in your bar"
+    case .derived(let how): Text(how)
+    case .substitute(let with, let note, let inAPinch):
+      Text(
+        "\(Image(systemName: Self.swapSymbol)) \([with, inAPinch ? "in a pinch" : nil, note].compactMap { $0 }.joined(separator: " · "))"
+      )
+    case .optionalMissing: Text("Optional")
+    case .missing: Text("Not in your bar")
     }
+  }
+
+  /// What VoiceOver reads for the caption.
+  var spoken: String? {
+    switch self {
+    case .substitute(let with, let note, let inAPinch):
+      ([inAPinch ? "In a pinch, use \(with)" : "Use \(with) instead"] + [note].compactMap { $0 })
+        .joined(separator: ", ")
+    default: nil
+    }
+  }
+
+  /// "Bourbon ⇄ Rye whiskey, Aperol ⇄ Campari": a drink's stand-ins in a list row.
+  static func swapsText(_ swaps: [(use: String, replaces: String)]) -> Text {
+    let icon = Image(systemName: swapSymbol)
+    return swaps.enumerated().reduce(Text("")) { text, swap in
+      Text(
+        "\(text)\(swap.offset == 0 ? "" : ", ")\(swap.element.use) \(icon) \(swap.element.replaces)"
+      )
+    }
+  }
+
+  /// "Bourbon instead of Rye whiskey": the same, for VoiceOver.
+  static func spokenSwaps(_ swaps: [(use: String, replaces: String)]) -> String {
+    swaps.map { "\($0.use) instead of \($0.replaces)" }.joined(separator: ", ")
   }
 }
 
@@ -61,9 +91,10 @@ struct MockDrink: Identifiable, Hashable {
   var missing: [String] {
     zip(recipe.mixIngredients, coverage).filter { $0.1 == .missing }.map(\.0.name)
   }
-  var swaps: [(String, MockCoverage)] {
+  /// What you'd pour, and the line it replaces.
+  var swaps: [(use: String, replaces: String)] {
     zip(recipe.mixIngredients, coverage).compactMap {
-      if case .substitute = $0.1 { ($0.0.name, $0.1) } else { nil }
+      if case .substitute(let with, _, _) = $0.1 { (with, $0.0.name) } else { nil }
     }
   }
   var taste: MockTaste { MockTaste(recipe) }
@@ -92,7 +123,7 @@ enum MockBar {
 
   static var withSwap: [MockDrink] {
     [
-      drink("iba.manhattan", [0: .substitute(with: "Bourbon")]),
+      drink("iba.manhattan", [0: .substitute(with: "Bourbon", note: "rounder, sweeter")]),
       drink("iba.sidecar", [0: .substitute(with: "Bourbon", inAPinch: true)]),
     ]
   }

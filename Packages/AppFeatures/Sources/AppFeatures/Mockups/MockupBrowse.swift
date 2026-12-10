@@ -34,15 +34,10 @@ struct MockDrinkRow: View {
         Text("Missing: \(missing)")
       }
       .textStyle(.meta).foregroundStyle(.textSecondary)
-    } else if showsCoverage, let (name, swap) = drink.swaps.first,
-      case .substitute(let with, let inAPinch) = swap
-    {
-      HStack(spacing: 4) {
-        Image(systemName: "arrow.left.arrow.right").imageScale(.small).foregroundStyle(
-          Color.accent)
-        Text("\(inAPinch ? "In a pinch, using" : "Using") \(with) instead of \(name)")
-      }
-      .textStyle(.meta).foregroundStyle(.textSecondary)
+    } else if showsCoverage, !drink.swaps.isEmpty {
+      MockCoverage.swapsText(drink.swaps)
+        .textStyle(.meta).foregroundStyle(.textSecondary)
+        .accessibilityLabel(MockCoverage.spokenSwaps(drink.swaps))
     } else {
       Text("\(MockEffort.meta(drink.recipe)) · \(drink.taste.headline)")
         .textStyle(.meta).foregroundStyle(.textSecondary)
@@ -169,11 +164,15 @@ struct MockTonightPick: View {
                 .background(Color.dsSurface)
                 .clipShape(.rect(cornerRadius: Theme.Radius.compactCard, style: .continuous))
               Text(drink.recipe.name).textStyle(.label).foregroundStyle(.textPrimary)
-              Text(
-                drink.missing.first.map { "Missing: \($0)" }
-                  ?? drink.swaps.first.map { "Substitute for \($0.0)" }
-                  ?? MockEffort.meta(drink.recipe)
-              )
+              Group {
+                if let missing = drink.missing.first {
+                  Text("Missing: \(missing)")
+                } else if !drink.swaps.isEmpty {
+                  MockCoverage.swapsText(drink.swaps)
+                } else {
+                  Text(MockEffort.meta(drink.recipe))
+                }
+              }
               .textStyle(.meta).foregroundStyle(.textSecondary).lineLimit(1)
             }
             .frame(width: 120)
@@ -314,13 +313,14 @@ struct MockDetail: View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
       ForEach(Array(zip(drink.recipe.mixIngredients, drink.coverage).enumerated()), id: \.offset) {
         _, pair in
-        if let note = pair.1.note {
-          HStack(spacing: Theme.Space.s) {
-            pair.1.mark.frame(width: 18)
-            Text("\(pair.0.name) · \(note)").textStyle(.meta).foregroundStyle(
-              .textSecondary)
+        Group {
+          if case .substitute(let with, let note, _) = pair.1 {
+            Text("\(MockCoverage.swapsText([(with, pair.0.name)]))\(note.map { " · \($0)" } ?? "")")
+          } else if let caption = pair.1.caption {
+            Text("\(pair.0.name) · \(caption)")
           }
         }
+        .textStyle(.meta).foregroundStyle(.textSecondary)
       }
     }
     .padding(Theme.Space.l)
@@ -336,10 +336,10 @@ struct MockDetail: View {
       if self.coverage == .perLine {
         coverage.mark.font(.system(size: 13, weight: .semibold)).frame(width: 16)
       }
-      IngredientRow(
-        ingredient.name, quantity: q.quantity, unit: q.unit,
-        note: self.coverage == .perLine ? coverage.note : nil,
-        showsDivider: !isLast)
+      MockIngredientRow(
+        name: ingredient.name, quantity: q.quantity, unit: q.unit,
+        caption: self.coverage == .perLine ? coverage.caption : nil,
+        spoken: coverage.spoken, isMissing: coverage == .missing, showsDivider: !isLast)
     }
   }
 
@@ -464,5 +464,40 @@ struct MockExplore: View {
     }
     .padding(.vertical, Theme.Space.s)
     .overlay(alignment: .bottom) { Rectangle().fill(Color.hairline).frame(height: 0.5) }
+  }
+}
+
+/// `IngredientRow` with a caption that can carry the swap icon ("⇄ Bourbon · rounder, sweeter"),
+/// as #121's `IngredientRow.Status` does.
+struct MockIngredientRow: View {
+  let name: String
+  let quantity: String
+  let unit: String?
+  let caption: Text?
+  var spoken: String?
+  var isMissing = false
+  var showsDivider = true
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
+      VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+        Text(name).textStyle(.ingredient)
+          .foregroundStyle(isMissing ? Color.textSecondary : Color.textPrimary)
+        if let caption {
+          caption.textStyle(.meta).foregroundStyle(.textSecondary)
+            .accessibilityLabel(spoken.map { Text($0) } ?? caption)
+        }
+      }
+      Spacer(minLength: Theme.Space.s)
+      HStack(alignment: .firstTextBaseline, spacing: 3) {
+        Text(quantity).textStyle(.quantity).foregroundStyle(.accent)
+        if let unit { Text(unit).textStyle(.unit).foregroundStyle(.textTertiary) }
+      }
+    }
+    .padding(.vertical, Theme.Space.m)
+    .overlay(alignment: .bottom) {
+      if showsDivider { Rectangle().fill(Color.hairline).frame(height: 0.5) }
+    }
+    .accessibilityElement(children: .combine)
   }
 }
