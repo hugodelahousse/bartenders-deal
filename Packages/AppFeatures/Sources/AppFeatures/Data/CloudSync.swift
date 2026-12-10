@@ -108,7 +108,7 @@ public final class CloudSync {
     }
   }
 
-  private static let log = Logger(subsystem: "BartendersDeal", category: "CloudSync")
+  nonisolated private static let log = Logger(subsystem: "BartendersDeal", category: "CloudSync")
 }
 
 /// `browse/sync*` routes: the Library with its menu's iCloud line. A library over the fixture
