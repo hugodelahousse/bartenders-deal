@@ -53,6 +53,8 @@ struct RecipesView: View {
         .textStyle(.display)
         .accessibilityAddTraits(.isHeader)
       Spacer()
+      ArtStyleMenu()
+        .accessibilityIdentifier("recipes.art-style")
       if library != nil {
         GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
       }

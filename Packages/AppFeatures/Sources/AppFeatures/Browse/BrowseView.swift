@@ -305,13 +305,8 @@ private struct BrowseContent: View {
         .textStyle(.display)
         .accessibilityAddTraits(.isHeader)
       Spacer(minLength: Theme.Space.m)
-      Menu {
-        ArtStylePicker()
-      } label: {
-        GlassIconLabel(systemImage: "paintpalette")
-      }
-      .accessibilityLabel("Art Style")
-      .accessibilityIdentifier("browse.art-style")
+      ArtStyleMenu()
+        .accessibilityIdentifier("browse.art-style")
       if let shareMenu {
         Menu {
           Button(
