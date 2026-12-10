@@ -105,13 +105,6 @@ public enum Routes {
     Route("browse/painted", style: .painted) {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
-    Route("catalog") {
-      CatalogBrowseView(catalog: Fixtures.catalog, recipes: Fixtures.library.recipes)
-    },
-    Route("catalog/spirit") {
-      CatalogBrowseView(
-        catalog: Fixtures.catalog, category: .spirit, recipes: Fixtures.library.recipes)
-    },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.juice.lime") { CatalogItemRoute(id: "cat.juice.lime") },
     Route("browse/iba.mai-tai") {

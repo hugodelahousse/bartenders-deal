@@ -206,7 +206,7 @@ struct MakeItView: View {
 
   private var cheers: some View {
     VStack(spacing: Theme.Space.xl) {
-      ArtworkView(.recipe(recipe))
+      ArtworkView(.recipeCentered(recipe))
         .frame(width: 260, height: 300)
         .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.heroCard, style: .continuous))
       VStack(spacing: Theme.Space.s) {

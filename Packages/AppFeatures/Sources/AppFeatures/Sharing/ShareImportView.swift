@@ -127,7 +127,7 @@ struct ShareImportView: View {
   @ViewBuilder private func bookRow(_ item: ShareImportPlan.Item, showsDivider: Bool) -> some View {
     let local = model.localRecipe(for: item)
     let row = HStack(spacing: Theme.Space.m) {
-      ArtworkView(.recipe(local ?? item.recipe))
+      ArtworkView(.recipeCentered(local ?? item.recipe))
         .frame(width: 56, height: 56)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
       VStack(alignment: .leading, spacing: 2) {

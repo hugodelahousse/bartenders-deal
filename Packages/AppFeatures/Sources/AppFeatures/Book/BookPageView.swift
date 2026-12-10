@@ -24,7 +24,7 @@ public struct BookPageView: View {
           .accessibilityAddTraits(.isHeader)
           .frame(maxWidth: .infinity)
 
-        ArtworkView(.recipe(recipe))
+        ArtworkView(.recipeCentered(recipe))
           .frame(maxWidth: 272)
           .frame(height: typeSize.isAccessibilitySize ? 148 : 228)
           .mask {

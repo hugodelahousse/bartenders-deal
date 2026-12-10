@@ -11,6 +11,8 @@ public enum PlateSlot: Hashable, Sendable {
   /// The drink alone at the top of its page, under the navigation bar's buttons and over the
   /// title: framed like `glass` so the card it zooms out of shows the same picture.
   case hero
+  /// The drink alone, whole and centred, with no text over it (rows, icons, the finish screen).
+  case centered
   /// The whole card: drink, title, number and footer (recipe detail).
   case card
 }
@@ -40,11 +42,19 @@ enum RecipePlates {
   /// out of one of these instead of drawing its own.
   static let glassAspects: [Double] = [3.0 / 4.0, 1, 4.0 / 3.0]
 
-  static func glassLayout(aspect: Double, hero: Bool = false) -> PlateLayout {
-    .glass(
-      PlateFraming(
-        aspect: aspect, padding: 0.08, topInset: hero ? 0.2 : 0.04, bottomInset: hero ? 0.31 : 0.3,
-        bowlZoom: 2.6))
+  static func glassLayout(aspect: Double, slot: PlateSlot = .glass) -> PlateLayout {
+    switch slot {
+    case .centered:
+      .glass(PlateFraming(aspect: aspect, padding: 0.08))
+    case .hero:
+      .glass(
+        PlateFraming(aspect: aspect, padding: 0.08, topInset: 0.2, bottomInset: 0.31, bowlZoom: 2.6)
+      )
+    case .glass, .card:
+      .glass(
+        PlateFraming(aspect: aspect, padding: 0.08, topInset: 0.04, bottomInset: 0.3, bowlZoom: 2.6)
+      )
+    }
   }
 
   /// The image a slot of `size` points shows.
@@ -58,27 +68,31 @@ enum RecipePlates {
       return PlateRequest(
         spec: spec, style: style, layout: .card, ground: ground,
         pixelWidth: PlateRequest.bucketedWidth(width))
-    case .glass, .hero:
+    case .glass, .hero, .centered:
       let target = size.height > 0 ? size.width / size.height : 1
       let aspect = glassAspects.min { abs(log($0 / target)) < abs(log($1 / target)) }!
       // Filled: the image covers the slot.
       let width = max(size.width, size.height * aspect) * scale
       let shape = GlassShape(aspect: aspect, pixelWidth: PlateRequest.bucketedWidth(width))
-      if slot == .glass { lastGlassShape.withLock { $0 = shape } }
+      lastShapes.withLock { $0[slot] = shape }
       return PlateRequest(
-        spec: spec, style: style, layout: glassLayout(aspect: shape.aspect, hero: slot == .hero),
+        spec: spec, style: style, layout: glassLayout(aspect: shape.aspect, slot: slot),
         ground: ground,
         pixelWidth: shape.pixelWidth)
     }
   }
 
-  /// Draws these recipes' glass plates in the background, in the shape cards last asked for.
-  static func prefetch(_ recipes: some Sequence<Recipe>, style: PlateArtStyle) {
-    let shape = lastGlassShape.withLock { $0 }
+  /// Draws these recipes' plates for `slot` in the background, in the shape that slot last asked
+  /// for.
+  static func prefetch(
+    _ recipes: some Sequence<Recipe>, style: PlateArtStyle, slot: PlateSlot = .glass
+  ) {
+    let shape = lastShapes.withLock { $0[slot] } ?? defaultShape(slot)
     PlateCache.shared.prefetch(
       recipes.map {
         PlateRequest(
-          spec: spec($0), style: style, layout: glassLayout(aspect: shape.aspect), ground: ground,
+          spec: spec($0), style: style, layout: glassLayout(aspect: shape.aspect, slot: slot),
+          ground: ground,
           pixelWidth: shape.pixelWidth)
       })
   }
@@ -88,8 +102,16 @@ enum RecipePlates {
     var pixelWidth: Int
   }
 
-  /// A compact Library card on an iPhone, until a card says otherwise.
-  private static let lastGlassShape = Mutex(GlassShape(aspect: 1, pixelWidth: 768))
+  /// The shape each slot last asked for: cards and rows keep one size, so their next images
+  /// can be drawn ahead.
+  private static let lastShapes = Mutex<[PlateSlot: GlassShape]>([:])
+
+  /// Before a slot has shown: a compact Library card, or a Recipes row, on an iPhone.
+  private static func defaultShape(_ slot: PlateSlot) -> GlassShape {
+    slot == .centered
+      ? GlassShape(aspect: 1, pixelWidth: PlateRequest.bucketedWidth(60 * 3))
+      : GlassShape(aspect: 1, pixelWidth: 768)
+  }
   private static let specs = Mutex<[Recipe: PlateSpec]>([:])
 
   /// Seed recipe ID → its number: IBA drinks first, then the common classics, in file order.

@@ -4,7 +4,6 @@
   "scroll": [
     { "route": "browse/stress", "hitchRatioMsPerS": 5 },
     { "route": "browse/stress/riso", "hitchRatioMsPerS": 5 },
-    { "route": "catalog", "hitchRatioMsPerS": 5 },
     { "route": "recipes/stress", "hitchRatioMsPerS": 5 }
   ]
 }

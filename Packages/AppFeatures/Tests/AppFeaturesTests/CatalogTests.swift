@@ -5,18 +5,7 @@ import Testing
 @testable import AppFeatures
 
 @MainActor
-@Suite struct CatalogBrowseTests {
-  @Test func shelvesPreserveCatalogOrderAndCategoryFilter() throws {
-    let catalog = try #require(Fixtures.catalog)
-    let shelves = CatalogShelf.shelves(in: catalog)
-    #expect(shelves.map(\.id) == CatalogCategory.allCases)
-    #expect(shelves.flatMap(\.items) == catalog.items)
-
-    let spirits = CatalogShelf.shelves(in: catalog, category: .spirit)
-    #expect(spirits.map(\.id) == [.spirit])
-    #expect(spirits.flatMap(\.items) == catalog.items(in: .spirit))
-  }
-
+@Suite struct CatalogTests {
   @Test func bundledArtDownsamplesAndMissingArtHasNoURL() async throws {
     let catalog = try #require(Fixtures.catalog)
     let campari = try #require(catalog.item("cat.campari"))
