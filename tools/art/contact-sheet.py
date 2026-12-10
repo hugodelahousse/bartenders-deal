@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Contact sheet of every bundled cocktail: the 2:3 master and its 1:1 card crop (top at 22%).
-Usage: tools/art/contact-sheet.py [out.png]   (default docs/screenshots/issue-8/cocktails.png)"""
+Usage: tools/art/contact-sheet.py [out.png]   (default artifacts/art/cocktails.png)"""
 import json, os, subprocess, sys, tempfile
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "docs/screenshots/issue-8/cocktails.png"))
+out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, "artifacts/art/cocktails.png"))
+os.makedirs(os.path.dirname(out), exist_ok=True)
 m = json.load(open(os.path.join(root, "Assets/cocktails/manifest.json")))
 src = os.path.join(root, "Assets/cocktails")
 cells = "".join(

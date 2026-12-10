@@ -37,4 +37,4 @@ To add a drink: add the recipe in RecipeKit, add its line to `shots.json`, then 
 
 `App/AppIcon.icon` is an Icon Composer document: layered SVGs (a coupe glyph with ember liquid on a warm black gradient) + `icon.json`, with Liquid Glass and Default/Dark/Tinted/Clear appearances. The app target compiles it through `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml`. Edit it in Icon Composer (Xcode ▸ Open Developer Tool) or by hand.
 
-`render-icon.sh [out-dir]` renders every appearance with Icon Composer's `ictool` into a preview strip (`docs/screenshots/issue-8/app-icon.png` by default).
+`render-icon.sh [out-dir]` renders every appearance with Icon Composer's `ictool` into a preview strip (`artifacts/art/app-icon.png` by default).
