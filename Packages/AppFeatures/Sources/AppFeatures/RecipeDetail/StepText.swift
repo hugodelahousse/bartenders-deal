@@ -19,6 +19,8 @@ enum StepText {
   }
 
   struct Pour: Equatable {
+    /// The ingredient's index in the recipe.
+    var ingredient: Int
     var quantity: String
     /// Before the label ("ml" in "30 ml gin"), or `nil`.
     var unit: String?
@@ -36,10 +38,10 @@ enum StepText {
           return .text(text)
         case .ingredient(let index, let label):
           let isFirst = mentioned.insert(index).inserted
-          let ingredient = recipe.ingredients[index]
           let pour =
             isFirst
-            ? self.pour(ingredient, label: label, servings: servings, volumeUnit: volumeUnit)
+            ? self.pour(
+              index, of: recipe, label: label, servings: servings, volumeUnit: volumeUnit)
             : nil
           return .ingredient(label, pour: pour)
         }
@@ -48,18 +50,19 @@ enum StepText {
   }
 
   static func pour(
-    _ ingredient: RecipeIngredient, label: String, servings: Int, volumeUnit: VolumeUnit
+    _ index: Int, of recipe: Recipe, label: String, servings: Int, volumeUnit: VolumeUnit
   ) -> Pour? {
+    let ingredient = recipe.ingredients[index]
     guard !ingredient.isGarnish, case .measured(let measure)? = ingredient.amount else {
       return nil
     }
     let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
     guard let stem = countStem(measure.unit) else {
-      return Pour(quantity: q.quantity, unit: q.unit)
+      return Pour(ingredient: index, quantity: q.quantity, unit: q.unit)
     }
     // A piece is just the thing ("1 lime"); other counts add their noun unless the label has it.
     let hasNoun = stem.isEmpty || label.localizedCaseInsensitiveContains(stem)
-    return Pour(quantity: q.quantity, unit: nil, noun: hasNoun ? nil : q.unit)
+    return Pour(ingredient: index, quantity: q.quantity, unit: nil, noun: hasNoun ? nil : q.unit)
   }
 
   /// The noun stem of a count unit ("" for a piece), or `nil` for a measure.
@@ -113,11 +116,20 @@ enum StepText {
 /// Type: the quantity in the quantity face (`TextStyle.quantity`, the art style's), the unit small.
 struct InlineStepText: View {
   let parts: [StepText.Part]
-  @ScaledMetric(relativeTo: .title3) private var size = TextStyle.step.size
+  @ScaledMetric private var size: CGFloat
+
+  /// - Parameter size: the step's text size before Dynamic Type; `TextStyle.step`'s by default.
+  init(parts: [StepText.Part], size: CGFloat = TextStyle.step.size) {
+    self.parts = parts
+    _size = ScaledMetric(wrappedValue: size, relativeTo: .title3)
+  }
 
   var body: some View {
     StepText.text(
-      parts, quantityFont: font(.quantity, scale: 1.05), unitFont: font(.unit, scale: 0.62))
+      parts, quantityFont: font(.quantity, scale: 1.05), unitFont: font(.unit, scale: 0.62)
+    )
+    .font(TextStyle.step.font(size: size))
+    .lineSpacing(size * 0.1)
   }
 
   /// `style` in the current art style, at `scale` × the step's size. Riso's condensed face is
