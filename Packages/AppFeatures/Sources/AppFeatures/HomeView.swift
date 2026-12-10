@@ -14,6 +14,7 @@ struct HomeView: View {
   /// The device's history and list in the app; throwaway ones for routes (no device state).
   private let madeDrinks: MadeDrinks?
   private let shoppingList: ShoppingList
+  private let lovedDrinks: LovedDrinks
   @State private var myBar: MyBarModel
   @State private var selection: Destination
   @State private var sharer: Sharer
@@ -36,7 +37,8 @@ struct HomeView: View {
     searchQuery: BrowseQuery = .init(),
     interpreter: (any SearchInterpreter)? = nil, book: RecipeBook? = nil,
     sharer: Sharer? = nil,
-    navigator: AppNavigator? = nil
+    navigator: AppNavigator? = nil,
+    lovedDrinks: LovedDrinks? = nil
   ) {
     self.library = library
     self.services = services
@@ -46,6 +48,7 @@ struct HomeView: View {
     self.book = book ?? library.book
     madeDrinks = services == nil ? nil : .shared
     shoppingList = services == nil ? .preview() : .shared
+    self.lovedDrinks = lovedDrinks ?? (services == nil ? .preview() : .shared)
     let model =
       myBar
       ?? MyBarModel(
@@ -73,19 +76,22 @@ struct HomeView: View {
         BrowseView(
           recipes: library.recipes, query: searchQuery, book: book,
           interpreter: interpreter ?? OnDeviceSearchInterpreter(), title: "Search",
-          usesTabSearch: true
-        ) { [myBar] id in
-          // Journey 2: results say whether the current bar makes them.
-          myBar.match(for: id).flatMap {
-            CoverageText.resultLine(for: $0, barIsEmpty: myBar.bar.isEmpty)
-          }
-        }
+          usesTabSearch: true,
+          availability: { [myBar] id in
+            // Journey 2: results say whether the current bar makes them.
+            myBar.match(for: id).flatMap {
+              CoverageText.resultLine(for: $0, barIsEmpty: myBar.bar.isEmpty)
+            }
+          },
+          // Journey 6: before you type, Explore.
+          explore: ExploreSource(model: myBar, madeDrinks: madeDrinks))
       }
     }
     .tabViewSearchActivation(.searchTabSelection)
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
     .environment(shoppingList)
+    .environment(lovedDrinks)
     .environment(library)
     .environment(navigator)
     .environment(\.sharer, sharer)
