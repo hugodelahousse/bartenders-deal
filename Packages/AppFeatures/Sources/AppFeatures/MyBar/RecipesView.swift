@@ -26,7 +26,6 @@ struct RecipesView: View {
   @Namespace private var cardNamespace
   @State private var path = NavigationPath()
   @State private var creatingRecipe = false
-  @State private var isManagingBars = false
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -53,11 +52,6 @@ struct RecipesView: View {
       }
       navigator?.pending = nil
     }
-    .sheet(isPresented: $isManagingBars) {
-      NavigationStack { BarsView(model: model) }
-        .presentationDetents([.medium, .large])
-        .lowLightTheme()
-    }
     .sheet(isPresented: $creatingRecipe) {
       FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
         .lowLightTheme()
@@ -66,8 +60,8 @@ struct RecipesView: View {
 
   // MARK: Header
 
-  /// "Recipes", the bar in a line (its name switches bars), and one quiet menu for the rest (new
-  /// recipe, art style).
+  /// "Recipes", the bar in a line (`BarLine`), and one quiet menu for the rest (new recipe, art
+  /// style).
   private var header: some View {
     VStack(alignment: .leading, spacing: Theme.Space.xs) {
       HStack {
@@ -86,36 +80,10 @@ struct RecipesView: View {
         .accessibilityLabel("More")
         .accessibilityIdentifier("recipes.more")
       }
-      HStack(spacing: 0) {
-        BarMenu(bars: model.bars) {
-          isManagingBars = true
-        } label: {
-          HStack(spacing: Theme.Space.xxs) {
-            Text(model.bars.current.name)
-            Image(systemName: "chevron.down")
-              .font(.caption2.weight(.semibold))
-              .foregroundStyle(.textSecondary)
-          }
-          .foregroundStyle(.textPrimary)
-          .contentShape(Rectangle())
-        }
-        Text(summary)
-          .foregroundStyle(.textSecondary)
-          .contentTransition(.numericText())
-          .accessibilityLabel(String(summary.dropFirst(3)))
-      }
-      .textStyle(.meta)
+      BarLine(model: model)
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.bottom, Theme.Space.m)
-  }
-
-  /// " · 15 ingredients · can make 14", after the bar's name.
-  private var summary: String {
-    let count = model.bar.count
-    guard count > 0 else { return " · nothing in it yet" }
-    let drinks = model.results.canMake.count
-    return " · \(count) \(count == 1 ? "ingredient" : "ingredients") · can make \(drinks)"
   }
 
   // MARK: Moods
