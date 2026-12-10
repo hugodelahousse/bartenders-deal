@@ -38,6 +38,9 @@ struct CardNavigationLink<Value: Hashable & Identifiable, Label: View>: View {
 }
 
 extension View {
+  /// The stack's root must show its navigation bar (a title, at least): with a hidden or empty
+  /// root bar, a back-swipe cancelled halfway through the zoom leaves the pushed page without
+  /// its bar and back button (#137). Put a custom title in `ToolbarItem(placement: .largeTitle)`.
   func cardNavigationDestination<Value: Hashable & Identifiable, Detail: View>(
     for value: Value.Type, @ViewBuilder detail: @escaping (Value) -> Detail
   ) -> some View {
