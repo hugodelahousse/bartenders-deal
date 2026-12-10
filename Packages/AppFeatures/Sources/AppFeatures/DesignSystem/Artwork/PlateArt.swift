@@ -124,8 +124,9 @@ enum RecipePlates {
 }
 
 extension EnvironmentValues {
-  /// Draw plates that aren't cached yet on the spot instead of in the background: for image
-  /// exports and snapshots, which capture before a background load could finish.
+  /// Draw plates and catalog art that aren't cached yet on the spot instead of in the
+  /// background: for image exports and snapshots, which capture before a background load could
+  /// finish.
   @Entry var plateRendersSynchronously = false
 }
 

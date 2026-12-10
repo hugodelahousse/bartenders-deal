@@ -93,6 +93,13 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 - Routes and tests never touch the network: `ShareImportModel(payload:library:)` and a fake
   `ShareClient`.
 
+## User journeys
+The app is designed around a few user journeys for home enthusiasts: make something now, find a
+specific drink, make it step by step, explore by taste. They live in
+[`docs/user-journeys.md`](docs/user-journeys.md): read it before any UI/UX change.
+- Every PR that changes UI names the journey it serves and answers the doc's checklist.
+- When a journey or its information hierarchy changes, update the doc in the same PR.
+
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.
 - Swift Testing (`@Test`, `#expect`) for new tests.

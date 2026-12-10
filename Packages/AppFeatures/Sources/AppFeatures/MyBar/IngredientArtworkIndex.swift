@@ -1,25 +1,35 @@
 import CatalogKit
 import SwiftUI
 
+/// The catalog item whose art stands for an ingredient. Where several items match, painted
+/// prefers one with a bundled painting (lime juice for limes: the fruit has none); engraved and
+/// riso draw every item, so they prefer the produce itself.
 @MainActor
 struct IngredientArtworkIndex {
   static let height: CGFloat = 58
   static let bundled = Self(catalog: CatalogData.bundled)
+  static let drawn = Self(catalog: CatalogData.bundled, drawn: true)
+
+  static func forStyle(_ style: ArtStyle) -> Self { style.plateStyle == nil ? bundled : drawn }
 
   let items: [IngredientKey: CatalogItem]
   private let namedItems: [String: CatalogItem]
   private let ingredients: any IngredientCatalog
 
-  init(catalog: Catalog?, ingredients: any IngredientCatalog = BundledIngredientCatalog.shared) {
+  init(
+    catalog: Catalog?, ingredients: any IngredientCatalog = BundledIngredientCatalog.shared,
+    drawn: Bool = false
+  ) {
     var items: [IngredientKey: CatalogItem] = [:]
     var names: [String: CatalogItem] = [:]
-    var illustratedItems: Set<CatalogItemID> = []
+    var preferredItems: Set<CatalogItemID> = []
     for item in catalog?.items ?? [] {
-      let hasArtwork = CatalogThumbnails.url(for: item) != nil
-      if hasArtwork { illustratedItems.insert(item.id) }
+      let preferred =
+        drawn ? item.category == .produce : CatalogThumbnails.url(for: item) != nil
+      if preferred { preferredItems.insert(item.id) }
       func outranks(_ current: CatalogItem?) -> Bool {
         guard let current else { return true }
-        return hasArtwork && !illustratedItems.contains(current.id)
+        return preferred && !preferredItems.contains(current.id)
       }
       for name in [item.name] + item.ingredients {
         let normalized = BundledIngredientCatalog.normalize(name)
@@ -32,14 +42,14 @@ struct IngredientArtworkIndex {
         }
       }
     }
-    // Produce has no bottle art: show what it makes (lemons → the lemon juice bottle).
+    // Produce without art of its own (painted style): show what it makes (lemons → the lemon juice bottle).
     let graph = IngredientGraph.bundled
     let byID = Dictionary(uniqueKeysWithValues: (catalog?.items ?? []).map { ($0.id, $0) })
     for info in graph.vocabulary.ingredients
-    where !(items[info.id].map { illustratedItems.contains($0.id) } ?? false) {
+    where !(items[info.id].map { preferredItems.contains($0.id) } ?? false) {
       let made = graph.derivations(using: info.id).filter { $0.from.count == 1 }.map(\.yields)
       let candidates = made.flatMap { graph.vocabulary.info($0)?.items ?? [] }
-      let id = candidates.first(where: illustratedItems.contains) ?? candidates.first
+      let id = candidates.first(where: preferredItems.contains) ?? candidates.first
       if let id, let item = byID[id] { items[info.id] = item }
     }
     self.items = items
