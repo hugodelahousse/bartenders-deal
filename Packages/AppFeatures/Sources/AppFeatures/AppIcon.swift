@@ -32,5 +32,5 @@ enum AppIcon {
     }
   }
 
-  private static let log = Logger(subsystem: "BartendersDeal", category: "AppIcon")
+  nonisolated private static let log = Logger(subsystem: "BartendersDeal", category: "AppIcon")
 }
