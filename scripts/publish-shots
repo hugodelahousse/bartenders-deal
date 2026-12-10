@@ -1,21 +1,22 @@
 #!/bin/bash
-# Publish review images to the media repo (never into this repo) and print the markdown to paste.
+# Publish review images to the issue's secret gist (never into this repo); print markdown to paste.
 #
 #   scripts/publish-shots <issue> [--png] [--width PX] [--quality Q] <file>...
 #
 # Each image is shrunk to about 1x: at most 900 px tall (a phone screen at 1x is 874 pt, so a 3x
 # screenshot or a side-by-side composite of them comes out at ~400 px per screen) and 2000 px wide,
 # never enlarged; --width PX sets the width instead. It's saved as JPEG (quality 85), or as PNG with
-# --png (transparency, or small text that must stay crisp). It lands in media/issue-<n>/ of
-# hugodelahousse/bartenders-deal-media, and the printed URLs are pinned to that commit, so
-# republishing a file under the same name later doesn't change what an older comment shows. Uses only sips and git; no simulator.
+# --png (transparency, or small text that must stay crisp).
+# Images go to one secret gist per issue, described "bartenders-deal #<n> screenshots" (created on
+# first use), as <n>-<name>.jpg: gists have no folders. The printed URLs are pinned to the gist
+# commit, so republishing a file under the same name later doesn't change what an older comment
+# shows. Uses sips, git and gh; no simulator.
 source "$(dirname "$0")/lib.sh"
 
-MEDIA_REPO="${BD_MEDIA_REPO:-hugodelahousse/bartenders-deal-media}"
-MEDIA_CLONE="$SHARED_CACHE/media-repo"   # machine-wide, blobless, sparse (only the issue's folder)
-MAX_H=900 MAX_W=2000                     # px
+GIST_CACHE="$SHARED_CACHE/gists"   # machine-wide clones, one per issue gist
+MAX_H=900 MAX_W=2000               # px
 
-usage() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 issue="" png="" width="" quality=85 files=()
 while [ $# -gt 0 ]; do
@@ -32,23 +33,34 @@ done
 case "$issue" in ''|*[!0-9]*) usage 1 ;; esac
 [ ${#files[@]} -gt 0 ] || usage 1
 for f in "${files[@]}"; do [ -f "$f" ] || die "no such file: $f"; done
+command -v gh >/dev/null || die "needs the GitHub CLI (gh), logged in"
 
-dir="media/issue-$issue"
-lock "$SHARED_CACHE/media-repo.lock"   # one publisher at a time on this machine
+desc="bartenders-deal #$issue screenshots"
+lock "$SHARED_CACHE/publish-shots.lock"   # one publisher at a time on this machine
 
-if [ ! -d "$MEDIA_CLONE/.git" ]; then
-  info "cloning $MEDIA_REPO (blobless, sparse; one-time)"
-  rm -rf "$MEDIA_CLONE"
-  git clone -q --filter=blob:none --sparse "https://github.com/$MEDIA_REPO.git" "$MEDIA_CLONE"
+# Find the issue's gist by exact description, or create it. The gist API only takes text, so it
+# starts with a README; images are added through git.
+gist="$(gh gist list --secret --limit 1000 --filter "screenshots" |
+  awk -F '\t' -v d="$desc" '$2 == d { print $1; exit }')"
+if [ -z "$gist" ]; then
+  readme="$(mktemp -d)/README.md"
+  printf 'Review screenshots for hugodelahousse/bartenders-deal#%s, published by scripts/publish-shots.\n' \
+    "$issue" >"$readme"
+  gist="$(gh gist create --desc "$desc" "$readme" | sed -n 's#.*/\([0-9a-f]\{20,\}\)$#\1#p')"
+  [ -n "$gist" ] || die "could not create the gist"
+  info "created secret gist $gist ($desc)"
 fi
-g() { git -C "$MEDIA_CLONE" "$@"; }
-g sparse-checkout set --no-cone "/$dir/" >/dev/null 2>&1 || g sparse-checkout set "$dir"
+user="$(gh api user --jq .login)"
+
+clone="$GIST_CACHE/$gist"
+g() { git -C "$clone" -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
+if [ ! -d "$clone/.git" ]; then
+  rm -rf "$clone"; mkdir -p "$GIST_CACHE"
+  git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+    clone -q "https://gist.github.com/$gist.git" "$clone"
+fi
 g fetch -q origin
-if g rev-parse -q --verify origin/main >/dev/null; then
-  g checkout -q -B main origin/main
-  g reset -q --hard origin/main
-fi
-mkdir -p "$MEDIA_CLONE/$dir"
+g reset -q --hard "$(g rev-parse --abbrev-ref origin/HEAD)"
 
 px() { sips -g "$1" "$2" | awk -v k="$1:" '$1 == k { print $2 }'; }
 kb() { echo $(( ($(stat -f %z "$1") + 1023) / 1024 )); }
@@ -64,16 +76,15 @@ for f in "${files[@]}"; do
   [ "$tw" -lt "$w" ] || tw="$w"
 
   stem="$(basename "$f")"; stem="${stem%.*}"
-  stem="$(printf '%s' "$stem" | tr -c 'A-Za-z0-9._-' '-')"
+  stem="$issue-$(printf '%s' "${stem#"$issue"-}" | tr -c 'A-Za-z0-9._-' '-')"
   if [ -n "$png" ]; then
-    out="$dir/$stem.png"; fmt=(-s format png)
+    out="$stem.png"; fmt=(-s format png)
   else
-    out="$dir/$stem.jpg"; fmt=(-s format jpeg -s formatOptions "$quality")
+    out="$stem.jpg"; fmt=(-s format jpeg -s formatOptions "$quality")
   fi
-  sips --resampleWidth "$tw" "${fmt[@]}" "$f" --out "$MEDIA_CLONE/$out" >/dev/null ||
-    die "sips failed on $f"
-  before=$((before + $(kb "$f"))); after=$((after + $(kb "$MEDIA_CLONE/$out")))
-  info "$(basename "$f"): ${w}x$h $(kb "$f") KB -> $tw px $(kb "$MEDIA_CLONE/$out") KB  $out"
+  sips --resampleWidth "$tw" "${fmt[@]}" "$f" --out "$clone/$out" >/dev/null || die "sips failed on $f"
+  before=$((before + $(kb "$f"))); after=$((after + $(kb "$clone/$out")))
+  info "$(basename "$f"): ${w}x$h $(kb "$f") KB -> $tw px $(kb "$clone/$out") KB  $out"
   names+=("$out")
 done
 
@@ -83,18 +94,13 @@ if g diff --cached --quiet; then
 else
   g -c user.name="$(git -C "$ROOT" config user.name || echo bartenders-deal)" \
     -c user.email="$(git -C "$ROOT" config user.email || echo noreply@users.noreply.github.com)" \
-    commit -q -m "issue-$issue: ${#names[@]} image(s)"
-  tries=0
-  until g push -q origin HEAD:main 2>/dev/null; do   # another machine pushed: rebase and retry
-    tries=$((tries + 1)); [ "$tries" -lt 4 ] || die "push to $MEDIA_REPO failed"
-    g pull -q --rebase origin main
-  done
+    commit -q -m "#$issue: ${#names[@]} image(s)"
+  g push -q origin HEAD || die "push to gist $gist failed"
 fi
 sha="$(g rev-parse HEAD)"
 saved=0; [ "$before" -gt 0 ] && saved=$(( 100 - after * 100 / before ))
-info "published ${#names[@]} image(s): $before KB -> $after KB (-$saved%) at $MEDIA_REPO@${sha:0:7}"
+info "published ${#names[@]} image(s): $before KB -> $after KB (-$saved%) to https://gist.github.com/$user/$gist"
 
 for n in "${names[@]}"; do
-  alt="$(basename "$n")"; alt="${alt%.*}"
-  echo "![${alt}](https://raw.githubusercontent.com/$MEDIA_REPO/$sha/$n)"
+  echo "![${n%.*}](https://gist.githubusercontent.com/$user/$gist/raw/$sha/$n)"
 done
