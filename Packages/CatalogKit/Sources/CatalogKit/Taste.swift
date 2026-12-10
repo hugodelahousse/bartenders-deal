@@ -65,18 +65,22 @@ public struct Taste: Hashable, Codable, Sendable {
   }
 
   /// The axes that are clearly there, strongest first, at most `limit` of them: "Bitter · Sweet"
-  /// for a Gin & Tonic in a list row. Every axis at or above `threshold` counts, sweetness too;
-  /// the rest of the profile is in the taste bars. When none is, the single strongest flavour
-  /// (never strength alone, which the strength meter shows).
-  public func headline(threshold: Double = 0.3, limit: Int = 2) -> [TasteAxis] {
-    let axes = TasteAxis.allCases
-    let sorted = axes.indices.sorted {
-      self[axes[$0]] != self[axes[$1]] ? self[axes[$0]] > self[axes[$1]] : $0 < $1
-    }.map { axes[$0] }
-    let present = sorted.filter { self[$0] >= threshold }.prefix(limit)
-    if !present.isEmpty { return Array(present) }
-    return Array(sorted.filter { $0 != .boozy }.prefix(1))
+  /// for a Gin & Tonic in a list row. Every flavour at or above `threshold` counts, sweetness
+  /// too; strength needs to be clear (`boozyThreshold`), since the strength meter already shows
+  /// it. Ties go to the more telling word (bitter, sour, herbal, fruity, then sweet, then boozy).
+  /// When nothing is clear, the strongest flavour there is at all; the taste bars show the rest.
+  public func headline(
+    threshold: Double = 0.3, boozyThreshold: Double = 0.5, limit: Int = 2
+  ) -> [TasteAxis] {
+    let sorted = Self.tieOrder.enumerated().sorted { a, b in
+      self[a.element] != self[b.element] ? self[a.element] > self[b.element] : a.offset < b.offset
+    }.map(\.element)
+    let present = sorted.filter { self[$0] >= ($0 == .boozy ? boozyThreshold : threshold) }
+    if !present.isEmpty { return Array(present.prefix(limit)) }
+    return Array(sorted.filter { $0 != .boozy && self[$0] > 0 }.prefix(1))
   }
+
+  private static let tieOrder: [TasteAxis] = [.bitter, .sour, .herbal, .fruity, .sweet, .boozy]
 
   /// The one axis where this taste differs most from `other`, if it clearly does: "lighter" for a
   /// Spritz next to a Negroni.
