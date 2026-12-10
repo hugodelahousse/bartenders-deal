@@ -391,6 +391,7 @@ private struct BrowseContent: View {
         .padding(.horizontal, Theme.Space.gutter)
     }
     .navigationTitle(title)
+    .toolbarTitleDisplayMode(.inlineLarge)
     .toolbar { titleBar }
     .background(Color.dsBackground)
   }
