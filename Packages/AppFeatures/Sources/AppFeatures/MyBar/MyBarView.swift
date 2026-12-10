@@ -1,3 +1,4 @@
+import CatalogKit
 import RecipeKit
 import SwiftUI
 
