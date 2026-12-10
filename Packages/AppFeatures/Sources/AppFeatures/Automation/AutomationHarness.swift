@@ -6,6 +6,7 @@ import UIKit
 public enum AutomationHarness {
   /// Call from `App.init`.
   public static func prepare(_ options: LaunchOptions = .current) {
+    LaunchTrace.mark("app init")
     if options.isScreenshot {
       UIView.setAnimationsEnabled(false)
     }
