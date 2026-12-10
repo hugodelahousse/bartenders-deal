@@ -26,23 +26,37 @@ import Testing
     #expect(try taste("iba.old-fashioned")[.boozy] > taste("iba.mojito")[.boozy])
   }
 
-  /// Drinks have more than one profile: a Gin & Tonic is bitter and sweet. Sodas are only mildly
-  /// sweet (about a fifth of simple syrup), so highballs read by their mixer first.
+  /// Curated tastes read the way people describe the drinks, several profiles at once: a Gin &
+  /// Tonic is bitter and sweet.
   @Test func spotChecksReadLikeTheDrinks() throws {
     let expected: [String: [TasteAxis]] = [
       "common.gin-and-tonic": [.bitter, .sweet],
-      "iba.americano": [.sweet, .bitter],
+      "iba.americano": [.bitter, .sweet],
       "iba.moscow-mule": [.herbal, .sweet],
-      "iba.paloma": [.fruity, .sour],
+      "iba.paloma": [.sour, .fruity],
       "iba.cuba-libre": [.sweet, .sour],
       "iba.negroni": [.bitter, .sweet],
       "iba.daiquiri": [.sour, .boozy],
       "iba.dry-martini": [.boozy, .herbal],
-      "iba.pina-colada": [.sweet, .fruity],
+      "iba.pina-colada": [.fruity, .sweet],
     ]
     for (id, axes) in expected {
       #expect(try taste(id).headline() == axes, "\(id)")
     }
+  }
+
+  @Test func theRecipesTasteWinsOverTheEstimate() throws {
+    var recipe = try #require(Fixtures.recipe("common.gin-and-tonic"))
+    recipe.taste = RecipeTaste([.sour: 3])
+    #expect(DrinkTaste.taste(of: recipe)?.headline() == [.sour])
+    recipe.taste = nil
+    // Without one, the estimate: sodas count as only mildly sweet, so tonic reads bitter.
+    #expect(DrinkTaste.taste(of: recipe)?.headline().first == .bitter)
+  }
+
+  @Test func estimatesRoundToLevels() {
+    let taste = RecipeTaste(Taste([.bitter: 0.7, .sweet: 0.3, .sour: 0.1]))
+    #expect(taste[.bitter] == 2 && taste[.sweet] == 1 && taste[.sour] == 0)
   }
 
   @Test func axesUseTheirRange() {
