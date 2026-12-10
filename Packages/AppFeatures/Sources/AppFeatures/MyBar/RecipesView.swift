@@ -42,7 +42,8 @@ struct RecipesView: View {
         .padding(.bottom, Theme.Space.section)
       }
       .background(Color.dsBackground)
-      .toolbar(.hidden, for: .navigationBar)
+      .navigationTitle("Recipes")
+      .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: recipes)
     }
     .onChange(of: isSelected ? navigator?.pending : nil, initial: true) { _, pending in
@@ -60,30 +61,37 @@ struct RecipesView: View {
 
   // MARK: Header
 
-  /// "Recipes", the bar in a line (`BarLine`), and one quiet menu for the rest (new recipe, art
-  /// style).
-  private var header: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.xs) {
-      HStack {
-        Text("Recipes")
-          .textStyle(.display)
-          .accessibilityAddTraits(.isHeader)
-        Spacer()
-        Menu {
-          if library != nil {
-            Button("New recipe", systemImage: "plus") { creatingRecipe = true }
-          }
-          Menu("Art style", systemImage: "paintpalette") { ArtStylePicker() }
-        } label: {
-          GlassIconLabel(systemImage: "ellipsis")
-        }
-        .accessibilityLabel("More")
-        .accessibilityIdentifier("recipes.more")
-      }
-      BarLine(model: model)
+  /// "Recipes" and one quiet menu for the rest (new recipe, art style), in the navigation bar.
+  /// A real bar, not a hidden one with a header in the content: a hidden root bar loses the
+  /// pushed page's bar when a zoom back-swipe is cancelled (#137).
+  @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    ToolbarItem(placement: .largeTitle) {
+      Text("Recipes")
+        .textStyle(.display)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, Theme.Space.xs)
+        .accessibilityAddTraits(.isHeader)
     }
-    .padding(.horizontal, Theme.Space.xs)
-    .padding(.bottom, Theme.Space.m)
+    ToolbarItem(placement: .topBarTrailing) {
+      Menu {
+        if library != nil {
+          Button("New recipe", systemImage: "plus") { creatingRecipe = true }
+        }
+        Menu("Art style", systemImage: "paintpalette") { ArtStylePicker() }
+      } label: {
+        Image(systemName: "ellipsis")
+      }
+      .tint(.textPrimary)
+      .accessibilityLabel("More")
+      .accessibilityIdentifier("recipes.more")
+    }
+  }
+
+  /// The bar in a line (`BarLine`), under the title.
+  private var header: some View {
+    BarLine(model: model)
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.bottom, Theme.Space.m)
   }
 
   // MARK: Moods
