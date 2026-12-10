@@ -30,8 +30,8 @@ public struct CatalogArtRequest: Hashable, Codable, Sendable {
   }
 }
 
-/// Draws catalog items as generic, unbranded bottles and produce in the plates' riso style.
-/// Pure and thread-safe. The result is opaque, ink screened onto black; `transparent` turns it
+/// Draws catalog items as generic, unbranded bottles and produce in the plates' riso or engraved
+/// style. Pure and thread-safe. The result is opaque, ink on black; `transparent` turns it
 /// into ink over a clear ground for any dark surface.
 public enum CatalogArtRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
@@ -40,12 +40,14 @@ public enum CatalogArtRenderer {
   public static let aspect = CatalogArtBuilder.width / CatalogArtBuilder.height
 
   public static func image(_ request: CatalogArtRequest) -> CGImage? {
-    let scene = CatalogArtBuilder(request.spec).scene()
+    let scene = CatalogArtBuilder(
+      request.spec, style: request.style.kind, pixelHeight: request.pixelHeight
+    ).scene()
     return SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight).render()
   }
 
-  public static func svg(_ spec: CatalogArtSpec) -> String {
-    SVGWriter.svg(CatalogArtBuilder(spec).scene())
+  public static func svg(_ spec: CatalogArtSpec, style: PlateArtStyle = .riso) -> String {
+    SVGWriter.svg(CatalogArtBuilder(spec, style: style.kind).scene())
   }
 
   /// `image` (ink screened onto black) as ink over a clear ground: alpha is the brightest
@@ -104,4 +106,13 @@ public final class CatalogArtCache: Sendable {
   public func prefetch(_ requests: some Sequence<CatalogArtRequest>) { store.prefetch(requests) }
   public func imageNow(_ request: CatalogArtRequest) -> CGImage? { store.imageNow(request) }
   public func removeAll() { store.removeAll() }
+}
+
+extension PlateArtStyle {
+  var kind: PlateStyleKind {
+    switch self {
+    case .engraved: .engraved
+    case .riso: .riso
+    }
+  }
 }
