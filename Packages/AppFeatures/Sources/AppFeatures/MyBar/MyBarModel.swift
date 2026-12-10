@@ -2,13 +2,11 @@ import Foundation
 import Observation
 import RecipeKit
 
-/// State of the My Bar screen: what's in the bar (persisted on change), the picker's shelves, and
+/// Shared inventory for Recipes and Ingredients: what's in the bar, the picker's shelves, and
 /// the drinks the bar makes. Results are recomputed when the bar changes, never per frame.
 @MainActor
 @Observable
 final class MyBarModel {
-  enum Pane: Hashable { case drinks, ingredients }
-
   struct Shelf: Identifiable {
     let group: IngredientGroup
     let keys: [IngredientKey]
@@ -28,7 +26,6 @@ final class MyBarModel {
     get { bars.currentIngredients }
     set { bars.currentIngredients = newValue }
   }
-  var pane: Pane
   var search = ""
 
   /// Drinks the current bar makes. Recomputed when the bar changes (an edit or a switch), never
@@ -46,12 +43,11 @@ final class MyBarModel {
   private(set) var recipes: [Recipe]
 
   init(
-    recipes: [Recipe], bars: BarStore, pane: Pane = .drinks, matcher: BarMatcher = .init()
+    recipes: [Recipe], bars: BarStore, matcher: BarMatcher = .init()
   ) {
     self.recipes = recipes
     self.matcher = matcher
     self.bars = bars
-    self.pane = pane
     rebuildShelves()
   }
 
@@ -88,10 +84,10 @@ final class MyBarModel {
 
   /// One bar holding `bar`: the single-bar screen, for routes and tests.
   convenience init(
-    recipes: [Recipe], bar: Set<IngredientKey> = [], pane: Pane = .drinks,
+    recipes: [Recipe], bar: Set<IngredientKey> = [],
     matcher: BarMatcher = .init()
   ) {
-    self.init(recipes: recipes, bars: BarStore(home: bar), pane: pane, matcher: matcher)
+    self.init(recipes: recipes, bars: BarStore(home: bar), matcher: matcher)
   }
 
   /// How many recipes `bar` can make (for the bars manager's rows).
