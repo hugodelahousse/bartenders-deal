@@ -138,7 +138,7 @@ struct BarScanMatcher: Sendable {
     "maraschino": "cat.maraschino",
   ]
 
-  init(catalog: Catalog, ingredients: some IngredientCatalog = StarterIngredientCatalog.shared) {
+  init(catalog: Catalog, ingredients: some IngredientCatalog = BundledIngredientCatalog.shared) {
     let items = catalog.items.filter {
       $0.category != .produce && !Self.skipped.contains($0.id)
     }
@@ -208,7 +208,9 @@ struct BarScanMatcher: Sendable {
     var counts: [IngredientKey: Int] = [:]
     var order: [IngredientKey] = []
     for line in item.ingredients where !line.lowercased().contains(" or ") {
-      for key in ingredients.keys(forIngredient: line) where !ingredients.isStaple(key) {
+      // A bottle of lemon juice stocks lemons: bars hold what the picker offers.
+      for key in ingredients.keys(forIngredient: line).map(ingredients.purchaseKey)
+      where !ingredients.isStaple(key) {
         if counts[key] == nil { order.append(key) }
         counts[key, default: 0] += 1
       }

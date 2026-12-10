@@ -199,7 +199,8 @@ struct IngredientGraphTests {
     ]
     let result = match(lines, [])
     #expect(result.missing.map(\.keys) == [["lime-juice"]])
-    #expect(result.missingExtras.map(\.keys) == [["lime"]])
+    // The wedge and wheel are limes, which the juice already needs.
+    #expect(result.missingExtras.isEmpty)
     #expect(result.lines.count == 4)
   }
 

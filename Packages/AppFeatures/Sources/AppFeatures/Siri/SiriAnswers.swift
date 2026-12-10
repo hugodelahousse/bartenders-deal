@@ -1,3 +1,4 @@
+import CatalogKit
 import Foundation
 import RecipeKit
 
@@ -60,8 +61,10 @@ extension SiriAnswers {
     }
 
     let barName: String
-    /// Every drink the bar makes, by name.
+    /// Every drink the bar makes as written, by name.
     let canMake: [Recipe]
+    /// Drinks the bar makes with stand-ins (bourbon for rye), best first.
+    let withSubstitutes: [Recipe]
     /// Drinks one ingredient away, by name. Only filled when nothing is makeable.
     let missingOne: [Near]
 
@@ -75,15 +78,24 @@ extension SiriAnswers {
       let results = matcher.results(for: recipes, bar: bar)
       self.barName = barName
       canMake = results.canMake.map(\.recipe)
+      withSubstitutes = results.withSubstitutes.map(\.recipe)
       missingOne =
-        canMake.isEmpty
+        canMake.isEmpty && withSubstitutes.isEmpty
         ? results.missingOne.map { Near(recipe: $0.recipe, missing: $0.missing[0].name) } : []
     }
 
     /// What Siri says.
     var dialog: String {
       let names = canMake.prefix(Self.spokenCount).map(\.name)
+      let subs = withSubstitutes.count
+      let andSubs =
+        subs == 0 ? "" : " With a substitute or two, \(subs == 1 ? "one more" : "\(subs) more")."
       switch canMake.count {
+      case 0 where subs > 0:
+        let near = withSubstitutes.prefix(Self.spokenCount).map(\.name)
+        return
+          "Nothing exactly as written at \(barName), but with substitutes you can make "
+          + "\(subs == 1 ? "one drink" : "\(subs) drinks"), like the \(SiriAnswers.list(near))."
       case 0 where missingOne.isEmpty:
         return "There's nothing you can make at \(barName) yet. Add a few bottles in My Bar."
       case 0:
@@ -95,11 +107,12 @@ extension SiriAnswers {
           "Nothing yet at \(barName), but \(count == 1 ? "one drink is" : "\(count) drinks are")"
           + " one ingredient away: \(SiriAnswers.list(near))."
       case 1:
-        return "At \(barName) you can make one drink: the \(names[0])."
+        return "At \(barName) you can make one drink: the \(names[0]).\(andSubs)"
       default:
         let more = canMake.count > names.count ? "including the" : "the"
         return
           "At \(barName) you can make \(canMake.count) drinks, \(more) \(SiriAnswers.list(names))."
+          + andSubs
       }
     }
   }
@@ -195,8 +208,9 @@ extension SiriAnswers {
     case .add: wasNoOp = !ingredients.insert(key).inserted
     case .remove: wasNoOp = ingredients.remove(key) == nil
     }
-    let before = recipes.count { matcher.match($0, bar: bar.ingredients).canMake }
-    let after = recipes.count { matcher.match($0, bar: ingredients).canMake }
+    let index = matcher.index(recipes)
+    let before = index.makeableCount(for: bar.ingredients)
+    let after = index.makeableCount(for: ingredients)
     if !wasNoOp { bars.setIngredients(ingredients, of: bar.id) }
     return BarEdit(
       change: change, ingredient: matcher.catalog.displayName(of: key), barName: bar.name,

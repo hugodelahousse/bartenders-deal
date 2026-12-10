@@ -27,6 +27,9 @@ public struct Requirement: Hashable, Sendable {
   /// For "Missing: …": the name of the key to buy ("Limes" for lime juice), or the recipe's
   /// wording when several keys would do ("Bourbon or rye whiskey").
   public let name: String
+  /// The recipe's own wording (of the first line that asked for it), for garnish hints ("No
+  /// orange slice").
+  public let line: String
   /// What to put in the bar to satisfy it (`IngredientGraph.purchaseKey(for:)` of the first key).
   public let purchaseKey: IngredientKey
   /// Every key is a staple: never asked for.
@@ -116,7 +119,8 @@ public struct PreparedRecipe: Hashable, Sendable {
   /// Indices into `requirements`: required lines, deduplicated, staples skipped.
   let required: [Int]
   /// Indices into `requirements`: garnishes and optional lines, deduplicated, staples skipped,
-  /// without any that share a key with a required line (lime juice + lime wedge count once).
+  /// without any that share a key or a purchase key with a required line (lime juice + lime
+  /// wedge count once).
   let extras: [Int]
 
   public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -222,6 +226,7 @@ extension IngredientGraph {
     return Requirement(
       keys: keys,
       name: keys.count == 1 ? vocabulary.displayName(of: purchase) : name,
+      line: name,
       purchaseKey: purchase,
       isStaple: keys.allSatisfy(vocabulary.isStaple),
       options: merged, unknownKeys: unknown)
@@ -252,11 +257,13 @@ extension IngredientGraph {
         extras.append(r)
       }
     }
-    // A garnish that is also required (lime juice + lime wedge) is reported once.
-    let requiredKeys = Set(required.flatMap { requirements[$0].keys })
-    extras.removeAll {
-      required.contains($0) || !requiredKeys.isDisjoint(with: requirements[$0].keys)
+    // A garnish that comes from something required (lime juice + lime wedge: both limes) is
+    // reported once.
+    func bought(_ r: Int) -> Set<IngredientKey> {
+      Set(requirements[r].keys + requirements[r].keys.map(purchaseKey))
     }
+    let requiredKeys = required.reduce(into: Set<IngredientKey>()) { $0.formUnion(bought($1)) }
+    extras.removeAll { required.contains($0) || !requiredKeys.isDisjoint(with: bought($0)) }
     return PreparedRecipe(
       id: id, lines: lines, lineRequirement: lineRequirement, requirements: requirements,
       required: required, extras: extras)
@@ -385,10 +392,19 @@ public struct RecipeIndex: Sendable {
   public func improvements(
     adding key: IngredientKey, to bar: Set<IngredientKey>, policy: MatchPolicy = .standard
   ) -> [Improvement] {
-    guard !bar.contains(key) else { return [] }
+    improvements(adding: [key], to: bar, policy: policy)
+  }
+
+  /// The recipes that get better if all of `keys` join `bar` (a catalog item that stands for
+  /// several keys).
+  public func improvements(
+    adding keys: Set<IngredientKey>, to bar: Set<IngredientKey>, policy: MatchPolicy = .standard
+  ) -> [Improvement] {
+    let added = keys.subtracting(bar)
+    guard !added.isEmpty else { return [] }
     let before = graph.availability(of: bar)
-    let after = graph.availability(of: bar.union([key]))
-    var candidates = Set(unknownPostings[key] ?? [])
+    let after = graph.availability(of: bar.union(added))
+    var candidates = Set(added.flatMap { unknownPostings[$0] ?? [] })
     for i in after.scores.indices where after.scores[i] > before.scores[i] {
       candidates.formUnion(postings[i] ?? [])
     }
