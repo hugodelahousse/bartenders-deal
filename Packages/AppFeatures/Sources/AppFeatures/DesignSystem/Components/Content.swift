@@ -82,7 +82,7 @@ public struct IngredientRow: View {
   }
 }
 
-/// One method step: tungsten NY numeral, then the instruction in large SF, sized to be read from
+/// One method step: a tungsten numeral the size of the ingredient quantities, then the instruction in large SF, sized to be read from
 /// a phone propped on the back bar.
 public struct MethodStepRow: View {
   let number: Int
@@ -96,11 +96,11 @@ public struct MethodStepRow: View {
   }
 
   public var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.l) {
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
       Text("\(number)")
-        .textStyle(.stepNumber)
+        .textStyle(.quantity)
         .foregroundStyle(.accent)
-        .frame(minWidth: 28, alignment: .leading)
+        .frame(minWidth: 20, alignment: .leading)
       Text(text)
         .textStyle(.step)
         .foregroundStyle(.textPrimary)
