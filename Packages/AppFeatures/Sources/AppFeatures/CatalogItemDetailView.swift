@@ -22,7 +22,7 @@ struct CatalogRecipeContext {
   let catalog: Catalog
   let recipes: [Recipe]
 
-  func detail(for item: CatalogItem) -> CatalogItemDetailView {
+  @MainActor func detail(for item: CatalogItem) -> CatalogItemDetailView {
     CatalogItemDetailView(item: item, catalog: catalog, recipes: recipes)
   }
 }
