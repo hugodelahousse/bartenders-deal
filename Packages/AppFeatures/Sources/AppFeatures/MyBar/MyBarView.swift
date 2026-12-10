@@ -5,8 +5,8 @@ import SwiftUI
 /// The ingredients in the user's bar, grouped on shelves.
 struct IngredientsView: View {
   @Bindable var model: MyBarModel
+  @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var isManagingBars = false
   @State private var isScanning = false
 
   var body: some View {
@@ -31,11 +31,6 @@ struct IngredientsView: View {
           height: IngredientArtworkIndex.height, style: style)
       }
     }
-    .sheet(isPresented: $isManagingBars) {
-      NavigationStack { BarsView(model: model) }
-        .presentationDetents([.medium, .large])
-        .lowLightTheme()
-    }
     .sheet(isPresented: $isScanning) {
       if let matcher = BarScanMatcher.bundled {
         BarScanView(model: BarScanModel(bars: model.bars, matcher: matcher))
@@ -53,24 +48,11 @@ struct IngredientsView: View {
         Spacer(minLength: Theme.Space.s)
         GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
           .accessibilityIdentifier("bar.scan")
-        BarMenu(bars: model.bars) { isManagingBars = true }
       }
-      Text(summary)
-        .textStyle(.meta)
-        .foregroundStyle(.textSecondary)
-        .contentTransition(.numericText())
+      BarLine(model: model)
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.bottom, Theme.Space.m)
-  }
-
-  private var summary: String {
-    let bar = model.bars.current.name
-    let ingredients = model.bar.count
-    guard ingredients > 0 else { return "Nothing in \(bar) yet" }
-    let drinks = model.results.canMake.count
-    return
-      "\(bar) · \(ingredients) \(ingredients == 1 ? "ingredient" : "ingredients") · makes \(drinks) \(drinks == 1 ? "drink" : "drinks")"
   }
 
   private var motion: Animation {
@@ -81,6 +63,7 @@ struct IngredientsView: View {
     let shelves = model.visibleShelves
     let showsAll = model.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     if showsAll {
+      if let shoppingList, !shoppingList.items.isEmpty { shopping(shoppingList) }
       shelf("Most used", detail: nil, keys: model.mostUsed)
     }
     ForEach(shelves) { shelf in
@@ -104,6 +87,27 @@ struct IngredientsView: View {
         .buttonStyle(.textAction)
         .padding(Theme.Space.xs)
       }
+    }
+  }
+
+  /// Bottles to buy, from Recipes and recipe pages. Tapping one means you've got it: it moves into
+  /// the bar.
+  private func shopping(_ list: ShoppingList) -> some View {
+    Section {
+      ForEach(list.items, id: \.self) { key in
+        row(key, title: model.name(key), subtitle: "Tap when you've got it") {
+          model.bar.insert(key)
+          list.remove(key)
+        }
+        .contextMenu {
+          Button("Remove from list", systemImage: "cart.badge.minus", role: .destructive) {
+            withAnimation(motion) { list.remove(key) }
+          }
+        }
+        .accessibilityIdentifier("ingredients.shopping.\(key.rawValue)")
+      }
+    } header: {
+      shelfHeader("Shopping list", detail: "\(list.items.count)")
     }
   }
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 2,
+  "seedVersion": 3,
   "attribution": {
     "name": "IBA Official Cocktails",
     "url": "https://iba-world.com/cocktails/all-cocktails/",
@@ -4926,7 +4926,8 @@
             "value": 50,
             "unit": "ml"
           },
-          "note": "served on the side"
+          "note": "served on the side",
+          "optional": true
         },
         {
           "name": "Passion fruit",
