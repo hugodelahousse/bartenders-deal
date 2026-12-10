@@ -344,7 +344,7 @@ enum KeywordReader {
     if has(#" (served|straight) up "#) || has(#" no ice "#) || has(#" neat "#)
       || has(#" , up "#) || padded == " up "
     {
-      return .none
+      return Ice.none  // not `.none`: in an `Ice?` that's nil, "no ice stated"
     }
     return nil
   }
