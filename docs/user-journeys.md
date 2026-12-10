@@ -38,6 +38,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Leave out:** drinks three or more bottles away (they belong to browsing, not tonight),
   garnish nags ("No orange slice") as the headline, settings and art controls in the header.
 - **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
+- **Design (picked in #123):** a "Tonight" list. Sections are Can make (ranked), With
+  substitutes, and One ingredient away (grouped by ingredient, adding to a shopping list, never to
+  the bar). Each row has a name, a line ("Stirred · 3 min · Bitter · Boozy" or the substitute)
+  and a strength meter.
 
 ### 2. "I want a Negroni"
 
@@ -53,6 +57,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   4. Make it, with servings, as the page's one primary action.
 - **Leave out:** a coverage legend; explanations of matching; marks on owned items that need no comment.
 - **Target:** results while typing; recipe in **1 tap** after typing; make mode in **2**.
+- **Design (picked in #123):** coverage on each ingredient line. A quiet mark leads each line,
+  and a caption appears only when the line needs one. One status line sits under the title, and
+  Make it is a labelled bottom bar with servings, not a corner icon.
 
 ### 3. Making it
 
@@ -73,21 +80,37 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Leave out:** tick-every-ingredient chores, scrolling lists of finished steps, anything that
   needs two hands or precise taps, decorative motion.
 - **Target:** **1 tap to start, 1 per step**; any big target advances; back is always reachable.
+- **Design (picked in #123):** one step per screen.
+  - Entry: a read-only "Before you start" screen, then Start.
+  - Each step fills the screen, with the next step dimmed below it.
+  - A small back button, and a big Next.
+  - "⌄" leaves make mode but keeps the session in the Live Activity.
+  - The recipe page's method shows the same inline quantities.
 
 ### 6. Explore by taste: what to make or shop for
 
 - **Goal:** find drinks I'll like, and the bottle that unlocks the most of them.
 - **Context:** curious, not rushed. "Something like a Negroni but lighter", "what would I like if I
   like Daiquiris", "what should I buy next".
-- **Entry points:** a recipe's taste section ("Like this, but…"), search in plain language,
-  the "buy next" list, feedback after making a drink.
+- **Entry points:** the Search tab before you type (Explore lives there, not in a tab of its
+  own); plain-language search; a light "Like this, but…" entry on the recipe page that leads into
+  Explore; feedback after making a drink.
 - **Information, in order:**
-  1. A drink's taste on a few fixed axes (sweet, sour, bitter, boozy, herbal, fruity), shown the
-     same way everywhere.
-  2. Nearby drinks, with the one dimension that differs ("lighter", "more bitter").
-  3. Bottles ranked by how many drinks *I'd like* they unlock, not raw counts.
-- **Leave out:** star ratings, social signals, scores to two decimals.
-- **Target:** from any recipe to a similar drink in **1 tap**.
+  1. Your taste on a few fixed axes (sweet, sour, bitter, boozy, herbal, fruity), shown the same
+     way everywhere, drinks included.
+  2. Drinks you'd like, and nearby drinks with the one dimension that differs ("lighter",
+     "more bitter").
+  3. Bottles ranked by how many drinks *you'd like* they unlock, not raw counts.
+- **Day one:** it must be good with no history.
+  - Seed the profile from the bar's bottles and saved drinks.
+  - Offer one row of well-known drinks to tap ("Tap drinks you already love").
+  - Never a questionnaire, never a gate before the page works.
+- **Leave out:** star ratings, social signals, scores, a fourth tab.
+- **Target:** Explore in **1 tap** (Search); from any recipe to a similar drink in **1 tap**.
+- **Design (picked in #123):** an Explore page (option B) in the Search tab.
+  - The search field invites plain language.
+  - Then come "Your taste", "You'd like" and "Buy next".
+  - Typing turns the page into results.
 
 ## UI principles
 
@@ -97,22 +120,26 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   matters (quantities, the current step, the primary action). One primary action per screen.
 - **Precise, not cartoony.** Real quantities, tabular figures, honest words ("Squeeze the
   limes", "Missing: Soda water"). No mascots, confetti, badges or exclamation marks.
-- **Match quality is words, never numbers.** Follow #121's patterns (`CoverageText`); don't
-  invent new ones:
-  - A substitute in a list: **"Bourbon ⇄ Rye whiskey"**, the swap icon between what you pour and
-    what it replaces, commas between several ("Bourbon ⇄ Rye whiskey, Aperol ⇄ Campari").
-  - Under a recipe line: **"⇄ Bourbon · rounder, sweeter"**, or "⇄ Soda water · in a pinch · no
-    quinine, not sweet" for a last resort.
-  - VoiceOver reads it in words: "Bourbon instead of Rye whiskey", "Use Bourbon instead".
+- **Match quality is words, never numbers.** No percentages or scores anywhere. Follow #121's
+  patterns (`CoverageText`); don't invent new ones:
+  - A substitute: **"⇆ Bourbon for rye whiskey"**: a small tungsten swap glyph leading, then what
+    you pour "for" what it replaces. Several share one glyph, with commas between them
+    ("⇆ Bourbon for rye whiskey, Aperol for Campari"). Under a recipe line, the relationship's
+    note follows ("⇆ Bourbon for rye whiskey · rounder, sweeter"); a last resort adds "in a
+    pinch".
+  - VoiceOver reads it in words: "Bourbon instead of rye whiskey".
   - Other lines: "Squeeze the limes" (made from what you own), "Your White rum works", "Not in
     your bar". Fit labels: "Perfect swap", "Close match", "Works", "In a pinch".
+- **Icons inside text are glyph-sized, never louder than the words.** About the text's x-height,
+  sitting on its baseline, at its weight. An accent colour is allowed when it marks the kind of
+  line (the swap glyph); a bigger size or a heavier weight is not.
 - **Read at arm's length when making.** Step text is large; the target to advance is huge; nothing
   in make mode needs a precise tap.
 - **Quiet when fine, loud when it matters.** Owned ingredients get a soft mark; a missing one gets
   the warning hue. Only blockers interrupt.
 - **Show, don't explain.** If a screen needs a legend or a tip, redesign it.
-- **The bar is what you bought.** Derived items and substitutes are shown as such (#121), never silently
-  treated as owned.
+- **The bar is what you bought.** Derived items and substitutes are shown as such (#121), never
+  silently treated as owned.
 - **Same thing, same look.** Quantities, coverage marks, strength and taste render the same in
   lists, detail, make mode, the Live Activity and Siri.
 
@@ -125,6 +152,6 @@ Copy this into the PR and answer each line:
 3. **Taps:** does it add a tap to any journey's path? Do the target tap counts still hold?
 4. **Noise:** does it add an element, label or control? What did you remove or demote for it?
 5. **Consistency:** do quantities, coverage, strength and taste look and read like they do
-   elsewhere (same words for match quality, no numbers)?
+   elsewhere (same words for match quality, no numbers, glyph-sized icons)?
 6. **Context:** does it work one-handed, at arm's length (journey 3), at 2 servings and in oz?
 7. **Proof:** screenshots of the affected journey (`scripts/shot`), light and dark.
