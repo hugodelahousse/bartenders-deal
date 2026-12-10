@@ -35,19 +35,41 @@ import UniformTypeIdentifiers
     }
   }
 
-  @Test(arguments: [
-    Self.catalog.items.first { $0.id == "cat.campari" }!,
-    Self.catalog.items.first { $0.id == "cat.lime" }!,
-    Self.catalog.items.first { $0.id == "cat.coffee" }!,
-  ])
-  func rendersAtSize(_ item: CatalogItem) throws {
-    let request = CatalogArtRequest(item: item, pixelHeight: 240)
+  @Test(
+    arguments: ["cat.campari", "cat.lime", "cat.coffee", "cat.salt", "cat.cocktail-cherries"],
+    PlateArtStyle.allCases)
+  func rendersAtSize(_ id: String, style: PlateArtStyle) throws {
+    let item = try #require(Self.catalog.item(id))
+    let request = CatalogArtRequest(item: item, style: style, pixelHeight: 240)
     let image = try #require(CatalogArtRenderer.image(request))
     #expect(image.width == 160 && image.height == 240)
     // Something is drawn, and the corners stay ground.
     let px = try #require(Self.bytes(image))
     #expect(px.max()! > 120)
     #expect(px[0..<3].allSatisfy { $0 < 8 })
+  }
+
+  @Test func stylesDrawDifferently() throws {
+    let spec = CatalogArtSpec(item: Self.catalog.item("cat.campari")!)
+    let riso = try #require(
+      CatalogArtRenderer.image(CatalogArtRequest(spec, style: .riso, pixelHeight: 144))
+        .flatMap { Self.bytes($0) })
+    let engraved = try #require(
+      CatalogArtRenderer.image(CatalogArtRequest(spec, style: .engraved, pixelHeight: 144))
+        .flatMap { Self.bytes($0) })
+    #expect(riso != engraved)
+  }
+
+  /// Engraved lines get heavier in small slots so they don't fade out, and never lighter than
+  /// at detail size.
+  @Test func engravedLinesThickenWhenSmall() {
+    let spec = CatalogArtSpec(item: Self.catalog.item("cat.campari")!)
+    let row = CatalogArtBuilder(spec, style: .engraved, pixelHeight: 174).weight
+    let detail = CatalogArtBuilder(spec, style: .engraved, pixelHeight: 630).weight
+    let huge = CatalogArtBuilder(spec, style: .engraved, pixelHeight: 2000).weight
+    #expect(row > 1.8 && row <= 2.4)
+    #expect(detail == 1 && huge == 1)
+    #expect(CatalogArtBuilder(spec, style: .riso, pixelHeight: 174).weight == 1)
   }
 
   @Test func deterministic() throws {
@@ -99,15 +121,20 @@ import UniformTypeIdentifiers
   }
 
   /// Every item's art, for looking at: `CATALOG_ART_SHEET=<dir> swift test --filter contactSheet`
-  /// writes one JPEG per item and an `index.html` showing them on the riso skin's stock.
+  /// writes one JPEG per item and an `index.html` showing them on a dark page. Optional:
+  /// `CATALOG_ART_STYLE=engraved` (default riso), `CATALOG_ART_HEIGHT=<pixels>` (default 360),
+  /// `CATALOG_ART_ONLY=<id substring>`.
   @Test(.enabled(if: ProcessInfo.processInfo.environment["CATALOG_ART_SHEET"] != nil))
   func contactSheet() throws {
     let dir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["CATALOG_ART_SHEET"]!)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    let only = ProcessInfo.processInfo.environment["CATALOG_ART_ONLY"]
+    let env = ProcessInfo.processInfo.environment
+    let only = env["CATALOG_ART_ONLY"]
+    let style = env["CATALOG_ART_STYLE"].flatMap(PlateArtStyle.init(rawValue:)) ?? .riso
+    let height = env["CATALOG_ART_HEIGHT"].flatMap(Int.init) ?? 360
     var cells = ""
     for item in Self.catalog.items where only.map({ item.id.contains($0) }) ?? true {
-      let request = CatalogArtRequest(item: item, pixelHeight: 360)
+      let request = CatalogArtRequest(item: item, style: style, pixelHeight: height)
       let image = try #require(CatalogArtRenderer.image(request))
       let file = item.id + ".jpg"
       let dest = try #require(

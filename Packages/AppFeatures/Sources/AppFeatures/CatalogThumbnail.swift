@@ -4,10 +4,10 @@ import ImageIO
 import SwiftUI
 import UIKit
 
-/// A catalog item's art at one slot height, in one art style. Painted and engraved show the
-/// bundled painting. Riso draws the item instead (`CatalogArtRenderer`: a generic, unbranded
-/// bottle or piece of produce in the plates' inks, grain and misregistration), in the background,
-/// cached in memory and on disk like the plates; every item has one, painting or not.
+/// A catalog item's art at one slot height, in one art style. Painted shows the bundled
+/// painting. Engraved and riso draw the item instead (`CatalogArtRenderer`: a generic, unbranded
+/// bottle or piece of produce in the style of the plates), in the background, cached in memory
+/// and on disk like the plates; every item has one, painting or not.
 struct CatalogArt: Hashable, Sendable {
   let imageName: String
   let height: CGFloat
@@ -17,9 +17,9 @@ struct CatalogArt: Hashable, Sendable {
   init(_ item: CatalogItem, height: CGFloat, style: ArtStyle) {
     imageName = item.imageName
     self.height = height
-    drawing =
-      style == .riso
-      ? CatalogArtRequest(item: item, pixelHeight: Int((height * Self.scale).rounded())) : nil
+    drawing = style.plateStyle.map {
+      CatalogArtRequest(item: item, style: $0, pixelHeight: Int((height * Self.scale).rounded()))
+    }
   }
 
   /// Pixels per point the art is drawn at, whatever the screen: one cached image per slot.
