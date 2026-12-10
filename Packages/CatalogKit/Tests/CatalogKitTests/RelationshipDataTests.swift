@@ -186,14 +186,14 @@ struct RelationshipDataTests {
     }
   }
 
-  /// Notes and how-tos fit on one line of a row.
+  /// Notes and how-tos fit on one line of a row: captions stay quiet.
   @Test func textIsShort() {
     for s in relationships.substitutions {
       #expect((s.note?.count ?? 0) <= 48, "\(s.replacement) for \(s.target): \(s.note ?? "")")
     }
     for d in relationships.derivations {
       #expect(!(d.how ?? "").isEmpty, "\(d.yields) needs a how-to")
-      #expect((d.how?.count ?? 0) <= 64 && (d.note?.count ?? 0) <= 48, "\(d.yields)")
+      #expect((d.how?.count ?? 0) <= 44 && (d.note?.count ?? 0) <= 48, "\(d.yields)")
     }
   }
 
