@@ -5,9 +5,9 @@ import Testing
 
 @testable import AppFeatures
 
-/// Journey 1: the Tonight list's ranking, groups, moods and shopping list.
+/// Journey 1: the Recipes list's ranking, groups, moods and shopping list.
 @MainActor
-@Suite struct TonightTests {
+@Suite struct RecipesListTests {
   let recipes = Fixtures.library.recipes
 
   var model: MyBarModel { MyBarModel(recipes: recipes, bar: Fixtures.homeBar) }

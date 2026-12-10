@@ -109,7 +109,7 @@ struct IngredientsView: View {
     }
   }
 
-  /// Bottles to buy, from Tonight and recipe pages. Tapping one means you've got it: it moves into
+  /// Bottles to buy, from Recipes and recipe pages. Tapping one means you've got it: it moves into
   /// the bar.
   private func shopping(_ list: ShoppingList) -> some View {
     Section {

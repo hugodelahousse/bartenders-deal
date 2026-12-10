@@ -61,7 +61,7 @@ struct HomeView: View {
 
   var body: some View {
     TabView(selection: $selection) {
-      Tab("Tonight", systemImage: "wineglass", value: .recipes) {
+      Tab("Recipes", systemImage: "wineglass", value: .recipes) {
         RecipesView(
           recipes: library.recipes, model: myBar, isSelected: selection == .recipes,
           madeDrinks: madeDrinks)
