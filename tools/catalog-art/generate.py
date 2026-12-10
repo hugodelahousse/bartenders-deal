@@ -13,7 +13,7 @@ with the slots from shots.json. Generation and the edge check are #13's scripts:
   tools/catalog-art/generate.py gen cat.campari -n 2        # 2 candidates in artifacts/catalog-art/, keep none
   tools/catalog-art/generate.py pick cat.campari artifacts/catalog-art/cat.campari-2.jpg
   tools/catalog-art/generate.py manifest                    # refresh Assets/catalog/manifest.json
-  tools/catalog-art/generate.py sheet [ids]                 # contact sheet -> docs/screenshots/issue-23/
+  tools/catalog-art/generate.py sheet [ids]                 # contact sheet -> artifacts/catalog-art/
 """
 import argparse, concurrent.futures as cf, datetime, hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -25,7 +25,7 @@ SHOTS = os.path.join(HERE, "shots.json")
 SOURCES = os.path.join(ROOT, "Assets/catalog")
 MANIFEST = os.path.join(SOURCES, "manifest.json")
 CANDIDATES = os.path.join(ROOT, "artifacts/catalog-art")
-SHEET = os.path.join(ROOT, "docs/screenshots/issue-23/catalog.jpg")
+SHEET = os.path.join(ROOT, "artifacts/catalog-art/catalog.jpg")
 
 
 def load():

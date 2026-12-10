@@ -1,0 +1,115 @@
+import Foundation
+
+/// A plain-language taste search, Explore's search field (journey 6): "something like a Negroni
+/// but lighter", "bitter and boozy", "like a daiquiri, less sour". Read with a small fixed
+/// vocabulary, so it works offline, instantly and the same every time; text it doesn't
+/// understand is left to the name search.
+public struct TasteQuery: Hashable, Sendable {
+  /// The drink it's like, by ID.
+  public var anchor: String?
+  /// How it should differ from the anchor: "lighter" is `.boozy: .less`.
+  public var shifts: [TasteAxis: TasteDirection]
+  /// Axes it should be strong on, without an anchor: "bitter and boozy".
+  public var wants: Set<TasteAxis>
+
+  public init(
+    anchor: String? = nil, shifts: [TasteAxis: TasteDirection] = [:], wants: Set<TasteAxis> = []
+  ) {
+    self.anchor = anchor
+    self.shifts = shifts
+    self.wants = wants
+  }
+
+  /// Reads `text`, finding drink names among `names` (ID → name). `nil` when it says nothing
+  /// about taste, so a plain "negroni" stays a name search.
+  public static func parse(_ text: String, names: [String: String]) -> TasteQuery? {
+    let words = normalize(text)
+    var query = TasteQuery()
+    var rest = " \(words.joined(separator: " ")) "
+
+    // "like a negroni": the longest drink name after "like".
+    if let range = rest.range(of: " like ") {
+      let after = " " + rest[range.upperBound...]
+      var match: (id: String, name: String)?
+      for (id, name) in names {
+        let padded = " " + normalize(name).joined(separator: " ") + " "
+        guard after.contains(padded) else { continue }
+        if let best = match,
+          best.name.count > padded.count || (best.name.count == padded.count && best.id < id)
+        {
+          continue
+        }
+        match = (id, padded)
+      }
+      if let (id, name) = match {
+        query.anchor = id
+        rest = rest.replacingOccurrences(of: name, with: " ")
+      }
+    }
+
+    for (phrase, axis, direction) in shiftPhrases where rest.contains(" \(phrase) ") {
+      query.shifts[axis] = direction
+      rest = rest.replacingOccurrences(of: " \(phrase) ", with: " ")
+    }
+    if query.anchor == nil {
+      // No drink to compare with: "lighter" means light, "less sweet" means not sweet. Keep the
+      // shifts as constraints, and read plain taste words as wants.
+      for (word, axis) in wantWords where rest.contains(" \(word) ") { query.wants.insert(axis) }
+    }
+    return query.anchor == nil && query.shifts.isEmpty && query.wants.isEmpty ? nil : query
+  }
+
+  /// Phrases for a shift, longest first so "less sweet" wins over "sweet".
+  static let shiftPhrases: [(String, TasteAxis, TasteDirection)] = [
+    ("less boozy", .boozy, .less), ("lower abv", .boozy, .less), ("less strong", .boozy, .less),
+    ("more boozy", .boozy, .more), ("less sweet", .sweet, .less), ("more sweet", .sweet, .more),
+    ("less sour", .sour, .less), ("more sour", .sour, .more), ("less tart", .sour, .less),
+    ("more tart", .sour, .more), ("less bitter", .bitter, .less), ("more bitter", .bitter, .more),
+    ("less herbal", .herbal, .less), ("more herbal", .herbal, .more),
+    ("less fruity", .fruity, .less), ("more fruity", .fruity, .more),
+    ("lighter", .boozy, .less), ("weaker", .boozy, .less), ("softer", .boozy, .less),
+    ("stronger", .boozy, .more), ("boozier", .boozy, .more), ("sweeter", .sweet, .more),
+    ("drier", .sweet, .less), ("sourer", .sour, .more), ("tarter", .sour, .more),
+    ("fruitier", .fruity, .more),
+  ]
+
+  static let wantWords: [(String, TasteAxis)] = [
+    ("sweet", .sweet), ("sour", .sour), ("tart", .sour), ("citrusy", .sour), ("bitter", .bitter),
+    ("boozy", .boozy), ("strong", .boozy), ("spirit forward", .boozy), ("herbal", .herbal),
+    ("fruity", .fruity), ("tropical", .fruity),
+  ]
+
+  /// Drinks that answer the query, best first: near the anchor on every axis it doesn't shift and
+  /// clearly shifted on those it does, or strongest on what it wants.
+  public func rank(_ tastes: [String: Taste], limit: Int = 10) -> [String] {
+    let anchorTaste = anchor.flatMap { tastes[$0] }
+    let scored: [(String, Double)] = tastes.compactMap { id, taste in
+      guard id != anchor else { return nil }
+      for (axis, direction) in shifts {
+        let reference = anchorTaste?[axis] ?? 0.5
+        let delta = taste[axis] - reference
+        guard direction == .less ? delta <= -Self.margin : delta >= Self.margin else {
+          return nil
+        }
+      }
+      if let anchorTaste {
+        return (id, -taste.distance(to: anchorTaste, ignoring: Set(shifts.keys)))
+      }
+      let score = wants.reduce(0) { $0 + taste[$1] }
+      guard wants.isEmpty || wants.allSatisfy({ taste[$0] >= 0.4 }) else { return nil }
+      return (id, score)
+    }
+    return scored.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }.prefix(limit).map(\.0)
+  }
+
+  /// How much a shifted axis must move to count: a noticeable difference, not a rounding one.
+  static let margin = 0.1
+
+  /// Lowercased, accents folded, punctuation dropped, "something"/"a"/"but" kept (harmless).
+  static func normalize(_ text: String) -> [String] {
+    text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+      .replacingOccurrences(of: "-", with: " ")
+      .split { !$0.isLetter && !$0.isNumber && $0 != "'" }
+      .map(String.init)
+  }
+}
