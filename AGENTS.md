@@ -29,6 +29,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/format` | swift-format in place (`.swift-format`), same files `scripts/check` lints | |
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
+| `scripts/app-icons` | redraw the Engraved and Riso alternate app icons (`App/AppIcon-*.icon`) from the plate renderer; the app switches icon with the art style | ~20s |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
 parameter list: `AppFeaturesTests/RouteSnapshotTests/recipeRow()`, `.../route(_:style:)`. A filter

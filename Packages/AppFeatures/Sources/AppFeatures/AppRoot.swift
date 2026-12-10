@@ -25,6 +25,7 @@ public struct AppRoot: View {
       } else {
         HomeView(services: .shared)
           .environment(\.recipeBook, AppServices.shared.library.book)
+          .appIconFollowsArtStyle()
       }
     }
     .lowLightTheme()

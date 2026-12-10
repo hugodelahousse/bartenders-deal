@@ -11,7 +11,9 @@ let package = Package(
     .macOS(.v26),  // so `swift test` runs on the host Mac
   ],
   products: [
-    .library(name: "CocktailPlates", targets: ["CocktailPlates"])
+    .library(name: "CocktailPlates", targets: ["CocktailPlates"]),
+    // Draws the alternate app icons (`scripts/app-icons`).
+    .executable(name: "plate-icon", targets: ["PlateIcon"]),
   ],
   dependencies: [
     .package(path: "../RecipeKit")
@@ -23,6 +25,7 @@ let package = Package(
       // The three plate typefaces (woff2, latin + latin-ext) and their OFL licences.
       resources: [.copy("Resources/Fonts")]
     ),
+    .executableTarget(name: "PlateIcon", dependencies: ["CocktailPlates", "RecipeKit"]),
     .testTarget(
       name: "CocktailPlatesTests",
       dependencies: ["CocktailPlates", "RecipeKit"],
