@@ -208,9 +208,6 @@ public struct IngredientVocabulary: Sendable {
   /// The keys that stand for a catalog item, in file order (`cat.spices` → nutmeg, cloves…).
   public func keys(forItem id: CatalogItemID) -> [IngredientKey] { byItem[id] ?? [] }
 
-  /// Every normalized wording the vocabulary knows. For tests.
-  public var knownNames: Set<String> { Set(byName.keys) }
-
   /// Lowercased, diacritics folded, single-spaced, without a leading "fresh".
   public static func normalize(_ name: String) -> String {
     var text = name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
