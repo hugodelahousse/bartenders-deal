@@ -279,6 +279,34 @@ public enum Routes {
     Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/review/riso", style: .riso) { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },
+    // #123 user-journey mockups. Design proposals only: nothing in the app uses them.
+    Route("mockup/make-now") { MockTonightList() },
+    Route("mockup/make-now/b") { MockTonightPick() },
+    Route("mockup/find/search") { MockSearchResults() },
+    Route("mockup/find/detail") { MockDetail(drink: MockBar.withSwap[0]) },
+    Route("mockup/find/detail-missing") { MockDetail(drink: MockBar.oneAway[0].drinks[0]) },
+    Route("mockup/find/detail/b") { MockDetail(drink: MockBar.withSwap[0], coverage: .summary) },
+    Route("mockup/making/method") { MockDetail(drink: MockBar.ready[0], startsAtMethod: true) },
+    Route("mockup/making/method-zombie") {
+      MockDetail(drink: MockBar.drink("iba.zombie"), startsAtMethod: true)
+    },
+    Route("mockup/making/start") { MockMakeStart(recipe: Fixtures.recipe("iba.negroni")) },
+    Route("mockup/making/step") { MockMakeStep(recipe: Fixtures.recipe("iba.negroni"), step: 1) },
+    Route("mockup/making/step-short") {
+      MockMakeStep(recipe: Fixtures.recipe("iba.negroni"), step: 2)
+    },
+    Route("mockup/making/step-zombie") {
+      MockMakeStep(recipe: Fixtures.recipe("iba.zombie"), step: 0)
+    },
+    Route("mockup/making/done") { MockMakeDone(recipe: Fixtures.recipe("iba.negroni")) },
+    Route("mockup/making/activity") {
+      MockMakeActivity(recipe: Fixtures.recipe("iba.negroni"), step: 1)
+    },
+    Route("mockup/making/b") { MockMakeScript(recipe: Fixtures.recipe("iba.negroni"), current: 1) },
+    Route("mockup/taste") {
+      MockDetail(drink: MockBar.ready[0], startsAtTaste: true, showsTaste: true)
+    },
+    Route("mockup/taste/b") { MockExplore() },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
