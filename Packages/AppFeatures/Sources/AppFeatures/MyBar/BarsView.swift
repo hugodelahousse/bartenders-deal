@@ -160,28 +160,44 @@ struct BarsView: View {
   }
 }
 
-/// The bars at the top of Ingredients: one chip per bar, one tap to switch, and a last chip that
-/// manages them (add, rename, delete).
-struct BarSwitcher: View {
+/// The current bar, a round button at the top of Ingredients (its emoji, or a stack of glasses):
+/// a menu that switches bars and opens the bars manager (add, rename, delete).
+struct BarMenu: View {
   let bars: BarStore
-  /// Opens the bars manager; `nil` hides its chip.
-  var manage: (() -> Void)?
+  let manage: () -> Void
 
   var body: some View {
-    ChipRow {
-      ForEach(bars.bars) { bar in
-        let isCurrent = bar.id == bars.currentID
-        TagChip(bar.title, isSelected: isCurrent) {
-          withAnimation(Theme.Motion.snappy) { bars.select(bar.id) }
-        }
-        .accessibilityIdentifier("bar.\(bar.name)")
-      }
-      if let manage {
-        TagChip("Manage", systemImage: "square.stack", action: manage)
-          .accessibilityLabel("Manage Bars")
-          .accessibilityIdentifier("bars.manage")
+    Menu {
+      items
+    } label: {
+      if let emoji = bars.current.emoji, !emoji.isEmpty {
+        Text(emoji)
+          .font(.system(size: Theme.Size.iconButton * 0.46))
+          .frame(width: Theme.Size.iconButton, height: Theme.Size.iconButton)
+          .glassControl(in: Circle())
+          .contentShape(Circle())
+      } else {
+        GlassIconLabel(systemImage: "square.stack")
       }
     }
+    .accessibilityLabel("Bar: \(bars.current.name)")
+    .accessibilityIdentifier("bar.menu")
+  }
+
+  @ViewBuilder private var items: some View {
+    Picker(
+      "Bar",
+      selection: Binding(
+        get: { bars.currentID },
+        set: { id in withAnimation(Theme.Motion.snappy) { bars.select(id) } })
+    ) {
+      ForEach(bars.bars) { bar in
+        Text(bar.title).tag(bar.id)
+      }
+    }
+    Divider()
+    Button("Manage Bars…", systemImage: "square.stack", action: manage)
+      .accessibilityIdentifier("bars.manage")
   }
 }
 
