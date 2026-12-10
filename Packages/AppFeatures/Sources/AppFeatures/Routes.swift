@@ -64,6 +64,13 @@ public enum Routes {
         initialText: "lemon", recipes: Fixtures.library.recipes, focusesSearch: false
       ) { _ in }
     },
+    Route("ingredients/riso", style: .riso) { navigationFixture(selection: .ingredients) },
+    Route("ingredients/painted", style: .painted) { navigationFixture(selection: .ingredients) },
+    Route("ingredients/picker/riso", style: .riso) {
+      IngredientPicker(
+        initialText: "lemon", recipes: Fixtures.library.recipes, focusesSearch: false
+      ) { _ in }
+    },
     Route("search") { navigationFixture(selection: .search, query: .init(text: "lime")) },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
@@ -106,6 +113,11 @@ public enum Routes {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
+    Route("catalog/item/cat.campari/riso", style: .riso) { CatalogItemRoute(id: "cat.campari") },
+    Route("catalog/item/cat.campari/painted", style: .painted) {
+      CatalogItemRoute(id: "cat.campari")
+    },
+    Route("catalog/item/cat.lime/riso", style: .riso) { CatalogItemRoute(id: "cat.lime") },
     Route("catalog/item/cat.juice.lime") { CatalogItemRoute(id: "cat.juice.lime") },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
@@ -265,6 +277,7 @@ public enum Routes {
     },
     Route("mybar/scan") { BarScanView(model: ScanFixtures.choosing()) },
     Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
+    Route("mybar/scan/review/riso", style: .riso) { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
