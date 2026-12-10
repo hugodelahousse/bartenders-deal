@@ -273,7 +273,7 @@ struct MakeItView: View {
     guard let library, let text = note?.trimmingCharacters(in: .whitespacesAndNewlines),
       !text.isEmpty
     else { return }
-    try? library.addNote(text, to: recipe.id)
+    _ = try? library.addNote(text, to: recipe.id)
   }
 
   // MARK: Bottom bar

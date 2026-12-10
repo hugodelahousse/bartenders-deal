@@ -235,10 +235,6 @@ public struct EmptyState: View {
   }
 }
 
-extension String {
-  fileprivate var nilIfEmpty: String? { isEmpty ? nil : self }
-}
-
 extension Text {
   /// An SF Symbol set inline in small text, like a glyph: about the x-height of the caption around
   /// it, regular weight, on the baseline; tungsten when `accent`, else the surrounding colour.
