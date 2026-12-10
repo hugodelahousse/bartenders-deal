@@ -9,7 +9,7 @@ struct HomeView: View {
   private let services: AppServices?
   private let navigator: AppNavigator
   private let searchQuery: BrowseQuery
-  private let interpreter: (any SearchInterpreter)?
+  private let interpreter: any SearchInterpreter
   private let book: RecipeBook
   /// The device's history and list in the app; throwaway ones for routes (no device state).
   private let madeDrinks: MadeDrinks?
@@ -42,7 +42,9 @@ struct HomeView: View {
     self.services = services
     self.navigator = services?.navigator ?? navigator ?? AppNavigator()
     self.searchQuery = searchQuery
-    self.interpreter = interpreter
+    // Made here, not in `body`: getting the system language model isn't free, and the Search
+    // tab keeps the first one it's given.
+    self.interpreter = interpreter ?? OnDeviceSearchInterpreter()
     self.book = book ?? library.book
     madeDrinks = services == nil ? nil : .shared
     shoppingList = services == nil ? .preview() : .shared
@@ -50,6 +52,7 @@ struct HomeView: View {
       myBar
       ?? MyBarModel(
         recipes: library.recipes, bars: services?.bars ?? BarStore())
+    LaunchTrace.mark("bar matched")
     _myBar = State(initialValue: model)
     _selection = State(initialValue: selection)
     _sharer = State(initialValue: sharer ?? Sharer())
@@ -57,6 +60,7 @@ struct HomeView: View {
       Artwork.prefetch(
         model.results.all.prefix(Artwork.lookahead).lazy.map(\.recipe), slot: .centered)
     }
+    LaunchTrace.mark("home ready")
   }
 
   var body: some View {
@@ -72,7 +76,7 @@ struct HomeView: View {
       Tab(value: .search, role: .search) {
         BrowseView(
           recipes: library.recipes, query: searchQuery, book: book,
-          interpreter: interpreter ?? OnDeviceSearchInterpreter(), title: "Search",
+          interpreter: interpreter, title: "Search",
           usesTabSearch: true
         ) { [myBar] id in
           // Journey 2: results say whether the current bar makes them.
