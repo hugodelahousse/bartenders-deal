@@ -69,7 +69,7 @@ struct RecipesView: View {
       ForEach(matches) { match in row(match) }
     } header: {
       VStack(alignment: .leading, spacing: Theme.Space.s) {
-        SectionHeader("Can make", eyebrow: countLabel(matches.count))
+        SectionHeader("Can make", detail: countLabel(matches.count))
         if matches.isEmpty {
           Text("Nothing yet. Add what you own in Ingredients.")
             .textStyle(.body)
@@ -120,7 +120,7 @@ struct RecipesView: View {
     return HStack(spacing: Theme.Space.s) {
       CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
         HStack(spacing: Theme.Space.m) {
-          ArtworkView(.cocktail(match.recipe))
+          ArtworkView(.recipeCentered(match.recipe))
             .frame(width: 52, height: 60)
             .clipShape(.rect(cornerRadius: Theme.Space.s))
             .accessibilityHidden(true)

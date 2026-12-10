@@ -4,7 +4,6 @@ import SwiftUI
 /// The ingredients in the user's bar, grouped on shelves.
 struct IngredientsView: View {
   @Bindable var model: MyBarModel
-  let recipes: [Recipe]
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isManagingBars = false
   @State private var isScanning = false
@@ -14,17 +13,9 @@ struct IngredientsView: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
-          HStack {
-            BarSwitcher(bars: model.bars)
-            Spacer(minLength: Theme.Space.s)
-            NavigationLink(value: Destination.catalog) {
-              Label("Catalog", systemImage: "square.grid.2x2")
-                .textStyle(.label)
-                .frame(minHeight: Theme.Size.iconButton)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.accent)
-          }
+          // Edge to edge, so the chips scroll off the screen, not off the content.
+          BarSwitcher(bars: model.bars) { isManagingBars = true }
+            .padding(.horizontal, -Theme.Space.gutter)
           SearchField(text: $model.search, prompt: "Search ingredients")
           picker
         }
@@ -35,10 +26,6 @@ struct IngredientsView: View {
       .scrollDismissesKeyboard(.immediately)
       .background(Color.dsBackground)
       .toolbar(.hidden, for: .navigationBar)
-      .navigationDestination(for: Destination.self) { _ in
-        CatalogBrowseContent(catalog: CatalogData.bundled, category: nil, recipes: recipes)
-          .toolbar(.visible, for: .navigationBar)
-      }
     }
     .sheet(isPresented: $isManagingBars) {
       NavigationStack { BarsView(model: model) }
@@ -52,8 +39,6 @@ struct IngredientsView: View {
       }
     }
   }
-
-  private enum Destination: Hashable { case catalog }
 
   private var header: some View {
     HStack(alignment: .top) {
@@ -69,8 +54,6 @@ struct IngredientsView: View {
       Spacer(minLength: Theme.Space.s)
       GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
         .accessibilityIdentifier("bar.scan")
-      GlassIconButton("Manage bars", systemImage: "square.stack") { isManagingBars = true }
-        .accessibilityIdentifier("bars.manage")
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.bottom, Theme.Space.m)

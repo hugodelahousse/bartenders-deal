@@ -124,7 +124,7 @@ private struct SnippetThumbnail: View {
   var size: CGFloat = 56
 
   var body: some View {
-    ArtworkView(.cocktail(recipe))
+    ArtworkView(.recipeCentered(recipe))
       .frame(width: size, height: size)
       .clipShape(.rect(cornerRadius: size / 4))
       .accessibilityHidden(true)

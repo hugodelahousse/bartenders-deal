@@ -160,9 +160,12 @@ struct BarsView: View {
   }
 }
 
-/// The current-bar switcher at the top of Ingredients: one chip per bar, one tap to switch.
+/// The bars at the top of Ingredients: one chip per bar, one tap to switch, and a last chip that
+/// manages them (add, rename, delete).
 struct BarSwitcher: View {
   let bars: BarStore
+  /// Opens the bars manager; `nil` hides its chip.
+  var manage: (() -> Void)?
 
   var body: some View {
     ChipRow {
@@ -172,6 +175,11 @@ struct BarSwitcher: View {
           withAnimation(Theme.Motion.snappy) { bars.select(bar.id) }
         }
         .accessibilityIdentifier("bar.\(bar.name)")
+      }
+      if let manage {
+        TagChip("Manage", systemImage: "square.stack", action: manage)
+          .accessibilityLabel("Manage Bars")
+          .accessibilityIdentifier("bars.manage")
       }
     }
   }
