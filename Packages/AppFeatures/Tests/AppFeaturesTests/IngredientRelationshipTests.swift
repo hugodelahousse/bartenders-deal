@@ -60,11 +60,11 @@ struct IngredientRelationshipTests {
       #expect(!text.contains("%"), "\(line.line.name): \(text)")
     }
     var highball = Fixtures.recipe("common.gin-and-tonic")
-    highball.ingredients = [RecipeIngredient(name: "Tonic water")]
-    let tonic = matcher.match(highball, bar: ["soda-water"])
-    let pinch = try #require(CoverageText.caption(for: tonic.lines[0]))
-    #expect(pinch.text.hasPrefix("Soda water · in a pinch"))
-    #expect(pinch.spoken.hasPrefix("In a pinch, use Soda water"))
+    highball.ingredients = [RecipeIngredient(name: "Soda water")]
+    let soda = matcher.match(highball, bar: ["tonic-water"])
+    let pinch = try #require(CoverageText.caption(for: soda.lines[0]))
+    #expect(pinch.text.hasPrefix("Tonic water · in a pinch"))
+    #expect(pinch.spoken.hasPrefix("In a pinch, use Tonic water"))
   }
 
   @Test func unlocksFollowDerivations() {
