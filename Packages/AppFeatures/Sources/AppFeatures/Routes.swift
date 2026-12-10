@@ -35,6 +35,36 @@ public struct Route: Identifiable, Sendable {
 public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
+    Route("home") { navigationFixture() },
+    Route("recipes/shortcut") {
+      let navigator = AppNavigator()
+      navigator.open(.recipe("iba.negroni"))
+      return navigationFixture(selection: .ingredients, navigator: navigator)
+    },
+    Route("recipes") {
+      let recipes = Fixtures.groupedRecipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
+        .environment(Fixtures.library)
+    },
+    Route("recipes/empty-bar") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes))
+        .environment(Fixtures.library)
+    },
+    Route("recipes/stress") {
+      let recipes = Fixtures.stressRecipes()
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
+    },
+    Route("ingredients") { navigationFixture(selection: .ingredients) },
+    Route("ingredients/search") {
+      navigationFixture(selection: .ingredients, ingredientSearch: "rum")
+    },
+    Route("ingredients/picker") {
+      IngredientPicker(
+        initialText: "lemon", recipes: Fixtures.library.recipes, focusesSearch: false
+      ) { _ in }
+    },
+    Route("search") { navigationFixture(selection: .search, query: .init(text: "lime")) },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
@@ -211,21 +241,8 @@ public enum Routes {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
         .dynamicTypeSize(.accessibility1)
     },
-    Route("mybar/empty") { MyBarView(model: .init(recipes: Fixtures.library.recipes)) },
-    Route("mybar") { MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .homeBar)) },
-    Route("mybar/negroni-trio") {
-      MyBarView(
-        model: .init(recipes: Fixtures.library.recipes, bar: ["gin", "campari", "sweet-vermouth"]))
-    },
-    Route("mybar/stocked") {
-      MyBarView(model: .init(recipes: Fixtures.library.recipes, bar: .wellStocked))
-    },
-    Route("mybar/ingredients") {
-      MyBarView(
-        model: .init(recipes: Fixtures.library.recipes, bar: .homeBar, pane: .ingredients))
-    },
     Route("mybar/switcher") {
-      MyBarView(model: .init(recipes: Fixtures.library.recipes, bars: .threeBars(current: 1)))
+      navigationFixture(selection: .ingredients, bars: .threeBars(current: 1))
     },
     Route("mybar/bars") {
       NavigationStack {
@@ -269,6 +286,28 @@ public enum Routes {
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
+
+  @MainActor
+  private static func navigationFixture(
+    selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
+    ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar),
+    navigator: AppNavigator? = nil
+  ) -> some View {
+    let library = Fixtures.library
+    let myBar = MyBarModel(recipes: library.recipes, bars: bars)
+    myBar.search = ingredientSearch
+    let suite = "routes.navigation-sharing"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
+    return HomeView(
+      library: library, myBar: myBar,
+      selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
+      book: Fixtures.makeEmptyBook(),
+      sharer: Sharer(client: OfflineShareClient(), defaults: defaults),
+      navigator: navigator
+    )
+    .defaultAppStorage(DetailRoute.defaults(unit: .ml))
+  }
 }
 
 extension BrowseQuery {
