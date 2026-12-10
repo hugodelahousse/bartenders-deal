@@ -12,7 +12,8 @@ import SwiftUI
 ///   step waits, dimmed, at the bottom.
 /// - Next (or a tap on the step) moves on; back is small and to the side. Servings and ml/oz can
 ///   change mid-way from the top bar.
-/// - Finish: the drink, and one tap of feedback (`MadeDrinks`).
+/// - Finish: the drink, one tap of feedback (`MadeDrinks`), and an optional note on the recipe
+///   ("a bit more lime"), saved with Done. Neither is ever required.
 ///
 /// Step progress lives in `MakeItCenter`, shared with the Live Activity, so checking a step off on
 /// the Lock Screen moves this screen along and vice versa. "⌄" leaves the screen but keeps the
@@ -27,6 +28,11 @@ struct MakeItView: View {
   /// Before you start (a fresh start); `false` when resuming or for step routes.
   @State private var isGathering: Bool
   @State private var feedback: MadeDrinks.Feedback?
+  /// The note being written on the finish screen; `nil` until "Add a note".
+  @State private var note: String?
+  @FocusState private var isNoteFocused: Bool
+  /// Notes need the library; without one (previews) the finish screen offers none.
+  @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -125,7 +131,7 @@ struct MakeItView: View {
       HStack(spacing: 3) {
         ForEach(0..<session.stepCount, id: \.self) { index in
           Capsule()
-            .fill(index < session.completedSteps ? Color.accent : Color.hairline)
+            .fill(isLit(index, session) ? Color.accent : Color.hairline)
             .frame(height: 3)
         }
       }
@@ -134,6 +140,11 @@ struct MakeItView: View {
     }
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.s)
+  }
+
+  /// Steps done and the one on screen; none before you start.
+  private func isLit(_ index: Int, _ session: MakeItSession) -> Bool {
+    !isGathering && index <= session.completedSteps
   }
 
   /// "1 drink · ml": change servings or units without leaving.
@@ -207,7 +218,7 @@ struct MakeItView: View {
     VStack(spacing: Theme.Space.xl) {
       Spacer(minLength: Theme.Space.l)
       ArtworkView(.recipeCentered(recipe))
-        .frame(width: 220, height: 256)
+        .frame(width: note == nil ? 220 : 110, height: note == nil ? 256 : 128)
         .accessibilityHidden(true)
       VStack(spacing: Theme.Space.s) {
         Text(recipe.name).textStyle(.display).foregroundStyle(.textPrimary)
@@ -228,12 +239,41 @@ struct MakeItView: View {
         }
       }
       .padding(.top, Theme.Space.l)
+      if note != nil { noteField }
       Spacer(minLength: Theme.Space.l)
     }
     .frame(maxWidth: .infinity)
     .padding(.horizontal, Theme.Space.gutter)
     .sensoryFeedback(.selection, trigger: feedback)
     .transition(.opacity)
+  }
+
+  private var noteField: some View {
+    TextField(
+      "A bit more lime…",
+      text: Binding {
+        note ?? ""
+      } set: {
+        note = $0
+      }, axis: .vertical
+    )
+    .textStyle(.body)
+    .foregroundStyle(.textPrimary)
+    .lineLimit(1...4)
+    .focused($isNoteFocused)
+    .padding(Theme.Space.m)
+    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.dsSurface))
+    .accessibilityLabel("Note")
+    .accessibilityIdentifier("makeit.note-field")
+    .onAppear { isNoteFocused = true }
+  }
+
+  /// Saves the note, if one was written. Done never waits on it.
+  private func saveNote() {
+    guard let library, let text = note?.trimmingCharacters(in: .whitespacesAndNewlines),
+      !text.isEmpty
+    else { return }
+    try? library.addNote(text, to: recipe.id)
   }
 
   // MARK: Bottom bar
@@ -247,6 +287,13 @@ struct MakeItView: View {
           }
         }
         .accessibilityIdentifier("makeit.back")
+      }
+      if session.isFinished && library != nil && note == nil {
+        Button("Add a note", systemImage: "square.and.pencil") {
+          withAnimation(animation) { note = "" }
+        }
+        .buttonStyle(.secondaryAction)
+        .accessibilityIdentifier("makeit.add-note")
       }
       Button {
         withAnimation(animation) { primaryAction(session) }
@@ -275,6 +322,7 @@ struct MakeItView: View {
 
   private func primaryAction(_ session: MakeItSession) {
     if session.isFinished {
+      saveNote()
       center.end()
       dismiss()
     } else if isGathering {
@@ -436,7 +484,9 @@ struct MakeItRoute: View {
   var body: some View {
     MakeItView(
       recipe: recipe, servings: servings, volumeUnit: unit, center: center, gathering: gathering,
-      madeDrinks: MadeDrinks(defaults: Self.defaults))
+      madeDrinks: MadeDrinks(defaults: Self.defaults)
+    )
+    .environment(Fixtures.myLibrary)
   }
 
   /// A throwaway store, so routes never read or write the device's history.
