@@ -302,8 +302,16 @@ func glassFrame(_ m: DrinkModel, _ v: PlateView, shadow: Double, framing: PlateF
     return CGRect(x: x, y: rimTop, width: width, height: h)
   }
   let h = w / framing.aspect
-  // Centre the subject in the usable band.
-  let top = (y0 + y1) / 2 - h * (framing.topInset + usable / 2)
+  // Centre the subject in the usable band. A stemmed glass's weight is in its bowl, so centred by
+  // its outline it looks top-heavy: lower it part of the way towards centring the bowl, as far as
+  // the room below allows (keeping half the padding under the foot).
+  var centre = (y0 + y1) / 2
+  if g.def.stemmed {
+    let bowlCentre = (y0 + v.by - g.def.stemTop * cosTilt * v.s) / 2
+    let room = (h * usable - (y1 - y0)) / 2 - (y1 - y0) * framing.padding / 2
+    centre -= min(max(0, room), (centre - bowlCentre) * 0.35)
+  }
+  let top = centre - h * (framing.topInset + usable / 2)
   return CGRect(x: (x0 + x1) / 2 - w / 2, y: top, width: w, height: h)
 }
 
