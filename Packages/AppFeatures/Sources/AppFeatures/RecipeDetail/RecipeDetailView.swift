@@ -221,8 +221,9 @@ public struct RecipeDetailView: View {
       }
       .padding(.top, Theme.Space.xl)
       .padding(.bottom, Theme.Space.xs)
+      let coverage = coverage
       ForEach(Array(recipe.mixIngredients.enumerated()), id: \.offset) { index, ingredient in
-        row(ingredient, isLast: index == recipe.mixIngredients.count - 1)
+        row(ingredient, isLast: index == recipe.mixIngredients.count - 1, coverage: coverage)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
@@ -242,19 +243,32 @@ public struct RecipeDetailView: View {
     VStack(alignment: .leading, spacing: 0) {
       SectionHeader("Garnish")
         .padding(.bottom, Theme.Space.xs)
+      let coverage = coverage
       ForEach(Array(recipe.garnishes.enumerated()), id: \.offset) { index, ingredient in
-        row(ingredient, isLast: index == recipe.garnishes.count - 1)
+        row(ingredient, isLast: index == recipe.garnishes.count - 1, coverage: coverage)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
     .padding(.top, Theme.Space.section)
   }
 
-  private func row(_ ingredient: RecipeIngredient, isLast: Bool) -> some View {
+  /// How the current bar covers each line, by ingredient name; `nil` without bars or with an
+  /// empty bar (every row would just say "Not in your bar").
+  private var coverage: [String: LineMatch]? {
+    guard let bar = bars?.current.ingredients, !bar.isEmpty else { return nil }
+    let lines = BarMatcher().match(recipe, bar: bar).lines
+    return Dictionary(lines.map { ($0.line.name, $0) }) { first, _ in first }
+  }
+
+  private func row(
+    _ ingredient: RecipeIngredient, isLast: Bool, coverage: [String: LineMatch]? = nil
+  ) -> some View {
     let quantity = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+    let line = coverage?[ingredient.name]
     let row = IngredientRow(
       ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
-      note: RecipeDetailText.note(ingredient), showsDivider: !isLast)
+      note: RecipeDetailText.note(ingredient), isMissing: line?.isMissing ?? false,
+      status: line.flatMap { CoverageText.caption(for: $0) }, showsDivider: !isLast)
     let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
     return Group {
       switch items.count {

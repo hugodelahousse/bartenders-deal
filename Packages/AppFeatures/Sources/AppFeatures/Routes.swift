@@ -51,6 +51,13 @@ public enum Routes {
       RecipesView(recipes: recipes, model: .init(recipes: recipes))
         .environment(Fixtures.library)
     },
+    Route("recipes/substitutes") {
+      let recipes = Fixtures.substitutesRecipes
+      RecipesView(
+        recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.substitutesDemoBar)
+      )
+      .environment(Fixtures.library)
+    },
     Route("recipes/stress") {
       let recipes = Fixtures.stressRecipes()
       RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.groupingDemoBar))
@@ -107,6 +114,12 @@ public enum Routes {
     },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.juice.lime") { CatalogItemRoute(id: "cat.juice.lime") },
+    Route("catalog/item/cat.lime/unlocks") {
+      CatalogItemRoute(id: "cat.lime", bars: BarStore(home: Fixtures.limelessBar))
+    },
+    Route("catalog/item/cat.whiskey.rye/unlocks") {
+      CatalogItemRoute(id: "cat.whiskey.rye", bars: BarStore(home: Fixtures.substitutesDemoBar))
+    },
     Route("browse/iba.mai-tai") {
       // Pin ml: the pushed detail reads the unit from app storage, not the simulator's defaults.
       BrowseView(
@@ -125,6 +138,15 @@ public enum Routes {
     },
     Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
+    Route("detail/iba.whiskey-sour/coverage") {
+      DetailRoute(
+        "iba.whiskey-sour", startingAt: .ingredients,
+        bars: BarStore(home: Fixtures.substitutesDemoBar))
+    },
+    Route("detail/iba.daiquiri/coverage") {
+      DetailRoute(
+        "iba.daiquiri", startingAt: .ingredients, bars: BarStore(home: Fixtures.substitutesDemoBar))
+    },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
