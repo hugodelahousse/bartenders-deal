@@ -42,14 +42,14 @@ struct IngredientArtworkIndex {
         }
       }
     }
-    // Produce has no bottle art: show what it makes (lemons → the lemon juice bottle).
+    // Produce without art of its own (painted style): show what it makes (lemons → the lemon juice bottle).
     let graph = IngredientGraph.bundled
     let byID = Dictionary(uniqueKeysWithValues: (catalog?.items ?? []).map { ($0.id, $0) })
     for info in graph.vocabulary.ingredients
-    where !(items[info.id].map { illustratedItems.contains($0.id) } ?? false) {
+    where !(items[info.id].map { preferredItems.contains($0.id) } ?? false) {
       let made = graph.derivations(using: info.id).filter { $0.from.count == 1 }.map(\.yields)
       let candidates = made.flatMap { graph.vocabulary.info($0)?.items ?? [] }
-      let id = candidates.first(where: illustratedItems.contains) ?? candidates.first
+      let id = candidates.first(where: preferredItems.contains) ?? candidates.first
       if let id, let item = byID[id] { items[info.id] = item }
     }
     self.items = items
