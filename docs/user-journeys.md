@@ -112,8 +112,18 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - Then come "Your taste", "You'd like" and "Buy next".
   - Typing turns the page into results.
 - **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.
-  - Each catalog ingredient has a flavour and an ABV (`taste.json`). A drink's taste is its
-    ingredients blended by volume, watered down by its technique.
+  - **Human judgment is the source of truth.** A drink's taste is what people say it tastes like:
+    `Recipe.taste`, six profiles (sweet, sour, bitter, boozy, herbal, fruity) from 0 to 3, several
+    at once (a Gin & Tonic is bitter *and* sweet). Every seed recipe has a curated one, written as
+    a bartender would describe the drink (a seed test requires it). User recipes get theirs from a
+    light taste input that starts from the app's guess. It syncs with the recipe and travels in
+    share links (share format version 2).
+  - **Derivation is only the fallback,** for recipes without a taste (version 1 share links, older
+    user recipes) and as the input's suggestion. Each catalog ingredient has a flavour and an ABV
+    (`taste.json`); the estimate blends a drink's ingredients by volume, watered down by its
+    technique. It stays internal: the app never presents it as fact.
+  - In a row, a drink's taste words are its clear profiles, strongest first, two at most
+    ("Bitter · Sweet"). "Boozy" only when it's clearly strong; the strength meter covers the rest.
   - The profile learns from what you did: drinks loved, saved, made, the after-making feedback,
     and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
   - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".
