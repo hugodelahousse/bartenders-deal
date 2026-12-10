@@ -117,6 +117,7 @@ public enum Routes {
     Route("catalog/item/cat.campari/painted", style: .painted) {
       CatalogItemRoute(id: "cat.campari")
     },
+    Route("catalog/item/cat.lime") { CatalogItemRoute(id: "cat.lime") },
     Route("catalog/item/cat.lime/riso", style: .riso) { CatalogItemRoute(id: "cat.lime") },
     Route("catalog/item/cat.juice.lime") { CatalogItemRoute(id: "cat.juice.lime") },
     Route("browse/iba.mai-tai") {

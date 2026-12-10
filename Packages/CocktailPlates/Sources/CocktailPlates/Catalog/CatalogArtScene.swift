@@ -135,32 +135,56 @@ extension PlateView {
   }
 }
 
-/// Draws a catalog item's art as a riso print on a dark ground: the plates' inks, grain, dot
-/// screens and misregistration (`risoScene`), on a 2:3 sheet. Ink screens onto the ground.
+/// Draws a catalog item's art on a dark ground, on a 2:3 sheet, in one of the plates' styles:
+/// - riso: the plates' inks, grain, dot screens and misregistration (`risoScene`); ink screens
+///   onto the ground.
+/// - engraved: white-line engraving (`engravedScene` on a dark ground): light linework,
+///   meridian hatching, tinted liquid and the plates' highlight stripes
+///   (`CatalogArtBuilder+Engraved.swift`).
+///
+/// The shapes (vessels, labels, caps, produce) are the same in both.
 final class CatalogArtBuilder {
   static let width = 200.0, height = 300.0
 
   let spec: CatalogArtSpec
+  let style: PlateStyleKind
   let id: String
   let ground = PlateColor(r: 0, g: 0, b: 0)
   let paper = CatalogInk.paper
+  /// The key ink: riso's darkest spot ink, lightened to read on black, or the engraving's light
+  /// line.
   let key: PlateColor
   let grain: String
-  private(set) var defs: [PlateDef]
+  /// How much heavier lines are drawn than at detail size, so engraved linework still reads in a
+  /// small slot (a row is ~0.6 px per unit of the sheet).
+  let weight: Double
+  var defs: [PlateDef]
   private var patterns = 0
   /// The spot inks' offset from the key: the plates' liquid shift.
   let shift = P2(1.6, -1)
 
-  init(_ spec: CatalogArtSpec, id: String = "ca") {
+  init(
+    _ spec: CatalogArtSpec, style: PlateStyleKind = .riso, pixelHeight: Int = 630,
+    id: String = "ca"
+  ) {
     self.spec = spec
+    self.style = style
     self.id = id
-    key = spec.ink.mix(PlateColor("#ffffff"), 0.45)
     grain = id + "g"
-    defs = [
-      .filter(id: grain, .grain),
-      .dotPattern(id: id + "d1", size: 3.4, rotation: 22, radius: 1.05, color: key),
-      .dotPattern(id: id + "d2", size: 3.4, rotation: 22, radius: 0.6, color: key),
-    ]
+    switch style {
+    case .riso:
+      key = spec.ink.mix(PlateColor("#ffffff"), 0.45)
+      weight = 1
+      defs = [
+        .filter(id: grain, .grain),
+        .dotPattern(id: id + "d1", size: 3.4, rotation: 22, radius: 1.05, color: key),
+        .dotPattern(id: id + "d2", size: 3.4, rotation: 22, radius: 0.6, color: key),
+      ]
+    case .engraved:
+      key = CatalogInk.engraving
+      weight = min(2.4, max(1, pow(630 / Double(max(pixelHeight, 1)), 0.62)))
+      defs = []
+    }
   }
 
   func scene() -> PlateScene {
@@ -168,13 +192,14 @@ final class CatalogArtBuilder {
       .rect(
         CGRect(x: 0, y: 0, width: Self.width, height: Self.height), paint(fill: .color(ground)))
     ]
-    switch spec.subject {
-    case .vessel(let v): o += vessel(VesselShape.of(v))
-    case .produce(let p): o += produce(p)
+    switch (spec.subject, style) {
+    case (.vessel(let v), .riso): o += vessel(VesselShape.of(v))
+    case (.vessel(let v), .engraved): o += engravedVessel(VesselShape.of(v))
+    case (.produce(let p), _): o += produce(p)
     }
     return PlateScene(
       viewBox: CGRect(x: 0, y: 0, width: Self.width, height: Self.height), defs: defs, nodes: o,
-      screen: true)
+      screen: style == .riso)
   }
 
   // MARK: Passes
@@ -187,6 +212,19 @@ final class CatalogArtBuilder {
   /// Flat, opaque ink (labels, caps, ceramic) with the grain's gaps showing what's under it.
   private func solidPass(_ nodes: [PlateNode], offset: P2? = nil) -> PlateNode {
     .group(nodes, PlateStyle(filter: grain, offset: offset))
+  }
+
+  /// Opaque marks in the builder's style: grained ink (riso), or as drawn (engraved).
+  func solid(_ nodes: [PlateNode]) -> PlateNode {
+    style == .riso ? solidPass(nodes) : .group(nodes, PlateStyle())
+  }
+
+  /// Registers a clip path and returns its id.
+  func clip(_ pts: [P2]) -> String {
+    patterns += 1
+    let cid = id + "k" + String(patterns)
+    defs.append(.clip(id: cid, .path(PathData(pts, closed: true))))
+    return cid
   }
 
   private func dots(
@@ -205,7 +243,7 @@ final class CatalogArtBuilder {
 
   /// Scales an object `top` tall and `radius` wide into the sheet, standing on a shelf near the
   /// bottom. Small things are drawn a little larger than life so they still read in a row.
-  private func view(top: Double, radius: Double, base: Double) -> PlateView {
+  func view(top: Double, radius: Double, base: Double) -> PlateView {
     let w = Self.width, h = Self.height
     let fitW = (w - 36) / (2 * radius)
     let fitH = (h - 64) / (top * cosTilt + radius * tilt)
@@ -215,13 +253,18 @@ final class CatalogArtBuilder {
 
   // MARK: Vessels
 
-  private func vessel(_ shape: VesselShape) -> [PlateNode] {
-    let body = Lathe(shape.side)
+  /// The view that fits a vessel, cap and saucer included, into the sheet.
+  func view(_ shape: VesselShape, _ body: Lathe) -> PlateView {
     let capTop = shape.cap?.y1 ?? body.top.y
     let extra = spec.subject == .vessel(.cup) ? 0.27 : 0
-    let v = view(
+    return view(
       top: max(capTop, body.top.y + (shape.open ? 0.06 : 0)), radius: max(body.maxR, extra),
       base: max(body.base.x, extra))
+  }
+
+  private func vessel(_ shape: VesselShape) -> [PlateNode] {
+    let body = Lathe(shape.side)
+    let v = view(shape, body)
     var o: [PlateNode] = []
     if spec.subject == .vessel(.cup) { o += saucer(v) }
     if shape.opaque {
@@ -449,19 +492,48 @@ final class CatalogArtBuilder {
 
   /// The cup's handle, on the right, drawn before the cup so the body overlaps its root.
   private func handle(_ v: PlateView) -> PlateNode {
-    let c = v.p(V3(0.18, 0.12, 0)), rx = 0.055 * v.s, ry = 0.06 * v.s
-    let outer = (0...40).map { i -> P2 in
-      let a = -.pi / 2 + .pi * Double(i) / 40
-      return P2(c.x + rx * cos(a), c.y + ry * sin(a))
-    }
-    let inner = outer.reversed().map { P2(c.x + ($0.x - c.x) * 0.55, c.y + ($0.y - c.y) * 0.6) }
+    let (outer, inner) = handleShape(v)
     return solidPass([
       .path(PathData(outer + inner, closed: true), paint(fill: .color(paper), fillOpacity: 0.86)),
       .path(PathData(outer), paint(fill: .empty, stroke: key, width: 0.9)),
     ])
   }
 
+  /// The cup handle's outer edge and its inner edge (reversed, to close the loop).
+  func handleShape(_ v: PlateView) -> (outer: [P2], inner: [P2]) {
+    let c = v.p(V3(0.18, 0.12, 0)), rx = 0.055 * v.s, ry = 0.06 * v.s
+    let outer = (0...40).map { i -> P2 in
+      let a = -.pi / 2 + .pi * Double(i) / 40
+      return P2(c.x + rx * cos(a), c.y + ry * sin(a))
+    }
+    let inner = outer.reversed().map { P2(c.x + ($0.x - c.x) * 0.55, c.y + ($0.y - c.y) * 0.6) }
+    return (outer, inner)
+  }
+
   // MARK: Labels and caps
+
+  /// Where a label's word sits and how big it is: the upper part of the band when a stripe of
+  /// colour runs under it, else the middle, as large as fits.
+  func labelWord(
+    _ label: CatalogArtSpec.Label, _ body: Lathe, _ band: (y0: Double, y1: Double), lift: Double,
+    _ v: PlateView, em: Double = 0.47
+  ) -> (at: P2, size: Double) {
+    let (y0, y1) = band
+    let hasBand = label.band != nil
+    let wordY = hasBand ? lerp(y0, y1, 0.62) : lerp(y0, y1, 0.5)
+    let r = body.r(wordY) + lift
+    let centre = v.p(V3(0, wordY, r))
+    let span = 2 * r * v.s * 0.8
+    let height = (y1 - y0) * cosTilt * v.s
+    let count = Double(max(3, label.word.count))
+    let fs = min(height * (hasBand ? 0.36 : 0.5), span / (em * count))
+    return (P2(centre.x, centre.y + fs * 0.36), fs)
+  }
+
+  /// The label's colour stripe, under the word.
+  func labelStripe(_ band: (y0: Double, y1: Double)) -> (y0: Double, y1: Double) {
+    (lerp(band.y0, band.y1, 0.14), lerp(band.y0, band.y1, 0.32))
+  }
 
   private func label(
     _ label: CatalogArtSpec.Label, _ body: Lathe, _ band: (y0: Double, y1: Double), lift: Double,
@@ -476,10 +548,8 @@ final class CatalogArtBuilder {
     ]
     var o: [PlateNode] = []
     // The word sits in the upper part; a stripe of spot ink runs under it.
-    let hasBand = label.band != nil
-    let wordY = hasBand ? lerp(y0, y1, 0.62) : lerp(y0, y1, 0.5)
     if let col = label.band {
-      let b0 = lerp(y0, y1, 0.14), b1 = lerp(y0, y1, 0.32)
+      let (b0, b1) = labelStripe(band)
       o.append(
         solidPass(
           [
@@ -489,15 +559,10 @@ final class CatalogArtBuilder {
               paint(fill: .color(col)))
           ], offset: P2(0.9, -0.6)))
     }
-    let r = body.r(wordY) + lift
-    let centre = v.p(V3(0, wordY, r))
-    let span = 2 * r * v.s * 0.8
-    let height = (y1 - y0) * cosTilt * v.s
-    let count = Double(max(3, label.word.count))
-    let fs = min(height * (hasBand ? 0.36 : 0.5), span / (0.47 * count))
+    let (at, fs) = labelWord(label, body, band, lift: lift, v)
     nodes.append(
       .text(
-        label.word, P2(centre.x, centre.y + fs * 0.36),
+        label.word, at,
         PlateStyle(
           fill: .color(ground), face: .condensed, fontSize: fs, letterSpacing: fs * 0.03,
           anchor: .middle)))
@@ -510,16 +575,16 @@ final class CatalogArtBuilder {
     return [solidPass(nodes + rules)] + o
   }
 
-  private func cap(_ cap: (y0: Double, y1: Double, r: Double), _ body: Lathe, _ v: PlateView)
-    -> [PlateNode]
-  {
+  /// The cap's lathe profile, and whether its top is flat (an ellipse to fill), or nil for none.
+  func capProfile(_ cap: (y0: Double, y1: Double, r: Double), _ body: Lathe) -> (
+    profile: [P2], flatTop: Bool
+  )? {
     let (y0, y1, r) = cap
     let h = y1 - y0
-    let col = spec.capColor
     var profile: [P2]
     var flatTop = true
     switch spec.cap {
-    case .none: return []
+    case .none: return nil
     case .screw: profile = [P2(r, y0), P2(r, y1)]
     case .cork:
       profile = [
@@ -547,6 +612,16 @@ final class CatalogArtBuilder {
     case .crown: profile = [P2(r * 1.12, y0), P2(r * 1.08, y1)]
     case .lid: profile = [P2(r, y0), P2(r, y1)]
     }
+    return (profile, flatTop)
+  }
+
+  private func cap(_ cap: (y0: Double, y1: Double, r: Double), _ body: Lathe, _ v: PlateView)
+    -> [PlateNode]
+  {
+    let (y0, y1, r) = cap
+    let h = y1 - y0
+    let col = spec.capColor
+    guard let (profile, flatTop) = capProfile(cap, body) else { return [] }
     let lathe = Lathe(points: profile)
     let sil = lathe.silhouette(v)
     let fill = spec.cap == .swing ? paper : col
@@ -603,7 +678,7 @@ final class CatalogArtBuilder {
 
   // MARK: Contents
 
-  private func contents(
+  func contents(
     _ contents: CatalogArtSpec.Contents, _ inner: Lathe, _ shape: VesselShape, _ v: PlateView
   ) -> [PlateNode] {
     let s = painter()
@@ -661,7 +736,7 @@ final class CatalogArtBuilder {
         y += e * 1.05
         row += 1
       }
-      return [solidPass(nodes)]
+      return [solid(nodes)]
     case .heap, .spices:
       return []
     }
@@ -670,22 +745,23 @@ final class CatalogArtBuilder {
     s.tintAmount = 0.25
     for p in prims.stableSorted(by: \.depth) { p.paint(v, s, &out) }
     defs += s.defs
-    return [solidPass(out)]
+    return [solid(out)]
   }
 
   // MARK: Produce
 
   private var painterCount = 0
-  private func painter(look: GarnishLook = .refined) -> Painter {
+  func painter(look: GarnishLook = .refined) -> Painter {
     painterCount += 1
     return Painter(
-      .riso, id: id + "q" + String(painterCount), ink: key, paper: paper, look: look, dark: true)
+      style, id: id + "q" + String(painterCount), ink: key, paper: paper, look: look, dark: true)
   }
 
   private func produce(_ kind: CatalogArtSpec.Produce) -> [PlateNode] {
     let prims = producePrims(kind).stableSorted(by: \.depth)
     func draw(_ v: PlateView) -> (nodes: [PlateNode], defs: [PlateDef]) {
-      let s = painter(look: .classic)
+      // Riso's flat classic inks; the engraving's etched pigment, like its plates' garnish.
+      let s = painter(look: style == .riso ? .classic : .refined)
       var out: [PlateNode] = []
       for p in prims { p.paint(v, s, &out) }
       return (out, s.defs)
@@ -699,7 +775,7 @@ final class CatalogArtBuilder {
     let by = Self.height - 34 - box.maxY * k
     let (out, d) = draw(PlateView(s: s, cx: cx, by: by))
     defs += d
-    return [solidPass(out)]
+    return [solid(out)]
   }
 
   private func producePrims(_ kind: CatalogArtSpec.Produce) -> [GarnishPrim] {

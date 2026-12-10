@@ -1,16 +1,16 @@
 import CatalogKit
 import SwiftUI
 
-/// The catalog item whose art stands for an ingredient. Where several items match, painted and
-/// engraved prefer one with a bundled painting (lime juice for limes: the fruit has none); riso
-/// draws every item, so it prefers the produce itself.
+/// The catalog item whose art stands for an ingredient. Where several items match, painted
+/// prefers one with a bundled painting (lime juice for limes: the fruit has none); engraved and
+/// riso draw every item, so they prefer the produce itself.
 @MainActor
 struct IngredientArtworkIndex {
   static let height: CGFloat = 58
   static let bundled = Self(catalog: CatalogData.bundled)
   static let drawn = Self(catalog: CatalogData.bundled, drawn: true)
 
-  static func forStyle(_ style: ArtStyle) -> Self { style == .riso ? drawn : bundled }
+  static func forStyle(_ style: ArtStyle) -> Self { style.plateStyle == nil ? bundled : drawn }
 
   let items: [IngredientKey: CatalogItem]
   private let namedItems: [String: CatalogItem]

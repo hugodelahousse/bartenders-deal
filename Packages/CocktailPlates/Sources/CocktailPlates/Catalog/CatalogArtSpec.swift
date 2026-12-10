@@ -114,6 +114,8 @@ public struct CatalogArtSpec: Hashable, Codable, Sendable {
 /// Spot inks and stock colours the catalog art uses (standard riso colours, as on the plates).
 public enum CatalogInk {
   public static let paper = PlateColor("#efe7d9")
+  /// The engraving's line on a dark ground (`engravedScene`'s light ink).
+  public static let engraving = PlateColor("#e9e2d4")
   public static let brass = PlateColor("#d39a1e")
   public static let silver = PlateColor("#b9b4aa")
   public static let cork = PlateColor("#c8955a")
