@@ -31,6 +31,9 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   /// Ice the drink is served on. `.none` means served "up".
   public var ice: Ice
   public var tags: RecipeTags
+  /// How the drink tastes, as people describe it. Every seed recipe has one; `nil` for shared or
+  /// older user recipes, where the app estimates it from the ingredients.
+  public var taste: RecipeTaste?
   /// Image slot. `nil` until art lands.
   public var image: ImageReference?
   /// Where the spec came from (the IBA page for IBA recipes; `nil` for classics).
@@ -53,6 +56,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
     glass: Glass,
     ice: Ice,
     tags: RecipeTags,
+    taste: RecipeTaste? = nil,
     image: ImageReference? = nil,
     sourceURL: URL? = nil,
     importedFrom: ShareOrigin? = nil
@@ -70,6 +74,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
     self.glass = glass
     self.ice = ice
     self.tags = tags
+    self.taste = taste
     self.image = image
     self.sourceURL = sourceURL
     self.importedFrom = importedFrom
