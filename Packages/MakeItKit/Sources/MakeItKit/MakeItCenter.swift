@@ -42,16 +42,40 @@ public final class MakeItCenter {
   }
 
   /// Starts making a drink from step 1. Any other drink's activity ends: one at a time.
-  /// Starting the drink already in progress keeps its progress.
+  /// Starting the drink already in progress keeps its progress, at the new servings and unit.
   public func start(_ attributes: MakeItActivityAttributes) {
     if isPreview { return }
-    if self.attributes == attributes, let session, !session.isFinished { return }
+    if let session, session.recipeID == attributes.recipeID, !session.isFinished {
+      change(attributes)
+      return
+    }
     self.attributes = attributes
     let session = attributes.session(.init(completedSteps: 0))
     self.session = session
     enqueue { client in
       await client.endAll()
       await client.start(attributes, state: session.contentState)
+    }
+  }
+
+  /// The same drink with new attributes (servings or units changed mid-way): keeps its progress.
+  /// The Live Activity is restarted at the current step, since its attributes can't change in
+  /// place. Another drink, or none yet, starts from step 1 (`start`).
+  public func change(_ attributes: MakeItActivityAttributes) {
+    if isPreview {
+      self.attributes = attributes
+      return
+    }
+    guard let session, session.recipeID == attributes.recipeID, !session.isFinished else {
+      start(attributes)
+      return
+    }
+    guard self.attributes != attributes else { return }
+    self.attributes = attributes
+    let state = session.contentState
+    enqueue { client in
+      await client.endAll()
+      await client.start(attributes, state: state)
     }
   }
 

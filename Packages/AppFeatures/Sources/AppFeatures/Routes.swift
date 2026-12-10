@@ -172,6 +172,9 @@ public enum Routes {
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
     Route("detail/iba.mai-tai/oz-x2") { DetailRoute("iba.mai-tai", unit: .oz, servings: 2) },
+    Route("detail/iba.mai-tai/method-oz-x2") {
+      DetailRoute("iba.mai-tai", unit: .oz, servings: 2, startingAt: .method)
+    },
     Route("detail/iba.monkey-gland/ingredients") {
       DetailRoute("iba.monkey-gland", startingAt: .ingredients)
     },
@@ -185,6 +188,11 @@ public enum Routes {
     Route("makeit/iba.negroni/gather") { MakeItRoute("iba.negroni", gathering: true) },
     Route("makeit/iba.negroni/step3") { MakeItRoute("iba.negroni", completedSteps: 2) },
     Route("makeit/iba.negroni/cheers") { MakeItRoute("iba.negroni", completedSteps: 4) },
+    Route("makeit/iba.negroni/oz-x2") {
+      MakeItRoute("iba.negroni", completedSteps: 1, servings: 2, unit: .oz)
+    },
+    Route("makeit/iba.zombie") { MakeItRoute("iba.zombie") },
+    Route("makeit/iba.dry-martini/stir") { MakeItRoute("iba.dry-martini", completedSteps: 1) },
     Route("activity/lockscreen") {
       LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .lockScreen)
     },
@@ -193,6 +201,18 @@ public enum Routes {
     },
     Route("activity/island") {
       LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .island)
+    },
+    Route("activity/island/oz-x2") {
+      LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .island, servings: 2, unit: .oz)
+    },
+    Route("activity/island/no-pour") {
+      LiveActivityPreview("iba.negroni", completedSteps: 0, layout: .island)
+    },
+    Route("activity/lockscreen/iba.mojito") {
+      LiveActivityPreview("iba.mojito", completedSteps: 0, layout: .lockScreen)
+    },
+    Route("activity/lockscreen/iba.zombie") {
+      LiveActivityPreview("iba.zombie", completedSteps: 0, layout: .lockScreen)
     },
     Route("detail/iba.negroni/notes") {
       DetailRoute("iba.negroni", library: Fixtures.myLibrary, startingAt: .notes)

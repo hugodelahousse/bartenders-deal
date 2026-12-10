@@ -85,15 +85,23 @@ public struct IngredientRow: View {
 
 /// One method step: a tungsten numeral the size of the ingredient quantities, then the instruction in large SF, sized to be read from
 /// a phone propped on the back bar.
-public struct MethodStepRow: View {
+public struct MethodStepRow<Content: View>: View {
   let number: Int
-  let text: String
+  let spoken: String
   var showsDivider = true
+  let content: Content
 
-  public init(number: Int, text: String, showsDivider: Bool = true) {
+  /// - Parameters:
+  ///   - spoken: the step in plain words, for VoiceOver.
+  ///   - content: the step's text; it's set in `TextStyle.step` unless it picks its own fonts
+  ///     (the recipe's inline quantities do).
+  public init(
+    number: Int, spoken: String, showsDivider: Bool = true, @ViewBuilder content: () -> Content
+  ) {
     self.number = number
-    self.text = text
+    self.spoken = spoken
     self.showsDivider = showsDivider
+    self.content = content()
   }
 
   public var body: some View {
@@ -102,7 +110,7 @@ public struct MethodStepRow: View {
         .textStyle(.quantity)
         .foregroundStyle(.accent)
         .frame(minWidth: 20, alignment: .leading)
-      Text(text)
+      content
         .textStyle(.step)
         .foregroundStyle(.textPrimary)
         .fixedSize(horizontal: false, vertical: true)
@@ -115,7 +123,13 @@ public struct MethodStepRow: View {
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Step \(number). \(text)")
+    .accessibilityLabel("Step \(number). \(spoken)")
+  }
+}
+
+extension MethodStepRow where Content == Text {
+  public init(number: Int, text: String, showsDivider: Bool = true) {
+    self.init(number: number, spoken: text, showsDivider: showsDivider) { Text(text) }
   }
 }
 
