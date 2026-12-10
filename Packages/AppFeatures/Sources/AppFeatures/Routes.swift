@@ -196,6 +196,10 @@ public enum Routes {
         .environment(ShoppingList.preview())
     },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    // "Like this, but…" under the method (journey 6); it needs the app's navigator.
+    Route("detail/iba.negroni/like-but") {
+      DetailRoute("iba.negroni", startingAt: .method).environment(AppNavigator())
+    },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
     Route("detail/iba.mojito/riso", style: .riso) { DetailRoute("iba.mojito") },

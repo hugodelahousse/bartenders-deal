@@ -127,6 +127,21 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - The search field invites plain language.
   - Then come "Your taste", "You'd like" and "Buy next".
   - Typing turns the page into results.
+  - Built in #123. Before you type, above "All drinks": **Your taste** (six bars: a first guess
+    from your bar, then only the drinks you chose once there are enough), **Tap drinks you already
+    love** (a row of twelve well-known drinks with hearts; it stays while you're tapping through it and
+    goes once your taste is clear),
+    **You'd like** (cards with taste words), and **Buy next** (up to four bottles one ingredient
+    away, ranked by how much you'd like the drinks they unlock; once you've chosen drinks, only
+    those choices count, not what the bar already makes; the cart adds to the J1 shopping list).
+  - The field reads plain taste phrases ("like a Negroni but lighter", "bitter and boozy") and
+    ranks by taste; each card says how it differs, what you asked first ("Lighter · more
+    herbal"). "Search as keywords" turns that off. Other text searches as before.
+  - On a recipe, under the method: "Like this, but…" with three chips that move away from the
+    drink (Lighter or Stronger, Drier or Sweeter, Less bitter / Less sour / More bitter). A tap
+    opens Search with that phrase.
+  - Selecting the Search tab still focuses the field (fast for J2); scrolling dismisses the
+    keyboard and shows Explore.
 - **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.
   - **Human judgment is the source of truth.** A drink's taste is what people say it tastes like:
     `Recipe.taste`, six profiles (sweet, sour, bitter, boozy, herbal, fruity) from 0 to 3, several
