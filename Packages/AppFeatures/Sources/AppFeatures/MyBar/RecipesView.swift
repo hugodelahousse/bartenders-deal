@@ -44,6 +44,7 @@ struct RecipesView: View {
       }
       .background(Color.dsBackground)
       .navigationTitle("Recipes")
+      .toolbarTitleDisplayMode(.inlineLarge)
       .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: recipes)
     }
