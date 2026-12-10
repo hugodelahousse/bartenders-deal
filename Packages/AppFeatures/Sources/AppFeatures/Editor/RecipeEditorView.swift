@@ -10,8 +10,10 @@ struct RecipeEditorView: View {
   @State private var draft: RecipeDraft
   private let initial: RecipeDraft
   private let onSave: (Recipe) -> Void
-  /// Routes: open scrolled to the ingredients.
-  var startsAtIngredients = false
+  /// Sections a route can open scrolled to.
+  enum StartSection: String { case ingredients, taste }
+  /// Routes: open scrolled to this section.
+  var startsAt: StartSection?
   private let transcriptParser: (any RecipeTranscriptParser)?
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
@@ -46,11 +48,11 @@ struct RecipeEditorView: View {
   }
 
   init(
-    draft: RecipeDraft, startsAtIngredients: Bool = false, voice: RecipeVoiceSession? = nil,
+    draft: RecipeDraft, startsAt: StartSection? = nil, voice: RecipeVoiceSession? = nil,
     transcriptParser: (any RecipeTranscriptParser)? = nil,
     onSave: @escaping (Recipe) -> Void = { _ in }
   ) {
-    self.startsAtIngredients = startsAtIngredients
+    self.startsAt = startsAt
     _draft = State(initialValue: draft)
     _voice = State(
       initialValue: voice
@@ -89,13 +91,14 @@ struct RecipeEditorView: View {
           }
           drinkSection
           ingredientsSection
+          tasteSection
           garnishSection
           stepsSection
           leftoversSection
           if voice.allowsVoice, voice.transcript != nil { voiceSection }
         }
         .onAppear {
-          if startsAtIngredients { proxy.scrollTo("ingredients", anchor: .top) }
+          if let startsAt { proxy.scrollTo(startsAt.rawValue, anchor: .top) }
         }
       }
       .scrollContentBackground(.hidden)
@@ -289,6 +292,14 @@ struct RecipeEditorView: View {
     }
   }
 
+  private var tasteSection: some View {
+    Section {
+      TasteInput(taste: $draft.taste, suggestion: draft.suggestedTaste)
+    } header: {
+      Text("Taste").id(RecipeEditorView.StartSection.taste.rawValue)
+    }
+  }
+
   private var ingredientsSection: some View {
     Section {
       ForEach(manualDraft.ingredients) { $line in
@@ -474,20 +485,21 @@ private struct IngredientLineRow: View {
 /// Drafts get fixed IDs so the procedural art is the same every run.
 struct EditorRoute: View {
   let draft: RecipeDraft
-  var startsAtIngredients = false
+  var startsAt: RecipeEditorView.StartSection?
   var transcript: String?
 
   init(
-    _ draft: RecipeDraft, startsAtIngredients: Bool = false, transcript: String? = nil
+    _ draft: RecipeDraft, startsAt: RecipeEditorView.StartSection? = nil,
+    transcript: String? = nil
   ) {
     self.draft = draft
-    self.startsAtIngredients = startsAtIngredients
+    self.startsAt = startsAt
     self.transcript = transcript
   }
 
   var body: some View {
     RecipeEditorView(
-      draft: populatedDraft, startsAtIngredients: startsAtIngredients,
+      draft: populatedDraft, startsAt: startsAt,
       voice: RecipeVoiceSession(
         mode: draft.mode, preference: Preference(false), permissions: Permissions(),
         capture: Capture(), transcript: transcript),

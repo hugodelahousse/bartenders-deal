@@ -233,7 +233,13 @@ public enum Routes {
     },
     Route("editor/freeform/parsed") { EditorRoute(FreeformRoute.parsedDraft()) },
     Route("editor/freeform/parsed/ingredients") {
-      EditorRoute(FreeformRoute.parsedDraft(), startsAtIngredients: true)
+      EditorRoute(FreeformRoute.parsedDraft(), startsAt: .ingredients)
+    },
+    // The taste input: the guess from the ingredients (new), and a curated taste (remix).
+    Route("editor/taste") { EditorRoute(FreeformRoute.parsedDraft(), startsAt: .taste) },
+    Route("editor/taste/remix") {
+      EditorRoute(
+        .remix(of: Fixtures.recipe("common.gin-and-tonic"), id: "user.remix"), startsAt: .taste)
     },
     Route("editor/freeform/fallback") { EditorRoute(FreeformRoute.fallbackDraft()) },
     Route("editor/user.sample") {
