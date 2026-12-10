@@ -15,3 +15,15 @@ public struct ArtStylePicker: View {
     }
   }
 }
+
+/// The art style menu at the top of a tab: a glass palette button opening `ArtStylePicker`.
+struct ArtStyleMenu: View {
+  var body: some View {
+    Menu {
+      ArtStylePicker()
+    } label: {
+      GlassIconLabel(systemImage: "paintpalette")
+    }
+    .accessibilityLabel("Art Style")
+  }
+}
