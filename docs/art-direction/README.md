@@ -222,8 +222,8 @@ The light comes from the art, so the UI barely casts shadows.
 
 #### Art styles and the riso skin
 
-The app draws its cocktails in one of three **art styles**, picked app-wide: the palette menu
-in the Library header, or a long-press on a recipe's art (`ArtStylePicker`). The choice persists
+The app draws its cocktails in one of three **art styles**, picked app-wide: seven quick taps on the
+Recipes title (a hidden sheet), or a long-press on a recipe's art (`ArtStylePicker`). The choice persists
 (`Appearance.shared.artStyle`, `UserDefaults` key `artStyle`).
 
 | Art style | Cocktail art | Interface skin |
