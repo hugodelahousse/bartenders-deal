@@ -133,12 +133,56 @@ public enum PlateRenderer {
     let renderer = SceneRenderer(scene, width: pixelWidth, height: height)
     let nodes = scene.nodes
     let glass = scene.glassStart ?? nodes.count, overlay = scene.overlayStart ?? nodes.count
+    // The overlay (riso's paper grain) goes on the drink and glass only, not the plain ground:
+    // it's drawn alone on a neutral ground, then printed onto each layer where it has ink.
+    let neutral = PlateNode.rect(
+      scene.viewBox,
+      PlateStyle(
+        fill: .color(
+          scene.screen ? PlateColor(r: 0, g: 0, b: 0) : PlateColor(r: 255, g: 255, b: 255))))
     guard let first = nodes.first,
-      let groundImage = renderer.render(nodes: [first] + nodes[overlay...], opaque: true),
+      let groundImage = renderer.render(nodes: [first], opaque: true),
       let contents = renderer.render(nodes: nodes[1..<glass], opaque: false),
       let glassImage = renderer.render(nodes: nodes[glass..<overlay], opaque: false)
     else { return nil }
-    return IconLayers(ground: groundImage, contents: contents, glass: glassImage)
+    guard overlay < nodes.count else {
+      return IconLayers(ground: groundImage, contents: contents, glass: glassImage)
+    }
+    guard let texture = renderer.render(nodes: [neutral] + nodes[overlay...], opaque: true),
+      let texturedContents = printing(texture, onto: contents, screen: scene.screen),
+      let texturedGlass = printing(texture, onto: glassImage, screen: scene.screen)
+    else { return nil }
+    return IconLayers(ground: groundImage, contents: texturedContents, glass: texturedGlass)
+  }
+
+  /// `layer` with `texture` multiplied into its colour (screened, for a dark plate), its
+  /// coverage unchanged.
+  private static func printing(_ texture: CGImage, onto layer: CGImage, screen: Bool) -> CGImage? {
+    let w = layer.width, h = layer.height
+    let info =
+      CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+    let space = CGColorSpace(name: CGColorSpace.sRGB)!
+    func pixels(_ image: CGImage) -> CGContext? {
+      let ctx = CGContext(
+        data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
+        bitmapInfo: info)
+      ctx?.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+      return ctx
+    }
+    guard let out = pixels(layer), let tex = pixels(texture), let o = out.data, let t = tex.data
+    else { return nil }
+    let op = o.bindMemory(to: UInt8.self, capacity: w * h * 4)
+    let tp = t.bindMemory(to: UInt8.self, capacity: w * h * 4)
+    for i in 0..<(w * h) {
+      let a = Int(op[i * 4 + 3])
+      guard a > 0 else { continue }
+      for c in 0..<3 {
+        let d = Int(op[i * 4 + c]), k = Int(tp[i * 4 + c])
+        // Premultiplied: multiply is d·k; screen is d + a·k − d·k.
+        op[i * 4 + c] = UInt8(screen ? min(a, d + (a * k - d * k) / 255) : d * k / 255)
+      }
+    }
+    return out.makeImage()
   }
 
   public struct IconLayers: Sendable {

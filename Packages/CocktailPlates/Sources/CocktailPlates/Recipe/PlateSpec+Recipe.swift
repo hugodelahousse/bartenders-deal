@@ -85,6 +85,12 @@ private let ingredientColours = colourTable.map {
   (Pattern($0.0), $0.1.map { PlateColor($0) }, $0.2, $0.3)
 }
 
+/// An ingredient's colour in a drink, from the table above; nil for ones that don't colour it.
+func ingredientColour(_ name: String) -> PlateColor? {
+  let n = name.lowercased()
+  return ingredientColours.first { $0.0.test(n) }?.1
+}
+
 private let sparklingPattern = Pattern(
   "soda|tonic|champagne|prosecco|sparkling|ginger beer|ginger ale|cola|lager")
 /// Riso key inks that print well, picked by base spirit.
