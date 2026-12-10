@@ -13,6 +13,12 @@ extension Artwork {
     .recipe(RecipeArt(recipe: recipe, slot: .hero))
   }
 
+  /// The drink alone, whole and centred, for art with no text over it: rows, icons, the finish
+  /// screen.
+  static func recipeCentered(_ recipe: Recipe) -> Artwork {
+    .recipe(RecipeArt(recipe: recipe, slot: .centered))
+  }
+
   /// A recipe's whole plate card: drink, title, number and footer.
   static func recipeCard(_ recipe: Recipe) -> Artwork {
     .recipe(RecipeArt(recipe: recipe, slot: .card))
@@ -20,9 +26,9 @@ extension Artwork {
 
   /// Starts preparing the art of recipes about to show, in the current style: decoding their
   /// paintings, or drawing their plates.
-  @MainActor static func prefetch(_ recipes: some Sequence<Recipe>) {
+  @MainActor static func prefetch(_ recipes: some Sequence<Recipe>, slot: PlateSlot = .glass) {
     if let style = Appearance.shared.current.plateStyle {
-      RecipePlates.prefetch(recipes, style: style)
+      RecipePlates.prefetch(recipes, style: style, slot: slot)
     } else {
       IllustrationCache.prefetch(recipes)
     }

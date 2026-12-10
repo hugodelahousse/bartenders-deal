@@ -54,7 +54,7 @@ struct HomeView: View {
         results.canMake, results.missingOne, results.missingTwo, results.missingThreeOrMore,
       ]
       Artwork.prefetch(
-        groups.joined().prefix(Artwork.lookahead).lazy.map(\.recipe))
+        groups.joined().prefix(Artwork.lookahead).lazy.map(\.recipe), slot: .centered)
     }
   }
 
@@ -64,7 +64,7 @@ struct HomeView: View {
         RecipesView(recipes: library.recipes, model: myBar, isSelected: selection == .recipes)
       }
       Tab("Ingredients", systemImage: "cabinet", value: .ingredients) {
-        IngredientsView(model: myBar, recipes: library.recipes)
+        IngredientsView(model: myBar)
       }
       Tab(value: .search, role: .search) {
         BrowseView(

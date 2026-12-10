@@ -39,7 +39,7 @@ struct RemixList: View {
       ForEach(Array(remixes.enumerated()), id: \.element.id) { index, remix in
         NavigationLink(value: remix) {
           HStack(spacing: Theme.Space.m) {
-            ArtworkView(.recipe(remix))
+            ArtworkView(.recipeCentered(remix))
               .frame(width: 44, height: 56)
               .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: Theme.Space.xxs) {
