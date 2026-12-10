@@ -144,3 +144,43 @@ private func sampleImage(_ request: PlateRequest) -> CGImage? {
     #expect(svg != SVGWriter.svg(classic))
   }
 }
+
+/// An app icon's layers: an opaque ground, and the drink and the glass on transparent canvases
+/// that leave the corners clear, light and dark.
+@Test(arguments: PlateArtStyle.allCases, [PlateGround.paper, .black])
+func iconLayersSplitThePlate(style: PlateArtStyle, ground: PlateGround) throws {
+  let seed = try #require(try Seeds.all().first { $0.recipe.id == "iba.old-fashioned" })
+  let layers = try #require(
+    PlateRenderer.iconLayers(
+      PlateSpec(recipe: seed.recipe), style: style, framing: PlateFraming(aspect: 1, padding: 0.17),
+      ground: ground, pixelWidth: 96))
+  for image in [layers.ground, layers.contents, layers.glass] {
+    #expect(image.width == 96 && image.height == 96)
+  }
+  #expect(layers.ground.alphaInfo == .noneSkipFirst)
+  #expect(cornerAlpha(layers.contents) == 0)
+  #expect(cornerAlpha(layers.glass) == 0)
+  #expect(inkedPixels(layers.contents) > 200)
+  #expect(inkedPixels(layers.glass) > 200)
+}
+
+/// Alpha of the top-left pixel.
+private func cornerAlpha(_ image: CGImage) -> UInt8 { rgba(image)[3] }
+
+/// How many pixels have any coverage.
+private func inkedPixels(_ image: CGImage) -> Int {
+  let px = rgba(image)
+  return stride(from: 3, to: px.count, by: 4).filter { px[$0] > 0 }.count
+}
+
+private func rgba(_ image: CGImage) -> [UInt8] {
+  var px = [UInt8](repeating: 0, count: image.width * image.height * 4)
+  px.withUnsafeMutableBytes { buffer in
+    let ctx = CGContext(
+      data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+      bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    ctx?.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+  }
+  return px
+}
