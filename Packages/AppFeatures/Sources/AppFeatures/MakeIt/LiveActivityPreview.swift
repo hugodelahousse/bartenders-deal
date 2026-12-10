@@ -11,8 +11,12 @@ struct LiveActivityPreview: View {
   let content: MakeItActivityContent
   let layout: Layout
 
-  init(_ id: RecipeID, completedSteps: Int, layout: Layout) {
-    let attributes = MakeItActivityAttributes(recipe: Fixtures.recipe(id))
+  init(
+    _ id: RecipeID, completedSteps: Int, layout: Layout, servings: Int = 1,
+    unit: VolumeUnit = .ml
+  ) {
+    let attributes = MakeItActivityAttributes(
+      recipe: Fixtures.recipe(id), servings: servings, volumeUnit: unit)
     content = MakeItActivityContent(attributes, .init(completedSteps: completedSteps))
     self.layout = layout
   }
