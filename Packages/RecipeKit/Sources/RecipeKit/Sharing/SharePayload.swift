@@ -7,13 +7,16 @@ import Foundation
 /// full, seeded ones included, so a link renders on the web without the app and imports on any
 /// version of it. Notes are never shared.
 ///
-///     { "format": "bartendersdeal.share", "version": 1, "kind": "recipe",
+/// Versions: 1, the first format; 2 adds each recipe's `taste` (optional, so version 1 payloads
+/// still decode, with no taste).
+///
+///     { "format": "bartendersdeal.share", "version": 2, "kind": "recipe",
 ///       "recipes": [ <Recipe> ], "sharedBy": "Hugo", "sharedAt": "2026-12-08T12:00:00Z" }
 ///     { …, "kind": "book", "book": { "title": "…", "entries": ["iba.negroni", "user.…"] },
 ///       "recipes": [ <every recipe in entries> ] }
 public struct SharePayload: Codable, Hashable, Sendable {
   public static let format = "bartendersdeal.share"
-  public static let currentVersion = 1
+  public static let currentVersion = 2
 
   public enum Kind: String, Codable, Hashable, Sendable {
     case recipe

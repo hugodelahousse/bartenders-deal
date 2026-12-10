@@ -1,17 +1,26 @@
+import CatalogKit
 import RecipeKit
 import SwiftUI
 
+/// "What can I make right now?", journey 1 in `docs/user-journeys.md`: the first screen.
+///
+/// - Can make, best first: nearest to what you like (the taste model, learned from what you made,
+///   saved and your bar), then the quicker drink.
+/// - With substitutes: the drinks a stand-in makes possible, the swap in words.
+/// - One ingredient away, grouped by what you'd buy, adding to the shopping list.
+/// - Moods narrow all three. Drinks further away belong to browsing (Search), not here.
 struct RecipesView: View {
-  private struct MissingGroup {
-    let title: String
-    let matches: [BarMatch]
-  }
-
   let recipes: [Recipe]
   let model: MyBarModel
   var isSelected = true
+  /// What you made and how it went, for the ranking; `nil` in routes and previews.
+  var madeDrinks: MadeDrinks?
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
+  @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.recipeBook) private var book
+  @State private var mood: Mood = .any
+  @State private var expanded: Set<IngredientKey> = []
   @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var cardNamespace
@@ -23,16 +32,18 @@ struct RecipesView: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
+          moods
           makeable
           substitutes
-          missing
+          oneAway
         }
         .padding(.horizontal, Theme.Space.gutter)
         .padding(.top, Theme.Space.s)
         .padding(.bottom, Theme.Space.section)
       }
       .background(Color.dsBackground)
-      .toolbar(.hidden, for: .navigationBar)
+      .navigationTitle("Recipes")
+      .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: recipes)
     }
     .onChange(of: isSelected ? navigator?.pending : nil, initial: true) { _, pending in
@@ -48,31 +59,116 @@ struct RecipesView: View {
     }
   }
 
-  private var header: some View {
-    HStack {
+  // MARK: Header
+
+  /// "Recipes" and one quiet menu for the rest (new recipe, art style), in the navigation bar.
+  /// A real bar, not a hidden one with a header in the content: a hidden root bar loses the
+  /// pushed page's bar when a zoom back-swipe is cancelled (#137).
+  @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    ToolbarItem(placement: .largeTitle) {
       Text("Recipes")
         .textStyle(.display)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, Theme.Space.xs)
         .accessibilityAddTraits(.isHeader)
-      Spacer()
-      ArtStyleMenu()
-        .accessibilityIdentifier("recipes.art-style")
-      if library != nil {
-        GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
+    }
+    ToolbarItem(placement: .topBarTrailing) {
+      Menu {
+        if library != nil {
+          Button("New recipe", systemImage: "plus") { creatingRecipe = true }
+        }
+        Menu("Art style", systemImage: "paintpalette") { ArtStylePicker() }
+      } label: {
+        Image(systemName: "ellipsis")
+      }
+      .tint(.textPrimary)
+      .accessibilityLabel("More")
+      .accessibilityIdentifier("recipes.more")
+    }
+  }
+
+  /// The bar in a line (`BarLine`), under the title.
+  private var header: some View {
+    BarLine(model: model)
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.bottom, Theme.Space.m)
+  }
+
+  // MARK: Moods
+
+  /// One tap narrows every section to a mood. Words people use, read from the taste model.
+  enum Mood: String, CaseIterable, Identifiable {
+    case any = "Any"
+    case bitter = "Bitter"
+    case sour = "Sour"
+    case fruity = "Fruity"
+    case light = "Light"
+    case strong = "Strong"
+    case quick = "Quick"
+
+    var id: Self { self }
+
+    func admits(_ recipe: Recipe, taste: Taste?) -> Bool {
+      switch self {
+      case .any: true
+      case .bitter: (taste?[.bitter] ?? 0) >= Self.threshold
+      case .sour: (taste?[.sour] ?? 0) >= Self.threshold
+      case .fruity: (taste?[.fruity] ?? 0) >= Self.threshold
+      case .light: recipe.tags.strength == .light
+      case .strong: recipe.tags.strength == .strong
+      case .quick: Effort.minutes(recipe) <= 2
       }
     }
-    .padding(.horizontal, Theme.Space.xs)
+
+    static let threshold = 0.45
+  }
+
+  private var moods: some View {
+    ScrollView(.horizontal) {
+      HStack(spacing: Theme.Space.s) {
+        ForEach(Mood.allCases) { mood in
+          TagChip(mood.rawValue, isSelected: self.mood == mood) {
+            withAnimation(motion) { self.mood = self.mood == mood ? .any : mood }
+          }
+          .accessibilityIdentifier("recipes.mood.\(mood.rawValue.lowercased())")
+        }
+      }
+      .padding(.horizontal, Theme.Space.gutter)
+    }
+    .scrollIndicators(.hidden)
+    .padding(.horizontal, -Theme.Space.gutter)
     .padding(.bottom, Theme.Space.m)
   }
 
+  private func filtered(_ matches: [BarMatch]) -> [BarMatch] {
+    guard mood != .any else { return matches }
+    let tastes = model.tastes
+    return matches.filter { mood.admits($0.recipe, taste: tastes[$0.id]) }
+  }
+
+  // MARK: Sections
+
+  /// Signals the ranking learns from: what was made and how it went, the book, the bar.
+  private var signals: [String: [TasteProfile.Signal]] {
+    TasteSignals.gather(
+      made: madeDrinks, saved: book?.entries.map(\.recipeID) ?? [], loved: [],
+      canMake: model.results.canMake.map(\.id))
+  }
+
   private var makeable: some View {
-    let matches = model.results.canMake
+    let all = model.results.canMake
+    let matches = filtered(model.ranked(all, signals: signals))
     return Section {
       ForEach(matches) { match in row(match) }
     } header: {
       VStack(alignment: .leading, spacing: Theme.Space.s) {
-        SectionHeader("Can make", detail: countLabel(matches.count))
-        if matches.isEmpty {
+        SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
+        if all.isEmpty {
           Text("Nothing yet. Add what you own in Ingredients.")
+            .textStyle(.body)
+            .foregroundStyle(.textSecondary)
+        } else if matches.isEmpty {
+          Text("Nothing \(mood.rawValue.lowercased()) on hand.")
             .textStyle(.body)
             .foregroundStyle(.textSecondary)
         }
@@ -81,115 +177,167 @@ struct RecipesView: View {
     }
   }
 
-  /// Drinks the bar covers with stand-ins, best score first. Hidden when there are none.
+  /// Drinks the bar covers with stand-ins, best fit first. Hidden when there are none.
   @ViewBuilder private var substitutes: some View {
-    let matches = model.results.withSubstitutes
+    let matches = filtered(model.results.withSubstitutes)
     if !matches.isEmpty {
       Section {
         ForEach(matches) { match in row(match) }
       } header: {
-        SectionHeader("With substitutes", detail: countLabel(matches.count))
+        SectionHeader("With substitutes", detail: "\(matches.count)")
           .padding(.horizontal, Theme.Space.xs)
-          .padding(.top, Theme.Space.l)
+          .padding(.top, Theme.Space.xxl)
       }
     }
   }
 
-  private var missing: some View {
-    let results = model.results
-    let groups = [
-      MissingGroup(title: "1 missing", matches: results.missingOne),
-      MissingGroup(title: "2 missing", matches: results.missingTwo),
-      MissingGroup(title: "3+ missing", matches: results.missingThreeOrMore),
-    ].filter { !$0.matches.isEmpty }
-    return ForEach(groups, id: \.title) { group in
-      let first = group.title == groups.first?.title
+  /// "One ingredient away", grouped by what you'd buy, most drinks first. A group opens to its
+  /// drinks; the cart adds the bottle to the shopping list, never to the bar.
+  @ViewBuilder private var oneAway: some View {
+    let groups = Self.groups(filtered(model.results.missingOne))
+    if !groups.isEmpty {
       Section {
-        ForEach(group.matches) { match in row(match) }
+        ForEach(groups, id: \.requirement) { group in
+          unlockRow(group.requirement, group.matches)
+          if expanded.contains(group.requirement.purchaseKey) {
+            ForEach(group.matches) { match in row(match, showsMissing: false) }
+          }
+        }
       } header: {
-        VStack(alignment: .leading, spacing: Theme.Space.s) {
-          if first { SectionHeader("Missing ingredients") }
-          HStack {
-            Text(group.title)
-              .textStyle(.label)
-              .foregroundStyle(.accent)
-            Spacer()
-            Text(countLabel(group.matches.count))
+        SectionHeader("One ingredient away")
+          .padding(.horizontal, Theme.Space.xs)
+          .padding(.top, Theme.Space.xxl)
+      }
+    }
+  }
+
+  static func groups(_ matches: [BarMatch]) -> [(requirement: BarRequirement, matches: [BarMatch])]
+  {
+    var order: [IngredientKey] = []
+    var groups: [IngredientKey: (BarRequirement, [BarMatch])] = [:]
+    for match in matches {
+      let requirement = match.missing[0]
+      let key = requirement.purchaseKey
+      if groups[key] == nil { order.append(key) }
+      groups[key, default: (requirement, [])].1.append(match)
+    }
+    return order.compactMap { groups[$0] }
+      .sorted {
+        $0.1.count != $1.1.count ? $0.1.count > $1.1.count : $0.0.name < $1.0.name
+      }
+      .map { ($0.0, $0.1) }
+  }
+
+  private func unlockRow(_ requirement: BarRequirement, _ matches: [BarMatch]) -> some View {
+    let key = requirement.purchaseKey
+    let name = model.name(key)
+    let isExpanded = expanded.contains(key)
+    let onList = shoppingList?.contains(key) ?? false
+    return HStack(spacing: Theme.Space.m) {
+      Button {
+        withAnimation(motion) {
+          if isExpanded { expanded.remove(key) } else { expanded.insert(key) }
+        }
+      } label: {
+        HStack(spacing: Theme.Space.m) {
+          VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+            Text(name).textStyle(.ingredient).foregroundStyle(.textPrimary)
+            Text(matches.map(\.recipe.name).joined(separator: ", "))
               .textStyle(.meta)
               .foregroundStyle(.textSecondary)
+              .lineLimit(isExpanded ? nil : 1)
           }
-          .accessibilityElement(children: .combine)
-          .accessibilityAddTraits(.isHeader)
-        }
-        .padding(.horizontal, Theme.Space.xs)
-        .padding(.top, first ? Theme.Space.l : Theme.Space.s)
-      }
-    }
-  }
-
-  private func row(_ match: BarMatch) -> some View {
-    let swaps = match.tier.canMake && !match.canMake ? CoverageText.swaps(in: match) : []
-    // (shown, spoken): stand-ins read as "Bourbon ⇄ Rye whiskey", spoken in words.
-    let meta: (Text, String)? =
-      switch match.tier {
-      case .makeable:
-        match.missingExtras.first.map {
-          let text = "No \($0.line.lowercased())"
-          return (Text(text), text)
-        }
-      case .substitutes:
-        CoverageText.swapsText(swaps).map { ($0, CoverageText.spokenSwaps(swaps)) }
-      case .missing:
-        {
-          let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
-          return (Text(text), text)
-        }()
-      }
-    return HStack(spacing: Theme.Space.s) {
-      CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
-        HStack(spacing: Theme.Space.m) {
-          ArtworkView(.recipeCentered(match.recipe))
-            .frame(width: 52, height: 60)
-            .clipShape(.rect(cornerRadius: Theme.Space.s))
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-            Text(match.recipe.name)
-              .textStyle(.cardTitle)
-              .foregroundStyle(.textPrimary)
-            if let meta {
-              meta.0
-                .textStyle(.meta)
-                .foregroundStyle(.textSecondary)
-                .accessibilityLabel(meta.1)
-            }
-          }
-          .accessibilityElement(children: .combine)
-          Spacer(minLength: Theme.Space.xs)
-          Image(systemName: "chevron.right")
-            .imageScale(.small)
-            .foregroundStyle(Color.textSecondary)
-            .accessibilityHidden(true)
+          Spacer(minLength: Theme.Space.s)
+          Text("+\(matches.count)")
+            .textStyle(.quantity)
+            .foregroundStyle(.accent)
+            .monospacedDigit()
         }
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .accessibilityIdentifier("recipes.row.\(match.id)")
-      if match.missing.count == 1, let ingredient = match.missing.first {
-        GlassIconButton("Add \(ingredient.name) to your bar", systemImage: "plus", size: 36) {
-          withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
-            model.add(ingredient)
-          }
+      .accessibilityLabel(
+        "\(name): makes \(matches.count) more \(matches.count == 1 ? "drink" : "drinks"), \(matches.map(\.recipe.name).joined(separator: ", "))"
+      )
+      .accessibilityHint(isExpanded ? "Hides the drinks" : "Shows the drinks")
+      .accessibilityIdentifier("recipes.unlock.\(key.rawValue)")
+      if let shoppingList {
+        GlassIconButton(
+          onList ? "Remove \(name) from the shopping list" : "Add \(name) to the shopping list",
+          systemImage: onList ? "cart.fill" : "cart.badge.plus", size: 36
+        ) {
+          withAnimation(motion) { shoppingList.toggle(key) }
         }
+        .accessibilityIdentifier("recipes.shop.\(key.rawValue)")
       }
     }
     .padding(.horizontal, Theme.Space.xs)
-    .padding(.bottom, Theme.Space.xs)
+    .padding(.vertical, Theme.Space.s)
+    .overlay(alignment: .bottom) {
+      Rectangle().fill(Color.hairline).frame(height: 0.5)
+    }
+    .sensoryFeedback(.selection, trigger: onList)
+  }
+
+  // MARK: Rows
+
+  /// A drink: name, one line (how it's made, how long, what it tastes of; or its stand-ins), and
+  /// its strength.
+  private func row(_ match: BarMatch, showsMissing: Bool = true) -> some View {
+    CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
+      HStack(spacing: Theme.Space.m) {
+        ArtworkView(.recipeCentered(match.recipe))
+          .frame(width: 48, height: 56)
+          .clipShape(.rect(cornerRadius: Theme.Space.s))
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(match.recipe.name)
+            .textStyle(.cardTitle)
+            .foregroundStyle(.textPrimary)
+          let line = line(match, showsMissing: showsMissing)
+          line.text
+            .textStyle(.meta)
+            .foregroundStyle(.textSecondary)
+            .lineLimit(2)
+            .accessibilityLabel(line.spoken)
+        }
+        Spacer(minLength: Theme.Space.s)
+        StrengthMeter(strength: match.recipe.tags.strength)
+      }
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.vertical, Theme.Space.xs)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("recipes.row.\(match.id)")
     .overlay(alignment: .bottom) {
       Rectangle().fill(Color.hairline).frame(height: 0.5)
     }
   }
 
-  private func countLabel(_ count: Int) -> String {
-    "\(count) \(count == 1 ? "drink" : "drinks")"
+  /// "Stirred · 3 min · Bitter · Boozy", the stand-ins ("⇆ Bourbon for rye whiskey"), or what's
+  /// missing.
+  private func line(_ match: BarMatch, showsMissing: Bool) -> (text: Text, spoken: String) {
+    switch match.tier {
+    case .substitutes:
+      let swaps = CoverageText.swaps(in: match)
+      if let text = CoverageText.swapsText(swaps) { return (text, CoverageText.spokenSwaps(swaps)) }
+    case .missing where showsMissing:
+      let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+      return (Text(text), text)
+    default:
+      break
+    }
+    let recipe = match.recipe
+    let taste = model.tastes[recipe.id]?.headline().map(\.title) ?? []
+    let text =
+      ([RecipeFormatting.participle(recipe.technique), "\(Effort.minutes(recipe)) min"] + taste)
+      .joined(separator: " · ")
+    return (Text(text), text)
+  }
+
+  private var motion: Animation {
+    Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
   }
 }
