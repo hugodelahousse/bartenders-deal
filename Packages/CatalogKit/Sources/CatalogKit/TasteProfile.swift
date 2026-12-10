@@ -91,7 +91,7 @@ public struct TasteProfile: Sendable {
 
   /// Below this a drink is too far from anything they like to suggest: the reach fades, it never
   /// quite reaches zero.
-  static let minimumAffinity = 0.05
+  public static let minimumAffinity = 0.05
 
   /// The drinks they'd like, best first, excluding those they've reacted to.
   public func suggestions(from tastes: [String: Taste], limit: Int = 10) -> [String] {
