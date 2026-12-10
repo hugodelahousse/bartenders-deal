@@ -23,7 +23,7 @@ public struct AppRoot: View {
           )
         }
       } else {
-        HomeView(services: .shared)
+        LiveHome()
           .environment(\.recipeBook, AppServices.shared.library.book)
           .appIconFollowsArtStyle()
       }
@@ -31,5 +31,14 @@ public struct AppRoot: View {
     .lowLightTheme()
     .printPaper()
     .automationHarness(options)
+  }
+}
+
+/// The home screen over the live services. A view of its own, with no inputs, so `AppRoot.body`
+/// running again (it reads theme tokens, so it does on every art style change) doesn't rebuild
+/// `HomeView`, whose init matches the whole library against the bar.
+private struct LiveHome: View {
+  var body: some View {
+    HomeView(services: .shared)
   }
 }

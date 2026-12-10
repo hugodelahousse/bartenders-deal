@@ -1,6 +1,7 @@
 #!/bin/bash
 # On-demand perf check (pre-merge, not every iteration): Release build on this worktree's sim,
-# measures cold launch (median of N, process start → first frame) and the scroll hitch ratio of
+# measures cold launch (median of N, process start → first frame, with the time each launch
+# phase ends: `LaunchTrace.mark`) and the scroll hitch ratio of
 # every route in the budget's "scroll" list; fails if any is over perf-budget.json.
 # Results: artifacts/perf/latest.json.
 #   scripts/perf [--iterations N] [--device NAME]
@@ -43,6 +44,9 @@ for i in $(seq 1 "$iterations"); do
   launches="$launches $(get "$out_dir/launch-$i.json" launchMs)"
 done
 lap launches
+median() { sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}'; }
+cpu_launch="$(for i in $(seq 1 "$iterations"); do get "$out_dir/launch-$i.json" launchCpuMs; done | median)"
+cpu_settled="$(for i in $(seq 1 "$iterations"); do get "$out_dir/launch-$i.json" settledCpuMs; done | median)"
 launch_ms="$(printf '%s\n' $launches | sort -n | awk '{a[NR]=$1} END{print a[int((NR+1)/2)]}')"
 
 launch_budget="$(get "$budget" coldLaunchMs)"
@@ -60,8 +64,9 @@ for i in $(seq 0 $((scroll_count - 1))); do
 "
   lap "scroll $route"
 done
-printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "scroll": [%s]}\n' \
-  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$scroll_json" >"$out_dir/latest.json"
+printf '{"coldLaunchMsMedian": %s, "coldLaunchMsRuns": [%s], "launchCpuMs": %s, "settledCpuMs": %s, "scroll": [%s]}\n' \
+  "$launch_ms" "$(echo $launches | tr ' ' ',')" "$cpu_launch" "$cpu_settled" "$scroll_json" \
+  >"$out_dir/latest.json"
 
 fail=""
 check() { # <label> <value> <budget> <unit>
@@ -76,6 +81,15 @@ done <<EOF2
 $scroll_lines
 EOF2
 echo "launch runs (ms):$launches"
+printf 'launch CPU (median): %.0f ms to first frame, %.0f ms by 3 s after it\n' "$cpu_launch" "$cpu_settled"
+# Where the median launch went: each LaunchTrace.mark, ms since process start (median of runs).
+phase_count="$(get "$out_dir/launch-1.json" phases)"
+for p in $(seq 0 $((phase_count - 1))); do
+  name="$(get "$out_dir/launch-1.json" "phases.$p.name")"
+  ms="$(for i in $(seq 1 "$iterations"); do get "$out_dir/launch-$i.json" "phases.$p.ms"; done |
+    median)"
+  printf '  %-20s %7.0f ms\n' "$name" "$ms"
+done
 report
 echo "note: Release build is now installed; scripts/run reinstalls Debug."
 [ -z "$fail" ] || die "over perf budget"

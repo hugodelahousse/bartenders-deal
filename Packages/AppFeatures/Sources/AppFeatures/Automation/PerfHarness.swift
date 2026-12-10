@@ -12,6 +12,12 @@ import UIKit
 enum PerfHarness {
   struct Result: Codable {
     var launchMs: Double
+    /// Launch phases (`LaunchTrace.mark`), ms since process start, in order.
+    var phases: [LaunchTrace.Phase]
+    /// CPU time the process used (all threads) up to the first frame, and up to 3 s after it:
+    /// work a launch starts in the background shows in the second.
+    var launchCpuMs: Double
+    var settledCpuMs: Double?
     var scroll: ScrollResult?
   }
 
@@ -26,10 +32,16 @@ enum PerfHarness {
   static func start(_ mode: LaunchOptions.PerfMode, output: String?) {
     // The display link retains the ticker until the closure returns false.
     _ = FrameTicker { _ in
-      let launchMs = (Date().timeIntervalSince1970 - processStartTime()) * 1000
-      var result = Result(launchMs: launchMs)
+      let launchMs = LaunchTrace.msSinceProcessStart()
+      LaunchTrace.mark("first frame")
+      var result = Result(
+        launchMs: launchMs, phases: LaunchTrace.phases, launchCpuMs: cpuMs())
       if mode == .launch {
-        write(result, to: output)
+        Task { @MainActor in
+          try? await Task.sleep(for: .seconds(3))
+          result.settledCpuMs = cpuMs()
+          write(result, to: output)
+        }
       } else {
         // Let the first screen settle before scrolling.
         Task { @MainActor in
@@ -59,7 +71,15 @@ enum PerfHarness {
     }
   }
 
-  private static func processStartTime() -> TimeInterval {
+  /// User + system CPU time of the whole process so far.
+  private static func cpuMs() -> Double {
+    var usage = rusage()
+    guard getrusage(RUSAGE_SELF, &usage) == 0 else { return 0 }
+    func ms(_ t: timeval) -> Double { Double(t.tv_sec) * 1000 + Double(t.tv_usec) / 1000 }
+    return ms(usage.ru_utime) + ms(usage.ru_stime)
+  }
+
+  fileprivate static func processStartTime() -> TimeInterval {
     var info = kinfo_proc()
     var size = MemoryLayout<kinfo_proc>.stride
     var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
@@ -84,6 +104,29 @@ enum PerfHarness {
     }
     windows.forEach(visit)
     return best
+  }
+}
+
+/// Where a launch spends its time, for scripts/perf: `mark` records the time since process start
+/// under a name. Inert (one flag check) unless the app was launched with `-perf`.
+@MainActor
+enum LaunchTrace {
+  struct Phase: Codable {
+    var name: String
+    var ms: Double
+  }
+
+  private(set) static var phases: [Phase] = []
+  private static let isOn = LaunchOptions.current.perf != nil
+  private static let processStart = PerfHarness.processStartTime()
+
+  static func mark(_ name: String) {
+    guard isOn else { return }
+    phases.append(Phase(name: name, ms: msSinceProcessStart()))
+  }
+
+  static func msSinceProcessStart() -> Double {
+    (Date().timeIntervalSince1970 - processStart) * 1000
   }
 }
 
