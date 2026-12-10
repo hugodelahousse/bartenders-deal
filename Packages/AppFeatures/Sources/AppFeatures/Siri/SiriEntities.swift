@@ -69,14 +69,18 @@ public struct RecipeEntityQuery: EntityStringQuery {
 extension RecipeEntity {
   /// Puts every recipe in Spotlight (replacing what was there), so searching "Negroni" on the
   /// Home Screen finds it and opens it in the app.
+  /// Returns whether it worked.
   @MainActor
-  static func indexForSpotlight(_ recipes: [Recipe]) async {
+  @discardableResult
+  static func indexForSpotlight(_ recipes: [Recipe]) async -> Bool {
     let index = CSSearchableIndex.default()
     do {
       try await index.deleteAppEntities(ofType: RecipeEntity.self)
       try await index.indexAppEntities(recipes.map(RecipeEntity.init))
+      return true
     } catch {
       // Spotlight is a nicety: the app and Siri work without it.
+      return false
     }
   }
 }
