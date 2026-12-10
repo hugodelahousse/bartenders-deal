@@ -14,7 +14,7 @@ Four genuinely different directions for Bartenders Deal. Each one has its own li
 
 ## A. Undercity (Painterly neon) · considered
 
-![Undercity](../screenshots/issue-4/a-undercity.png)
+![Undercity](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-a-undercity.png)
 
 The bar at the bottom of the city. Every screen is a painted frame: oil-and-gouache texture over chunky forms, teal murk, one amber lamp and a neon-rose rim light. Gritty, warm and a little dangerous. This is the closest to the Arcane mood, with original subjects only.
 
@@ -33,11 +33,11 @@ The bar at the bottom of the city. Every screen is a painted frame: oil-and-goua
 
 **Watch out:** Heaviest look: needs care so 77 painted drinks stay consistent and text over art stays legible.
 
-Screens: [Browse](../screenshots/issue-4/screens/a-browse.png) · [Recipe detail](../screenshots/issue-4/screens/a-detail.png) (1206×2622, iPhone @3x)
+Screens: [Browse](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-a-browse.png) · [Recipe detail](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-a-detail.png) (1206×2622, iPhone @3x)
 
 ## B. Gilded Hour (Art deco brass & glass) · considered
 
-![Gilded Hour](../screenshots/issue-4/b-gilded-hour.png)
+![Gilded Hour](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-b-gilded-hour.png)
 
 A 1920s grand-hotel bar card. Strict symmetry, arched frames, brass-foil hairlines and emerald smoked glass. Each drink stands on its own lit deco stage like a jewel in a vitrine. Calm, luxurious and very legible, with a true light "day card" mode.
 
@@ -57,11 +57,11 @@ A 1920s grand-hotel bar card. Strict symmetry, arched frames, brass-foil hairlin
 
 **Watch out:** Can tip into costume if overused; keep ornament on frames and dividers, never inside content.
 
-Screens: [Browse](../screenshots/issue-4/screens/b-browse.png) · [Recipe detail](../screenshots/issue-4/screens/b-detail.png) (1206×2622, iPhone @3x)
+Screens: [Browse](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-b-browse.png) · [Recipe detail](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-b-detail.png) (1206×2622, iPhone @3x)
 
 ## C. Low Light (Moody photo-real) · chosen
 
-![Low Light](../screenshots/issue-4/c-low-light.png)
+![Low Light](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-c-low-light.png)
 
 Shot like a still from a late-night film: one tungsten lamp, and everything else falls to black. The UI nearly disappears, with native SF Pro and New York type and iOS 26 Liquid Glass floating over photography. The most Apple-native and least ornamented option. The drinks do the talking.
 
@@ -80,7 +80,7 @@ Shot like a still from a late-night film: one tungsten lamp, and everything else
 
 **Watch out:** Photo-real AI images must match exactly across 77 drinks (glassware, lamp, surface); mismatches show more than in illustration.
 
-Screens: [Browse](../screenshots/issue-4/screens/c-browse.png) · [Recipe detail](../screenshots/issue-4/screens/c-detail.png) (1206×2622, iPhone @3x)
+Screens: [Browse](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-c-browse.png) · [Recipe detail](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-c-detail.png) (1206×2622, iPhone @3x)
 
 ### C. Low Light: design system spec
 
@@ -281,7 +281,7 @@ See it: `scripts/shot gallery-type/riso`, `gallery-controls/riso`, `browse/riso`
 
 ## D. Ink & Bitters (Ink & watercolor menu card) · considered
 
-![Ink & Bitters](../screenshots/issue-4/d-ink-and-bitters.png)
+![Ink & Bitters](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-d-ink-and-bitters.png)
 
 A hand-made menu card from a tiny bar: iron-gall ink, watercolor that bleeds past the lines, typewritten measures. Paper-first and light by day, a lamplit card at night. The friendliest and most crafted option. The Arcane link is the hand-made texture and warm light rather than the neon.
 
@@ -301,7 +301,7 @@ A hand-made menu card from a tiny bar: iron-gall ink, watercolor that bleeds pas
 
 **Watch out:** Typewriter type and serif italics need careful sizing for at-the-bar legibility; keep measures bold and large.
 
-Screens: [Browse](../screenshots/issue-4/screens/d-browse.png) · [Recipe detail](../screenshots/issue-4/screens/d-detail.png) (1206×2622, iPhone @3x)
+Screens: [Browse](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-d-browse.png) · [Recipe detail](https://gist.githubusercontent.com/hugodelahousse/822bd5cf2b87513696a7f1cc778058a7/raw/6ac79b4b3fc6d7bcc89ae4c86b730aba3070832a/4-screens-d-detail.png) (1206×2622, iPhone @3x)
 
 ## Files
 
@@ -309,7 +309,7 @@ Screens: [Browse](../screenshots/issue-4/screens/d-browse.png) · [Recipe detail
 - `mockups/*.html`: the 8 phone screens (402×874 pt), hand-built HTML/CSS.
 - `assets/`: Codex-generated sample illustrations and icon concepts. Prompts in `assets/prompts.md`.
 - `make-boards.py`: builds `boards/*.html`, one overview per direction.
-- `render.sh`: renders mockups to `docs/screenshots/issue-4/screens/` and boards to `docs/screenshots/issue-4/` with headless Chrome.
+- `render.sh`: renders mockups to `artifacts/art-direction/screens/` and boards to `artifacts/art-direction/` with headless Chrome (publish them with `scripts/publish-shots`).
 - `generate-images.sh <a|b|c|d>`: regenerates one direction's images with `codex exec` (image generation).
 
 Regenerate everything: `python3 docs/art-direction/make-boards.py && docs/art-direction/render.sh`.

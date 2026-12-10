@@ -178,6 +178,8 @@ struct BrowseView: View {
   @State private var path: NavigationPath
   private let title: String
   private let usesTabSearch: Bool
+  /// A result's line from the current bar ("Can make", "Missing: Soda water"); `nil` shows none.
+  private let availability: ((RecipeID) -> String?)?
   @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
@@ -188,7 +190,8 @@ struct BrowseView: View {
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
     path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter(),
-    title: String = "Library", usesTabSearch: Bool = false
+    title: String = "Library", usesTabSearch: Bool = false,
+    availability: ((RecipeID) -> String?)? = nil
   ) {
     self.recipes = recipes
     _model = State(
@@ -197,12 +200,12 @@ struct BrowseView: View {
     _path = State(initialValue: NavigationPath(path))
     self.title = title
     self.usesTabSearch = usesTabSearch
+    self.availability = availability
   }
 
   var body: some View {
     NavigationStack(path: $path) {
       content
-        .toolbar(.hidden, for: .navigationBar)
         .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
@@ -230,7 +233,8 @@ struct BrowseView: View {
   @ViewBuilder private var content: some View {
     let content = BrowseContent(
       model: model, title: title, showsSearchField: !usesTabSearch,
-      create: library == nil ? nil : { creatingRecipe = true }, shareMenu: shareMenu)
+      create: library == nil ? nil : { creatingRecipe = true }, shareMenu: shareMenu,
+      availability: availability)
     if usesTabSearch {
       content.searchable(text: $model.query.text, prompt: "Search drinks or ingredients")
     } else {
@@ -247,6 +251,7 @@ private struct BrowseContent: View {
   var create: (() -> Void)?
   /// `nil` hides the share menu.
   var shareMenu: ShareMenu?
+  var availability: ((RecipeID) -> String?)?
   @Namespace private var cardNamespace
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -286,28 +291,35 @@ private struct BrowseContent: View {
       .padding(.bottom, Theme.Space.section)
     }
     .scrollDismissesKeyboard(.immediately)
-    // The title, search and filters stay put; the system's edge effect keeps cards from showing
-    // through under them and the status bar.
+    // Search and filters stay put under the bar; the system's edge effect keeps cards from
+    // showing through under them.
     .safeAreaBar(edge: .top) {
-      VStack(alignment: .leading, spacing: 0) {
-        titleRow
-        controls
-          .padding(.horizontal, Theme.Space.gutter)
-      }
+      controls
+        .padding(.horizontal, Theme.Space.gutter)
     }
-    .scrollEdgeEffectStyle(.hard, for: .top)
+    .navigationTitle(title)
+    .toolbar { titleBar }
     .background(Color.dsBackground)
   }
 
-  private var titleRow: some View {
-    HStack(alignment: .center) {
+  /// The title and the page's menus, in the navigation bar. A real bar, not a hidden one with a
+  /// header in the content: a hidden root bar loses the pushed page's bar when a zoom back-swipe
+  /// is cancelled (#137).
+  @ToolbarContentBuilder private var titleBar: some ToolbarContent {
+    ToolbarItem(placement: .largeTitle) {
       Text(title)
         .textStyle(.display)
+        .foregroundStyle(.textPrimary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, Theme.Space.xs)
         .accessibilityAddTraits(.isHeader)
-      Spacer(minLength: Theme.Space.m)
+    }
+    ToolbarItem(placement: .topBarTrailing) {
       ArtStyleMenu()
         .accessibilityIdentifier("browse.art-style")
-      if let shareMenu {
+    }
+    if let shareMenu {
+      ToolbarItem(placement: .topBarTrailing) {
         Menu {
           Button(
             shareMenu.bookCount == 0 ? "Share My Book (empty)" : "Share My Book",
@@ -338,18 +350,23 @@ private struct BrowseContent: View {
             }
           }
         } label: {
-          GlassIconLabel(systemImage: "square.and.arrow.up", isBusy: shareMenu.isBusy)
+          if shareMenu.isBusy {
+            ProgressView()
+          } else {
+            Image(systemName: "square.and.arrow.up")
+          }
         }
+        .tint(.textPrimary)
         .accessibilityLabel("Share")
         .accessibilityIdentifier("browse.share")
       }
-      if let create {
-        GlassIconButton("New recipe", systemImage: "plus", action: create)
+    }
+    if let create {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button("New recipe", systemImage: "plus", action: create)
+          .tint(.textPrimary)
       }
     }
-    .padding(.leading, Theme.Space.gutter + Theme.Space.xs)
-    .padding(.trailing, Theme.Space.gutter)
-    .padding(.top, Theme.Space.s)
   }
 
   private func card(_ item: BrowseItem) -> some View {
@@ -358,7 +375,7 @@ private struct BrowseContent: View {
       value: item.recipe, namespace: cardNamespace,
       headroom: Appearance.shared.current.plateStyle == nil ? 0 : RecipeHeader.zoomHeadroom
     ) {
-      RecipeCard(item.recipe.name, artwork: item.artwork) {
+      RecipeCard(item.recipe.name, artwork: item.artwork, meta: availability?(item.id)) {
         if item.recipe.isUserRecipe { MineMarker() }
       }
     }
