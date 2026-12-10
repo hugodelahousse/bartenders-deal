@@ -21,8 +21,19 @@ struct Explore {
   let buyNext: [Bottle]
   let starters: [Recipe]
 
+  /// What "Your taste" and "Buy next" follow: your choices once there are enough of them,
+  /// else everything including what the bar makes.
+  let guide: TasteProfile
+
   /// What "Your taste" shows; `nil` with nothing to go on yet.
-  var taste: Taste? { profile.taste }
+  var taste: Taste? { guide.taste }
+
+  /// "Tap drinks you already love" stays until the profile is confident, and while you're
+  /// tapping through it (some but not many of its drinks loved), so it never vanishes mid-tap.
+  func showsStarters(loved: Set<RecipeID>) -> Bool {
+    let lovedStarters = starters.filter { loved.contains($0.id) }.count
+    return !profile.isConfident || (1..<5).contains(lovedStarters)
+  }
 
   /// Well-known drinks across the axes, for "Tap drinks you already love".
   static let starterIDs: [RecipeID] = [
@@ -40,11 +51,18 @@ struct Explore {
     youdLike = profile.suggestions(from: tastes, limit: limit).compactMap { byID[$0] }
     starters = Self.starterIDs.compactMap { byID[$0] }
 
-    // Bottles by the drinks you'd like they unlock (one ingredient away), not raw counts. With
-    // nothing learned yet every drink counts the same.
+    // Bottles by the drinks you'd like they unlock (one ingredient away), not raw counts. Once
+    // you've chosen drinks (loved, made, saved), only those choices count: what the bar can
+    // already make is a broad hint, and buying is about where your taste goes. With nothing
+    // learned at all, every drink counts the same.
+    let chosen = TasteProfile(
+      signals: signals.mapValues { $0.filter { $0 != .canMake } }.filter { !$0.value.isEmpty },
+      tastes: tastes)
+    let guide = chosen.isConfident ? chosen : profile
+    self.guide = guide
     func appeal(_ recipe: Recipe) -> Double {
-      guard profile.taste != nil else { return 1 }
-      return tastes[recipe.id].map(profile.affinity) ?? 0
+      guard guide.taste != nil else { return 1 }
+      return tastes[recipe.id].map(guide.affinity) ?? 0
     }
     var scored: [(bottle: Bottle, score: Double)] = []
     for group in RecipesView.groups(model.results.missingOne) {
@@ -96,7 +114,7 @@ struct ExploreSections: View {
   var body: some View {
     VStack(alignment: .leading, spacing: Theme.Space.section) {
       yourTaste
-      if !explore.profile.isConfident, loved != nil { starters }
+      if let loved, explore.showsStarters(loved: loved.ids) { starters }
       if !explore.youdLike.isEmpty { youdLike }
       if !explore.buyNext.isEmpty { buyNext }
     }
@@ -293,5 +311,22 @@ struct TasteBars: View {
     case ..<0.84: "Clearly"
     default: "A lot"
     }
+  }
+}
+
+/// The recipe page's "Like this, but…" shifts: away from where the drink sits on strength,
+/// sweetness, and bitterness (or sourness), in words `TasteQuery` reads.
+enum LikeThisBut {
+  static func shifts(for taste: Taste) -> [String] {
+    var shifts = [taste[.boozy] >= 0.5 ? "lighter" : "stronger"]
+    shifts.append(taste[.sweet] >= 0.5 ? "drier" : "sweeter")
+    if taste[.bitter] >= 0.5 {
+      shifts.append("less bitter")
+    } else if taste[.sour] >= 0.5 {
+      shifts.append("less sour")
+    } else {
+      shifts.append("more bitter")
+    }
+    return shifts
   }
 }

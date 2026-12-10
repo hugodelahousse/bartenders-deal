@@ -141,6 +141,13 @@ struct HomeView: View {
       importRequest = nil
       selection = .recipes
       return
+    case .search:
+      // The Search tab reads the text itself (`BrowseView`).
+      making = nil
+      reviewing = nil
+      importRequest = nil
+      selection = .search
+      return
     case .makeIt(let id):
       reviewing = nil
       making = library.recipe(id: id)
