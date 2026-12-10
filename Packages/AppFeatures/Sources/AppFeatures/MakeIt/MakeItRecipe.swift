@@ -38,23 +38,6 @@ enum StepIngredients {
     }.map { measured[$0] }
   }
 
-  /// "30 ml Gin · 30 ml Campari" for each step, at `servings` and in `volumeUnit`.
-  static func quantities(_ recipe: Recipe, servings: Int, volumeUnit: VolumeUnit) -> [String] {
-    recipe.steps.map { step in
-      indices(in: step, of: recipe).map {
-        line(recipe.ingredients[$0], servings: servings, volumeUnit: volumeUnit)
-      }.joined(separator: " · ")
-    }
-  }
-
-  static func line(_ ingredient: RecipeIngredient, servings: Int, volumeUnit: VolumeUnit)
-    -> String
-  {
-    let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
-    return ([q.quantity, q.unit ?? ""].filter { !$0.isEmpty } + [ingredient.name])
-      .joined(separator: " ")
-  }
-
   private static let fillers: Set<String> = [
     "fresh", "white", "dry", "sweet", "red", "dark", "light", "old", "aged", "the", "and", "of",
     "de", "or", "with", "a",
@@ -83,13 +66,63 @@ enum StepIngredients {
 }
 
 extension MakeItActivityAttributes {
-  /// The Live Activity for making `recipe`: plain-text steps, each step's quantities at the
-  /// chosen servings and unit, and a glyph of its glass and color.
+  /// The Live Activity for making `recipe`: its steps with their quantities inline at the chosen
+  /// servings and unit, as in the app, and a glyph of its glass and color.
   init(recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit = .ml) {
+    let parts = StepText.parts(recipe, servings: servings, volumeUnit: volumeUnit)
     self.init(
-      recipeID: recipe.id, name: recipe.name, steps: recipe.plainTextSteps,
-      quantities: StepIngredients.quantities(recipe, servings: servings, volumeUnit: volumeUnit),
+      recipeID: recipe.id, name: recipe.name,
+      steps: zip(recipe.steps, parts).map { step, parts in
+        MakeItActivityStep(
+          recipe: recipe, step: step, parts: parts, servings: servings, volumeUnit: volumeUnit)
+      },
       glyph: DrinkGlyph(recipe: recipe))
+  }
+}
+
+extension MakeItActivityStep {
+  /// A step as the Lock Screen shows it.
+  /// - Tagged ingredients carry their quantity inline, as in the app; past three pours the
+  ///   sentence goes without them, as the app lists them instead (Zombie, step 1).
+  /// - An untagged step that names measured ingredients (an older user recipe) gets them on a
+  ///   line of their own: "30 ml Campari · 30 ml Sweet vermouth".
+  init(
+    recipe: Recipe, step: String, parts: [StepText.Part], servings: Int, volumeUnit: VolumeUnit
+  ) {
+    let pours = parts.compactMap { if case .ingredient(_, let pour?) = $0 { pour } else { nil } }
+    let isTagged = parts.contains { if case .ingredient = $0 { true } else { false } }
+    let inline = pours.count <= 3
+    var runs: [Run] = parts.map {
+      switch $0 {
+      case .text(let text): Run(text)
+      case .ingredient(let label, let pour):
+        inline
+          ? Run(
+            label, isIngredient: true, quantity: pour?.quantity, unit: pour?.unit,
+            noun: pour?.noun)
+          : Run(label, isIngredient: true)
+      }
+    }
+    var amounts = pours.map { (quantity: $0.quantity, unit: $0.unit ?? $0.noun) }
+    if !isTagged {
+      let named = StepIngredients.indices(in: step, of: recipe)
+      for (n, index) in named.enumerated() {
+        let ingredient = recipe.ingredients[index]
+        let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+        runs.append(Run(n == 0 ? "\n" : " · "))
+        runs.append(Run(ingredient.name, isIngredient: true, quantity: q.quantity, unit: q.unit))
+        amounts.append((q.quantity, q.unit))
+      }
+    }
+    self.init(runs, pour: Self.pour(amounts))
+  }
+
+  /// One amount, or several equal ones ("30 ml ×3"); `nil` for none or a mix.
+  static func pour(_ amounts: [(quantity: String, unit: String?)]) -> Pour? {
+    guard let first = amounts.first,
+      amounts.allSatisfy({ $0.quantity == first.quantity && $0.unit == first.unit })
+    else { return nil }
+    return Pour(quantity: first.quantity, unit: first.unit, times: amounts.count)
   }
 }
 

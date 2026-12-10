@@ -16,15 +16,11 @@ public struct MakeItActivityContent: Hashable, Sendable {
   var stepCount: Int { session.stepCount }
   /// 1-based number of the step on screen (the last one once finished).
   var stepNumber: Int { min(session.completedSteps + 1, max(stepCount, 1)) }
-  var stepText: String {
-    session.currentStep.map { attributes.steps[$0] } ?? ""
-  }
-  /// "30 ml Gin · 30 ml Campari", or empty.
-  var stepQuantities: String {
-    guard let step = session.currentStep, attributes.quantities.indices.contains(step) else {
-      return ""
+  /// The step on screen; `nil` once finished.
+  var step: MakeItActivityStep? {
+    session.currentStep.flatMap {
+      attributes.steps.indices.contains($0) ? attributes.steps[$0] : nil
     }
-    return attributes.quantities[step]
   }
   var progress: String { "\(stepNumber)/\(stepCount)" }
   var isFinished: Bool { session.isFinished }
@@ -39,7 +35,8 @@ public struct MakeItActivityContent: Hashable, Sendable {
   }
 }
 
-/// Lock Screen / banner presentation: drink, step progress, the current step, back and Done.
+/// Lock Screen / banner presentation: drink, step progress, the current step with its quantities
+/// inline, back and Next (journey 3, `docs/user-journeys.md`).
 /// Finished: a short "Cheers" card until the activity is dismissed.
 public struct MakeItLockScreenView: View {
   let content: MakeItActivityContent
@@ -80,7 +77,7 @@ public struct MakeItLockScreenView: View {
       StepProgressBar(content: content)
       HStack(alignment: .center, spacing: 12) {
         StepText(content: content, size: 17, lines: 3)
-        DoneButton(content: content, size: 52)
+        NextButton(content: content, size: 52)
       }
     }
   }
@@ -103,11 +100,32 @@ public enum MakeItIsland {
       Group {
         if content.isFinished {
           Image(systemName: "checkmark").font(.system(size: 14, weight: .bold))
+        } else if let pour = content.step?.pour {
+          PourNow(pour: pour)
         } else {
           Text(content.progress).font(MakeItStyle.serif(17, .medium)).monospacedDigit()
         }
       }
       .foregroundStyle(MakeItStyle.accent)
+    }
+  }
+
+  /// What to pour now, in the compact island: "30 ml", "2 oz ×3".
+  struct PourNow: View {
+    let pour: MakeItActivityStep.Pour
+
+    var body: some View {
+      HStack(alignment: .firstTextBaseline, spacing: 2) {
+        Text(pour.quantity).font(MakeItStyle.serif(17, .medium)).monospacedDigit()
+        let rest = [pour.unit, pour.times > 1 ? "×\(pour.times)" : nil].compactMap { $0 }
+        if !rest.isEmpty {
+          Text(rest.joined(separator: " ")).font(.system(size: 12, weight: .semibold))
+        }
+      }
+      .lineLimit(1)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(
+        "Pour \(pour.quantity) \(pour.unit ?? "")\(pour.times > 1 ? ", \(pour.times) times" : "")")
     }
   }
 
@@ -176,7 +194,7 @@ public enum MakeItIsland {
             HStack(spacing: 10) {
               StepText(content: content, size: 16, lines: 3)
               BackButton(content: content)
-              DoneButton(content: content, size: 44)
+              NextButton(content: content, size: 44)
             }
           }
         }
@@ -209,28 +227,40 @@ private struct CheersView: View {
   }
 }
 
-/// The current step, with what it pours underneath in tungsten.
+/// The current step, its quantities inline in tungsten: "Pour in the 30 ml **gin**, …". The amount
+/// is New York like the app's, a little larger than the words; the unit small and semibold.
 struct StepText: View {
   let content: MakeItActivityContent
   let size: CGFloat
   let lines: Int
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 3) {
-      Text(content.stepText)
-        .font(.system(size: size, weight: .medium))
-        .lineLimit(content.stepQuantities.isEmpty ? lines : lines - 1)
-        .minimumScaleFactor(0.85)
-      if !content.stepQuantities.isEmpty {
-        Text(content.stepQuantities)
-          .font(.system(size: size - 3, weight: .semibold))
+    Self.text(content.step?.runs ?? [], size: size)
+      .font(.system(size: size, weight: .regular))
+      .lineLimit(lines)
+      .minimumScaleFactor(0.8)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityLabel(content.step?.plain ?? "")
+  }
+
+  static func text(_ runs: [MakeItActivityStep.Run], size: CGFloat) -> Text {
+    runs.reduce(Text(verbatim: "")) { text, run in
+      guard run.isIngredient else { return Text("\(text)\(Text(verbatim: run.text))") }
+      let label = Text(verbatim: run.text).fontWeight(.semibold)
+      guard let quantity = run.quantity else { return Text("\(text)\(label)") }
+      // No-break spaces keep "30 ml gin" on one line.
+      let amount = Text(verbatim: quantity)
+        .font(MakeItStyle.serif(size * 1.12, .medium))
+        .foregroundStyle(MakeItStyle.accent)
+      let unit = run.unit.map {
+        Text(verbatim: "\u{202F}\($0)").font(.system(size: size * 0.72, weight: .semibold))
           .foregroundStyle(MakeItStyle.accent)
-          .lineLimit(2)
-          .minimumScaleFactor(0.8)
-          .fixedSize(horizontal: false, vertical: true)
       }
+      let noun = run.noun.map { Text(verbatim: "\u{00A0}\($0)").fontWeight(.semibold) }
+      return Text(
+        "\(text)\(amount)\(unit ?? Text(verbatim: ""))\(Text(verbatim: "\u{00A0}"))\(label)\(noun ?? Text(verbatim: ""))"
+      )
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -256,22 +286,22 @@ struct StepProgressBar: View {
   }
 }
 
-/// Ember circle with a check: completes the step on screen.
-struct DoneButton: View {
+/// Ember circle with an arrow (a check on the last step): completes the step on screen.
+struct NextButton: View {
   let content: MakeItActivityContent
   let size: CGFloat
 
   var body: some View {
     Button(intent: content.completeIntent) {
-      Image(systemName: "checkmark")
+      Image(systemName: content.isLastStep ? "checkmark" : "arrow.right")
         .font(.system(size: size * 0.4, weight: .bold))
         .foregroundStyle(MakeItStyle.onAction)
         .frame(width: size, height: size)
         .background(Circle().fill(MakeItStyle.action))
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(content.isLastStep ? "Finish" : "Done")
-    .accessibilityIdentifier("makeit.activity.done")
+    .accessibilityLabel(content.isLastStep ? "Finish" : "Next step")
+    .accessibilityIdentifier("makeit.activity.next")
   }
 }
 

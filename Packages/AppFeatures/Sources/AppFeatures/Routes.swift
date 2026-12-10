@@ -189,6 +189,18 @@ public enum Routes {
     Route("activity/island") {
       LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .island)
     },
+    Route("activity/island/oz-x2") {
+      LiveActivityPreview("iba.negroni", completedSteps: 1, layout: .island, servings: 2, unit: .oz)
+    },
+    Route("activity/island/no-pour") {
+      LiveActivityPreview("iba.negroni", completedSteps: 0, layout: .island)
+    },
+    Route("activity/lockscreen/iba.mojito") {
+      LiveActivityPreview("iba.mojito", completedSteps: 0, layout: .lockScreen)
+    },
+    Route("activity/lockscreen/iba.zombie") {
+      LiveActivityPreview("iba.zombie", completedSteps: 0, layout: .lockScreen)
+    },
     Route("detail/iba.negroni/notes") {
       DetailRoute("iba.negroni", library: Fixtures.myLibrary, startingAt: .notes)
     },
