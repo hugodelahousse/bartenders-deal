@@ -29,7 +29,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 
 - **Goal:** pick a drink I can make tonight, with what's on the shelf.
 - **Context:** at home, in the mood for a drink, often undecided. Wants an answer in seconds.
-- **Entry points:** app launch (the first screen), Siri and Shortcuts "what can I make".
+- **Entry points:** app launch (the first screen, the Recipes tab), Siri and Shortcuts "what can
+  I make". At a friend's place: switch bar from the bar's name under the Recipes title.
 - **Information, in order:**
   1. Drinks I can make now, best first (taste match, then effort).
   2. Per drink: can I make it (and with which substitute), strength, effort/time, a word or two
@@ -38,14 +39,17 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Leave out:** drinks three or more bottles away (they belong to browsing, not tonight),
   garnish nags ("No orange slice") as the headline, settings and art controls in the header.
 - **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
-- **Design (picked in #123):** a "Tonight" list. Sections are Can make (ranked), With
+- **Design (picked in #123):** the Recipes screen, a "what can I make" list. Sections are Can make (ranked), With
   substitutes, and One ingredient away (grouped by ingredient, adding to a shopping list, never to
   the bar). Each row has a name, a line ("Stirred · 3 min · Bitter · Boozy" or the substitute)
   and a strength meter.
-  - Built in #123: the Recipes tab became Tonight. Mood chips (Bitter, Sour, Fruity, Light,
+  - Built in #123. The screen keeps the name Recipes (Hugo, on #131). Under the title, "Home · 21
+    ingredients · can make 25": the bar's name opens the same bar menu as Ingredients, and
+    switching there switches both and re-ranks the list. Mood chips (Bitter, Sour, Fruity, Light,
     Strong, Quick) narrow every section. Can make is ranked by the taste model, with some range
     at the top. The shopping list shows at the top of Ingredients, where "tap when you've got it"
-    moves an item into the bar.
+    moves an item into the bar. A highball reads by its mixer ("Bitter" for a Gin & Tonic):
+    sweetness only leads a drink's taste words when it dominates.
 
 ### 2. "I want a Negroni"
 

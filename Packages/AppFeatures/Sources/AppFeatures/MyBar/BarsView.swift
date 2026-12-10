@@ -160,25 +160,25 @@ struct BarsView: View {
   }
 }
 
-/// The current bar, a round button at the top of Ingredients (its emoji, or a stack of glasses):
-/// a menu that switches bars and opens the bars manager (add, rename, delete).
-struct BarMenu: View {
+/// The current bar: a menu that switches bars and opens the bars manager (add, rename, delete).
+/// Ingredients shows it as a round button (the bar's emoji, or a stack of glasses); Recipes as the
+/// bar's name in its summary line (`BarMenu(bars:manage:label:)`). Both switch the same current bar.
+struct BarMenu<Label: View>: View {
   let bars: BarStore
   let manage: () -> Void
+  @ViewBuilder let label: () -> Label
+
+  init(bars: BarStore, manage: @escaping () -> Void, @ViewBuilder label: @escaping () -> Label) {
+    self.bars = bars
+    self.manage = manage
+    self.label = label
+  }
 
   var body: some View {
     Menu {
       items
     } label: {
-      if let emoji = bars.current.emoji, !emoji.isEmpty {
-        Text(emoji)
-          .font(.system(size: Theme.Size.iconButton * 0.46))
-          .frame(width: Theme.Size.iconButton, height: Theme.Size.iconButton)
-          .glassControl(in: Circle())
-          .contentShape(Circle())
-      } else {
-        GlassIconLabel(systemImage: "square.stack")
-      }
+      label()
     }
     .accessibilityLabel("Bar: \(bars.current.name)")
     .accessibilityIdentifier("bar.menu")
@@ -198,6 +198,30 @@ struct BarMenu: View {
     Divider()
     Button("Manage Bars…", systemImage: "square.stack", action: manage)
       .accessibilityIdentifier("bars.manage")
+  }
+}
+
+extension BarMenu where Label == BarMenuButton {
+  /// The round button at the top of Ingredients.
+  init(bars: BarStore, manage: @escaping () -> Void) {
+    self.init(bars: bars, manage: manage) { BarMenuButton(bar: bars.current) }
+  }
+}
+
+/// The current bar's emoji in a round glass button, or a stack of glasses when it has none.
+struct BarMenuButton: View {
+  let bar: Bar
+
+  var body: some View {
+    if let emoji = bar.emoji, !emoji.isEmpty {
+      Text(emoji)
+        .font(.system(size: Theme.Size.iconButton * 0.46))
+        .frame(width: Theme.Size.iconButton, height: Theme.Size.iconButton)
+        .glassControl(in: Circle())
+        .contentShape(Circle())
+    } else {
+      GlassIconLabel(systemImage: "square.stack")
+    }
   }
 }
 

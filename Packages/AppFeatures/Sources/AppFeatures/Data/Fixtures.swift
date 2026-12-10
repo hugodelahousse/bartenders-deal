@@ -104,7 +104,7 @@ public enum Fixtures {
 
   static let groupingDemoBar: Set<IngredientKey> = ["gin", "campari", "sweet-vermouth", "sugar"]
 
-  /// `tonight`: a home enthusiast's bar, about 15 bottles plus fresh things (journey 1). No rye
+  /// `recipes/home`: a home enthusiast's bar, about 15 bottles plus fresh things (journey 1). No rye
   /// (bourbon stands in), no soda water (one away from the Americano and Collinses).
   static let homeBar: Set<IngredientKey> = [
     "gin", "vodka", "white-rum", "bourbon", "tequila", "campari", "aperol", "sweet-vermouth",
