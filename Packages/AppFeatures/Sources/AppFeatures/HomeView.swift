@@ -49,12 +49,8 @@ struct HomeView: View {
     _selection = State(initialValue: selection)
     _sharer = State(initialValue: sharer ?? Sharer())
     if selection == .recipes {
-      let results = model.results
-      let groups = [
-        results.canMake, results.missingOne, results.missingTwo, results.missingThreeOrMore,
-      ]
       Artwork.prefetch(
-        groups.joined().prefix(Artwork.lookahead).lazy.map(\.recipe), slot: .centered)
+        model.results.all.prefix(Artwork.lookahead).lazy.map(\.recipe), slot: .centered)
     }
   }
 

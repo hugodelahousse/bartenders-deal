@@ -3,26 +3,44 @@ import SwiftUI
 /// One ingredient line: name on the left, NY quantity in tungsten with its unit on the right.
 /// Quantities use tabular figures so a column of rows lines up.
 public struct IngredientRow: View {
+  /// How My Bar covers the line: a short text, optionally led by an SF Symbol ("⇄ Bourbon"), and
+  /// what VoiceOver reads instead ("Use Bourbon instead").
+  public struct Status: Hashable, Sendable {
+    public var text: String
+    public var symbol: String?
+    public var spoken: String
+
+    public init(_ text: String, symbol: String? = nil, spoken: String? = nil) {
+      self.text = text
+      self.symbol = symbol
+      self.spoken = spoken ?? text
+    }
+  }
+
   let name: String
   let quantity: String
   let unit: String?
   var note: String?
   var isMissing: Bool
+  var status: Status?
   var showsDivider: Bool
 
   /// - Parameters:
   ///   - quantity: already formatted ("60", "½", "2 dashes" → quantity "2", unit "dashes").
   ///   - note: optional detail under the name ("London dry").
   ///   - isMissing: the user doesn't have it in My Bar: dimmed, with a marker.
+  ///   - status: how My Bar covers it ("Squeeze the limes", "⇄ Bourbon"), shown after the note.
+  ///     Replaces the missing marker's text when given.
   public init(
     _ name: String, quantity: String, unit: String? = nil, note: String? = nil,
-    isMissing: Bool = false, showsDivider: Bool = true
+    isMissing: Bool = false, status: Status? = nil, showsDivider: Bool = true
   ) {
     self.name = name
     self.quantity = quantity
     self.unit = unit
     self.note = note
     self.isMissing = isMissing
+    self.status = status
     self.showsDivider = showsDivider
   }
 
@@ -32,10 +50,15 @@ public struct IngredientRow: View {
         Text(name)
           .textStyle(.ingredient)
           .foregroundStyle(isMissing ? Color.textSecondary : Color.textPrimary)
-        if let detail = [note, isMissing ? "Not in your bar" : nil].compactMap({ $0 })
-          .joined(separator: " · ").nilIfEmpty
-        {
-          Text(detail).textStyle(.meta).foregroundStyle(.textSecondary)
+        if let status = status ?? (isMissing ? Status("Not in your bar") : nil) {
+          let lead = note.map { Text("\($0) · ") } ?? Text("")
+          let symbol =
+            status.symbol.map { Text.inlineSymbol($0, accent: true) + Text(" ") } ?? Text("")
+          (lead + symbol + Text(status.text))
+            .textStyle(.meta).foregroundStyle(.textSecondary)
+            .accessibilityLabel([note, status.spoken].compactMap { $0 }.joined(separator: ", "))
+        } else if let note {
+          Text(note).textStyle(.meta).foregroundStyle(.textSecondary)
         }
       }
       Spacer(minLength: Theme.Space.s)
@@ -60,7 +83,7 @@ public struct IngredientRow: View {
   }
 }
 
-/// One method step: tungsten NY numeral, then the instruction in large SF, sized to be read from
+/// One method step: a tungsten numeral the size of the ingredient quantities, then the instruction in large SF, sized to be read from
 /// a phone propped on the back bar.
 public struct MethodStepRow: View {
   let number: Int
@@ -74,11 +97,11 @@ public struct MethodStepRow: View {
   }
 
   public var body: some View {
-    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.l) {
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
       Text("\(number)")
-        .textStyle(.stepNumber)
+        .textStyle(.quantity)
         .foregroundStyle(.accent)
-        .frame(minWidth: 28, alignment: .leading)
+        .frame(minWidth: 20, alignment: .leading)
       Text(text)
         .textStyle(.step)
         .foregroundStyle(.textPrimary)
@@ -200,4 +223,13 @@ public struct EmptyState: View {
 
 extension String {
   fileprivate var nilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+extension Text {
+  /// An SF Symbol set inline in small text, like a glyph: about the x-height of the caption around
+  /// it, regular weight, on the baseline; tungsten when `accent`, else the surrounding colour.
+  public static func inlineSymbol(_ name: String, accent: Bool = false) -> Text {
+    let symbol = Text(Image(systemName: name)).font(.system(.caption2, weight: .regular))
+    return accent ? symbol.foregroundStyle(Color.accent) : symbol
+  }
 }

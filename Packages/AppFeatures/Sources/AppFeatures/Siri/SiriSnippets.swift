@@ -1,11 +1,13 @@
 import AppIntents
+import CatalogKit
 import RecipeKit
 import SwiftUI
 
 // What Siri shows under its spoken answer. Snippets paint their own dark card (the app's palette is
 // dark only), and their buttons run intents: a row opens the recipe, "Make it" starts making it.
 
-/// "What can I make?": the bar, the drinks it makes (or the ones one ingredient away).
+/// "What can I make?": the bar, the drinks it makes (or makes with substitutes, or the ones one
+/// ingredient away).
 struct WhatCanIMakeSnippet: View {
   let answer: SiriAnswers.WhatCanIMake
   /// "🏠 Home".
@@ -18,6 +20,11 @@ struct WhatCanIMakeSnippet: View {
         if !answer.canMake.isEmpty {
           rows(answer.canMake.prefix(Self.shown).map { ($0, RecipeFormatting.subtitle($0)) })
           more(answer.canMake.count)
+        } else if !answer.withSubstitutes.isEmpty {
+          Text("With substitutes").textStyle(.cardTitle).foregroundStyle(.textPrimary)
+          rows(
+            answer.withSubstitutes.prefix(Self.shown).map { ($0, RecipeFormatting.subtitle($0)) })
+          more(answer.withSubstitutes.count)
         } else if !answer.missingOne.isEmpty {
           Text("One ingredient away").textStyle(.cardTitle).foregroundStyle(.textPrimary)
           rows(answer.missingOne.prefix(Self.shown).map { ($0.recipe, "Needs \($0.missing)") })

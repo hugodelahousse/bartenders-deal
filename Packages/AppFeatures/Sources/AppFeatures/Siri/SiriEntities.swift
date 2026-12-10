@@ -1,4 +1,5 @@
 import AppIntents
+import CatalogKit
 import CoreSpotlight
 import Foundation
 import RecipeKit
@@ -101,7 +102,7 @@ public struct BarEntity: AppEntity {
   }
 
   init(
-    _ bar: Bar, isCurrent: Bool, catalog: any IngredientCatalog = StarterIngredientCatalog.shared
+    _ bar: Bar, isCurrent: Bool, catalog: any IngredientCatalog = BundledIngredientCatalog.shared
   ) {
     id = bar.id
     emoji = bar.emoji
@@ -159,7 +160,7 @@ public struct IngredientEntity: AppEntity {
 
   var key: IngredientKey { IngredientKey(id) }
 
-  init(_ key: IngredientKey, catalog: any IngredientCatalog = StarterIngredientCatalog.shared) {
+  init(_ key: IngredientKey, catalog: any IngredientCatalog = BundledIngredientCatalog.shared) {
     id = key.rawValue
     name = catalog.displayName(of: key)
     kind = catalog.group(of: key).title
@@ -185,7 +186,7 @@ public struct IngredientEntityQuery: EntityStringQuery {
 
   /// Every ingredient the recipes use, by name.
   static func all(
-    in recipes: [Recipe], catalog: StarterIngredientCatalog = .shared
+    in recipes: [Recipe], catalog: BundledIngredientCatalog = .shared
   ) -> [IngredientEntity] {
     catalog.keys(in: recipes).map { IngredientEntity($0, catalog: catalog) }
       .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -194,12 +195,12 @@ public struct IngredientEntityQuery: EntityStringQuery {
   /// A name the catalog knows ("Cointreau", "London dry gin") resolves to its key first; then
   /// ingredient names that match what was said.
   static func entities(
-    matching string: String, in recipes: [Recipe], catalog: StarterIngredientCatalog = .shared
+    matching string: String, in recipes: [Recipe], catalog: BundledIngredientCatalog = .shared
   ) -> [IngredientEntity] {
     let known =
       catalog.knows(string) || catalog.knows(SpokenName.fold(string))
       ? catalog.keys(forIngredient: catalog.knows(string) ? string : SpokenName.fold(string))
-        .map { IngredientEntity($0, catalog: catalog) } : []
+        .map { IngredientEntity(catalog.purchaseKey(for: $0), catalog: catalog) } : []
     let named = SpokenName.rank(all(in: recipes, catalog: catalog), string, name: \.name)
     var seen = Set<String>()
     return (known + named).filter { seen.insert($0.id).inserted }
