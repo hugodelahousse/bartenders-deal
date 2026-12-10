@@ -36,6 +36,15 @@ struct FreeformRecipeView: View {
     _voice = State(initialValue: voice)
   }
 
+  init(recipes: [Recipe], onSave: @escaping (Recipe) -> Void) {
+    self.init(
+      parser: RecipeDraftParser(recipes: recipes),
+      voice: RecipeVoiceSession(
+        mode: .new, preference: StoredRecipeVoicePreference(),
+        permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture()),
+      onSave: onSave)
+  }
+
   var body: some View {
     if case .editing(let draft, let voice) = phase {
       RecipeEditorView(draft: draft, voice: voice, transcriptParser: parser, onSave: onSave)

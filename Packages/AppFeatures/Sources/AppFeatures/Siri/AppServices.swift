@@ -6,7 +6,7 @@ import RecipeKit
 /// user's bars, and a way for an intent to open a screen.
 ///
 /// Siri and Shortcuts run intents in the app's process (launched in the background if needed), so
-/// an intent that adds Aperol to a bar edits the same `BarStore` the My Bar tab shows.
+/// an intent that adds Aperol to a bar edits the same `BarStore` the Ingredients tab shows.
 /// Created on first use, so route launches (`-route`), which never touch it, don't open the
 /// on-disk store.
 @MainActor
@@ -43,7 +43,7 @@ public final class AppServices {
 @Observable
 final class AppNavigator {
   enum Destination: Equatable {
-    /// Recipe detail, pushed on the Library tab.
+    /// Recipe detail, pushed on the Recipes tab.
     case recipe(RecipeID)
     /// "Make it" for a recipe, full screen (its Live Activity starts with it).
     case makeIt(RecipeID)

@@ -41,9 +41,11 @@ struct BarsView: View {
         }
         .onMove { bars.move(fromOffsets: $0, toOffset: $1) }
       } footer: {
-        Text("Each bar keeps its own ingredients. Tap one to switch; My Bar edits the current bar.")
-          .textStyle(.meta)
-          .foregroundStyle(.textSecondary)
+        Text(
+          "Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar."
+        )
+        .textStyle(.meta)
+        .foregroundStyle(.textSecondary)
       }
     }
     .scrollContentBackground(.hidden)
@@ -155,6 +157,23 @@ struct BarsView: View {
       }
     }
     self.editor = nil
+  }
+}
+
+/// The current-bar switcher at the top of Ingredients: one chip per bar, one tap to switch.
+struct BarSwitcher: View {
+  let bars: BarStore
+
+  var body: some View {
+    ChipRow {
+      ForEach(bars.bars) { bar in
+        let isCurrent = bar.id == bars.currentID
+        TagChip(bar.title, isSelected: isCurrent) {
+          withAnimation(Theme.Motion.snappy) { bars.select(bar.id) }
+        }
+        .accessibilityIdentifier("bar.\(bar.name)")
+      }
+    }
   }
 }
 

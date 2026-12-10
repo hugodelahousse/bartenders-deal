@@ -7,13 +7,18 @@ import SwiftUI
 struct IngredientPicker: View {
   let recipes: [Recipe]
   let onPick: (String) -> Void
+  private let focusesSearch: Bool
   @State private var search: String
   @Environment(\.dismiss) private var dismiss
   @FocusState private var searchFocused: Bool
 
-  init(initialText: String = "", recipes: [Recipe], onPick: @escaping (String) -> Void) {
+  init(
+    initialText: String = "", recipes: [Recipe], focusesSearch: Bool = true,
+    onPick: @escaping (String) -> Void
+  ) {
     self.recipes = recipes
     self.onPick = onPick
+    self.focusesSearch = focusesSearch
     _search = State(initialValue: initialText)
   }
 
@@ -48,23 +53,21 @@ struct IngredientPicker: View {
         ForEach(shelves, id: \.title) { shelf in
           Section(shelf.title) {
             ForEach(shelf.names, id: \.self) { name in
-              Button(name) { choose(name) }
-                .foregroundStyle(.textPrimary)
+              ingredientRow(name)
             }
           }
         }
         if !lines.isEmpty {
           Section("In recipes") {
             ForEach(lines, id: \.self) { name in
-              Button(name) { choose(name) }
-                .foregroundStyle(.textPrimary)
+              ingredientRow(name)
             }
           }
         }
       }
       .scrollContentBackground(.hidden)
       .background(Color.dsBackground)
-      .onAppear { searchFocused = true }
+      .onAppear { searchFocused = focusesSearch }
       .navigationTitle("Ingredient")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -72,6 +75,18 @@ struct IngredientPicker: View {
       }
     }
     .lowLightTheme()
+  }
+
+  private func ingredientRow(_ name: String) -> some View {
+    Button {
+      choose(name)
+    } label: {
+      HStack(spacing: Theme.Space.s) {
+        IngredientCatalogThumbnail(item: IngredientArtworkIndex.bundled.item(named: name))
+        Text(name)
+      }
+      .foregroundStyle(.textPrimary)
+    }
   }
 
   private func choose(_ name: String) {

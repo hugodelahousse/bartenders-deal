@@ -176,60 +176,42 @@ struct BrowseView: View {
   @State private var model: BrowseModel
   /// Value-based so a route can open Browse with a recipe already pushed.
   @State private var path: NavigationPath
+  private let title: String
+  private let usesTabSearch: Bool
   @State private var creatingRecipe = false
   /// Creating recipes needs the library; routes without one show no "+".
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
-  /// Siri's "open this recipe" (normal launch only).
-  @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.recipeBook) private var book
   @Environment(\.sharer) private var sharer
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
 
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
-    path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter()
+    path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter(),
+    title: String = "Library", usesTabSearch: Bool = false
   ) {
     self.recipes = recipes
     _model = State(
       initialValue: BrowseModel(
         recipes: recipes, query: query, book: book, interpreter: interpreter))
     _path = State(initialValue: NavigationPath(path))
+    self.title = title
+    self.usesTabSearch = usesTabSearch
   }
 
   var body: some View {
     NavigationStack(path: $path) {
-      BrowseContent(
-        model: model, create: library == nil ? nil : { creatingRecipe = true },
-        shareMenu: shareMenu
-      )
-      .toolbar(.hidden, for: .navigationBar)
-      .catalogRecipeDestinations(recipes: recipes)
+      content
+        .toolbar(.hidden, for: .navigationBar)
+        .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
-    .onChange(of: navigator?.pending, initial: true) { _, pending in
-      guard case .recipe(let id) = pending, let recipe = recipes.first(where: { $0.id == id })
-      else { return }
-      path = NavigationPath([recipe])
-      navigator?.pending = nil
-    }
     .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(
-        parser: makeParser(),
-        voice: RecipeVoiceSession(
-          mode: .new, preference: StoredRecipeVoicePreference(),
-          permissions: DeviceRecipeVoicePermissions(), capture: DeviceRecipeVoiceCapture())
-      ) { saved in path.append(saved) }
-      .lowLightTheme()
+      FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
+        .lowLightTheme()
     }
-  }
-
-  /// Matches names to the catalog and to every ingredient line in the library (IBA, classics
-  /// and the user's own).
-  private func makeParser() -> RecipeDraftParser {
-    let names = Set(recipes.flatMap { $0.ingredients.map(\.name) })
-    return RecipeDraftParser(knownIngredientNames: names.sorted())
   }
 
   /// The Library's share menu: share My book, and the name shares are sent with. `nil` (no
@@ -244,10 +226,23 @@ struct BrowseView: View {
       },
       editName: { sharer.editDisplayName() }, sync: library?.sync?.status)
   }
+
+  @ViewBuilder private var content: some View {
+    let content = BrowseContent(
+      model: model, title: title, showsSearchField: !usesTabSearch,
+      create: library == nil ? nil : { creatingRecipe = true }, shareMenu: shareMenu)
+    if usesTabSearch {
+      content.searchable(text: $model.query.text, prompt: "Search drinks or ingredients")
+    } else {
+      content
+    }
+  }
 }
 
 private struct BrowseContent: View {
   @Bindable var model: BrowseModel
+  let title: String
+  let showsSearchField: Bool
   /// Opens the editor for a new recipe; `nil` hides the "+".
   var create: (() -> Void)?
   /// `nil` hides the share menu.
@@ -306,7 +301,7 @@ private struct BrowseContent: View {
 
   private var titleRow: some View {
     HStack(alignment: .center) {
-      Text("Library")
+      Text(title)
         .textStyle(.display)
         .accessibilityAddTraits(.isHeader)
       Spacer(minLength: Theme.Space.m)
@@ -397,7 +392,9 @@ private struct BrowseContent: View {
   /// Search, filter chips and the result count; pinned while the cards scroll under it.
   private var controls: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SearchField(text: $model.query.text, prompt: "Search drinks or ingredients")
+      if showsSearchField {
+        SearchField(text: $model.query.text, prompt: "Search drinks or ingredients")
+      }
       if let interpretation = model.query.interpretation {
         InterpretedChips(interpretation: interpretation) { chip in
           withAnimation(motion) { model.remove(chip) }
@@ -574,18 +571,6 @@ private struct FacetChip: View {
     case 1: selected[0].title
     default: "\(selected[0].title) +\(selected.count - 1)"
     }
-  }
-}
-
-/// Normal launch: Browse over the live library.
-struct LibraryHomeView: View {
-  let library: RecipeLibrary
-
-  var body: some View {
-    BrowseView(
-      recipes: library.recipes, book: library.book, interpreter: OnDeviceSearchInterpreter()
-    )
-    .modelContainer(library.container)
   }
 }
 

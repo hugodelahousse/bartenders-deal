@@ -261,23 +261,24 @@ private struct FindingRow: View {
 /// A catalog item's bottle art, small.
 private struct ScanThumbnail: View {
   let item: CatalogItem
+  private let height: CGFloat = 56
   @State private var image: UIImage?
   @State private var finished = false
 
   var body: some View {
     let url = CatalogThumbnails.url(for: item)
     Group {
-      if let image = image ?? url.flatMap(CatalogThumbnails.cached) {
+      if let image = image ?? url.flatMap({ CatalogThumbnails.cached($0, height: height) }) {
         Image(uiImage: image).resizable().scaledToFit()
       } else {
         Image(systemName: "wineglass").foregroundStyle(.textTertiary)
       }
     }
-    .frame(width: 40, height: 56)
+    .frame(width: 40, height: height)
     .accessibilityHidden(true)
     .task(id: url) {
       guard let url else { return }
-      image = await CatalogThumbnails.load(url)
+      image = await CatalogThumbnails.load(url, height: height)
       finished = true
     }
     .screenshotPending(url != nil && image == nil && !finished)

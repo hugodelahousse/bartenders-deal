@@ -31,16 +31,26 @@ struct CatalogBrowseView: View {
 
   var body: some View {
     NavigationStack {
-      if let catalog {
-        CatalogShelves(catalog: catalog, category: category)
-          .navigationDestination(for: CatalogCategory.self) { category in
-            CatalogShelves(catalog: catalog, category: category)
-          }
-          .catalogRecipeDestinations(catalog: catalog, recipes: recipes)
-      } else {
-        ContentUnavailableView("Catalog unavailable", systemImage: "shippingbox")
-          .navigationTitle("Catalog")
-      }
+      CatalogBrowseContent(catalog: catalog, category: category, recipes: recipes)
+    }
+  }
+}
+
+struct CatalogBrowseContent: View {
+  let catalog: Catalog?
+  let category: CatalogCategory?
+  let recipes: [Recipe]
+
+  var body: some View {
+    if let catalog {
+      CatalogShelves(catalog: catalog, category: category)
+        .navigationDestination(for: CatalogCategory.self) { category in
+          CatalogShelves(catalog: catalog, category: category)
+        }
+        .catalogRecipeDestinations(catalog: catalog, recipes: recipes)
+    } else {
+      ContentUnavailableView("Catalog unavailable", systemImage: "shippingbox")
+        .navigationTitle("Catalog")
     }
   }
 }
