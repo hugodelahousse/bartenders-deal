@@ -13,9 +13,6 @@ struct IngredientsView: View {
       ScrollView {
         LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
           header
-          // Edge to edge, so the chips scroll off the screen, not off the content.
-          BarSwitcher(bars: model.bars) { isManagingBars = true }
-            .padding(.horizontal, -Theme.Space.gutter)
           SearchField(text: $model.search, prompt: "Search ingredients")
           picker
         }
@@ -41,30 +38,32 @@ struct IngredientsView: View {
   }
 
   private var header: some View {
-    HStack(alignment: .top) {
-      VStack(alignment: .leading, spacing: Theme.Space.xs) {
+    VStack(alignment: .leading, spacing: Theme.Space.xs) {
+      HStack {
         Text("Ingredients")
           .textStyle(.display)
           .accessibilityAddTraits(.isHeader)
-        Text(summary)
-          .textStyle(.meta)
-          .foregroundStyle(.textSecondary)
-          .contentTransition(.numericText())
+        Spacer(minLength: Theme.Space.s)
+        GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+          .accessibilityIdentifier("bar.scan")
+        BarMenu(bars: model.bars) { isManagingBars = true }
       }
-      Spacer(minLength: Theme.Space.s)
-      GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
-        .accessibilityIdentifier("bar.scan")
+      Text(summary)
+        .textStyle(.meta)
+        .foregroundStyle(.textSecondary)
+        .contentTransition(.numericText())
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.bottom, Theme.Space.m)
   }
 
   private var summary: String {
+    let bar = model.bars.current.name
     let ingredients = model.bar.count
-    guard ingredients > 0 else { return "Nothing in \(model.bars.current.name) yet" }
+    guard ingredients > 0 else { return "Nothing in \(bar) yet" }
     let drinks = model.results.canMake.count
     return
-      "\(ingredients) \(ingredients == 1 ? "ingredient" : "ingredients") · makes \(drinks) \(drinks == 1 ? "drink" : "drinks")"
+      "\(bar) · \(ingredients) \(ingredients == 1 ? "ingredient" : "ingredients") · makes \(drinks) \(drinks == 1 ? "drink" : "drinks")"
   }
 
   private var motion: Animation {
