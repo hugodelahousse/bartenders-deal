@@ -29,6 +29,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/format` | swift-format in place (`.swift-format`), same files `scripts/check` lints | |
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
+| `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, push them to the media repo, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/app-icons` | redraw the Engraved and Riso alternate app icons (`App/AppIcon-*.icon`) from the plate renderer; the app switches icon with the art style | ~20s |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
@@ -109,9 +110,11 @@ specific drink, make it step by step, explore by taste. They live in
 ## Issue workflow
 1. Work on a branch `issue-<n>-<slug>` in its own worktree. Stay within the issue's scope.
 2. Open a PR early with `Closes #<n>` in the body; commit in small steps and push as you go.
-3. When done, commit screenshots of what you built to `docs/screenshots/issue-<n>/` on your branch,
-   then comment on the issue with a short summary and the images embedded from
-   `https://raw.githubusercontent.com/hugodelahousse/bartenders-deal/<branch>/docs/screenshots/issue-<n>/<file>.png`.
+3. When done, publish screenshots of what you built with `scripts/publish-shots <n> <files…>`: it
+   shrinks them to 1x JPEG (`--png` for transparency or small text), pushes them to the media repo
+   [`bartenders-deal-media`](https://github.com/hugodelahousse/bartenders-deal-media) under
+   `media/issue-<n>/`, and prints commit-pinned markdown. Comment on the issue with a short summary
+   and that markdown. Never commit review screenshots to this repo.
    Then `gh issue edit <n> --remove-label status:working --add-label status:review`.
 4. Feedback arrives as issue/PR comments. Address it, then repeat step 3.
 5. Don't merge your own PR. Delete simulator clones you no longer need (`scripts/sim delete`).
