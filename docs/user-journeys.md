@@ -95,11 +95,17 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   everything else is a scroll or a tap away. If something doesn't help the journey, cut it.
 - **Slick, premium, restrained.** Few elements, generous space, one accent (tungsten) for what
   matters (quantities, the current step, the primary action). One primary action per screen.
-- **Precise, not cartoony.** Real quantities, tabular figures, honest words ("Use Bourbon
-  instead", "Missing: Soda water"). No mascots, confetti, badges or exclamation marks.
-- **Match quality is words, never numbers.** Use #121's terms (`CoverageText`): "Perfect swap",
-  "Close match", "Works", "In a pinch"; "Use Bourbon instead", "In a pinch, use Soda water",
-  "Squeeze the limes", "Not in your bar". Reuse them; don't invent new ones.
+- **Precise, not cartoony.** Real quantities, tabular figures, honest words ("Squeeze the
+  limes", "Missing: Soda water"). No mascots, confetti, badges or exclamation marks.
+- **Match quality is words, never numbers.** Follow #121's patterns (`CoverageText`); don't
+  invent new ones:
+  - A substitute in a list: **"Bourbon ⇄ Rye whiskey"**, the swap icon between what you pour and
+    what it replaces, commas between several ("Bourbon ⇄ Rye whiskey, Aperol ⇄ Campari").
+  - Under a recipe line: **"⇄ Bourbon · rounder, sweeter"**, or "⇄ Soda water · in a pinch · no
+    quinine, not sweet" for a last resort.
+  - VoiceOver reads it in words: "Bourbon instead of Rye whiskey", "Use Bourbon instead".
+  - Other lines: "Squeeze the limes" (made from what you own), "Your White rum works", "Not in
+    your bar". Fit labels: "Perfect swap", "Close match", "Works", "In a pinch".
 - **Read at arm's length when making.** Step text is large; the target to advance is huge; nothing
   in make mode needs a precise tap.
 - **Quiet when fine, loud when it matters.** Owned ingredients get a soft mark; a missing one gets
