@@ -36,7 +36,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   3. Then drinks that need a swap, then drinks one bottle away, grouped by the bottle.
 - **Leave out:** drinks three or more bottles away (they belong to browsing, not tonight),
   garnish nags ("No orange slice") as the headline, settings and art controls in the header.
-- **Target:** answer on screen with **0 taps**; recipe open in **1**; first step in **2**.
+- **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
 
 ### 2. "I want a Negroni"
 
@@ -51,7 +51,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   3. The fix for what's missing: add it to the shopping list in one tap.
   4. Make it, with servings, as the page's one primary action.
 - **Leave out:** a coverage legend; explanations of matching; percentages on owned items.
-- **Target:** results while typing; recipe in **1 tap** after typing; Make it in **2**.
+- **Target:** results while typing; recipe in **1 tap** after typing; make mode in **2**.
 
 ### 3. Making it
 
@@ -71,7 +71,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   Screen; what to pour now in the compact island.
 - **Leave out:** tick-every-ingredient chores, scrolling lists of finished steps, anything that
   needs two hands or precise taps, decorative motion.
-- **Target:** **1 tap per step**; any big target advances; back is always reachable.
+- **Target:** **1 tap to start, 1 per step**; any big target advances; back is always reachable.
 
 ### 6. Explore by taste: what to make or shop for
 
