@@ -255,6 +255,7 @@ struct BrowseView: View {
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.recipeBook) private var book
   @Environment(\.sharer) private var sharer
+  @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
 
   init(
@@ -283,6 +284,14 @@ struct BrowseView: View {
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
     .task(id: recipes.count) { if let explore { model.tastes = explore.model.tastes } }
+    // "Like this, but lighter" on a recipe: search for it here, from the top.
+    .onChange(of: explore == nil ? nil : navigator?.pending, initial: true) { _, pending in
+      guard case .search(let text) = pending else { return }
+      if let explore { model.tastes = explore.model.tastes }
+      path = NavigationPath()
+      model.query = BrowseQuery(text: text)
+      navigator?.pending = nil
+    }
     .sheet(isPresented: $creatingRecipe) {
       FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
         .lowLightTheme()
