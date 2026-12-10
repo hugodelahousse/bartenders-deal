@@ -176,6 +176,32 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(center.session?.completedSteps == 1)
   }
 
+  @Test func changingServingsKeepsProgressAndRestartsTheActivity() async {
+    let client = FakeActivityClient()
+    let center = MakeItCenter(client: client)
+    center.start(negroni)
+    center.completeCurrentStep()
+    let double = MakeItActivityAttributes(
+      recipe: Fixtures.recipe("iba.negroni"), servings: 2, volumeUnit: .oz)
+    center.change(double)
+    await center.settle()
+    #expect(center.session?.completedSteps == 1)
+    #expect(center.attributes == double)
+    #expect(client.calls.suffix(2) == [.endAll, .start("iba.negroni", 1)])
+    // The same attributes again: nothing to do.
+    center.change(double)
+    await center.settle()
+    #expect(client.calls.suffix(2) == [.endAll, .start("iba.negroni", 1)])
+  }
+
+  @Test func reopeningAtOtherServingsKeepsProgress() async {
+    let center = MakeItCenter(client: FakeActivityClient())
+    center.start(negroni)
+    center.completeCurrentStep()
+    center.start(.init(recipe: Fixtures.recipe("iba.negroni"), servings: 2))
+    #expect(center.session?.completedSteps == 1)
+  }
+
   @Test func previewIgnoresStart() {
     let center = MakeItCenter.preview(negroni, completedSteps: 4)
     center.start(negroni)
@@ -238,26 +264,46 @@ final class FakeActivityClient: MakeItActivityClient {
 
 @MainActor
 @Suite struct MakeItRecipeTests {
-  @Test func activityAttributesFitAndCarryPlainText() throws {
+  @Test func activityAttributesFitAndCarryNoMarkup() throws {
     for recipe in Fixtures.library.recipes {
-      let attributes = MakeItActivityAttributes(recipe: recipe)
+      let attributes = MakeItActivityAttributes(recipe: recipe, servings: 8, volumeUnit: .oz)
       #expect(attributes.steps.count == recipe.steps.count)
-      #expect(!attributes.steps.contains { $0.contains("{") || $0.contains("}") })
+      #expect(!attributes.steps.contains { $0.plain.contains("{") || $0.plain.contains("}") })
       // ActivityKit caps attributes + content state at 4 KB.
       let size = try JSONEncoder().encode(attributes).count
       #expect(size < 3000, "\(recipe.id) is \(size) bytes")
     }
   }
 
-  @Test func stepQuantitiesMatchTheIngredientsNamed() {
+  /// The Lock Screen reads like the app: quantities inline, scaled and converted.
+  @Test func activityStepsCarryTheirQuantitiesInline() {
     let negroni = Fixtures.recipe("iba.negroni")
-    let quantities = StepIngredients.quantities(negroni, servings: 1, volumeUnit: .ml)
-    #expect(
-      quantities == ["", "30 ml Gin · 30 ml Campari · 30 ml Sweet vermouth", "", ""])
-    // Scaled and converted like the gather list.
-    #expect(
-      StepIngredients.quantities(negroni, servings: 2, volumeUnit: .oz)[1]
-        == "2 oz Gin · 2 oz Campari · 2 oz Sweet vermouth")
+    let steps = MakeItActivityAttributes(recipe: negroni).steps
+    #expect(steps[1].plain == "Pour in the 30 ml gin, 30 ml Campari and 30 ml vermouth.")
+    #expect(steps[1].pour == .init(quantity: "30", unit: "ml", times: 3))
+    #expect(steps[0].pour == nil)
+    let doubled = MakeItActivityAttributes(recipe: negroni, servings: 2, volumeUnit: .oz).steps
+    #expect(doubled[1].plain == "Pour in the 2 oz gin, 2 oz Campari and 2 oz vermouth.")
+    #expect(doubled[1].pour == .init(quantity: "2", unit: "oz", times: 3))
+  }
+
+  /// Past three pours the app lists them, so the Lock Screen keeps the sentence short.
+  @Test func longPourStepsDropInlineQuantities() {
+    let zombie = MakeItActivityAttributes(recipe: Fixtures.recipe("iba.zombie")).steps[0]
+    #expect(!zombie.runs.contains { $0.quantity != nil })
+    #expect(zombie.pour == nil)
+  }
+
+  @Test func pourSummaries() {
+    #expect(MakeItActivityStep.pour([]) == nil)
+    #expect(MakeItActivityStep.pour([("45", "ml")]) == .init(quantity: "45", unit: "ml"))
+    #expect(MakeItActivityStep.pour([("45", "ml"), ("15", "ml")]) == nil)
+  }
+
+  @Test func activityStepsRoundTrip() throws {
+    let attributes = MakeItActivityAttributes(recipe: Fixtures.recipe("iba.mojito"))
+    let data = try JSONEncoder().encode(attributes)
+    #expect(try JSONDecoder().decode(MakeItActivityAttributes.self, from: data) == attributes)
   }
 
   @Test func everythingMeansEveryMeasuredIngredient() {
@@ -291,10 +337,10 @@ final class FakeActivityClient: MakeItActivityClient {
     let mezcal = try #require(Fixtures.myLibrary.recipe(id: "user.sample"))
     let attributes = MakeItActivityAttributes(recipe: mezcal)
     #expect(attributes.recipeID == "user.sample")
-    #expect(!attributes.steps.contains { $0.contains("{") || $0.contains("}") })
+    #expect(!attributes.steps.contains { $0.plain.contains("{") || $0.plain.contains("}") })
     // Remixes keep plain-text steps, so ingredients are matched by name: the step still says
-    // "gin", which isn't in this recipe, so only what it names gets a quantity.
-    #expect(attributes.quantities[1] == "30 ml Campari · 30 ml Sweet vermouth")
+    // "gin", which isn't in this recipe, so only what it names gets a quantity, on its own line.
+    #expect(attributes.steps[1].plain.hasSuffix("\n30 ml Campari · 30 ml Sweet vermouth"))
     let client = FakeActivityClient()
     let center = MakeItCenter(client: client)
     center.start(attributes)
