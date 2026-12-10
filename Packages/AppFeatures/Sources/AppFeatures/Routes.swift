@@ -174,6 +174,16 @@ public enum Routes {
       DetailRoute(
         "iba.daiquiri", startingAt: .ingredients, bars: BarStore(home: Fixtures.substitutesDemoBar))
     },
+    Route("detail/iba.americano/missing") {
+      DetailRoute(
+        "iba.americano", bars: BarStore(home: Fixtures.homeBar.subtracting(["tonic-water"]))
+      )
+      .environment(ShoppingList.preview())
+    },
+    Route("detail/iba.manhattan/substitute") {
+      DetailRoute("iba.manhattan", bars: BarStore(home: Fixtures.homeBar))
+        .environment(ShoppingList.preview())
+    },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
