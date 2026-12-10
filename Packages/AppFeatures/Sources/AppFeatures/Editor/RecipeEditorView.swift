@@ -98,7 +98,7 @@ struct RecipeEditorView: View {
           if voice.allowsVoice, voice.transcript != nil { voiceSection }
         }
         .onAppear {
-          if let startsAt { proxy.scrollTo(startsAt.rawValue, anchor: .top) }
+          if let startsAt { proxy.scrollTo(startsAt.rawValue, anchor: UnitPoint(x: 0, y: 0.15)) }
         }
       }
       .scrollContentBackground(.hidden)
