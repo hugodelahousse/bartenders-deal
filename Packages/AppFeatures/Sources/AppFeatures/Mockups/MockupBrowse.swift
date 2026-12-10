@@ -31,16 +31,16 @@ struct MockDrinkRow: View {
     if showsCoverage, let missing = drink.missing.first {
       HStack(spacing: 4) {
         Image(systemName: "circle.dashed").imageScale(.small).foregroundStyle(Color.flare)
-        Text("Needs \(missing.lowercased())")
+        Text("Missing: \(missing)")
       }
       .textStyle(.meta).foregroundStyle(.textSecondary)
     } else if showsCoverage, let (name, swap) = drink.swaps.first,
-      case .substitute(let with, let percent) = swap
+      case .substitute(let with, let inAPinch) = swap
     {
       HStack(spacing: 4) {
         Image(systemName: "arrow.left.arrow.right").imageScale(.small).foregroundStyle(
           Color.accent)
-        Text("\(with) for \(name.lowercased()) · \(percent)%")
+        Text("\(inAPinch ? "In a pinch, using" : "Using") \(with) instead of \(name)")
       }
       .textStyle(.meta).foregroundStyle(.textSecondary)
     } else {
@@ -72,18 +72,18 @@ struct MockTonightList: View {
       VStack(alignment: .leading, spacing: 0) {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
           Text("Tonight").textStyle(.display).foregroundStyle(.textPrimary)
-          Text("Home · 15 bottles · 14 drinks ready")
+          Text("Home · 15 bottles · can make 14")
             .textStyle(.meta).foregroundStyle(.textSecondary)
         }
         .padding(.horizontal, Theme.Space.textInset)
         .padding(.bottom, Theme.Space.l)
         moodChips().padding(.bottom, Theme.Space.l)
         VStack(alignment: .leading, spacing: 0) {
-          SectionHeader("Ready", detail: "14")
+          SectionHeader("Can make", detail: "14")
           ForEach(MockBar.ready) { MockDrinkRow(drink: $0) }
-          SectionHeader("With a swap", detail: "6").padding(.top, Theme.Space.xxl)
+          SectionHeader("With substitutes", detail: "6").padding(.top, Theme.Space.xxl)
           ForEach(MockBar.withSwap) { MockDrinkRow(drink: $0) }
-          SectionHeader("One bottle away").padding(.top, Theme.Space.xxl)
+          SectionHeader("One ingredient away").padding(.top, Theme.Space.xxl)
           ForEach(MockBar.oneAway, id: \.bottle) { group in
             unlockRow(group.bottle, group.drinks)
           }
@@ -145,9 +145,9 @@ struct MockTonightPick: View {
         .clipShape(.rect(cornerRadius: Theme.Radius.heroCard, style: .continuous))
         .padding(.horizontal, Theme.Space.gutter)
         moodChips()
-        shelf("Ready", MockBar.ready.dropFirst().map { $0 })
-        shelf("With a swap", MockBar.withSwap)
-        shelf("One bottle away", MockBar.oneAway.flatMap(\.drinks))
+        shelf("Can make", MockBar.ready.dropFirst().map { $0 })
+        shelf("With substitutes", MockBar.withSwap)
+        shelf("One ingredient away", MockBar.oneAway.flatMap(\.drinks))
       }
       .padding(.top, Theme.Space.s)
       .padding(.bottom, Theme.Space.section)
@@ -170,8 +170,8 @@ struct MockTonightPick: View {
                 .clipShape(.rect(cornerRadius: Theme.Radius.compactCard, style: .continuous))
               Text(drink.recipe.name).textStyle(.label).foregroundStyle(.textPrimary)
               Text(
-                drink.missing.first.map { "Needs \($0.lowercased())" }
-                  ?? drink.swaps.first.map { "Swap \($0.0.lowercased())" }
+                drink.missing.first.map { "Missing: \($0)" }
+                  ?? drink.swaps.first.map { "Substitute for \($0.0)" }
                   ?? MockEffort.meta(drink.recipe)
               )
               .textStyle(.meta).foregroundStyle(.textSecondary).lineLimit(1)
@@ -295,16 +295,16 @@ struct MockDetail: View {
     HStack(spacing: Theme.Space.s) {
       if !missing.isEmpty {
         Image(systemName: "circle.dashed").foregroundStyle(Color.flare)
-        Text("Missing \(missing.joined(separator: ", ").lowercased())")
+        Text("Missing: \(missing.joined(separator: ", "))")
           .foregroundStyle(.textPrimary)
         Spacer()
         Button("Add to list") {}.buttonStyle(.secondaryAction)
       } else if !swaps.isEmpty {
         Image(systemName: "checkmark.circle").foregroundStyle(Color.accent)
-        Text("You can make it, with \(swaps.count) swap").foregroundStyle(.textPrimary)
+        Text("Can make with a substitute").foregroundStyle(.textPrimary)
       } else {
         Image(systemName: "checkmark.circle").foregroundStyle(Color.accent)
-        Text("You have everything").foregroundStyle(.textPrimary)
+        Text("Can make").foregroundStyle(.textPrimary)
       }
     }
     .textStyle(.label)
@@ -317,7 +317,7 @@ struct MockDetail: View {
         if let note = pair.1.note {
           HStack(spacing: Theme.Space.s) {
             pair.1.mark.frame(width: 18)
-            Text("\(pair.0.name): \(note.lowercased())").textStyle(.meta).foregroundStyle(
+            Text("\(pair.0.name) · \(note)").textStyle(.meta).foregroundStyle(
               .textSecondary)
           }
         }
@@ -428,7 +428,7 @@ struct MockExplore: View {
         .padding(.horizontal, Theme.Space.l)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .glassControl()
-        SectionHeader("You'd like", detail: "ready now").padding(.top, Theme.Space.s)
+        SectionHeader("You'd like", detail: "can make").padding(.top, Theme.Space.s)
         VStack(spacing: 0) {
           ForEach(
             MockTaste.similar(
@@ -438,7 +438,7 @@ struct MockExplore: View {
         }
         SectionHeader("Buy next").padding(.top, Theme.Space.l)
         buyRow("Soda water", "+2 you'd like", "Americano, John Collins")
-        buyRow("Rye whiskey", "1 swap made real", "Manhattan, made to spec")
+        buyRow("Rye whiskey", "No substitute needed", "Manhattan")
         buyRow("Tequila", "+1", "Margarita")
       }
       .padding(.horizontal, Theme.Space.textInset)
