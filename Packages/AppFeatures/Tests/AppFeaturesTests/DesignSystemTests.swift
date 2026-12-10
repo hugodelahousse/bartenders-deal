@@ -1,37 +1,59 @@
+import Foundation
 import Testing
 
 @testable import AppFeatures
 
-/// Contrast and token checks for direction C. The numbers here are the ones quoted in
-/// docs/art-direction/README.md; keep them in sync.
+/// Contrast and token checks for direction C and its riso skin. The numbers here are the ones
+/// quoted in docs/art-direction/README.md; keep them in sync.
 struct DesignSystemTests {
-  typealias C = Theme.Colors
+  static let skins: [(String, Theme.ColorRoles)] = [
+    ("lowLight", .lowLight), ("riso", .riso),
+  ]
 
-  @Test(arguments: [
-    ("textPrimary", C.textPrimary), ("textSecondary", C.textSecondary),
-    ("textTertiary", C.textTertiary), ("accent", C.accent), ("action", C.action),
-    ("destructive", C.destructive),
-  ])
-  func textRolesPassAAOnPageAndSurface(_ name: String, _ color: RGBA) {
-    #expect(color.contrast(on: C.background) >= 4.5, "\(name) on background")
-    #expect(color.contrast(on: C.surface) >= 4.5, "\(name) on surface")
+  @Test(arguments: skins)
+  func textRolesPassAAOnPageAndSurface(_ skin: String, _ c: Theme.ColorRoles) {
+    let roles = [
+      ("textPrimary", c.textPrimary), ("textSecondary", c.textSecondary),
+      ("textTertiary", c.textTertiary), ("accent", c.accent), ("action", c.action),
+      ("destructive", c.destructive),
+    ]
+    for (name, color) in roles {
+      #expect(color.contrast(on: c.background) >= 4.5, "\(skin) \(name) on background")
+      #expect(color.contrast(on: c.surface) >= 4.5, "\(skin) \(name) on surface")
+    }
   }
 
-  @Test func filledControlsPassAA() {
-    #expect(C.onAction.contrast(on: C.action) >= 4.5)
-    #expect(C.onSelection.contrast(on: C.selection) >= 4.5)
+  @Test(arguments: skins)
+  func filledControlsPassAA(_ skin: String, _ c: Theme.ColorRoles) {
+    #expect(c.onAction.contrast(on: c.action) >= 4.5, "\(skin)")
+    #expect(c.onSelection.contrast(on: c.selection) >= 4.5, "\(skin)")
   }
 
   /// The scrim must carry text even when the art is pure white (worst case for #13).
-  @Test func scrimKeepsTextLegibleOnWhiteArt() {
+  @Test(arguments: skins)
+  func scrimKeepsTextLegibleOnWhiteArt(_ skin: String, _ c: Theme.ColorRoles) {
     let white = RGBA(hex: 0xFFFFFF)
     let atTextTop = Palette.black.opacity(LegibilityScrim.textFloor).over(white)
-    #expect(C.textPrimary.contrast(on: atTextTop) >= 4.5)
-    #expect(C.accent.contrast(on: atTextTop) >= 4.5)
+    #expect(c.textPrimary.contrast(on: atTextTop) >= 4.5, "\(skin)")
+    #expect(c.accent.contrast(on: atTextTop) >= 4.5, "\(skin)")
     // Meta lines sit lower, where the scrim is at least halfway to `edge`.
     let lower = Palette.black.opacity((LegibilityScrim.textFloor + LegibilityScrim.edge) / 2)
       .over(white)
-    #expect(C.textSecondary.contrast(on: lower) >= 4.5)
+    #expect(c.textSecondary.contrast(on: lower) >= 4.5, "\(skin)")
+  }
+
+  /// The user's style persists; a pinned one (routes, tests) doesn't.
+  @Test func artStylePersistsButOverrideDoesNot() throws {
+    let suite = "DesignSystemTests.artStyle"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defaults.removePersistentDomain(forName: suite)
+    let appearance = Appearance(defaults: defaults)
+    #expect(appearance.current == .default)
+    appearance.artStyle = .riso
+    appearance.override = .painted
+    #expect(appearance.current == .painted)
+    #expect(Appearance(defaults: defaults).current == .riso)
+    #expect(ArtStyle.riso.skin == .riso && ArtStyle.engraved.skin == .lowLight)
   }
 
   @Test func contrastMathMatchesWCAG() {
@@ -48,5 +70,15 @@ struct DesignSystemTests {
   @Test func typeStylesAreUniqueAndOnGrid() {
     #expect(Set(TextStyle.all.map(\.name)).count == TextStyle.all.count)
     #expect(TextStyle.all.allSatisfy { $0.style.size >= 11 })
+    #expect(TextStyle.all.allSatisfy { $0.style.skinned(.riso).size >= 11 })
+  }
+
+  /// Riso swaps names and labels for the plates' faces, and leaves reading text alone.
+  @Test func risoSkinsNamesAndLabelsOnly() {
+    #expect(TextStyle.displayLarge.skinned(.riso).face == .condensed)
+    #expect(TextStyle.eyebrow.skinned(.riso).face == .mono)
+    #expect(TextStyle.body.skinned(.riso).face == .sfPro)
+    #expect(TextStyle.step.skinned(.riso).face == .sfPro)
+    #expect(TextStyle.title.skinned(.lowLight).face == .newYork)
   }
 }

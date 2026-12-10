@@ -70,7 +70,7 @@ public struct RecipeDetailView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(
-          recipe.name, artwork: .recipe(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
+          recipe.name, artwork: .recipeHero(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
           description: recipe.summary)
         if let name = recipe.importedFrom?.sharedBy {
           SharedByLine(name: name)
@@ -95,7 +95,7 @@ public struct RecipeDetailView: View {
       .padding(.bottom, Theme.Space.xxl)
     }
     .scrollPosition($position)
-    .primaryActionBar("Make it", systemImage: "wineglass") { isMaking = true }
+    .cornerAction("Make it", systemImage: "play.fill") { isMaking = true }
     .fullScreenCover(isPresented: $isMaking) {
       MakeItView(
         recipe: recipe, servings: servings, volumeUnit: volumeUnit, center: .shared,
@@ -130,24 +130,27 @@ public struct RecipeDetailView: View {
           .opacity(showsTitle ? 1 : 0)
           .accessibilityHidden(!showsTitle)
       }
+      // Plain toolbar buttons: the bar sets them in Liquid Glass itself. Saving stands alone;
+      // sharing and the recipe's other actions ("…") share a group.
       if let book {
         ToolbarItem(placement: .topBarTrailing) {
-          GlassIconButton(
-            isInBook ? "Remove from my book" : "Add to my book",
-            systemImage: "bookmark", isOn: isInBook
-          ) {
+          Button {
             if book.contains(recipe.id) {
               book.remove(recipe.id)
             } else {
               book.add(recipe.id)
             }
+          } label: {
+            Image(systemName: isInBook ? "bookmark.fill" : "bookmark")
+              .foregroundStyle(isInBook ? Color.action : Color.textPrimary)
+              .contentTransition(.symbolEffect(.replace))
           }
+          .accessibilityLabel(isInBook ? "Remove from my book" : "Add to my book")
+          .accessibilityAddTraits(isInBook ? .isSelected : [])
           .accessibilityIdentifier("detail.book-toggle")
           .sensoryFeedback(.selection, trigger: isInBook)
         }
-      }
-      if library != nil {
-        ToolbarItem(placement: .topBarTrailing) { editActions }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
       ToolbarItem(placement: .topBarTrailing) {
         ShareButton(request: { .recipe(recipe) }, volumeUnit: volumeUnit) {
@@ -156,33 +159,30 @@ public struct RecipeDetailView: View {
         .accessibilityLabel("Share recipe")
         .accessibilityIdentifier("detail.share")
       }
+      if library != nil {
+        ToolbarItem(placement: .topBarTrailing) { moreActions }
+      }
     }
   }
 
   // MARK: Remix, edit, delete
 
-  /// Remix for every recipe; user recipes also get Edit and Delete.
-  @ViewBuilder private var editActions: some View {
-    if recipe.isUserRecipe {
-      Menu {
+  /// "…": Remix for every recipe; user recipes also get Edit and Delete.
+  private var moreActions: some View {
+    Menu {
+      Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
+      if recipe.isUserRecipe {
         Button("Edit", systemImage: "pencil") { editorDraft = .edit(recipe) }
-        Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
         Divider()
         Button("Delete Recipe", systemImage: "trash", role: .destructive) {
           confirmsDelete = true
         }
-      } label: {
-        Image(systemName: "ellipsis")
       }
-      .accessibilityLabel("Recipe actions")
-    } else {
-      Button {
-        editorDraft = .remix(of: recipe)
-      } label: {
-        Image(systemName: "arrow.triangle.branch")
-      }
-      .accessibilityLabel("Remix")
+    } label: {
+      Image(systemName: "ellipsis")
     }
+    .accessibilityLabel("Recipe actions")
+    .accessibilityIdentifier("detail.actions")
   }
 
   private func presentEditor<Content: View>(_ content: Content) -> some View {

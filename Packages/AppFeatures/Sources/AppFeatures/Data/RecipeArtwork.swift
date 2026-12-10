@@ -1,10 +1,35 @@
 import RecipeKit
 
 extension Artwork {
-  /// The art for a recipe: its bundled illustration (by recipe ID), framed for the slot it fills,
-  /// or a placeholder in the recipe's glass with a stable per-recipe liquid color when there is
-  /// no art yet. See `Artwork.cocktail(_:)`.
-  static func recipe(_ recipe: Recipe) -> Artwork { .cocktail(recipe) }
+  /// The art for a recipe in the app's style: its painting framed for the slot, or its plate's
+  /// drink alone.
+  static func recipe(_ recipe: Recipe) -> Artwork {
+    .recipe(RecipeArt(recipe: recipe, slot: .glass))
+  }
+
+  /// The top of a recipe's page: the drink as on its card, or the painting, full-bleed. The
+  /// Library card zooms into it, so it shows the same picture.
+  static func recipeHero(_ recipe: Recipe) -> Artwork {
+    .recipe(RecipeArt(recipe: recipe, slot: .hero))
+  }
+
+  /// A recipe's whole plate card: drink, title, number and footer.
+  static func recipeCard(_ recipe: Recipe) -> Artwork {
+    .recipe(RecipeArt(recipe: recipe, slot: .card))
+  }
+
+  /// Starts preparing the art of recipes about to show, in the current style: decoding their
+  /// paintings, or drawing their plates.
+  @MainActor static func prefetch(_ recipes: some Sequence<Recipe>) {
+    if let style = Appearance.shared.current.plateStyle {
+      RecipePlates.prefetch(recipes, style: style)
+    } else {
+      IllustrationCache.prefetch(recipes)
+    }
+  }
+
+  /// How many upcoming cards' art to prefetch.
+  static let lookahead = 12
 }
 
 extension PlaceholderArt.Glass {

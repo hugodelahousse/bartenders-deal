@@ -69,3 +69,18 @@ public enum Palette {
   /// Destructive/error. Warm red that sits with the palette.
   public static let flare = RGBA(hex: 0xFF5A4E)
 }
+
+/// Raw palette of the riso skin: Riso's own spot inks (the drums a risograph prints with) and
+/// the plates' paper. Views use `Theme.Colors`, never these directly.
+public enum RisoPalette {
+  /// The riso plates' paper stock. All primary text.
+  public static let paper = RGBA(hex: 0xEFE7D9)
+  /// Off-black with a cool cast, like soy ink on dark stock. Raised surfaces.
+  public static let stock = RGBA(hex: 0x0E0D12)
+  /// Riso Yellow. Eyebrows, quantities: the accent.
+  public static let yellow = RGBA(hex: 0xFFE800)
+  /// Riso Fluorescent Pink. Only the offset ink under big titles.
+  public static let fluorescentPink = RGBA(hex: 0xFF48B0)
+  /// Riso Bright Red. Destructive and errors.
+  public static let brightRed = RGBA(hex: 0xF15060)
+}

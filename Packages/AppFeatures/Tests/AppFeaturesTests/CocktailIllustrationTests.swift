@@ -40,16 +40,6 @@ import Testing
     #expect(!CocktailIllustration.hasArt(for: "iba.does-not-exist"))
   }
 
-  @Test func artworkForRecipeUsesItsID() {
-    let negroni = Fixtures.recipe("iba.negroni")
-    guard case .illustration(let name, let fallback) = Artwork.cocktail(negroni) else {
-      Issue.record("expected .illustration")
-      return
-    }
-    #expect(name == "iba.negroni")
-    #expect(fallback.glass == .rocks)
-  }
-
   /// Hero, card, wide card and the placeholder fallback, side by side.
   @Test func slots() {
     let view = VStack(alignment: .leading, spacing: 12) {

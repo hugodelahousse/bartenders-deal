@@ -158,23 +158,6 @@ struct BarsView: View {
   }
 }
 
-/// The current-bar switcher at the top of My Bar: one chip per bar, one tap to switch.
-struct BarSwitcher: View {
-  let bars: BarStore
-
-  var body: some View {
-    ChipRow {
-      ForEach(bars.bars) { bar in
-        let isCurrent = bar.id == bars.currentID
-        TagChip(bar.title, isSelected: isCurrent) {
-          withAnimation(Theme.Motion.snappy) { bars.select(bar.id) }
-        }
-        .accessibilityIdentifier("bar.\(bar.name)")
-      }
-    }
-  }
-}
-
 /// "You can make this at Home, Steven's" under a recipe's ingredients.
 struct MakeableAtHint: View {
   let names: [String]
