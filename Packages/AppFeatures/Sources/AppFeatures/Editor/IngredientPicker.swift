@@ -83,7 +83,8 @@ struct IngredientPicker: View {
       choose(name)
     } label: {
       HStack(spacing: Theme.Space.s) {
-        IngredientCatalogThumbnail(item: IngredientArtworkIndex.bundled.item(named: name))
+        IngredientCatalogThumbnail(
+          item: IngredientArtworkIndex.forStyle(Appearance.shared.current).item(named: name))
         Text(name)
       }
       .foregroundStyle(.textPrimary)

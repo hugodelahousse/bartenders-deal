@@ -24,6 +24,12 @@ struct IngredientsView: View {
       .scrollDismissesKeyboard(.immediately)
       .background(Color.dsBackground)
       .toolbar(.hidden, for: .navigationBar)
+      .task(id: Appearance.shared.current) {
+        let style = Appearance.shared.current
+        CatalogArt.prefetch(
+          IngredientArtworkIndex.forStyle(style).items.values,
+          height: IngredientArtworkIndex.height, style: style)
+      }
     }
     .sheet(isPresented: $isManagingBars) {
       NavigationStack { BarsView(model: model) }
@@ -141,7 +147,8 @@ struct IngredientsView: View {
       withAnimation(motion, action)
     } label: {
       HStack(spacing: Theme.Space.m) {
-        IngredientCatalogThumbnail(item: IngredientArtworkIndex.bundled.items[key])
+        IngredientCatalogThumbnail(
+          item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
         VStack(alignment: .leading, spacing: Theme.Space.xxs) {
           Text(title)
             .textStyle(.ingredient)
