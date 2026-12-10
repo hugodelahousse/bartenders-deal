@@ -16,6 +16,14 @@ struct SeedCatalogTests {
     #expect(!catalog.recipes.isEmpty)
   }
 
+  /// Taste is curated, not computed: every seed recipe says how it tastes.
+  @Test(arguments: BundledSeed.allCases)
+  func everyRecipeHasACuratedTaste(_ seed: BundledSeed) throws {
+    let catalog = try Self.load(seed)
+    let missing = catalog.recipes.filter { $0.taste?.isEmpty ?? true }
+    #expect(missing.isEmpty, "No taste: \(missing.map(\.id))")
+  }
+
   @Test(arguments: BundledSeed.allCases)
   func noDuplicates(_ seed: BundledSeed) throws {
     let catalog = try Self.load(seed)
