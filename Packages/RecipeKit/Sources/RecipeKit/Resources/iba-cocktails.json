@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 2,
+  "seedVersion": 3,
   "attribution": {
     "name": "IBA Official Cocktails",
     "url": "https://iba-world.com/cocktails/all-cocktails/",
@@ -4463,7 +4463,7 @@
       "name": "Porn Star Martini",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Vanilla vodka and passion fruit, with a sidecar of Champagne. Douglas Ankrah's 2000s London hit.",
       "technique": "shake",
       "glass": "cocktail",
@@ -4514,7 +4514,8 @@
             "value": 50,
             "unit": "ml"
           },
-          "note": "served on the side"
+          "note": "served on the side",
+          "optional": true
         },
         {
           "name": "Passion fruit",
