@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Render every mockups/*.html (except _partials and boards) to PNG @3x (1206x2622),
-# then boards/*.html to docs/screenshots/issue-4/.
+# then boards/*.html to artifacts/art-direction/ (gitignored; publish with scripts/publish-shots).
 # Usage: docs/art-direction/render.sh [name-glob]
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-shots="$here/../screenshots/issue-4"; out="$shots/screens"
+shots="$here/../../artifacts/art-direction"; out="$shots/screens"
 mkdir -p "$out" "$shots" "$here/.build"
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 status=$(cat "$here/mockups/_status.html")
