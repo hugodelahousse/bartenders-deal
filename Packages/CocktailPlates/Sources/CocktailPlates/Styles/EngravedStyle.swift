@@ -284,6 +284,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   path(v.ring(g.rAt(surfY), surfY, 0.02, .pi - 0.02), inkLine(0.6))
 
   // Glass
+  let glassStart = o.count
   let orn = glassOrnament(v, g)
   o.append(.path(multiPath(orn.lines), inkLine(0.5, 0.8)))
   o.append(.path(multiPath(orn.light), inkLine(0.32, 0.55)))
@@ -387,6 +388,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     )
   }
   return PlateScene(
-    viewBox: viewBox, defs: defs + s.defs, nodes: o,
+    viewBox: viewBox, defs: defs + s.defs, nodes: o, glassStart: glassStart,
+    overlayStart: o.count,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
 }

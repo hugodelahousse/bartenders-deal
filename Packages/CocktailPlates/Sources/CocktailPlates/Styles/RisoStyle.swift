@@ -210,6 +210,7 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
       paint(fill: .color(paper), fillOpacity: lightA(0.9, 0.45))))
 
   // Key ink: the glass
+  let glassStart = o.count
   let orn = glassOrnament(v, g)
   var b: [PlateNode] = [
     .path(PathData(sil, closed: true), paint(fill: .color(key), fillOpacity: 0.12))
@@ -320,11 +321,13 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
         PlateStyle(
           fill: .color(key), face: .mono, fontSize: 6.6, letterSpacing: 1.3, multiply: true)))
   }
+  let overlayStart = o.count
   if ground.texture {
     o.append(
       .rect(sheet, PlateStyle(opacity: dark ? 0.25 : 0.55, multiply: true, filter: id + "p")))
   }
   return PlateScene(
-    viewBox: viewBox, defs: defs + s.defs, nodes: o, screen: dark,
+    viewBox: viewBox, defs: defs + s.defs, nodes: o, screen: dark, glassStart: glassStart,
+    overlayStart: overlayStart,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
 }

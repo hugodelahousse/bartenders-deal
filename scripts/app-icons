@@ -1,7 +1,9 @@
 #!/bin/bash
 # Redraws the alternate app icons from the plate renderer: App/AppIcon-Engraved.icon and
-# App/AppIcon-Riso.icon (Icon Composer documents, one flat full-bleed layer each). The app
-# switches to the one matching the art style (`AppIconSync`). Run after changing the plates.
+# App/AppIcon-Riso.icon, Icon Composer documents. Each has three layers, drawn light (on the
+# style's paper) and dark (on black): the drink, the glass in front of it (Liquid Glass), and the
+# ground. The app switches to the one matching the art style (`AppIcon.swift`). Check the
+# renditions with ictool (see below) after changing the plates or this file.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
@@ -12,43 +14,82 @@ swift build -c release --package-path Packages/CocktailPlates --product plate-ic
   >"$ROOT/artifacts/logs/app-icons.log" 2>&1 || { tail -20 "$ROOT/artifacts/logs/app-icons.log"; exit 1; }
 BIN="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/plate-icon"
 
-# make_icon <name> <style> <ground> <ground colour as srgb:r,g,b,a>
+# An image layer, light and dark: both images are in the document, each hidden in the other
+# appearance (Icon Composer swaps images per platform, not per appearance). Tinted icons use the
+# dark drawing (light ink reads on the system's dark tinted ground) and no ground of their own.
+# layer <name> <glass: true|false> [ground]
+layer() {
+  local tinted_dark=false
+  [ "${3:-}" = ground ] && tinted_dark=true
+  cat <<JSON
+        {
+          "glass" : $2,
+          "hidden-specializations" : [
+            { "appearance" : "dark", "value" : true },
+            { "appearance" : "tinted", "value" : true }
+          ],
+          "image-name" : "$1-light.png",
+          "name" : "$1-light"
+        },
+        {
+          "glass" : $2,
+          "hidden-specializations" : [
+            { "value" : true },
+            { "appearance" : "dark", "value" : false },
+            { "appearance" : "tinted", "value" : $tinted_dark }
+          ],
+          "image-name" : "$1-dark.png",
+          "name" : "$1-dark"
+        }
+JSON
+}
+
+# make_icon <name> <style> <paper colour as srgb:r,g,b,a>
 make_icon() {
   local dir="App/$1.icon"
   mkdir -p "$dir/Assets"
-  "$BIN" "$dir/Assets/plate.png" "$2" "$RECIPE" "$3" || exit 1
-  cat >"$dir/icon.json" <<JSON
+  "$BIN" "$dir/Assets" "$2" "$RECIPE" light || exit 1
+  "$BIN" "$dir/Assets" "$2" "$RECIPE" dark || exit 1
+  {
+    cat <<JSON
 {
-  "fill" : {
-    "solid" : "$4"
-  },
+  "fill-specializations" : [
+    { "value" : { "solid" : "$3" } },
+    { "appearance" : "dark", "value" : { "solid" : "srgb:0.00000,0.00000,0.00000,1.00000" } }
+  ],
   "groups" : [
     {
+      "name" : "Drink",
       "layers" : [
-        {
-          "glass" : false,
-          "image-name" : "plate.png",
-          "name" : "plate"
-        }
+JSON
+    layer glass true
+    echo "        ,"
+    layer contents false
+    cat <<JSON
       ],
-      "shadow" : {
-        "kind" : "none",
-        "opacity" : 0
-      },
-      "translucency" : {
-        "enabled" : false,
-        "value" : 0
-      }
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    },
+    {
+      "name" : "Paper",
+      "layers" : [
+JSON
+    layer ground false ground
+    cat <<JSON
+      ],
+      "shadow" : { "kind" : "none", "opacity" : 0 },
+      "translucency" : { "enabled" : false, "value" : 0 }
     }
   ],
-  "supported-platforms" : {
-    "squares" : "shared"
-  }
+  "supported-platforms" : { "squares" : "shared" }
 }
 JSON
+  } >"$dir/icon.json"
   echo "$dir"
 }
 
-# Engraved is white line on black, as in the app; riso prints on its own paper.
-make_icon AppIcon-Engraved engraved black "srgb:0.00000,0.00000,0.00000,1.00000"
-make_icon AppIcon-Riso riso paper "srgb:0.91373,0.87843,0.82353,1.00000"
+make_icon AppIcon-Engraved engraved "srgb:0.94510,0.92549,0.88235,1.00000"
+make_icon AppIcon-Riso riso "srgb:0.93725,0.90588,0.85098,1.00000"
+
+# Preview: ictool App/AppIcon-Riso.icon --export-image --output-file riso-dark.png \
+#   --platform iOS --rendition Dark --width 1024 --height 1024 --scale 1
