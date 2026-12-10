@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Observation
 import RecipeKit
@@ -16,26 +17,93 @@ public final class AppServices {
   public let library: RecipeLibrary
   let bars: BarStore
   let navigator = AppNavigator()
-  /// Called when recipes or bars change: the app refreshes its App Shortcut phrases (which name
-  /// recipes, bars and ingredients) here. Spotlight is re-indexed by `entitiesDidChange()`.
+  /// Called when what Siri's phrases name changes (recipes, bars, ingredients): the app refreshes
+  /// its App Shortcut parameters here. Spotlight is re-indexed by `entitiesDidChange()`.
   public var onEntitiesChange: @MainActor () -> Void = {}
+  /// Where `entitiesDidChange()` keeps what it last gave the system.
+  private let defaults: UserDefaults
 
   private static func make() -> AppServices {
     let library = RecipeLibrary.live()
+    defer { LaunchTrace.mark("bars loaded") }
     return AppServices(library: library, bars: .live(context: library.container.mainContext))
   }
 
-  init(library: RecipeLibrary, bars: BarStore) {
+  init(library: RecipeLibrary, bars: BarStore, defaults: UserDefaults = .standard) {
     self.library = library
     self.bars = bars
+    self.defaults = defaults
   }
 
-  /// Re-indexes recipes in Spotlight and refreshes App Shortcut parameters.
+  /// Refreshes App Shortcut parameters and re-indexes recipes in Spotlight, each only if what it
+  /// shows changed since the last time (or the app was rebuilt). Called on launch and whenever
+  /// recipes or bars change; most calls change nothing (a launch, an ingredient ticked in a bar),
+  /// and resending costs the system a fetch of every recipe, bar and ingredient entity.
   func entitiesDidChange() {
-    onEntitiesChange()
     let recipes = library.recipes
-    Task { await RecipeEntity.indexForSpotlight(recipes) }
+    let spotlight = EntityFingerprint.spotlight(recipes)
+    let shortcuts = EntityFingerprint.shortcuts(
+      recipes, bars: bars.bars, currentBar: bars.currentID)
+    if defaults.string(forKey: EntityFingerprint.shortcutsKey) != shortcuts {
+      onEntitiesChange()
+      defaults.set(shortcuts, forKey: EntityFingerprint.shortcutsKey)
+    }
+    if defaults.string(forKey: EntityFingerprint.spotlightKey) != spotlight {
+      let defaults = defaults
+      Task {
+        if await RecipeEntity.indexForSpotlight(recipes) {
+          defaults.set(spotlight, forKey: EntityFingerprint.spotlightKey)
+        }
+      }
+    }
   }
+}
+
+/// A stable hash of what the system was last given for Siri and Spotlight, with the app build
+/// (a new build may name ingredients differently, or change what an entity shows).
+enum EntityFingerprint {
+  static let shortcutsKey = "entities.shortcuts"
+  static let spotlightKey = "entities.spotlight"
+
+  /// What `RecipeEntity` puts in Spotlight.
+  static func spotlight(_ recipes: [Recipe]) -> String {
+    hash(
+      recipes.map {
+        [
+          $0.id, $0.name, $0.summary, RecipeFormatting.subtitle($0),
+          $0.mixIngredients.map(\.name).joined(separator: ","), $0.isUserRecipe ? "mine" : "",
+        ]
+      })
+  }
+
+  /// What App Shortcut phrases can name: recipes and the ingredients they use (by recipe), and
+  /// bars by name. Not what's in a bar.
+  static func shortcuts(_ recipes: [Recipe], bars: [Bar], currentBar: UUID) -> String {
+    hash(
+      recipes.map { [$0.id, $0.name] + $0.ingredients.map(\.name) }
+        + bars.map { [$0.id.uuidString, $0.name, $0.emoji ?? "", $0.id == currentBar ? "*" : ""] })
+  }
+
+  static func hash(_ rows: [[String]], build: String = buildStamp) -> String {
+    var hasher = SHA256()
+    hasher.update(data: Data(build.utf8))
+    for row in rows {
+      for field in row { hasher.update(data: Data((field + "\u{1F}").utf8)) }
+      hasher.update(data: Data("\u{1E}".utf8))
+    }
+    return hasher.finalize().prefix(16).map { String(format: "%02x", $0) }.joined()
+  }
+
+  /// The app's version and its executable's date: changes with every build, release or not.
+  static let buildStamp: String = {
+    let info = Bundle.main.infoDictionary
+    let version = [info?["CFBundleShortVersionString"], info?["CFBundleVersion"]]
+      .compactMap { $0 as? String }.joined(separator: "-")
+    let date =
+      (try? Bundle.main.executableURL?.resourceValues(forKeys: [.contentModificationDateKey]))?
+      .contentModificationDate?.timeIntervalSince1970 ?? 0
+    return "\(version)@\(date)"
+  }()
 }
 
 /// A screen an intent asked the app to show. `HomeView` presents it and clears it.
@@ -49,6 +117,8 @@ final class AppNavigator {
     case makeIt(RecipeID)
     /// The recipe editor, prefilled for review ("Add a recipe by voice"). Never saved silently.
     case editor(RecipeDraft)
+    /// The Search tab with this text: "like a Negroni but lighter" from a recipe (journey 6).
+    case search(String)
   }
 
   var pending: Destination?

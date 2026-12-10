@@ -18,6 +18,7 @@ struct RecipesView: View {
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(LovedDrinks.self) private var loved: LovedDrinks?
   @Environment(\.recipeBook) private var book
   @State private var mood: Mood = .any
   @State private var expanded: Set<IngredientKey> = []
@@ -152,7 +153,7 @@ struct RecipesView: View {
   /// Signals the ranking learns from: what was made and how it went, the book, the bar.
   private var signals: [String: [TasteProfile.Signal]] {
     TasteSignals.gather(
-      made: madeDrinks, saved: book?.entries.map(\.recipeID) ?? [], loved: [],
+      made: madeDrinks, saved: book?.entries.map(\.recipeID) ?? [], loved: loved?.ids ?? [],
       canMake: model.results.canMake.map(\.id))
   }
 
