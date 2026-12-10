@@ -30,6 +30,19 @@ struct RelationshipDataTests {
     "cola": "nothing stands in for it",
     "eggs": "no egg-white alternative is in the vocabulary yet",
     "black-pepper": "a seasoning with no stand-in",
+    "sparkling-wine":
+      "already groups champagne, prosecco and cava; soda or still wine isn't the drink",
+    "absinthe": "no pastis in the vocabulary yet; bitters aren't absinthe",
+    "suze": "Campari for Suze makes a Negroni, not a White Negroni",
+    "creme-de-violette": "nothing else is violet",
+    "mint": "basil for mint makes a different drink",
+    "basil": "mint for basil makes a different drink",
+    "coffee": "coffee liqueur isn't coffee",
+    "cranberry-juice": "nothing stands in for it",
+    "lager": "the beer is the drink",
+    "orange-marmalade": "the marmalade is the drink",
+    "sugar-cane-juice": "rum isn't cane juice",
+    "white-peach-puree": "peach liqueur makes a different Bellini",
   ]
 
   // MARK: Vocabulary
@@ -152,6 +165,64 @@ struct RelationshipDataTests {
       #expect(!d.from.contains(d.yields), "\(d.yields) derives from itself")
       #expect(Set(d.from).count == d.from.count, "\(d.yields): repeated input")
       #expect(derivations.insert(d.from.sorted() + [d.yields]).inserted, "\(d.yields) twice")
+    }
+  }
+
+  // MARK: Honest substitutes
+  // A substitute has to leave you with the same drink, a bit different. These block the swaps a
+  // home bartender would call "that's a different drink".
+
+  static let alcoholic: Set<IngredientShelf> = [.spirits, .liqueurs, .vermouthAndWine, .bitters]
+
+  /// Non-alcoholic stand-ins for something alcoholic, and why each still makes the drink. Only
+  /// small-dose modifiers belong here, never the base or the wine, and only as a last resort.
+  static let softForHard: [[IngredientKey]: String] = [
+    ["raspberry-syrup", "raspberry-liqueur"]:
+      "a splash for fruit and sweetness; the base carries the booze",
+    ["passion-fruit-syrup", "passion-fruit-liqueur"]:
+      "a splash for fruit; the vodka carries the booze",
+  ]
+
+  var edges: [Substitution] { relationships.substitutions.flatMap(\.directed) }
+
+  @Test func softDrinksDontStandInForAlcohol() {
+    for s in edges
+    where Self.alcoholic.contains(vocabulary.shelf(of: s.target))
+      && !Self.alcoholic.contains(vocabulary.shelf(of: s.replacement))
+    {
+      let pair = [s.replacement, s.target]
+      #expect(
+        Self.softForHard[pair] != nil,
+        "\(s.replacement) for \(s.target) drops the alcohol: allowlist it with a reason or drop it")
+      #expect(s.fit == .lastResort, "\(s.replacement) for \(s.target) can only be a last resort")
+    }
+    for pair in Self.softForHard.keys {
+      #expect(
+        edges.contains { [$0.replacement, $0.target] == pair }, "stale allowlist entry: \(pair)")
+    }
+  }
+
+  @Test func alcoholDoesntStandInForJuiceMixersOrDairy() {
+    let body: Set<IngredientShelf> = [.juiceAndFresh, .mixers, .dairyAndEgg]
+    for s in edges where Self.alcoholic.contains(vocabulary.shelf(of: s.replacement)) {
+      #expect(
+        !body.contains(vocabulary.shelf(of: s.target)),
+        "\(s.replacement) for \(s.target): a spirit, wine or liqueur in place of a juice or mixer")
+    }
+  }
+
+  @Test func wineAndMixersDontSwap() {
+    // Soda for champagne loses the alcohol, the acidity and the wine; lager for ginger beer is a
+    // shandy. Neither is the drink you asked for.
+    for s in edges {
+      let shelves = Set([vocabulary.shelf(of: s.replacement), vocabulary.shelf(of: s.target)])
+      #expect(shelves != [.mixers, .vermouthAndWine], "\(s.replacement) for \(s.target)")
+    }
+  }
+
+  @Test func sparklingWineHasNoStandInButWine() {
+    for s in edges where s.target == "sparkling-wine" {
+      #expect(vocabulary.shelf(of: s.replacement) == .vermouthAndWine, "\(s.replacement)")
     }
   }
 

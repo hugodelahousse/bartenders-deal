@@ -65,8 +65,8 @@ li:before{{content:"";position:absolute;left:0;top:11px;width:9px;height:9px;bor
   <h4>Texture &amp; light</h4><ul>{rules}</ul>
 </section>
 <section class="phones">
-  <div class="ph"><div class="dev"><img src="../../screenshots/issue-4/screens/{d["id"]}-browse.png"></div><div class="cap">Browse</div></div>
-  <div class="ph"><div class="dev"><img src="../../screenshots/issue-4/screens/{d["id"]}-detail.png"></div><div class="cap">Recipe detail</div></div>
+  <div class="ph"><div class="dev"><img src="../../../artifacts/art-direction/screens/{d["id"]}-browse.png"></div><div class="cap">Browse</div></div>
+  <div class="ph"><div class="dev"><img src="../../../artifacts/art-direction/screens/{d["id"]}-detail.png"></div><div class="cap">Recipe detail</div></div>
 </section>
 <section class="art">
   <img class="ill" src="../assets/{d["id"]}_negroni.jpg">
