@@ -5,33 +5,69 @@ import SwiftUI
 /// The direction is dark only: `.lowLightTheme()` pins the color scheme to dark, so these values
 /// don't vary with the system appearance.
 public enum Theme {
-  /// Semantic color roles. Pick by role, not by look.
+  /// Semantic color roles. Pick by role, not by look. Each reads the current `Skin`'s
+  /// `ColorRoles`, so a view that uses one redraws when the skin changes.
   public enum Colors {
     /// Page background. True black so artwork shadows dissolve into it.
-    public static let background = Palette.black
+    public static var background: RGBA { roles.background }
     /// Opaque raised surface (sheets, grouped content). Glass is for controls, not content.
-    public static let surface = Palette.ink
+    public static var surface: RGBA { roles.surface }
     /// Primary text: names, ingredient names, body.
-    public static let textPrimary = Palette.text
+    public static var textPrimary: RGBA { roles.textPrimary }
     /// Secondary text: meta lines, descriptions, placeholders. 7.0:1 on black.
-    public static let textSecondary = Palette.text.opacity(0.62)
+    public static var textSecondary: RGBA { roles.textSecondary }
     /// Tertiary text: units, disabled labels. 4.7:1 on black, keep it to short labels.
-    public static let textTertiary = Palette.text.opacity(0.5)
-    /// Warm accent text: eyebrows, quantities, the one italic word in a greeting.
-    public static let accent = Palette.tungsten
+    public static var textTertiary: RGBA { roles.textTertiary }
+    /// Accent text: eyebrows, quantities, the one italic word in a greeting.
+    public static var accent: RGBA { roles.accent }
     /// Primary action fill and "on" state (favorited, selected tab). Never decoration.
-    public static let action = Palette.ember
+    public static var action: RGBA { roles.action }
     /// Text and icons on `action`.
-    public static let onAction = Palette.char
+    public static var onAction: RGBA { roles.onAction }
     /// Selected chip / segment fill (cream) and the text on it.
-    public static let selection = Palette.text
-    public static let onSelection = Palette.black
+    public static var selection: RGBA { roles.selection }
+    public static var onSelection: RGBA { roles.onSelection }
     /// Hairlines between rows.
-    public static let separator = Palette.text.opacity(0.12)
+    public static var separator: RGBA { roles.separator }
     /// Destructive actions and errors.
-    public static let destructive = Palette.flare
+    public static var destructive: RGBA { roles.destructive }
     /// The color scrims fade to. Same as the page so art melts into it.
-    public static let scrim = Palette.black
+    public static var scrim: RGBA { roles.scrim }
+    /// The second ink offset under big titles (riso), clear where there is none.
+    public static var misregister: RGBA { roles.misregister }
+
+    static var roles: ColorRoles { ColorRoles.of(Skin.current) }
+  }
+
+  /// One skin's values for every `Colors` role.
+  public struct ColorRoles: Sendable {
+    public var background, surface, textPrimary, textSecondary, textTertiary: RGBA
+    public var accent, action, onAction, selection, onSelection: RGBA
+    public var separator, destructive, scrim, misregister: RGBA
+
+    public static func of(_ skin: Skin) -> ColorRoles {
+      switch skin {
+      case .lowLight: lowLight
+      case .riso: riso
+      }
+    }
+
+    public static let lowLight = ColorRoles(
+      background: Palette.black, surface: Palette.ink, textPrimary: Palette.text,
+      textSecondary: Palette.text.opacity(0.62), textTertiary: Palette.text.opacity(0.5),
+      accent: Palette.tungsten, action: Palette.ember, onAction: Palette.char,
+      selection: Palette.text, onSelection: Palette.black,
+      separator: Palette.text.opacity(0.12), destructive: Palette.flare, scrim: Palette.black,
+      misregister: Palette.black.opacity(0))
+
+    /// Riso: the plates' paper for text, spot inks for the accents.
+    public static let riso = ColorRoles(
+      background: Palette.black, surface: RisoPalette.stock, textPrimary: RisoPalette.paper,
+      textSecondary: RisoPalette.paper.opacity(0.62), textTertiary: RisoPalette.paper.opacity(0.52),
+      accent: RisoPalette.yellow, action: RisoPalette.paper, onAction: RisoPalette.stock,
+      selection: RisoPalette.paper, onSelection: Palette.black,
+      separator: RisoPalette.paper.opacity(0.14), destructive: RisoPalette.brightRed,
+      scrim: Palette.black, misregister: RisoPalette.fluorescentPink.opacity(0.85))
   }
 
   /// 4-pt grid.
@@ -53,12 +89,13 @@ public enum Theme {
     public static let cardGap: CGFloat = 10
   }
 
-  /// Corner radii. Shapes are always `.continuous`; controls are capsules.
+  /// Corner radii. Shapes are always `.continuous`; controls are capsules. Riso is squarer:
+  /// cut paper, not glass.
   public enum Radius {
-    public static let compactCard: CGFloat = 24
-    public static let heroCard: CGFloat = 30
+    public static var compactCard: CGFloat { Skin.current == .riso ? 6 : 24 }
+    public static var heroCard: CGFloat { Skin.current == .riso ? 8 : 30 }
     /// Opaque sheets and grouped surfaces.
-    public static let surface: CGFloat = 20
+    public static var surface: CGFloat { Skin.current == .riso ? 10 : 20 }
   }
 
   /// Hit targets and control heights.
@@ -78,8 +115,6 @@ public enum Theme {
 
   /// Shadows and glow. Light comes from the art, so the UI barely casts shadows.
   public enum Elevation {
-    /// The only glow in the app: under the primary action.
-    public static let emberGlow = Shadow(color: Palette.ember.opacity(0.35), radius: 20, y: 0)
     /// Floating controls over content (tab bar, bottom CTA bar).
     public static let float = Shadow(color: Palette.black.opacity(0.5), radius: 15, y: 10)
     /// Legibility shadow under text on artwork, on top of the scrim.
@@ -131,6 +166,7 @@ extension ShapeStyle where Self == Color {
   public static var onSelection: Color { Theme.Colors.onSelection.color }
   public static var hairline: Color { Theme.Colors.separator.color }
   public static var destructive: Color { Theme.Colors.destructive.color }
+  public static var misregister: Color { Theme.Colors.misregister.color }
 }
 
 extension View {

@@ -24,8 +24,8 @@ struct HomeView: View {
     self.services = services
     _myBar = State(
       initialValue: MyBarModel(recipes: services.library.recipes, bars: services.bars))
-    // The Library tab opens first: decode its first screen of art while the rest launches.
-    IllustrationCache.prefetch(services.library.recipes.prefix(IllustrationCache.lookahead))
+    // The Library tab opens first: prepare its first screen of art while the rest launches.
+    Artwork.prefetch(services.library.recipes.prefix(Artwork.lookahead))
   }
 
   private var library: RecipeLibrary { services.library }

@@ -100,15 +100,18 @@ public struct MethodStepRow: View {
 public struct SectionHeader: View {
   let title: String
   var eyebrow: String?
+  var detail: String?
   var actionTitle: String?
   var action: (() -> Void)?
 
+  /// - Parameter detail: a count or note on the title's line, after it ("14", "4 in your bar").
   public init(
-    _ title: String, eyebrow: String? = nil, actionTitle: String? = nil,
+    _ title: String, eyebrow: String? = nil, detail: String? = nil, actionTitle: String? = nil,
     action: (() -> Void)? = nil
   ) {
     self.title = title
     self.eyebrow = eyebrow
+    self.detail = detail
     self.actionTitle = actionTitle
     self.action = action
   }
@@ -119,7 +122,15 @@ public struct SectionHeader: View {
         if let eyebrow {
           Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
         }
-        Text(title).textStyle(.title2).foregroundStyle(.textPrimary)
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
+          Text(title).textStyle(.title2).foregroundStyle(.textPrimary)
+          if let detail {
+            Text(detail)
+              .textStyle(.meta)
+              .foregroundStyle(.textSecondary)
+              .contentTransition(.numericText())
+          }
+        }
       }
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(.isHeader)

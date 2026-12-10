@@ -75,7 +75,7 @@ Shot like a still from a late-night film: one tungsten lamp, and everything else
 
 - Photography is full-bleed and frameless. Black backgrounds dissolve into the photo's own shadows.
 - One warm light source, upper left, in every shot. Same bar surfaces and lens (50mm, shallow depth of field).
-- Ember appears only on the primary action and the selected state. Every control is Liquid Glass.
+- Ember appears only on the selected state. Every control is Liquid Glass, the primary action too.
 - Lean on system type, materials and SF Symbols: cheapest to build, best accessibility.
 
 **Watch out:** Photo-real AI images must match exactly across 77 drinks (glassware, lamp, surface); mismatches show more than in illustration.
@@ -108,14 +108,15 @@ there's no light variant. Use the roles, never raw hex.
 | `textSecondary` | `#F5EFE6` @ 62% | Meta lines, descriptions, placeholders | 7.0 | 6.9 |
 | `textTertiary` | `#F5EFE6` @ 50% | Units, disabled. Short labels only. | 4.7 | 4.8 |
 | `accent` | `#FFB46B` (Tungsten) | Eyebrows, quantities, the one italic word in a greeting | 12.0 | 11.4 |
-| `action` | `#FF7A1A` (Ember) | Primary action fill; "on" state (favorited, selected tab). Never decoration. | 8.1 | 7.7 |
+| `action` | `#FF7A1A` (Ember) | "On" state (favorited, selected tab). Never decoration. | 8.1 | 7.7 |
 | `onAction` | `#1A0B00` | Text on ember | 7.4 on ember | |
 | `selection` / `onSelection` | `#F5EFE6` / `#000` | Selected chip and segment | 18.4 | |
 | `separator` | `#F5EFE6` @ 12% | Hairlines between rows (0.5 pt) | | |
 | `destructive` | `#FF5A4E` (Flare) | Delete, errors | 6.8 | 6.5 |
 
-Ember budget: at most one ember *fill* per screen (the primary action). Selected chips use cream,
-not ember, so a row of filters never competes with the action.
+Ember budget: no ember fills. Selected chips use cream, and the primary action is glass like
+every other control (it was an ember capsule with a glow until the art styles landed; it clashed
+with the glass around it).
 
 **Contrast checks** (WCAG 2.x, enforced by `DesignSystemTests`): every text role ≥ 4.5:1 on
 `background` and `surface`. Text on artwork is checked against **pure white art** under the
@@ -162,7 +163,6 @@ New York is the bar's voice (names, numbers); SF Pro is how you operate the app.
 
 The light comes from the art, so the UI barely casts shadows.
 
-- `emberGlow`: ember 35%, radius 20. The only glow, only under the primary action.
 - `float`: black 50%, radius 15, y 10, for controls floating over scrolling content.
 - `textOnArt`: black 45%, radius 6, y 1, on text over artwork (on top of the scrim).
 
@@ -188,8 +188,7 @@ The light comes from the art, so the UI barely casts shadows.
   control, search field, tab bar, secondary buttons. Use `.glassControl(in:)`
   (`.regular.interactive()`).
 - **Never glass on content**: cards, rows, text blocks and sheets are art or opaque `surface`.
-- **Never tint glass ember.** The one opaque control is the primary action (ember fill + glow);
-  it is the screen's light source.
+- **Never tint glass ember.** The primary action is glass too, set apart by size, place and label.
 - Neighboring glass controls go in a `GlassEffectContainer` so they blend and morph (detail nav
   buttons, chip rows).
 - Tab bar: native `TabView` with a `Tab(role: .search)`; it is already Liquid Glass. Ember tint
@@ -209,16 +208,75 @@ The light comes from the art, so the UI barely casts shadows.
 
 | Component | Notes |
 |---|---|
-| `RecipeCard` (`.hero`, `.compact`) | Art + scrim + eyebrow/title/meta; optional trailing accessory (favorite). No tap handling: wrap it in a link. |
-| `RecipeHeader` | Detail hero: full-bleed art with edge fade; eyebrow, NY 50 name, italic lede. |
+| `RecipeCard` (`.hero`, `.compact`) | Art + scrim + eyebrow/title/meta; optional trailing accessory (favorite). No tap handling: wrap it in a link. The Library grid shows the name only. |
+| `RecipeHeader` | Detail hero: full-bleed art with edge fade; eyebrow, NY 50 name, italic lede. With a plate style, the plate card itself (it carries the name) and the eyebrow and lede below it. |
 | `IngredientRow` | Name (+ note / "Not in your bar") left, tungsten NY quantity + unit right, hairline. |
 | `TagChip`, `ChipBar` | Glass capsule; cream when selected. Chip bar bleeds to the screen edges. |
 | `SectionHeader` | Optional eyebrow, NY title, optional "See all ›". |
-| `PrimaryActionStyle` (`.primaryAction`), `.primaryActionBar(…)` | Ember capsule with glow; bar pins it to the bottom over a fade. |
+| `PrimaryActionStyle` (`.primaryAction`) | Full-width glass capsule, `button` label, for sheets (import, scan). |
+| `.cornerAction(…)` | A page's main action as a round glass icon button, bottom-trailing on the bottom toolbar's row; the page hides the tab bar. The detail's Make it (play). |
 | `SecondaryActionStyle` (`.secondaryAction`), `GlassIconButton` | Glass capsule / circle; icon `isOn` turns ember and filled. |
 | `ServingsStepper`, `SegmentedToggle` | Glass capsules; VoiceOver adjustable / selected traits. |
 | `SearchField` | Glass capsule with clear button. |
 | `EmptyState` | Tungsten symbol in a lamp glow, NY title, message, optional secondary action. |
+
+#### Art styles and the riso skin
+
+The app draws its cocktails in one of three **art styles**, picked app-wide: the palette menu
+in the Library header, or a long-press on a recipe's art (`ArtStylePicker`). The choice persists
+(`Appearance.shared.artStyle`, `UserDefaults` key `artStyle`).
+
+| Art style | Cocktail art | Interface skin |
+|---|---|---|
+| Painted | The painted illustrations (`Cocktails.xcassets`), procedural art where none | Low Light |
+| Engraved (default) | `CocktailPlates` engraved plates, white-line on black | Low Light |
+| Riso | `CocktailPlates` riso plates, screened spot inks on black | **Riso** |
+
+**How skins work.** Tokens stay the API: `Theme.Colors`, `Theme.Radius`, `Theme.Elevation`
+and `.textStyle(_:)` return the current skin's values (`Theme.ColorRoles.lowLight` / `.riso`,
+`TextStyle.skinned(_:)`). They read `Appearance`, which is `@Observable`, so any view that uses
+a token redraws when the style changes; nothing is passed down and call sites don't change.
+Routes pin a style without saving it (`Route("browse/riso", style: .riso)`), and snapshots
+reset to the default before each render.
+
+**Riso skin.** Low Light printed on a risograph: the same black page, with the plates' inks and
+type carried into the interface.
+
+- **Color.** Riso's own spot inks (`RisoPalette`): text in the plates' paper `#EFE7D9`
+  (secondary 62%, tertiary 52%), accent Yellow `#FFE800` (eyebrows, quantities), action in
+  the same paper ink on stock `#0E0D12` ("on" states), destructive Bright Red
+  `#F15060`, raised surfaces `#0E0D12`. Fluorescent Pink `#FF48B0` is only the offset ink under
+  big titles; a pink fill is too loud next to the plates. All text roles pass AA on page and
+  surface (`DesignSystemTests`).
+- **Type.** Names and numbers in Big Shoulders Display 800 caps (the riso plates' title face),
+  labels in IBM Plex Mono, reading text stays SF. Both faces ship with `CocktailPlates`
+  (`PlateTypeface`, SIL OFL).
+
+  | Style | Riso |
+  |---|---|
+  | `displayLarge` / `display` / `title` | Condensed caps 60 / 50 / 42, 0.9 line height, pink offset ink |
+  | `title2` / `cardTitle` | Condensed caps 30 / 25 |
+  | `quantity` / `stepNumber` | Condensed 27 / 42 (step numbers with offset ink) |
+  | `eyebrow` / `meta` / `unit` / `caption` | Plex Mono 11.5 caps +12% / 12.5 / 12 / 11 |
+  | `lede` | SF 16 (no italic) |
+  | `button` | Condensed caps 26 |
+  | `body`, `step`, `ingredient`, `label` | unchanged |
+
+- **Misregistration.** Big titles print a second ink (`Colors.misregister`, pink at 85%) a hair
+  down and right: a hard, unblurred copy, 3.5% / 2.5% of the size.
+- **Grain.** Filled controls (selected chip and segment) use `.printGrain()`:
+  the plates' own grain, with 75% of the ink left in its gaps so labels stay crisp.
+- **Paper.** One sheet for the whole app: `printPaper()` (on `AppRoot`) lays the plates' paper
+  tooth over every screen, sheet and menu from a window above the app's that never takes
+  touches. Plates are drawn without their own (`PlateGround.untextured`), so the texture never
+  stops at a plate's edge. Plain alpha, no blend mode: it costs one static layer.
+- **Primary action.** The same glass capsule as everywhere, with a condensed-caps label. A
+  printed block (paper ink on an offset second ink) was tried and clashed with the glass
+  controls around it.
+- **Shape.** Squarer corners: cards 6 / 8, surfaces 10. Controls stay capsules.
+
+See it: `scripts/shot gallery-type/riso`, `gallery-controls/riso`, `browse/riso`,
+`detail/iba.negroni/riso`, `makeit/iba.negroni/riso`.
 
 
 ## D. Ink & Bitters (Ink & watercolor menu card) · considered

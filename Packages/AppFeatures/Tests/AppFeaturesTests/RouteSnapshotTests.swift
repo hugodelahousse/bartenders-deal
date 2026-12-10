@@ -18,7 +18,9 @@ import Testing
       }
     }
     renderSnapshot(
-      of: UIHostingController(rootView: route.makeView()),
+      // Plates draw on the spot: the snapshot is taken before a background load could finish.
+      of: UIHostingController(
+        rootView: route.makeView().environment(\.plateRendersSynchronously, true)),
       as: .image(on: .phone(style), precision: 0.99, perceptualPrecision: 0.98),
       named: "\(id)-\(style == .dark ? "dark" : "light")"
     )

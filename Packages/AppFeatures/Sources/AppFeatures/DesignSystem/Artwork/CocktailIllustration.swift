@@ -3,12 +3,8 @@ import SwiftUI
 import UIKit
 
 extension Artwork {
-  /// The recipe's illustration: its own `image` asset if it names one, otherwise the bundled art
-  /// keyed by recipe ID (`iba.negroni`). Falls back to the drink drawn
-  /// procedurally from the recipe (`Procedural/`).
-  public static func cocktail(_ recipe: Recipe) -> Artwork {
-    .illustration(illustrationName(for: recipe), fallback: PlaceholderArt(recipe: recipe))
-  }
+  /// The recipe's art in the app's style (see `Artwork.recipe(_:)`).
+  public static func cocktail(_ recipe: Recipe) -> Artwork { .recipe(recipe) }
 
   /// The asset name `cocktail(_:)` looks up for `recipe`.
   static func illustrationName(for recipe: Recipe) -> String {

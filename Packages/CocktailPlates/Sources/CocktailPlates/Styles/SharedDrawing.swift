@@ -1,0 +1,324 @@
+import CoreGraphics
+import Foundation
+
+// Projection helpers and the parts both styles draw the same way.
+
+/// A path's style for the common case of one fill and/or one stroke.
+func paint(
+  fill: Paint? = nil, fillOpacity: Double? = nil, stroke: PlateColor? = nil, width: Double? = nil,
+  strokeOpacity: Double? = nil, roundJoin: Bool = false, roundCap: Bool = false,
+  multiply: Bool = false, offset: P2? = nil
+) -> PlateStyle {
+  PlateStyle(
+    fill: fill, fillOpacity: fillOpacity, stroke: stroke.map(Paint.color), strokeWidth: width,
+    strokeOpacity: strokeOpacity, roundJoin: roundJoin, roundCap: roundCap, multiply: multiply,
+    offset: offset)
+}
+
+func meridian(_ v: PlateView, _ prof: [P2], _ th: Double, _ glass: GlassGeometry? = nil) -> [P2] {
+  let c = cos(th), s = sin(th)
+  return prof.map { p in
+    let rr = glass?.modR(p.x, p.y, th) ?? p.x
+    return v.p(V3(rr * c, p.y, rr * s))
+  }
+}
+
+func bandOf(_ v: PlateView, _ prof: [P2], _ a: Double, _ b: Double, _ glass: GlassGeometry? = nil)
+  -> [P2]
+{
+  meridian(v, prof, a, glass) + meridian(v, prof, b, glass).reversed()
+}
+
+func silhouette(_ v: PlateView, _ g: GlassGeometry) -> [P2] {
+  g.side.reversed().map { v.p(V3(-$0.x, $0.y, 0)) } + v.ring(g.r0, 0, .pi, 0)
+    + g.side.map { v.p(V3($0.x, $0.y, 0)) } + v.ring(g.rimR + g.t, g.rimY, 0, -.pi)
+}
+
+func liquidPoly(_ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
+  var pr = g.innerBetween(y0, y1, inset: 0).filter { $0.x > 0 }
+  // A flat floor is a run of points at one height. Start from its outer edge, so the bottom is
+  // the floor's front arc rather than a straight line across the glass. (The JS original used
+  // the innermost point; ReferenceRenderer patches it the same way.)
+  if let edge = pr.lastIndex(where: { $0.y <= pr[0].y + 1e-9 }), edge > 0 {
+    pr.removeFirst(edge)
+  }
+  let right = pr.map { v.p(V3($0.x, $0.y, 0)) }
+  let left = pr.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
+  let r0 = pr[0].x, yb = pr[0].y, r1 = g.rAt(y1)
+  return left + v.ring(r0, yb, .pi, 0, 48) + right + v.ring(r1, y1, 0, -.pi)
+}
+
+func stemPoly(_ v: PlateView, _ g: GlassGeometry) -> [P2] {
+  let pts = g.side.filter { $0.y > 0.015 && $0.x < 0.06 }
+  return pts.map { v.p(V3($0.x, $0.y, 0)) } + pts.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
+}
+
+/// Glass surface ornament (flutes, kiriko cuts) as line sets, shared by both styles.
+func glassOrnament(_ v: PlateView, _ g: GlassGeometry) -> (
+  lines: [[P2]], light: [[P2]], fills: [(poly: [P2], k: Double)]
+) {
+  var lines: [[P2]] = [], light: [[P2]] = [], fills: [([P2], Double)] = []
+  if let fl = g.def.flutes {
+    let sp = g.side.filter { $0.y >= fl.y0 && $0.y <= fl.y1 - 0.035 }
+    let n = Int(fl.n)
+    for k in 0..<n {
+      let th = Double(2 * k + 1) * .pi / fl.n
+      if sin(th) < 0.04 { continue }
+      lines.append(meridian(v, sp, th, g))
+      let sh = th - .pi / fl.n * 0.55
+      if cos(sh) > 0.15 { light.append(meridian(v, sp, sh, g)) }
+      if k % 2 == 0 {
+        let c2 = th + 2 * .pi / fl.n
+        fills.append(
+          (bandOf(v, sp, max(th, 0.01), min(c2, .pi - 0.01), g), max(0, cos((th + c2) / 2))))
+      }
+    }
+    lines.append(
+      (0...260).map { i in
+        let th = lerp(0.02, .pi - 0.02, Double(i) / 260)
+        let y = fl.y1 - 0.04 + 0.034 * g.ribAt(th).squareRoot()
+        let r = g.modR(g.rOut(y), y, th)
+        return v.p(V3(r * cos(th), y, r * sin(th)))
+      })
+  }
+  if let kk = g.def.kiriko {
+    let dl = tau / Double(kk.n), al = 1 / g.rOut((kk.y0 + kk.y1) / 2)
+    let ys = (0...60).map { lerp(kk.y0, kk.y1, Double($0) / 60) }
+    for k in 0..<kk.n {
+      for sg in [1.0, -1] {
+        var run: [P2] = []
+        for y in ys {
+          let th = Double(k) * dl + sg * al * (y - kk.y0)
+          if sin(th) > 0.03 {
+            let r = g.rOut(y)
+            run.append(v.p(V3(r * cos(th), y, r * sin(th))))
+          } else {
+            if run.count > 1 { lines.append(run) }
+            run = []
+          }
+        }
+        if run.count > 1 { lines.append(run) }
+      }
+    }
+    for y in [kk.y0, kk.y1, kk.y1 + 0.02] { lines.append(v.ring(g.rOut(y), y, 0.02, .pi - 0.02)) }
+    var m = 1
+    while true {
+      let y = kk.y0 + Double(m) * dl / (2 * al)
+      if y > kk.y1 - 0.03 { break }
+      for k in 0..<kk.n {
+        let th = Double(k) * dl + Double(m) * dl / 2 + dl / 2
+        if sin(th) < 0.2 { continue }
+        let r = g.rOut(y), d = 0.017
+        func p(_ yy: Double, _ tt: Double) -> P2 { v.p(V3(r * cos(tt), yy, r * sin(tt))) }
+        light.append([p(y - d, th), p(y + d, th)])
+        light.append([p(y, th - d / r), p(y, th + d / r)])
+        light.append([p(y - d * 0.7, th - d * 0.7 / r), p(y + d * 0.7, th + d * 0.7 / r)])
+        light.append([p(y + d * 0.7, th - d * 0.7 / r), p(y - d * 0.7, th + d * 0.7 / r)])
+      }
+      m += 1
+    }
+  }
+  return (lines, light, fills)
+}
+
+/// Several polylines as one path.
+func multiPath(_ runs: [[P2]]) -> PathData {
+  var d = PathData()
+  for r in runs { d.add(r) }
+  return d
+}
+
+enum PrimClass { case sub, inside, top }
+
+/// Where a garnish part lives: in the liquid, inside the bowl above it, or outside the glass.
+func primClass(_ m: DrinkModel, _ p: GarnishPrim) -> PrimClass {
+  let g = m.glass, c = p.c
+  let inside =
+    c.y < g.rimY
+    && (c.x * c.x + c.z * c.z).squareRoot() < g.rAt(clamp(c.y, g.floorY, g.rimY)) + 0.004
+  return !inside ? .top : c.y < m.fillY ? .sub : .inside
+}
+
+func paintPrim(_ m: DrinkModel, _ s: Painter, _ v: PlateView, _ p: GarnishPrim, _ cls: PrimClass)
+  -> [PlateNode]
+{
+  s.tint = cls == .sub ? m.colorAt(p.c.y) : nil
+  s.tintAmount = lerp(0.4, 0.92, m.opacity)
+  var out: [PlateNode] = []
+  p.paint(v, s, &out)
+  s.tint = nil
+  return out
+}
+
+/// Garnish outside the bowl, drawn over the glass.
+func paintPrims(_ m: DrinkModel, _ s: Painter, _ v: PlateView) -> [PlateNode] {
+  m.prims.filter { primClass(m, $0) == .top }.stableSorted { $0.depth }
+    .flatMap { paintPrim(m, s, v, $0, .top) }
+}
+
+/// Everything inside the bowl (ice, spheres, garnish) back to front. Runs of garnish go through
+/// `wrap`.
+func paintInside(
+  _ m: DrinkModel, _ s: Painter, _ v: PlateView, ice: (IcePiece) -> [PlateNode],
+  sphere: ((c: V3, r: Double), Int) -> [PlateNode], wrap: ([PlateNode]) -> [PlateNode] = { $0 }
+) -> [PlateNode] {
+  enum Item {
+    case ice(IcePiece)
+    case sphere(Int)
+    case prim(GarnishPrim, PrimClass)
+  }
+  var items: [(d: Double, item: Item)] = []
+  for piece in m.ice { items.append((dot(piece.c, viewDir), .ice(piece))) }
+  for (i, sp) in m.spheres.enumerated() { items.append((dot(sp.c, viewDir), .sphere(i))) }
+  for p in m.prims {
+    let k = primClass(m, p)
+    if k == .top || (k == .sub && m.opaque) { continue }
+    items.append((p.depth, .prim(p, k)))
+  }
+  var out: [PlateNode] = [], buf: [PlateNode] = []
+  for it in items.stableSorted(by: \.d) {
+    if case .prim(let p, let k) = it.item {
+      buf += paintPrim(m, s, v, p, k)
+      continue
+    }
+    if !buf.isEmpty {
+      out += wrap(buf)
+      buf = []
+    }
+    switch it.item {
+    case .ice(let piece): out += ice(piece)
+    case .sphere(let i): out += sphere(m.spheres[i], i)
+    case .prim: break
+    }
+  }
+  return out + (buf.isEmpty ? [] : wrap(buf))
+}
+
+func gradientDef(_ id: String, _ v: PlateView, _ m: DrinkModel, _ paper: PlateColor, _ pm: Double)
+  -> PlateDef
+{
+  let g = m.glass
+  return .linearGradient(
+    id: id + "lg", y1: v.p(V3(0, g.floorY, 0)).y, y2: v.p(V3(0, m.fillY, 0)).y,
+    stops: (m.gradient ?? []).map { ($0.at, $0.color.mix(paper, pm)) })
+}
+
+/// Crushed ice: frost over the body, then stipple.
+func crushedFrost(
+  _ m: DrinkModel, _ v: PlateView, _ rand: inout SeededRandom, paper: PlateColor, dots: PlateColor,
+  alpha: Double = 1
+) -> [PlateNode] {
+  let g = m.glass, cr = m.crushed!
+  var o: [PlateNode] = [
+    .path(
+      PathData(liquidPoly(v, g, g.floorY, min(m.fillY, cr.top)), closed: true),
+      paint(fill: .color(paper), fillOpacity: lerp(0.42, 0.18, m.opacity) * alpha))
+  ]
+  if cr.top > m.fillY {
+    o.append(
+      .path(
+        PathData(liquidPoly(v, g, m.fillY, cr.top), closed: true),
+        paint(fill: .color(paper), fillOpacity: 0.88 * alpha)))
+  }
+  var st = PathData()
+  for _ in 0..<240 {
+    let y = lerp(g.floorY + 0.02, cr.top, rand.next()), a = 0.1 + rand.next() * (.pi - 0.2)
+    let r = g.rAt(y) * rand.next().squareRoot()
+    st.addDot(v.p(V3(r * cos(a), y, r * sin(a))))
+  }
+  o.append(.path(st, paint(stroke: dots, width: 0.7, strokeOpacity: 0.35, roundCap: true)))
+  return o
+}
+
+/// Crushed ice: the mound above the rim and the shards on it.
+func crushedDome(
+  _ m: DrinkModel, _ v: PlateView, _ rand: inout SeededRandom, fill: PlateColor, ink: PlateColor,
+  fillOpacity: Double? = nil, shard: (IcePiece) -> [PlateNode]
+) -> [PlateNode] {
+  let cr = m.crushed!
+  let pts = (0...48).map { i -> P2 in
+    let x = -cr.rt + 2 * cr.rt * Double(i) / 48, q = x / cr.rt
+    return v.p(V3(x, cr.top + cr.h * (1 - q * q), 0))
+  }
+  var o: [PlateNode] = [
+    .path(
+      PathData(pts + v.ring(cr.rt, cr.top, 0, .pi, 48), closed: true),
+      paint(fill: .color(fill), fillOpacity: fillOpacity, stroke: ink, width: 0.55, roundJoin: true)
+    )
+  ]
+  var st = PathData()
+  for _ in 0..<90 {
+    let rho = rand.next().squareRoot() * cr.rt * 0.95, th = rand.next() * tau, q = rho / cr.rt
+    st.addDot(v.p(V3(rho * cos(th), cr.top + cr.h * (1 - q * q), rho * sin(th))))
+  }
+  o.append(.path(st, paint(stroke: ink, width: 0.7, strokeOpacity: 0.4, roundCap: true)))
+  let shards = m.ice.filter {
+    if case .shard = $0 { return $0.c.y > cr.top }
+    return false
+  }
+  for p in shards.stableSorted(by: { dot($0.c, viewDir) }) { o += shard(p) }
+  return o
+}
+
+/// The rectangle a glass-only plate shows: the drink and its garnish, padded, at `framing`'s
+/// aspect ratio.
+func glassFrame(_ m: DrinkModel, _ v: PlateView, shadow: Double, framing: PlateFraming) -> CGRect {
+  let x0 = v.cx - m.extentR * v.s, x1 = v.cx + m.extentR * v.s
+  let y0 = v.by - m.top * cosTilt * v.s, y1 = v.by + m.glass.r0 * tilt * v.s + shadow
+  // The drink fills the middle of the frame, minus the insets kept clear for the app's text.
+  let usable = max(0.2, 1 - framing.topInset - framing.bottomInset)
+  /// The frame's size (width) that fits the drink from the top down to `bottom`, with `padding`
+  /// around it.
+  func fit(_ bottom: Double, padding: Double = framing.padding) -> Double {
+    let h = (bottom - y0) * (1 + 2 * padding) / usable
+    return max((x1 - x0) * (1 + 2 * padding), h * framing.aspect)
+  }
+  let w = fit(y1)
+  let g = m.glass
+  if g.def.stemmed, framing.bowlZoom > 1 {
+    // Stemmed glasses are drawn as wide as a tumbler in the same frame (a tall bowl, the flute,
+    // may be wider and use the padding; no closer than `bowlZoom`), so every glass takes about
+    // the same room.
+    let ref = GlassGeometry.of(.fluted)
+    let refW = 2 * (ref.maxR + 0.03), refH = ref.rimY * cosTilt + ref.r0 * tilt + shadow / v.s
+    let pad = 1 + 2 * framing.padding
+    let tumblerFill = refW / max(refW * pad, refH * pad / usable * framing.aspect)
+    let asWideAsTumbler = 2 * (g.maxR + 0.03) * v.s / tumblerFill
+    let tight = 0.02
+    let bowl = v.by - (g.def.stemTop - 0.03) * cosTilt * v.s
+    let width = max(fit(bowl, padding: tight), asWideAsTumbler, w / framing.bowlZoom)
+    let h = width / framing.aspect
+    let x = (x0 + x1) / 2 - width / 2
+    // Standing where a tumbler stands: its foot on the tumblers' base line.
+    let tumblerHeight = refH / refW * tumblerFill * framing.aspect
+    let baseline = framing.topInset + usable / 2 + tumblerHeight / 2
+    let top = y1 - h * baseline
+    if top <= y0 - h * framing.topInset {
+      return CGRect(x: x, y: top, width: width, height: h)
+    }
+    // Too tall to stand there whole: the rim at the top of the band, as much stem as the band
+    // holds, the rest fading out (`stemFade`).
+    let rimTop = y0 - h * (framing.topInset + usable * tight / (1 + 2 * tight))
+    return CGRect(x: x, y: rimTop, width: width, height: h)
+  }
+  let h = w / framing.aspect
+  // Centre the subject in the usable band.
+  let top = (y0 + y1) / 2 - h * (framing.topInset + usable / 2)
+  return CGRect(x: (x0 + x1) / 2 - w / 2, y: top, width: w, height: h)
+}
+
+/// For a glass plate framed by its bowl (`glassFrame`), the ground fading in over the part of
+/// the stem below the band, so the foot never shows and the stem doesn't end at an edge.
+func stemFade(
+  _ m: DrinkModel, _ v: PlateView, layout: PlateLayout, frame: CGRect, color: PlateColor
+) -> PlateScene.Fade? {
+  guard case .glass(let framing) = layout, framing.bowlZoom > 1, m.glass.def.stemmed else {
+    return nil
+  }
+  let to = frame.minY + frame.height * (1 - framing.bottomInset)
+  // The whole glass shows: nothing to fade.
+  guard v.by + m.glass.r0 * tilt * v.s > to else { return nil }
+  let bowl = v.by - (m.glass.def.stemTop - 0.03) * cosTilt * v.s
+  let from = max(bowl, to - frame.height * 0.14)
+  return PlateScene.Fade(from: from, to: max(to, from + frame.height * 0.08), color: color)
+}

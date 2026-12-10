@@ -6,21 +6,30 @@ import SwiftUI
 /// Route builders must be deterministic: build the screen from `Fixtures` (the bundled seed in an
 /// in-memory store), never from the network, the clock, or on-device state.
 ///
-/// Naming: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID (`detail/iba.negroni`)
-/// or a data shape (`browse/stress`).
+/// Naming: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID (`detail/iba.negroni`),
+/// a data shape (`browse/stress`) or an art style (`browse/riso`).
+///
+/// A route draws in `style` (the default `ArtStyle` when nil), whatever the user picked, so
+/// screenshots and snapshots don't depend on the simulator's settings.
 public struct Route: Identifiable, Sendable {
   public let id: String
+  public let style: ArtStyle?
   private let build: @MainActor @Sendable () -> AnyView
 
   public init<Content: View>(
-    _ id: String, @ViewBuilder _ build: @escaping @MainActor @Sendable () -> Content
+    _ id: String, style: ArtStyle? = nil,
+    @ViewBuilder _ build: @escaping @MainActor @Sendable () -> Content
   ) {
     self.id = id
+    self.style = style
     // Themed here as well as in AppRoot, so snapshot tests see what scripts/shot sees.
     self.build = { AnyView(build().lowLightTheme()) }
   }
 
-  @MainActor public func makeView() -> AnyView { build() }
+  @MainActor public func makeView() -> AnyView {
+    Appearance.shared.override = style ?? .default
+    return build()
+  }
 }
 
 public enum Routes {
@@ -59,6 +68,13 @@ public enum Routes {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(sources: [.classic]))
     },
     Route("browse/stress") { BrowseView(recipes: Fixtures.stressRecipes()) },
+    Route("browse/stress/riso", style: .riso) { BrowseView(recipes: Fixtures.stressRecipes()) },
+    Route("browse/riso", style: .riso) {
+      BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
+    },
+    Route("browse/painted", style: .painted) {
+      BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
+    },
     Route("catalog") {
       CatalogBrowseView(catalog: Fixtures.catalog, recipes: Fixtures.library.recipes)
     },
@@ -87,6 +103,13 @@ public enum Routes {
     Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
+    Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
+    Route("detail/iba.mojito/riso", style: .riso) { DetailRoute("iba.mojito") },
+    Route("detail/iba.negroni/method/riso", style: .riso) {
+      DetailRoute("iba.negroni", startingAt: .method)
+    },
+    Route("makeit/iba.negroni/riso", style: .riso) { MakeItRoute("iba.negroni") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
@@ -236,6 +259,8 @@ public enum Routes {
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
+    Route("gallery-type/riso", style: .riso) { GalleryPage.type.view },
+    Route("gallery-controls/riso", style: .riso) { GalleryPage.controls.view },
     Route("gallery-controls") { GalleryPage.controls.view },
     Route("gallery-cards") { GalleryPage.cards.view },
     Route("gallery-browse") { GalleryPage.browse.view },

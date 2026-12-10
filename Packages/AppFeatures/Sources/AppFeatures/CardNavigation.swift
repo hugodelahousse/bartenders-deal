@@ -16,13 +16,24 @@ private struct CardRoute<Value: Hashable & Identifiable>: Hashable {
 struct CardNavigationLink<Value: Hashable & Identifiable, Label: View>: View {
   let value: Value
   let namespace: Namespace.ID
+  /// Room above the card, as a fraction of its width, that the zoom counts as part of it. The
+  /// zoom lines the top of the page up with the top of the card, so a page that starts its
+  /// picture lower (under the navigation bar's buttons) asks for the same room here, and the
+  /// card's picture grows straight into the page's instead of next to it. Invisible; doesn't
+  /// change the layout or what can be tapped.
+  var headroom: Double = 0
   @ViewBuilder let label: () -> Label
+  @State private var width: CGFloat = 0
 
   var body: some View {
+    let room = width * headroom
     NavigationLink(value: CardRoute(value: value, sourceID: value.id, namespace: namespace)) {
       label()
     }
+    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+    .padding(.top, room)
     .matchedTransitionSource(id: value.id, in: namespace)
+    .padding(.top, -room)
   }
 }
 

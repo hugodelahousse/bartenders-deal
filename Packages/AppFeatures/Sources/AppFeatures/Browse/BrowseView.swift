@@ -62,16 +62,16 @@ final class BrowseModel {
 
   func isSaved(_ id: RecipeID) -> Bool { savedIDs.contains(id) }
 
-  /// A card appeared: decode the art of the next few results in the background, so scrolling
-  /// to them doesn't decode it on the main thread.
+  /// A card appeared: prepare the art of the next few results in the background, so scrolling
+  /// to them doesn't wait for it.
   func prefetchArt(after id: RecipeID) {
     if resultIndex == nil {
       resultIndex = Dictionary(
         results.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
     guard let index = resultIndex?[id] else { return }
-    let upcoming = results[(index + 1)...].prefix(IllustrationCache.lookahead)
-    IllustrationCache.prefetch(upcoming.lazy.map(\.recipe))
+    let upcoming = results[(index + 1)...].prefix(Artwork.lookahead)
+    Artwork.prefetch(upcoming.lazy.map(\.recipe))
   }
 
   /// Adds the recipe to the book, or removes it.
@@ -261,61 +261,9 @@ private struct BrowseContent: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
-        HStack(alignment: .center) {
-          Text("Library")
-            .textStyle(.display)
-            .accessibilityAddTraits(.isHeader)
-          Spacer(minLength: Theme.Space.m)
-          if let shareMenu {
-            Menu {
-              Button(
-                shareMenu.bookCount == 0 ? "Share My Book (empty)" : "Share My Book",
-                systemImage: "bookmark", action: shareMenu.shareBook
-              )
-              .disabled(shareMenu.bookCount == 0)
-              Divider()
-              Button(action: shareMenu.editName) {
-                Label(
-                  shareMenu.displayName.map { "Sharing as \($0)" } ?? "Set Your Sharing Name",
-                  systemImage: "person.crop.circle")
-              }
-              .accessibilityIdentifier("browse.share.name")
-              if let sync = shareMenu.sync {
-                Section {
-                  // A status line, not an action. Menus only render buttons with a subtitle.
-                  Button {
-                  } label: {
-                    Label {
-                      Text(sync.title)
-                      if let detail = sync.detail { Text(detail) }
-                    } icon: {
-                      Image(systemName: sync.systemImage)
-                    }
-                  }
-                  .disabled(true)
-                  .accessibilityIdentifier("browse.sync")
-                }
-              }
-            } label: {
-              GlassIconLabel(systemImage: "square.and.arrow.up", isBusy: shareMenu.isBusy)
-            }
-            .accessibilityLabel("Share")
-            .accessibilityIdentifier("browse.share")
-          }
-          if let create {
-            GlassIconButton("New recipe", systemImage: "plus", action: create)
-          }
-        }
-        .padding(.leading, Theme.Space.gutter + Theme.Space.xs)
-        .padding(.trailing, Theme.Space.gutter)
-        .padding(.top, Theme.Space.s)
-        LazyVGrid(columns: columns, spacing: Theme.Space.cardGap, pinnedViews: .sectionHeaders) {
-          Section {
-            ForEach(model.results) { item in
-              card(item)
-            }
-          } header: {
-            controls
+        LazyVGrid(columns: columns, spacing: Theme.Space.cardGap) {
+          ForEach(model.results) { item in
+            card(item)
           }
         }
         .padding(.horizontal, Theme.Space.gutter)
@@ -339,19 +287,88 @@ private struct BrowseContent: View {
           .padding(.top, Theme.Space.section)
         }
       }
+      .padding(.top, Theme.Space.xs)
       .padding(.bottom, Theme.Space.section)
     }
     .scrollDismissesKeyboard(.immediately)
+    // The title, search and filters stay put; the system's edge effect keeps cards from showing
+    // through under them and the status bar.
+    .safeAreaBar(edge: .top) {
+      VStack(alignment: .leading, spacing: 0) {
+        titleRow
+        controls
+          .padding(.horizontal, Theme.Space.gutter)
+      }
+    }
+    .scrollEdgeEffectStyle(.hard, for: .top)
     .background(Color.dsBackground)
+  }
+
+  private var titleRow: some View {
+    HStack(alignment: .center) {
+      Text("Library")
+        .textStyle(.display)
+        .accessibilityAddTraits(.isHeader)
+      Spacer(minLength: Theme.Space.m)
+      Menu {
+        ArtStylePicker()
+      } label: {
+        GlassIconLabel(systemImage: "paintpalette")
+      }
+      .accessibilityLabel("Art Style")
+      .accessibilityIdentifier("browse.art-style")
+      if let shareMenu {
+        Menu {
+          Button(
+            shareMenu.bookCount == 0 ? "Share My Book (empty)" : "Share My Book",
+            systemImage: "bookmark", action: shareMenu.shareBook
+          )
+          .disabled(shareMenu.bookCount == 0)
+          Divider()
+          Button(action: shareMenu.editName) {
+            Label(
+              shareMenu.displayName.map { "Sharing as \($0)" } ?? "Set Your Sharing Name",
+              systemImage: "person.crop.circle")
+          }
+          .accessibilityIdentifier("browse.share.name")
+          if let sync = shareMenu.sync {
+            Section {
+              // A status line, not an action. Menus only render buttons with a subtitle.
+              Button {
+              } label: {
+                Label {
+                  Text(sync.title)
+                  if let detail = sync.detail { Text(detail) }
+                } icon: {
+                  Image(systemName: sync.systemImage)
+                }
+              }
+              .disabled(true)
+              .accessibilityIdentifier("browse.sync")
+            }
+          }
+        } label: {
+          GlassIconLabel(systemImage: "square.and.arrow.up", isBusy: shareMenu.isBusy)
+        }
+        .accessibilityLabel("Share")
+        .accessibilityIdentifier("browse.share")
+      }
+      if let create {
+        GlassIconButton("New recipe", systemImage: "plus", action: create)
+      }
+    }
+    .padding(.leading, Theme.Space.gutter + Theme.Space.xs)
+    .padding(.trailing, Theme.Space.gutter)
+    .padding(.top, Theme.Space.s)
   }
 
   private func card(_ item: BrowseItem) -> some View {
     let isSaved = model.isSaved(item.id)
-    return CardNavigationLink(value: item.recipe, namespace: cardNamespace) {
-      RecipeCard(
-        item.recipe.name, artwork: item.artwork,
-        eyebrow: RecipeFormatting.participle(item.recipe.technique)
-      ) {
+    return CardNavigationLink(
+      value: item.recipe, namespace: cardNamespace,
+      headroom: Appearance.shared.current.plateStyle == nil ? 0 : RecipeHeader.zoomHeadroom
+    ) {
+      RecipeCard(item.recipe.name, artwork: item.artwork) {
         if item.recipe.isUserRecipe { MineMarker() }
       }
     }
@@ -444,7 +461,6 @@ private struct BrowseContent: View {
     }
     .padding(.top, Theme.Space.m)
     .padding(.bottom, Theme.Space.s)
-    .pinnedBarBackground()
   }
 
   private var countText: String {

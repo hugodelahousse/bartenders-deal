@@ -28,10 +28,11 @@ enum GlassRendering {
   static let isFlat = NSClassFromString("XCTestCase") != nil
 }
 
-/// The primary action: ember capsule with the app's only glow. One per screen at most.
+/// The primary action: a full-width Liquid Glass capsule, the same material as every other
+/// control, set apart by its size, its place and its label (`TextStyle.button`: condensed caps
+/// in riso). One per screen at most.
 public struct PrimaryActionStyle: ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   public init() {}
 
@@ -39,23 +40,11 @@ public struct PrimaryActionStyle: ButtonStyle {
     configuration.label
       .textStyle(.button)
       .symbolVariant(.fill)
-      .foregroundStyle(isEnabled ? Color.onAction : Color.textTertiary)
+      .foregroundStyle(isEnabled ? Color.textPrimary : Color.textTertiary)
       .frame(maxWidth: .infinity, minHeight: Theme.Size.primaryButton)
       .padding(.horizontal, Theme.Space.xxl)
-      .background {
-        Capsule()
-          .fill(isEnabled ? Color.action : Color.textPrimary.opacity(0.12))
-          .overlay {
-            // Lit from above, like the glass controls.
-            Capsule().strokeBorder(.white.opacity(0.35), lineWidth: 0.5).mask(
-              LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .center))
-          }
-          .shadow(isEnabled ? Theme.Elevation.emberGlow : Theme.Elevation.none)
-      }
       .contentShape(Capsule())
-      .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
-      .brightness(configuration.isPressed ? -0.06 : 0)
-      .animation(Theme.Motion.snappy, value: configuration.isPressed)
+      .glassControl()
   }
 }
 
@@ -138,32 +127,23 @@ public struct GlassIconButton: View {
   }
 }
 
-/// Bottom-pinned primary action over a fade into the page, as on the recipe detail.
+/// A page's main action as a round glass button in the bottom-trailing corner, on the bottom
+/// row (a native bottom toolbar item), as the recipe detail's Make it (play): the page stays the
+/// subject. The page hides the tab bar, so the button doesn't float on a row of its own above
+/// the tabs. `label` is what VoiceOver reads.
 extension View {
-  public func primaryActionBar(
-    _ title: String, systemImage: String? = nil, action: @escaping () -> Void
+  public func cornerAction(
+    _ label: String, systemImage: String, action: @escaping () -> Void
   ) -> some View {
-    safeAreaInset(edge: .bottom, spacing: 0) {
-      Button(action: action) {
-        if let systemImage {
-          Label(title, systemImage: systemImage)
-        } else {
-          Text(title)
-        }
-      }
-      .buttonStyle(.primaryAction)
-      .padding(.horizontal, Theme.Space.gutter)
-      .padding(.top, Theme.Space.xxxl)
-      .padding(.bottom, Theme.Space.s)
-      .background {
-        LinearGradient(
-          stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.6)],
-          startPoint: .top, endPoint: .bottom
-        )
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
+    toolbar {
+      ToolbarSpacer(.flexible, placement: .bottomBar)
+      ToolbarItem(placement: .bottomBar) {
+        Button(label, systemImage: systemImage, action: action)
+          // Like the bar's other icons: ember is for selected states only.
+          .tint(.textPrimary)
       }
     }
+    .toolbarVisibility(.hidden, for: .tabBar)
   }
 }
 

@@ -108,7 +108,7 @@ struct SampleDetail: View {
       }
       .padding(.horizontal, Theme.Space.gutter)
     }
-    .primaryActionBar("Mix it · 4 steps", systemImage: "play") {}
+    .cornerAction("Mix it", systemImage: "play.fill") {}
     .lowLightTheme()
   }
 

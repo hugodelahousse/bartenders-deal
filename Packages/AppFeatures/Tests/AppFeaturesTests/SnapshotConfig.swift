@@ -3,6 +3,8 @@ import SnapshotTesting
 import Testing
 import UIKit
 
+@testable import AppFeatures
+
 extension ViewImageConfig {
   /// iPhone 17 Pro geometry (402×874 pt). Images render at the simulator's scale (3x).
   /// Tests run on the pinned simulator (scripts/lib.sh), so rendering matches across worktrees.
@@ -35,6 +37,9 @@ func renderSnapshot<Value, Format>(
   line: UInt = #line,
   column: UInt = #column
 ) {
+  // Draw in the default art style unless the value pins one (a route's `makeView()` does, inside
+  // `value`), so a snapshot never inherits the previous test's style.
+  Appearance.shared.override = .default
   let env = ProcessInfo.processInfo.environment
   if env["BD_STRICT_SNAPSHOTS"] == "1" {
     assertSnapshot(

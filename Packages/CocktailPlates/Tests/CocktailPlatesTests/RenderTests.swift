@@ -1,0 +1,146 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import RecipeKit
+import Testing
+import UniformTypeIdentifiers
+
+@testable import CocktailPlates
+
+/// Renders bitmaps. Set `PLATE_RENDER_DIR` to write every seed's plates there as PNGs.
+@Suite struct RenderTests {
+  static let layouts: [(String, PlateLayout)] = [
+    ("card", .card),
+    ("glass", .glass(PlateFraming(aspect: 2.0 / 3.0, bottomInset: 0.28))),
+  ]
+
+  /// A sample of seeds (every one with `PLATE_RENDER_DIR`), in every style and layout.
+  @Test(arguments: PlateArtStyle.allCases)
+  func seedsRender(style: PlateArtStyle) throws {
+    let dir = ProcessInfo.processInfo.environment["PLATE_RENDER_DIR"].map {
+      URL(fileURLWithPath: $0)
+    }
+    for (i, seed) in try Seeds.all().enumerated() where dir != nil || i % 15 == 0 {
+      let spec = PlateSpec(recipe: seed.recipe, number: i + 1)
+      for (name, layout) in Self.layouts {
+        let request = PlateRequest(
+          spec: spec, style: style, layout: layout, pixelWidth: dir == nil ? 120 : 600)
+        let image = try #require(PlateRenderer.image(request), "\(seed.recipe.id) \(name)")
+        #expect(image.width == request.pixelWidth && image.height == request.pixelHeight)
+        if let dir {
+          try writePNG(
+            image, to: dir.appendingPathComponent("\(seed.recipe.id).\(style.rawValue).\(name).png")
+          )
+        }
+      }
+    }
+  }
+
+  /// With `PLATE_PROFILE` set, prints how long a plate takes at thumbnail and detail sizes. Run
+  /// it in release: `swift test -c release -Xswiftc -enable-testing --filter timing`.
+  @Test func timing() throws {
+    guard ProcessInfo.processInfo.environment["PLATE_PROFILE"] != nil else { return }
+    let specs = try Seeds.all().prefix(40).enumerated().map {
+      PlateSpec(recipe: $1.recipe, number: $0 + 1)
+    }
+    let environment = ProcessInfo.processInfo.environment
+    let classic = environment["PLATE_GARNISH_LOOK"] == "classic"
+    let ground: PlateGround = environment["PLATE_PROFILE_GROUND"] == "black" ? .black : .paper
+    for style in PlateArtStyle.allCases {
+      for (name, layout, width) in [
+        ("glass", Self.layouts[1].1, 240), ("glass", Self.layouts[1].1, 480),
+        ("card", PlateLayout.card, 1170),
+      ] {
+        let clock = ContinuousClock()
+        let elapsed = clock.measure {
+          for spec in specs {
+            let scene = PlateRenderer.scene(
+              spec, style: style, layout: layout, ground: ground,
+              garnishLook: classic ? .classic : .refined)
+            _ = SceneRenderer(
+              scene, width: width,
+              height: Int(
+                (Double(width) / layout.aspect)
+                  .rounded())
+            ).render()
+          }
+        }
+        let ms =
+          Double(elapsed.components.attoseconds) / 1e15 + Double(elapsed.components.seconds) * 1000
+        print(
+          "plate \(style.rawValue) \(name) @\(width)px: \(String(format: "%.1f", ms / Double(specs.count))) ms"
+        )
+      }
+    }
+  }
+}
+
+func writePNG(_ image: CGImage, to url: URL) throws {
+  let dest = try #require(
+    CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+  CGImageDestinationAddImage(dest, image, nil)
+  #expect(CGImageDestinationFinalize(dest))
+}
+
+/// Lets visual samples and timings compare the legacy and current artwork at identical sizes.
+private func sampleImage(_ request: PlateRequest) -> CGImage? {
+  if ProcessInfo.processInfo.environment["PLATE_GARNISH_LOOK"] == "classic" {
+    let scene = PlateRenderer.scene(
+      request.spec, style: request.style, layout: request.layout, ground: request.ground,
+      garnishLook: .classic)
+    return SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight).render()
+  }
+  return PlateRenderer.image(request)
+}
+
+/// With `PLATE_RENDER_DIR` set, writes a few plates on black, in both styles and layouts.
+/// Set `PLATE_GARNISH_LOOK=classic` to regenerate the legacy samples.
+@Test func darkGroundSamples() throws {
+  guard let dir = ProcessInfo.processInfo.environment["PLATE_RENDER_DIR"] else { return }
+  let ids: Set = [
+    "iba.negroni", "iba.dry-martini", "iba.mojito", "iba.espresso-martini", "iba.pina-colada",
+    "iba.margarita", "iba.whiskey-sour", "common.gin-and-tonic", "iba.bloody-mary",
+    "iba.sherry-cobbler", "iba.manhattan", "common.oaxaca-old-fashioned",
+  ]
+  let seeds = try Seeds.all().enumerated().compactMap { i, seed in
+    ids.contains(seed.recipe.id)
+      ? (seed.recipe.id, PlateSpec(recipe: seed.recipe, number: i + 1))
+      : nil
+  }
+  // These two garnishes have no seeded recipe. Give them individual plates for visual inspection.
+  let rosemary = PlateSpec(
+    name: "Rosemary Highball", glass: .highball, color: PlateColor("#d8cfad"), ice: .cubes,
+    garnish: [.rosemary])
+  let anise = PlateSpec(
+    name: "Star Anise Old Fashioned", glass: .fluted, color: PlateColor("#8c5a36"), ice: .block,
+    garnish: [.anise])
+  for (id, spec) in seeds + [("sample.rosemary", rosemary), ("sample.anise", anise)] {
+    for style in PlateArtStyle.allCases {
+      for (name, layout) in RenderTests.layouts {
+        let image = try #require(
+          sampleImage(
+            PlateRequest(spec: spec, style: style, layout: layout, ground: .black, pixelWidth: 600))
+        )
+        try writePNG(
+          image,
+          to: URL(fileURLWithPath: dir).appendingPathComponent(
+            "\(id).\(style.rawValue).\(name).dark.png"))
+      }
+    }
+  }
+}
+
+@Test(arguments: PlateGarnish.allCases) func refinedGarnishesAreDeterministic(garnish: PlateGarnish)
+{
+  let spec = PlateSpec(
+    name: "Garnish study", glass: .fluted, color: PlateColor("#a86d4d"), ice: .block,
+    garnish: [garnish])
+  for style in PlateArtStyle.allCases {
+    let svg = PlateRenderer.svg(spec, style: style, ground: .black)
+    #expect(svg == PlateRenderer.svg(spec, style: style, ground: .black))
+    let classic = PlateRenderer.scene(
+      spec, style: style, layout: .card, ground: .black,
+      garnishLook: .classic)
+    #expect(svg != SVGWriter.svg(classic))
+  }
+}

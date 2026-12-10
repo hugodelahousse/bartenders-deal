@@ -74,7 +74,7 @@ private struct ChipLabel: View {
     .padding(.horizontal, 15)
     .frame(minHeight: Theme.Size.control)
     .background {
-      if isSelected { Capsule().fill(Color.selection) }
+      if isSelected { Capsule().fill(Color.selection).printGrain() }
     }
     .glassControl()
     .contentShape(Capsule())
@@ -210,6 +210,7 @@ public struct SegmentedToggle<Value: Hashable>: View {
             .background {
               if isOn {
                 Capsule().fill(Color.selection.opacity(0.92))
+                  .printGrain()
                   .matchedGeometryEffect(id: "selection", in: namespace)
               }
             }
@@ -263,22 +264,5 @@ public struct SearchField: View {
     .glassControl()
     .contentShape(Capsule())
     .onTapGesture { focused = true }
-  }
-}
-
-extension View {
-  /// Background for controls pinned over scrolling content (search + filters): the page color,
-  /// fading out at the bottom so content slides under softly. Bleeds `bleed` pt sideways.
-  public func pinnedBarBackground(bleed: CGFloat = Theme.Space.gutter) -> some View {
-    background {
-      LinearGradient(
-        stops: [
-          .init(color: .dsBackground, location: 0), .init(color: .dsBackground, location: 0.85),
-          .init(color: .dsBackground.opacity(0), location: 1),
-        ], startPoint: .top, endPoint: .bottom
-      )
-      .padding(.horizontal, -bleed)
-      .padding(.bottom, -Theme.Space.m)
-    }
   }
 }
