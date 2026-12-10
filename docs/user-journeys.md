@@ -17,7 +17,7 @@ professional bartenders: no batching, no 200-bottle back bar, no speed rail.
 What that means:
 - Their bar is small, so "can I make it?" is the first question about any drink.
 - They mix at a kitchen counter with wet, busy hands and a phone propped up an arm's length away.
-- They like to learn (why it's stirred, what a swap does to the drink) but not mid-pour.
+- They like to learn (why it's stirred, what a substitute does to the drink) but not mid-pour.
 - They buy a bottle every few weeks and want it to count.
 
 ## Priority journeys
@@ -32,8 +32,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Entry points:** app launch (the first screen), Siri and Shortcuts "what can I make".
 - **Information, in order:**
   1. Drinks I can make now, best first (taste match, then effort).
-  2. Per drink: can I make it (and with which swap), strength, effort/time, a word or two of taste.
-  3. Then drinks that need a swap, then drinks one bottle away, grouped by the bottle.
+  2. Per drink: can I make it (and with which substitute), strength, effort/time, a word or two
+     of taste.
+  3. Then drinks with substitutes, then drinks one ingredient away, grouped by that ingredient.
 - **Leave out:** drinks three or more bottles away (they belong to browsing, not tonight),
   garnish nags ("No orange slice") as the headline, settings and art controls in the header.
 - **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
@@ -45,12 +46,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   following a craving.
 - **Entry points:** search (tab and Siri), a share link, a recipe linked from another recipe.
 - **Information, in order:**
-  1. Search results that already say "ready", "with a swap" or "needs X".
+  1. Search results that already say "Can make", "Can make with a substitute" or "Missing: X".
   2. On the recipe: one line answering "can I make it?", then each ingredient's coverage
-     (owned, made from something you own, swapped at N%, optional, missing).
+     (owned, made from something you own, a substitute and how good it is, optional, missing).
   3. The fix for what's missing: add it to the shopping list in one tap.
   4. Make it, with servings, as the page's one primary action.
-- **Leave out:** a coverage legend; explanations of matching; percentages on owned items.
+- **Leave out:** a coverage legend; explanations of matching; marks on owned items that need no comment.
 - **Target:** results while typing; recipe in **1 tap** after typing; make mode in **2**.
 
 ### 3. Making it
@@ -94,14 +95,17 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   everything else is a scroll or a tap away. If something doesn't help the journey, cut it.
 - **Slick, premium, restrained.** Few elements, generous space, one accent (tungsten) for what
   matters (quantities, the current step, the primary action). One primary action per screen.
-- **Precise, not cartoony.** Real quantities, tabular figures, honest words ("85% match", "needs
-  soda water"). No mascots, confetti, badges or exclamation marks.
+- **Precise, not cartoony.** Real quantities, tabular figures, honest words ("Use Bourbon
+  instead", "Missing: Soda water"). No mascots, confetti, badges or exclamation marks.
+- **Match quality is words, never numbers.** Use #121's terms (`CoverageText`): "Perfect swap",
+  "Close match", "Works", "In a pinch"; "Use Bourbon instead", "In a pinch, use Soda water",
+  "Squeeze the limes", "Not in your bar". Reuse them; don't invent new ones.
 - **Read at arm's length when making.** Step text is large; the target to advance is huge; nothing
   in make mode needs a precise tap.
 - **Quiet when fine, loud when it matters.** Owned ingredients get a soft mark; a missing one gets
   the warning hue. Only blockers interrupt.
 - **Show, don't explain.** If a screen needs a legend or a tip, redesign it.
-- **The bar is what you bought.** Derived items and swaps are shown as such (#121), never silently
+- **The bar is what you bought.** Derived items and substitutes are shown as such (#121), never silently
   treated as owned.
 - **Same thing, same look.** Quantities, coverage marks, strength and taste render the same in
   lists, detail, make mode, the Live Activity and Siri.
@@ -114,6 +118,7 @@ Copy this into the PR and answer each line:
 2. **Hierarchy:** does the screen still show that journey's information in the order above?
 3. **Taps:** does it add a tap to any journey's path? Do the target tap counts still hold?
 4. **Noise:** does it add an element, label or control? What did you remove or demote for it?
-5. **Consistency:** do quantities, coverage, strength and taste look like they do elsewhere?
+5. **Consistency:** do quantities, coverage, strength and taste look and read like they do
+   elsewhere (same words for match quality, no numbers)?
 6. **Context:** does it work one-handed, at arm's length (journey 3), at 2 servings and in oz?
 7. **Proof:** screenshots of the affected journey (`scripts/shot`), light and dark.
