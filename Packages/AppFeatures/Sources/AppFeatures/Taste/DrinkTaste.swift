@@ -2,12 +2,24 @@ import CatalogKit
 import Foundation
 import RecipeKit
 
-/// A recipe's taste on CatalogKit's six axes (journey 6): its measured ingredients, resolved to
-/// catalog keys the way the bar matcher does, blended by volume and watered down by technique.
-/// Garnishes are left out; amounts without a volume ("1 lime", "a splash") count as roughly what
-/// they pour.
+/// A recipe's taste on CatalogKit's six axes (journey 6).
+///
+/// The recipe's own `taste` is the source of truth: curated for every seed recipe, entered for user
+/// recipes. Only a recipe without one (a shared or older user recipe) gets an estimate from its
+/// ingredients (`estimate(of:)`), and the app never presents that estimate as fact.
 enum DrinkTaste {
   static func taste(
+    of recipe: Recipe, graph: IngredientGraph = .bundled, table: TasteTable = .bundled
+  ) -> Taste? {
+    if let curated = recipe.taste, !curated.isEmpty { return Taste(curated) }
+    return estimate(of: recipe, graph: graph, table: table)
+  }
+
+  /// A guess from the ingredients: measured pours resolved to catalog keys the way the bar matcher
+  /// does, blended by volume and watered down by technique. Garnishes are left out; amounts
+  /// without a volume ("1 lime", "a splash") count as roughly what they pour. Also the suggestion
+  /// the taste input starts from.
+  static func estimate(
     of recipe: Recipe, graph: IngredientGraph = .bundled, table: TasteTable = .bundled
   ) -> Taste? {
     let pours = recipe.ingredients.compactMap { ingredient -> TasteTable.Pour? in
@@ -86,4 +98,34 @@ enum TasteSignals {
     }
     return signals
   }
+}
+
+extension Taste {
+  /// A curated taste on the 0–1 scale: each level (0–3) is a third.
+  init(_ taste: RecipeTaste) {
+    self.init(
+      Dictionary(
+        uniqueKeysWithValues: TasteAxis.allCases.map { axis in
+          (axis, Double(taste[RecipeTaste.Profile(axis)]) / Double(RecipeTaste.levels.upperBound))
+        }))
+  }
+}
+
+extension RecipeTaste {
+  /// The nearest levels to an estimated taste: the taste input's starting suggestion.
+  init(_ taste: Taste) {
+    self.init(
+      Dictionary(
+        uniqueKeysWithValues: RecipeTaste.Profile.allCases.map { profile in
+          (profile, Int((taste[TasteAxis(profile)] * Double(Self.levels.upperBound)).rounded()))
+        }))
+  }
+}
+
+extension RecipeTaste.Profile {
+  init(_ axis: TasteAxis) { self = Self(rawValue: axis.rawValue)! }
+}
+
+extension TasteAxis {
+  init(_ profile: RecipeTaste.Profile) { self = Self(rawValue: profile.rawValue)! }
 }
