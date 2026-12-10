@@ -34,6 +34,7 @@ struct BarResults: Sendable {
   var canMake: [BarMatch] = []
   var missingOne: [BarMatch] = []
   var missingTwo: [BarMatch] = []
+  var missingThreeOrMore: [BarMatch] = []
 
   /// Ingredients that would turn "missing one" drinks into "can make", most drinks first (ties by
   /// name): the shopping list.
@@ -50,7 +51,7 @@ struct BarResults: Sendable {
 /// Matches recipes against the ingredients in a bar. Pure: same recipes and bar, same answer.
 ///
 /// - Can make: every required ingredient (not a garnish, not optional) is in the bar.
-/// - Missing one / two: that many required ingredients aren't.
+/// - Missing one / two / three or more: grouped by the number of missing required ingredients.
 /// - Garnishes and optional ingredients never block; missing ones come back as hints.
 /// - Lines that resolve to the same key count once (Mojito's lime juice and lime slice are limes).
 struct BarMatcher: Sendable {
@@ -80,7 +81,7 @@ struct BarMatcher: Sendable {
       missingExtras: extras.filter { !$0.isSatisfied(by: bar) })
   }
 
-  /// Recipes in input order within each group; recipes missing three or more are left out.
+  /// Recipes in input order within each group.
   func results(for recipes: [Recipe], bar: Set<IngredientKey>) -> BarResults {
     var results = BarResults()
     for recipe in recipes {
@@ -89,7 +90,7 @@ struct BarMatcher: Sendable {
       case 0: results.canMake.append(match)
       case 1: results.missingOne.append(match)
       case 2: results.missingTwo.append(match)
-      default: break
+      default: results.missingThreeOrMore.append(match)
       }
     }
     return results
