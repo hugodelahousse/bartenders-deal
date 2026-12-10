@@ -41,6 +41,18 @@ final class MyBarModel {
 
   @ObservationIgnored private var cached: (bar: Set<IngredientKey>, results: BarResults)?
 
+  /// How the current bar stands on one recipe, from the cached results; `nil` for recipes not in
+  /// the library.
+  func match(for id: RecipeID) -> BarMatch? {
+    let bar = bar
+    if let cachedMatches, cachedMatches.bar == bar { return cachedMatches.matches[id] }
+    let matches = Dictionary(results.all.map { ($0.id, $0) }) { first, _ in first }
+    cachedMatches = (bar, matches)
+    return matches[id]
+  }
+  @ObservationIgnored private var cachedMatches:
+    (bar: Set<IngredientKey>, matches: [RecipeID: BarMatch])?
+
   /// Every recipe's taste (journey 6's model), computed on first use and kept with `recipes`.
   var tastes: [RecipeID: Taste] {
     if let cachedTastes { return cachedTastes }
@@ -131,6 +143,7 @@ final class MyBarModel {
     cached = nil
     cachedTastes = nil
     cachedRanking = nil
+    cachedMatches = nil
     rebuildShelves()
   }
 

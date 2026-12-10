@@ -70,6 +70,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Design (picked in #123):** coverage on each ingredient line. A quiet mark leads each line,
   and a caption appears only when the line needs one. One status line sits under the title, and
   Make it is a labelled bottom bar with servings, not a corner icon.
+  - Built in #123. Search cards say "Can make", "Can make with a substitute", "Missing: Soda
+    water" or "Missing 3 ingredients" for the current bar, and nothing when the bar is empty. On
+    the recipe, the status line reads "Can make it at Home", "Can make it with ⇆ Bourbon for rye
+    whiskey" or "Missing: Soda water" with "Add to list" (the shopping list from J1). "You can make
+    this at …" only shows when another bar makes it. Servings moved from the ingredients header
+    to the Make it bar.
 
 ### 3. Making it
 

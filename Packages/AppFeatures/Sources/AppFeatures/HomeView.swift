@@ -73,7 +73,13 @@ struct HomeView: View {
         BrowseView(
           recipes: library.recipes, query: searchQuery, book: book,
           interpreter: interpreter ?? OnDeviceSearchInterpreter(), title: "Search",
-          usesTabSearch: true)
+          usesTabSearch: true
+        ) { [myBar] id in
+          // Journey 2: results say whether the current bar makes them.
+          myBar.match(for: id).flatMap {
+            CoverageText.resultLine(for: $0, barIsEmpty: myBar.bar.isEmpty)
+          }
+        }
       }
     }
     .tabViewSearchActivation(.searchTabSelection)
