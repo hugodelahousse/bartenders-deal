@@ -1,3 +1,4 @@
+import CocktailPlates
 import SwiftUI
 
 /// Recipe card: frameless artwork with the name set on it.
@@ -92,8 +93,11 @@ public struct RecipeHeader: View {
   var eyebrow: String?
   var description: String?
 
-  /// How far the text block rides up onto the artwork.
+  /// How far the text block rides up onto the artwork: a painting runs to its bottom edge; a
+  /// plate's drink stands in the top of its hero (`PlateSlot.hero`), and the title sits right
+  /// under it, as on its Library card.
   static let overlap: CGFloat = 90
+  static let plateOverlap: CGFloat = 145
 
   public init(_ title: String, artwork: Artwork, eyebrow: String? = nil, description: String? = nil)
   {
@@ -104,12 +108,55 @@ public struct RecipeHeader: View {
   }
 
   public var body: some View {
+    if artwork.showsPlateCard { plateHeader } else { bleedHeader }
+  }
+
+  /// A whole plate card: it carries the title itself, so the header shows it as is, under the
+  /// navigation bar, with the eyebrow and description below it.
+  private var plateHeader: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.l) {
+      ArtworkView(artwork)
+        .aspectRatio(PlateLayout.card.aspect, contentMode: .fit)
+        .frame(maxWidth: .infinity)
+        .contextMenu { ArtStylePicker() }
+        .accessibilityElement()
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isHeader)
+      if eyebrow != nil || description != nil {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+          if let eyebrow {
+            Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
+          }
+          if let description {
+            Text(description)
+              .textStyle(.lede)
+              .foregroundStyle(.textSecondary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        .padding(.horizontal, Theme.Space.textInset)
+      }
+    }
+    .padding(.top, Self.plateTopInset)
+  }
+
+  /// Clears the status bar and the navigation bar's buttons: the page scrolls under them.
+  static let plateTopInset: CGFloat = 96
+
+  /// How far below the top of the page a plate hero's drink starts (under the navigation bar's
+  /// buttons), as a fraction of the page's width: a Library card asks the zoom for as much room
+  /// above it (`CardNavigationLink.headroom`), so the card grows straight into the hero.
+  /// Paintings start at the top: no room.
+  static let zoomHeadroom = 0.26
+
+  private var bleedHeader: some View {
     VStack(alignment: .leading, spacing: 0) {
       ArtworkView(artwork)
         .frame(maxWidth: .infinity)
         .frame(height: Theme.Size.detailHeroHeight)
         .overlay { EdgeFade() }
         .clipped()
+        .contextMenu { ArtStylePicker() }
       VStack(alignment: .leading, spacing: Theme.Space.s) {
         if let eyebrow {
           Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
@@ -130,7 +177,8 @@ public struct RecipeHeader: View {
       .padding(.horizontal, Theme.Space.textInset)
       .padding(.top, Theme.Space.m)
       .legibilityScrim(fade: 60, bleed: .init(top: 0, leading: 40, bottom: 0, trailing: 40))
-      .padding(.top, -Self.overlap)
+      .padding(
+        .top, Appearance.shared.current.plateStyle == nil ? -Self.overlap : -Self.plateOverlap)
     }
   }
 }

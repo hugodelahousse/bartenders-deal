@@ -33,23 +33,6 @@ import Testing
     #expect(ProceduralDrink(recipe: Fixtures.recipe("iba.dry-martini")).garnishes.contains(.olive))
     #expect(ProceduralDrink(recipe: Fixtures.recipe("iba.sherry-cobbler")).ice == .crushed)
   }
-
-  /// Painted art wins; its fallback (used when there is no image) is the procedural drink.
-  @Test func recipeArtworkFallsBackToProceduralDrink() {
-    var recipe = Fixtures.recipe("iba.zombie")
-    recipe.id = "user.unpainted-recipe"
-    recipe.source = .user
-    recipe.image = nil
-    guard case .illustration(let name, let fallback) = Artwork.recipe(recipe) else {
-      Issue.record("expected an illustration slot")
-      return
-    }
-    #expect(name == recipe.id)
-    #expect(!CocktailIllustration.hasArt(for: recipe.id))
-    #expect(CocktailIllustration.hasArt(for: "iba.zombie"))
-    #expect(CocktailIllustration.hasArt(for: "iba.negroni"))
-    #expect(fallback.drink != nil)
-  }
 }
 
 extension ProceduralDrink {

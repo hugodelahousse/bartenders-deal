@@ -159,14 +159,11 @@ struct TokensPage: View {
         }
       }
       VStack(alignment: .leading, spacing: Theme.Space.m) {
-        GalleryLabel("Radii · glow")
+        GalleryLabel("Radii")
         HStack(spacing: Theme.Space.m) {
           radius(Theme.Radius.surface, "20")
           radius(Theme.Radius.compactCard, "24")
           radius(Theme.Radius.heroCard, "30")
-          Capsule().fill(Color.action).frame(width: 70, height: 40)
-            .shadow(Theme.Elevation.emberGlow)
-            .overlay { Text("glow").textStyle(.caption).foregroundStyle(.onAction) }
         }
       }
     }

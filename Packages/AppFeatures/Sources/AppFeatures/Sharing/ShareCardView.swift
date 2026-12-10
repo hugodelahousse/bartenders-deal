@@ -32,6 +32,8 @@ struct ShareCardView: View {
     .frame(width: Self.size.width, height: Self.size.height)
     .background(Palette.black.color)
     .environment(\.colorScheme, .dark)
+    // Captured with ImageRenderer, which can't wait for plates to load in the background.
+    .environment(\.plateRendersSynchronously, true)
   }
 
   @ViewBuilder private var art: some View {
