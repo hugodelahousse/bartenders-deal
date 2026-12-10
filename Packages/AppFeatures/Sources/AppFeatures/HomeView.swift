@@ -123,8 +123,11 @@ struct HomeView: View {
       .lowLightTheme()
     }
     .sheet(item: $reviewing) { draft in
-      RecipeEditorView(draft: draft) { saved in navigator.open(.recipe(saved.id)) }
-        .lowLightTheme()
+      // Siri's "Add a cocktail" lands here, already filled in; "describe it" stays available.
+      RecipeEditorView(
+        draft: draft, describeParser: RecipeDraftParser(recipes: library.recipes)
+      ) { saved in navigator.open(.recipe(saved.id)) }
+      .lowLightTheme()
     }
     .fullScreenCover(item: $making) { recipe in
       MakeItView(

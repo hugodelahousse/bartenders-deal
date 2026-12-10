@@ -12,14 +12,14 @@ import RecipeKit
 /// names to the catalog, preferring what the text says outright over the model, and marking every
 /// guess in `ParsedRecipe.uncertain`. Show the result for review; never save it unseen.
 ///
-/// Used by the "+" flow and by Siri (#106):
+/// Used by the editor's "Describe it" (`readForEditor`) and by Siri (#106):
 ///
 ///     let parser = RecipeDraftParser()
 ///     guard parser.availability == .available else { … }
 ///     let parsed = try await parser.parse(text)
 ///     let recipe = parsed.recipe()   // or RecipeDraft(parsed:) for the editor
 @MainActor
-public final class RecipeDraftParser: RecipeTranscriptParser {
+public final class RecipeDraftParser {
   public enum Availability: Equatable, Sendable {
     case available
     /// Why the model can't run, in words for the user.
@@ -132,42 +132,6 @@ public final class RecipeDraftParser: RecipeTranscriptParser {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
     return assembler.assemble(
       RecipeSketch.heuristic(text, matcher: assembler.matcher), source: text)
-  }
-
-  func parseTranscript(_ transcript: String) async -> ParsedRecipe? {
-    let input = RecipeVoiceDraft.inputs(transcript)
-    guard !Task.isCancelled else { return nil }
-    var sketch: RecipeSketch?
-    if usesModel, availability == .available {
-      sketch = try? await generate(input.recipe).sketch
-    }
-    guard !Task.isCancelled else { return nil }
-    return await Self.assembleTranscript(input, sketch: sketch, using: assembler)
-  }
-
-  func parseTranscriptWithoutModel(_ transcript: String) -> ParsedRecipe {
-    Self.readTranscript(RecipeVoiceDraft.inputs(transcript), sketch: nil, using: assembler)
-  }
-
-  @concurrent private static func assembleTranscript(
-    _ input: (recipe: String, notes: [String]), sketch: RecipeSketch?,
-    using assembler: RecipeAssembler
-  ) async -> ParsedRecipe? {
-    guard !Task.isCancelled else { return nil }
-    return readTranscript(input, sketch: sketch, using: assembler)
-  }
-
-  nonisolated private static func readTranscript(
-    _ input: (recipe: String, notes: [String]), sketch: RecipeSketch?,
-    using assembler: RecipeAssembler
-  ) -> ParsedRecipe {
-    let sketch =
-      sketch.flatMap { $0.ingredients.isEmpty ? nil : $0 }
-      ?? RecipeSketch.heuristic(input.recipe, matcher: assembler.matcher)
-    var parsed = assembler.assemble(RecipeVoiceDraft.bounded(sketch), source: input.recipe)
-    parsed.notes = input.notes
-    parsed.sourceText = ""
-    return parsed
   }
 
   /// The model's raw output for `text`.
