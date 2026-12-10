@@ -26,14 +26,23 @@ import Testing
     #expect(try taste("iba.old-fashioned")[.boozy] > taste("iba.mojito")[.boozy])
   }
 
-  /// Sodas are only mildly sweet, and sweetness says the least, so highballs read by what the
-  /// mixer and the citrus bring.
-  @Test func highballsReadByTheirMixer() throws {
-    #expect(try taste("common.gin-and-tonic").headline() == [.bitter])
-    #expect(try taste("iba.americano").headline().first == .bitter)
-    #expect(try taste("iba.paloma").headline().first == .fruity)
-    #expect(try taste("iba.cuba-libre").headline().first != .sweet)
-    #expect(try taste("iba.moscow-mule").headline().first != .sweet)
+  /// Drinks have more than one profile: a Gin & Tonic is bitter and sweet. Sodas are only mildly
+  /// sweet (about a fifth of simple syrup), so highballs read by their mixer first.
+  @Test func spotChecksReadLikeTheDrinks() throws {
+    let expected: [String: [TasteAxis]] = [
+      "common.gin-and-tonic": [.bitter, .sweet],
+      "iba.americano": [.sweet, .bitter],
+      "iba.moscow-mule": [.herbal, .sweet],
+      "iba.paloma": [.fruity, .sour],
+      "iba.cuba-libre": [.sweet, .sour],
+      "iba.negroni": [.bitter, .sweet],
+      "iba.daiquiri": [.sour, .boozy],
+      "iba.dry-martini": [.boozy, .herbal],
+      "iba.pina-colada": [.sweet, .fruity],
+    ]
+    for (id, axes) in expected {
+      #expect(try taste(id).headline() == axes, "\(id)")
+    }
   }
 
   @Test func axesUseTheirRange() {
