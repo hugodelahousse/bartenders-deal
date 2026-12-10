@@ -117,6 +117,11 @@ struct PlateScene {
   /// Ink blends with `screen` instead of `multiply`: a print on a dark ground, where inks lighten
   /// what's under them instead of darkening it.
   var screen = false
+  /// Where the drawing splits, as indices into `nodes`, for an app icon's layers: the ground is
+  /// `nodes[0]`, the drink in the glass runs up to `glassStart`, the glass and what's in front
+  /// of it up to `overlayStart`, and the paper's texture over everything after that.
+  var glassStart: Int?
+  var overlayStart: Int?
   /// Drawn over everything: the ground fading in between two heights and solid below them.
   /// Hides a stemmed glass's stem and foot when it's framed by its bowl.
   var fade: Fade?

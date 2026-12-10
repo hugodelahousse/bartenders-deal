@@ -121,6 +121,32 @@ public enum PlateRenderer {
     return SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight).render()
   }
 
+  /// The plate in three layers for an Icon Composer app icon, `pixelWidth` square: the ground
+  /// (opaque, with the paper's texture), the drink in the glass, and the glass with what's in
+  /// front of it (both transparent). Stacked, they make the plate `image` draws.
+  public static func iconLayers(
+    _ spec: PlateSpec, style: PlateArtStyle, framing: PlateFraming, ground: PlateGround,
+    pixelWidth: Int
+  ) -> IconLayers? {
+    let scene = scene(spec, style: style, layout: .glass(framing), ground: ground)
+    let height = max(1, Int((Double(pixelWidth) / framing.aspect).rounded()))
+    let renderer = SceneRenderer(scene, width: pixelWidth, height: height)
+    let nodes = scene.nodes
+    let glass = scene.glassStart ?? nodes.count, overlay = scene.overlayStart ?? nodes.count
+    guard let first = nodes.first,
+      let groundImage = renderer.render(nodes: [first] + nodes[overlay...], opaque: true),
+      let contents = renderer.render(nodes: nodes[1..<glass], opaque: false),
+      let glassImage = renderer.render(nodes: nodes[glass..<overlay], opaque: false)
+    else { return nil }
+    return IconLayers(ground: groundImage, contents: contents, glass: glassImage)
+  }
+
+  public struct IconLayers: Sendable {
+    public var ground: CGImage
+    public var contents: CGImage
+    public var glass: CGImage
+  }
+
   /// The plate as SVG (fonts referenced by family name, not embedded).
   public static func svg(
     _ spec: PlateSpec, style: PlateArtStyle, layout: PlateLayout = .card,

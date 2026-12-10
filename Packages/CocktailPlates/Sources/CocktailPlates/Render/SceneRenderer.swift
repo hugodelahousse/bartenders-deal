@@ -34,12 +34,18 @@ final class SceneRenderer {
   }
 
   /// Renders an opaque image (the paper covers the whole frame).
-  func render() -> CGImage? {
+  func render() -> CGImage? { render(nodes: scene.nodes, opaque: true, fade: true) }
+
+  /// Renders some of the scene's nodes: opaque when they include the ground, else on a
+  /// transparent canvas, where ink and screen passes keep their own colour (an app icon's layer).
+  func render(nodes: some Sequence<PlateNode>, opaque: Bool, fade drawsFade: Bool = false)
+    -> CGImage?
+  {
+    let alpha = opaque ? CGImageAlphaInfo.noneSkipFirst : .premultipliedFirst
     guard
       let ctx = CGContext(
         data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-        bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue
-          | CGBitmapInfo.byteOrder32Little.rawValue)
+        bitmapInfo: alpha.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
     else { return nil }
     ctx.interpolationQuality = .high
     ctx.setShouldSubpixelPositionFonts(true)
@@ -49,8 +55,8 @@ final class SceneRenderer {
     ctx.scaleBy(x: CGFloat(width) / vb.width, y: -CGFloat(height) / vb.height)
     ctx.translateBy(x: -vb.minX, y: -vb.minY)
     let root = ResolvedStyle()
-    for node in scene.nodes { draw(node, root, ctx) }
-    if let fade = scene.fade {
+    for node in nodes { draw(node, root, ctx) }
+    if drawsFade, let fade = scene.fade {
       let colors = [cgColor(fade.color, 0), cgColor(fade.color, 1)] as CFArray
       if let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 1]) {
         ctx.saveGState()
