@@ -117,6 +117,8 @@ final class AppNavigator {
     case makeIt(RecipeID)
     /// The recipe editor, prefilled for review ("Add a recipe by voice"). Never saved silently.
     case editor(RecipeDraft)
+    /// The Search tab with this text: "like a Negroni but lighter" from a recipe (journey 6).
+    case search(String)
   }
 
   var pending: Destination?

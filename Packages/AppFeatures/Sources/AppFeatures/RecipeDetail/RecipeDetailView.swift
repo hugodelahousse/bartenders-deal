@@ -24,6 +24,7 @@ public struct RecipeDetailView: View {
   @Environment(\.bars) private var bars
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.catalogRecipeContext) private var catalogContext
+  @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
@@ -84,6 +85,7 @@ public struct RecipeDetailView: View {
         makeableAt
         if !recipe.garnishes.isEmpty { garnish }
         if !recipe.steps.isEmpty { method.id(Section.method) }
+        likeThisBut
         if let library, !library.remixes(of: recipe.id).isEmpty {
           RemixList(remixes: library.remixes(of: recipe.id))
         }
@@ -302,6 +304,28 @@ public struct RecipeDetailView: View {
         startPoint: .top, endPoint: .bottom
       )
       .ignoresSafeArea()
+    }
+  }
+
+  /// "Like this, but… Lighter · Sweeter · More bitter" (journey 6): one tap to a similar drink
+  /// that differs one way, as a taste search in the Search tab. Only with the app's navigation.
+  @ViewBuilder private var likeThisBut: some View {
+    if let navigator, let taste = DrinkTaste.taste(of: recipe) {
+      VStack(alignment: .leading, spacing: Theme.Space.s) {
+        Text("Like this, but…")
+          .textStyle(.meta)
+          .foregroundStyle(.textSecondary)
+          .padding(.horizontal, Theme.Space.textInset)
+        ChipRow {
+          ForEach(LikeThisBut.shifts(for: taste), id: \.self) { shift in
+            TagChip(shift.prefix(1).uppercased() + shift.dropFirst()) {
+              navigator.open(.search("like \(recipe.name) but \(shift)"))
+            }
+            .accessibilityIdentifier("detail.like-but.\(shift)")
+          }
+        }
+      }
+      .padding(.top, Theme.Space.section)
     }
   }
 
