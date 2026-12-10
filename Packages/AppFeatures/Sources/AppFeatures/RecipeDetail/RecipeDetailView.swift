@@ -306,18 +306,22 @@ public struct RecipeDetailView: View {
   // MARK: Method
 
   /// Steps are read from a phone propped on the back bar: bigger than body copy, high contrast,
-  /// big tungsten numerals to keep your place.
+  /// each ingredient's quantity in the sentence at the servings and unit chosen above, so nobody
+  /// scrolls back up mid-pour (journey 3).
   private var method: some View {
-    let steps = recipe.plainTextSteps
+    let steps = StepText.parts(recipe, servings: servings, volumeUnit: volumeUnit)
     return VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
         "Method",
         eyebrow: "\(steps.count) \(steps.count == 1 ? "step" : "steps")"
       )
       .padding(.bottom, Theme.Space.s)
-      ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+      ForEach(Array(steps.enumerated()), id: \.offset) { index, parts in
         MethodStepRow(
-          number: index + 1, text: step, showsDivider: index < steps.count - 1)
+          number: index + 1, spoken: StepText.plain(parts), showsDivider: index < steps.count - 1
+        ) {
+          InlineStepText(parts: parts)
+        }
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
