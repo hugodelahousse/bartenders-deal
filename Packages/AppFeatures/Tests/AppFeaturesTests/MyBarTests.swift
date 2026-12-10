@@ -1,3 +1,4 @@
+import CatalogKit
 import Foundation
 import RecipeKit
 import SwiftData
@@ -104,18 +105,27 @@ struct BarMatcherTests {
   }
 }
 
-struct StarterIngredientCatalogTests {
-  let catalog = StarterIngredientCatalog.shared
+struct BundledIngredientCatalogTests {
+  let catalog = BundledIngredientCatalog.shared
 
   @Test(arguments: [
     ("London dry gin", "gin"), ("Dry gin", "gin"), ("Gin", "gin"),
-    ("Fresh lime juice", "lime"), ("lime juice", "lime"), ("Lime wedge", "lime"),
+    ("Fresh lime juice", "lime-juice"), ("lime juice", "lime-juice"), ("Lime wedge", "lime"),
     ("Cointreau", "orange-liqueur"), ("Triple sec", "orange-liqueur"),
     ("Crème de cacao", "creme-de-cacao"), ("CREME DE CACAO", "creme-de-cacao"),
-    ("Sugar syrup", "sugar"), ("Simple syrup", "sugar"), ("Egg white", "eggs"),
+    ("Sugar syrup", "simple-syrup"), ("Simple syrup", "simple-syrup"), ("Egg white", "eggs"),
   ])
   func aliasesCollapseVariants(_ name: String, _ key: String) {
     #expect(catalog.keys(forIngredient: name) == [IngredientKey(key)])
+  }
+
+  /// Keys you make rather than buy point at what you'd buy; the picker offers those.
+  @Test @MainActor func purchaseKeysAreWhatYouBuy() {
+    #expect(catalog.purchaseKey(for: "lime-juice") == "lime")
+    #expect(catalog.purchaseKey(for: "honey-syrup") == "honey")
+    #expect(catalog.purchaseKey(for: "simple-syrup") == "simple-syrup")
+    let keys = catalog.keys(in: [Fixtures.recipe("iba.daiquiri")])
+    #expect(keys.contains("lime") && !keys.contains("lime-juice"))
   }
 
   @Test func alternativesListEveryOption() {
@@ -131,7 +141,7 @@ struct StarterIngredientCatalogTests {
   @Test @MainActor func everySeedIngredientIsInTheTable() {
     let names = Set(Fixtures.library.recipes.flatMap { $0.ingredients.map(\.name) })
     let unknown = names.filter { !catalog.knows($0) }.sorted()
-    #expect(unknown.isEmpty, "Add to StarterIngredientCatalog: \(unknown)")
+    #expect(unknown.isEmpty, "Add to BundledIngredientCatalog: \(unknown)")
   }
 
   @Test func waterIsAStaple() {

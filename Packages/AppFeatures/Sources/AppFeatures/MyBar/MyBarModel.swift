@@ -1,3 +1,4 @@
+import CatalogKit
 import Foundation
 import Observation
 import RecipeKit
@@ -33,7 +34,7 @@ final class MyBarModel {
   var results: BarResults {
     let bar = bar
     if let cached, cached.bar == bar { return cached.results }
-    let results = matcher.results(for: recipes, bar: bar)
+    let results = index.results(for: bar)
     cached = (bar, results)
     return results
   }
@@ -41,6 +42,8 @@ final class MyBarModel {
   @ObservationIgnored private var cached: (bar: Set<IngredientKey>, results: BarResults)?
   /// Observed, so a library change (a user recipe added or edited) refreshes `results`.
   private(set) var recipes: [Recipe]
+  /// The recipes prepared for matching; rebuilt with `recipes`.
+  @ObservationIgnored private(set) var index: BarIndex
 
   init(
     recipes: [Recipe], bars: BarStore, matcher: BarMatcher = .init()
@@ -48,6 +51,7 @@ final class MyBarModel {
     self.recipes = recipes
     self.matcher = matcher
     self.bars = bars
+    index = matcher.index(recipes)
     rebuildShelves()
   }
 
@@ -55,6 +59,7 @@ final class MyBarModel {
   func update(recipes: [Recipe]) {
     guard recipes != self.recipes else { return }
     self.recipes = recipes
+    index = matcher.index(recipes)
     cached = nil
     rebuildShelves()
   }
@@ -73,8 +78,8 @@ final class MyBarModel {
     var usage: [IngredientKey: Int] = [:]
     for recipe in recipes {
       let required = recipe.ingredients.filter { !$0.isGarnish && !$0.isOptional }
-      for key in Set(required.flatMap { catalog.keys(forIngredient: $0.name) })
-      where !catalog.isStaple(key) {
+      let keys = required.flatMap { catalog.keys(forIngredient: $0.name) }.map(catalog.purchaseKey)
+      for key in Set(keys) where !catalog.isStaple(key) {
         usage[key, default: 0] += 1
       }
     }
@@ -90,10 +95,15 @@ final class MyBarModel {
     self.init(recipes: recipes, bars: BarStore(home: bar), matcher: matcher)
   }
 
-  /// How many recipes `bar` can make (for the bars manager's rows).
+  /// How many recipes `bar` can make as written (for the bars manager's rows).
   func canMakeCount(_ bar: Set<IngredientKey>) -> Int {
     if bar == self.bar { return results.canMake.count }
-    return recipes.count { matcher.match($0, bar: bar).canMake }
+    return index.makeableCount(for: bar)
+  }
+
+  /// What adding `keys` to the current bar would unlock.
+  func improvements(adding keys: Set<IngredientKey>) -> [BarIndex.Improvement] {
+    index.improvements(adding: keys, to: bar)
   }
 
   func name(_ key: IngredientKey) -> String { matcher.catalog.displayName(of: key) }
@@ -104,8 +114,8 @@ final class MyBarModel {
     if bar.contains(key) { bar.remove(key) } else { bar.insert(key) }
   }
 
-  /// Adds the first key of a missing requirement ("Add soda water").
-  func add(_ requirement: BarRequirement) { bar.insert(requirement.keys[0]) }
+  /// Adds what you'd buy for a missing requirement ("Add soda water", limes for lime juice).
+  func add(_ requirement: BarRequirement) { bar.insert(requirement.purchaseKey) }
 
   /// Shelves narrowed to ingredients whose name contains every search word.
   var visibleShelves: [Shelf] {

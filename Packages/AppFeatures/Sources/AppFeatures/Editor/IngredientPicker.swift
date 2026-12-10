@@ -1,3 +1,4 @@
+import CatalogKit
 import RecipeKit
 import SwiftUI
 
@@ -121,7 +122,7 @@ struct IngredientPicker: View {
   /// My Bar's shelves as names, narrowed to names containing every search word.
   static func shelves(
     recipes: [Recipe], search: String,
-    catalog: any IngredientCatalog = StarterIngredientCatalog.shared
+    catalog: any IngredientCatalog = BundledIngredientCatalog.shared
   ) -> [Shelf] {
     let words = BrowseItem.fold(search).split(whereSeparator: \.isWhitespace)
     let grouped = Dictionary(grouping: catalog.keys(in: recipes), by: catalog.group(of:))

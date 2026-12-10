@@ -17,7 +17,7 @@ struct IngredientArtworkIndex {
   private let ingredients: any IngredientCatalog
 
   init(
-    catalog: Catalog?, ingredients: any IngredientCatalog = StarterIngredientCatalog.shared,
+    catalog: Catalog?, ingredients: any IngredientCatalog = BundledIngredientCatalog.shared,
     drawn: Bool = false
   ) {
     var items: [IngredientKey: CatalogItem] = [:]
@@ -32,7 +32,7 @@ struct IngredientArtworkIndex {
         return preferred && !preferredItems.contains(current.id)
       }
       for name in [item.name] + item.ingredients {
-        let normalized = StarterIngredientCatalog.normalize(name)
+        let normalized = BundledIngredientCatalog.normalize(name)
         if outranks(names[normalized]) { names[normalized] = item }
         let keys = ingredients.keys(forIngredient: name)
         if keys.count == 1, let key = keys.first, !ingredients.isStaple(key),
@@ -42,13 +42,23 @@ struct IngredientArtworkIndex {
         }
       }
     }
+    // Produce without art of its own (painted style): show what it makes (lemons → the lemon juice bottle).
+    let graph = IngredientGraph.bundled
+    let byID = Dictionary(uniqueKeysWithValues: (catalog?.items ?? []).map { ($0.id, $0) })
+    for info in graph.vocabulary.ingredients
+    where !(items[info.id].map { preferredItems.contains($0.id) } ?? false) {
+      let made = graph.derivations(using: info.id).filter { $0.from.count == 1 }.map(\.yields)
+      let candidates = made.flatMap { graph.vocabulary.info($0)?.items ?? [] }
+      let id = candidates.first(where: preferredItems.contains) ?? candidates.first
+      if let id, let item = byID[id] { items[info.id] = item }
+    }
     self.items = items
     namedItems = names
     self.ingredients = ingredients
   }
 
   func item(named name: String) -> CatalogItem? {
-    if let exact = namedItems[StarterIngredientCatalog.normalize(name)] { return exact }
+    if let exact = namedItems[BundledIngredientCatalog.normalize(name)] { return exact }
     let keys = ingredients.keys(forIngredient: name)
     return keys.count == 1 ? keys.first.flatMap { items[$0] } : nil
   }

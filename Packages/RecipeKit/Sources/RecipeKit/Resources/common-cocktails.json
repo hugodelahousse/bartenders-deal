@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 1,
+  "seedVersion": 2,
   "attribution": {
     "name": "Bartenders Deal classics",
     "url": "https://github.com/hugodelahousse/bartenders-deal/issues/104",
@@ -1289,7 +1289,7 @@
       "id": "common.hurricane",
       "name": "Hurricane",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Light and dark rum with passion fruit, citrus and a touch of grenadine. New Orleans' big, fruity party drink.",
       "technique": "shake",
       "glass": "hurricane",
@@ -1346,7 +1346,8 @@
           "amount": {
             "value": 1,
             "unit": "barSpoon"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Orange slice",
@@ -1604,7 +1605,7 @@
       "id": "common.black-manhattan",
       "name": "Black Manhattan",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "A Manhattan with bittersweet Averna in place of vermouth. Darker, richer and more bitter.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1647,7 +1648,8 @@
           "amount": {
             "value": 1,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Cocktail cherry",
@@ -1941,7 +1943,7 @@
       "id": "common.bamboo",
       "name": "Bamboo",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Dry sherry and dry vermouth with two kinds of bitters. Low in alcohol, nutty and aromatic.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1983,7 +1985,8 @@
           "amount": {
             "value": 1,
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Lemon twist",
@@ -2281,7 +2284,7 @@
       "id": "common.michelada",
       "name": "Michelada",
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Mexican lager with lime, hot sauce and Worcestershire in a salted glass. Spicy, savoury and thirst-quenching.",
       "technique": "build",
       "glass": "highball",
@@ -2315,7 +2318,8 @@
           "amount": {
             "approx": "few",
             "unit": "dash"
-          }
+          },
+          "optional": true
         },
         {
           "name": "Worcestershire sauce",
