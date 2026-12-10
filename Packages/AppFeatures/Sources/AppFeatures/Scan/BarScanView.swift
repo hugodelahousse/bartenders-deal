@@ -258,17 +258,19 @@ private struct FindingRow: View {
   }
 }
 
-/// A catalog item's bottle art, small.
+/// A catalog item's bottle art, small, in the app's art style.
 private struct ScanThumbnail: View {
   let item: CatalogItem
   private let height: CGFloat = 56
-  @State private var image: UIImage?
-  @State private var finished = false
+  @Environment(\.plateRendersSynchronously) private var synchronous
+  @State private var loaded: (art: CatalogArt, image: UIImage?)?
 
   var body: some View {
-    let url = CatalogThumbnails.url(for: item)
+    let art = CatalogArt(item, height: height, style: Appearance.shared.current)
+    let finished = loaded?.art == art
+    let image = finished ? loaded?.image : (synchronous ? art.loadNow() : art.cached())
     Group {
-      if let image = image ?? url.flatMap({ CatalogThumbnails.cached($0, height: height) }) {
+      if let image {
         Image(uiImage: image).resizable().scaledToFit()
       } else {
         Image(systemName: "wineglass").foregroundStyle(.textTertiary)
@@ -276,12 +278,13 @@ private struct ScanThumbnail: View {
     }
     .frame(width: 40, height: height)
     .accessibilityHidden(true)
-    .task(id: url) {
-      guard let url else { return }
-      image = await CatalogThumbnails.load(url, height: height)
-      finished = true
+    .task(id: art) {
+      guard art.exists, image == nil else { return }
+      let image = await art.load()
+      guard !Task.isCancelled else { return }
+      loaded = (art, image)
     }
-    .screenshotPending(url != nil && image == nil && !finished)
+    .screenshotPending(art.exists && image == nil && !finished)
   }
 }
 
