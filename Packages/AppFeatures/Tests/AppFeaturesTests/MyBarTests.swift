@@ -155,6 +155,14 @@ struct MyBarModelTests {
     #expect(thumbnail != nil)
   }
 
+  @Test func drawnArtworkPrefersTheProduce() {
+    let artwork = IngredientArtworkIndex.drawn
+    #expect(artwork.items["gin"]?.id == "cat.gin.london-dry")
+    #expect(artwork.items["lemon"]?.id == "cat.lemon")
+    #expect(artwork.item(named: "Limes")?.id == "cat.lime")
+    #expect(artwork.item(named: "Fresh lime juice")?.id == "cat.juice.lime")
+  }
+
   @Test func togglingRecomputesAndSaves() {
     var saved: [BarStore.Snapshot] = []
     let model = MyBarModel(
