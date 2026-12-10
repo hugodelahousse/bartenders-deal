@@ -12,7 +12,7 @@ import RecipeKit
 /// names to the catalog, preferring what the text says outright over the model, and marking every
 /// guess in `ParsedRecipe.uncertain`. Show the result for review; never save it unseen.
 ///
-/// Used by the "+" flow in Browse and by Siri (#106):
+/// Used by the "+" flow and by Siri (#106):
 ///
 ///     let parser = RecipeDraftParser()
 ///     guard parser.availability == .available else { … }
@@ -56,6 +56,12 @@ public final class RecipeDraftParser: RecipeTranscriptParser {
       matcher: IngredientMatcher(catalog: catalog, extraNames: knownIngredientNames),
       volumeUnit: volumeUnit)
     usesModel = true
+  }
+
+  /// Matches names against the catalog and every ingredient line in the library.
+  convenience init(recipes: [Recipe]) {
+    let names = Set(recipes.flatMap { $0.ingredients.map(\.name) })
+    self.init(knownIngredientNames: names.sorted())
   }
 
   /// A parser that never calls the model: `parse(_:)` uses the heuristic reader. For routes,

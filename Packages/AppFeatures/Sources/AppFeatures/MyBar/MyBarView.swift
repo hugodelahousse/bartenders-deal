@@ -1,30 +1,45 @@
 import RecipeKit
 import SwiftUI
 
-/// My Bar: tick what you have at home, see what you can make and what's one bottle away.
-///
-/// Two panes under one title: Drinks (can make / missing one / missing two, as Browse's card grid)
-/// and Ingredients (every ingredient the recipes use, as chips on shelves, with search).
-struct MyBarView: View {
-  @State private var model: MyBarModel
-  @State private var path: NavigationPath
-  @State private var isManagingBars: Bool
+/// The ingredients in the user's bar, grouped on shelves.
+struct IngredientsView: View {
+  @Bindable var model: MyBarModel
+  let recipes: [Recipe]
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isManagingBars = false
   @State private var isScanning = false
 
-  /// - Parameter isManagingBars: start with the bars manager open (routes).
-  init(model: MyBarModel, path: [Recipe] = [], isManagingBars: Bool = false) {
-    _model = State(initialValue: model)
-    _path = State(initialValue: NavigationPath(path))
-    _isManagingBars = State(initialValue: isManagingBars)
-  }
-
   var body: some View {
-    NavigationStack(path: $path) {
-      MyBarContent(model: model, scan: { isScanning = true }) { isManagingBars = true }
-        .toolbar(.hidden, for: .navigationBar)
-        .catalogRecipeDestinations(recipes: model.recipes)
+    NavigationStack {
+      ScrollView {
+        LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
+          header
+          HStack {
+            BarSwitcher(bars: model.bars)
+            Spacer(minLength: Theme.Space.s)
+            NavigationLink(value: Destination.catalog) {
+              Label("Catalog", systemImage: "square.grid.2x2")
+                .textStyle(.label)
+                .frame(minHeight: Theme.Size.iconButton)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.accent)
+          }
+          SearchField(text: $model.search, prompt: "Search ingredients")
+          picker
+        }
+        .padding(.horizontal, Theme.Space.gutter)
+        .padding(.top, Theme.Space.s)
+        .padding(.bottom, Theme.Space.section)
+      }
+      .scrollDismissesKeyboard(.immediately)
+      .background(Color.dsBackground)
+      .toolbar(.hidden, for: .navigationBar)
+      .navigationDestination(for: Destination.self) { _ in
+        CatalogBrowseContent(catalog: CatalogData.bundled, category: nil, recipes: recipes)
+          .toolbar(.visible, for: .navigationBar)
+      }
     }
-    .environment(\.bars, model.bars)
     .sheet(isPresented: $isManagingBars) {
       NavigationStack { BarsView(model: model) }
         .presentationDetents([.medium, .large])
@@ -37,57 +52,28 @@ struct MyBarView: View {
       }
     }
   }
-}
 
-private struct MyBarContent: View {
-  @Bindable var model: MyBarModel
-  let scan: () -> Void
-  let manageBars: () -> Void
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-  var body: some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: Theme.Space.xl) {
-        header
-        switch model.pane {
-        case .drinks: DrinksPane(model: model, motion: motion)
-        case .ingredients: IngredientsPane(model: model, motion: motion)
-        }
-      }
-      .padding(.top, Theme.Space.s)
-      .padding(.bottom, Theme.Space.section)
-    }
-    .scrollDismissesKeyboard(.immediately)
-    .background(Color.dsBackground)
-  }
+  private enum Destination: Hashable { case catalog }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.l) {
+    HStack(alignment: .top) {
       VStack(alignment: .leading, spacing: Theme.Space.xs) {
-        HStack(alignment: .center) {
-          Text("My Bar")
-            .textStyle(.display)
-            .accessibilityAddTraits(.isHeader)
-          Spacer(minLength: Theme.Space.m)
-          GlassIconButton("Scan bottles", systemImage: "camera.viewfinder", action: scan)
-            .accessibilityIdentifier("bar.scan")
-          GlassIconButton("Manage bars", systemImage: "square.stack", action: manageBars)
-            .accessibilityIdentifier("bars.manage")
-        }
+        Text("Ingredients")
+          .textStyle(.display)
+          .accessibilityAddTraits(.isHeader)
         Text(summary)
           .textStyle(.meta)
           .foregroundStyle(.textSecondary)
           .contentTransition(.numericText())
       }
-      .padding(.horizontal, Theme.Space.xs)
-      .padding(.horizontal, Theme.Space.gutter)
-      BarSwitcher(bars: model.bars)
-      SegmentedToggle(
-        [(MyBarModel.Pane.drinks, "Drinks"), (.ingredients, "Ingredients")],
-        selection: $model.pane
-      )
-      .padding(.horizontal, Theme.Space.gutter)
+      Spacer(minLength: Theme.Space.s)
+      GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+        .accessibilityIdentifier("bar.scan")
+      GlassIconButton("Manage bars", systemImage: "square.stack") { isManagingBars = true }
+        .accessibilityIdentifier("bars.manage")
     }
+    .padding(.horizontal, Theme.Space.xs)
+    .padding(.bottom, Theme.Space.m)
   }
 
   private var summary: String {
@@ -101,214 +87,101 @@ private struct MyBarContent: View {
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
   }
-}
 
-// MARK: - Drinks
-
-private struct DrinksPane: View {
-  @Bindable var model: MyBarModel
-  let motion: Animation
-  @Namespace private var cardNamespace
-
-  private let columns = Array(
-    repeating: GridItem(.flexible(), spacing: Theme.Space.cardGap, alignment: .top), count: 2)
-
-  var body: some View {
-    let results = model.results
-    if model.bar.isEmpty {
+  @ViewBuilder private var picker: some View {
+    let shelves = model.visibleShelves
+    let showsAll = model.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    if showsAll {
+      shelf("Most used", eyebrow: "Quick picks", keys: model.mostUsed)
+    }
+    ForEach(shelves) { shelf in
+      let selected = shelf.keys.filter(model.contains).count
+      self.shelf(
+        shelf.group.title, eyebrow: selected > 0 ? "\(selected) in your bar" : nil,
+        keys: shelf.keys)
+    }
+    if shelves.isEmpty {
       EmptyState(
-        "Your bar is empty", systemImage: "wineglass",
-        message: "Tick the bottles, fruit and mixers you have at home to see what you can make.",
-        actionTitle: "Stock your bar"
-      ) {
-        withAnimation(motion) { model.pane = .ingredients }
-      }
-      .padding(.top, Theme.Space.xxxl)
-    } else {
-      VStack(alignment: .leading, spacing: Theme.Space.section) {
-        if !results.unlocks.isEmpty { buyNext(results) }
-        section(
-          "You can make", count: results.canMake.count,
-          empty: "Nothing yet. The drinks below are one or two bottles away."
-        ) {
-          ForEach(results.canMake) { match in
-            card(match, meta: match.missingExtras.first.map { "No \($0.line.lowercased())" })
-          }
-        }
-        if !results.missingOne.isEmpty {
-          section("Missing one ingredient", count: results.missingOne.count) {
-            ForEach(results.missingOne) { match in
-              card(match, meta: "Missing: \(match.missing[0].name)", add: match.missing[0])
-            }
-          }
-        }
-        if !results.missingTwo.isEmpty {
-          section("Missing two", count: results.missingTwo.count) {
-            ForEach(results.missingTwo) { match in
-              card(match, meta: "Missing: \(match.missing.map(\.name).joined(separator: ", "))")
-            }
-          }
-        }
-      }
+        "Not on the shelf", systemImage: "magnifyingglass",
+        message: "No ingredient matches “\(model.search)”.")
     }
-  }
-
-  /// The ingredients that would unlock the most "missing one" drinks, as one-tap chips.
-  private func buyNext(_ results: BarResults) -> some View {
-    VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader("Add to unlock", eyebrow: "One bottle away")
-        .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
-      ChipRow {
-        ForEach(results.unlocks.prefix(8), id: \.requirement) { unlock in
-          TagChip("\(unlock.requirement.name) · \(unlock.count)", systemImage: "plus") {
-            withAnimation(motion) { model.add(unlock.requirement) }
-          }
-          .accessibilityLabel("Add \(unlock.requirement.name)")
-          .accessibilityHint(
-            "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")")
-        }
-      }
-    }
-  }
-
-  private func section<Cards: View>(
-    _ title: String, count: Int, empty: String? = nil, @ViewBuilder cards: () -> Cards
-  ) -> some View {
-    VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader(title, eyebrow: "\(count) \(count == 1 ? "drink" : "drinks")")
-        .padding(.horizontal, Theme.Space.xs)
-      if count == 0, let empty {
-        Text(empty)
-          .textStyle(.body)
-          .foregroundStyle(.textSecondary)
-          .padding(.horizontal, Theme.Space.xs)
-      } else {
-        LazyVGrid(columns: columns, spacing: Theme.Space.cardGap) { cards() }
-      }
-    }
-    .padding(.horizontal, Theme.Space.gutter)
-  }
-
-  private func card(_ match: BarMatch, meta: String?, add: BarRequirement? = nil) -> some View {
-    CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
-      RecipeCard(
-        match.recipe.name, artwork: .cocktail(match.recipe),
-        eyebrow: RecipeFormatting.participle(match.recipe.technique), meta: meta)
-    }
-    .buttonStyle(.plain)
-    .overlay(alignment: .topTrailing) {
-      if let add {
-        GlassIconButton("Add \(add.name) to your bar", systemImage: "plus", size: 36) {
-          withAnimation(motion) { model.add(add) }
-        }
-        .padding(Theme.Space.s)
-      }
-    }
-  }
-}
-
-// MARK: - Ingredients
-
-private struct IngredientsPane: View {
-  @Bindable var model: MyBarModel
-  let motion: Animation
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-      SearchField(text: $model.search, prompt: "Search ingredients")
-        .padding(.horizontal, Theme.Space.gutter)
-      let shelves = model.visibleShelves
-      if model.search.trimmingCharacters(in: .whitespaces).isEmpty {
-        shelf("Most used", eyebrow: "Quick picks", keys: model.mostUsed)
-      }
-      ForEach(shelves) { shelf in
-        let selected = shelf.keys.filter(model.contains).count
-        self.shelf(
-          shelf.group.title, eyebrow: selected > 0 ? "\(selected) in your bar" : nil,
-          keys: shelf.keys)
-      }
-      if shelves.isEmpty {
-        EmptyState(
-          "Not on the shelf", systemImage: "magnifyingglass",
-          message: "No ingredient matches “\(model.search)”.")
-      }
+    if showsAll {
+      let unlocks = model.results.unlocks
+      if !unlocks.isEmpty { buyNext(unlocks) }
       if !model.bar.isEmpty {
         Button("Empty the bar") {
           withAnimation(motion) { model.bar = [] }
         }
         .buttonStyle(.textAction)
-        .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
+        .padding(Theme.Space.xs)
       }
+    }
+  }
+
+  private func buyNext(_ unlocks: [(requirement: BarRequirement, count: Int)]) -> some View {
+    Section {
+      ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
+        row(
+          unlock.requirement.keys[0], title: unlock.requirement.name,
+          subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")"
+        ) {
+          model.add(unlock.requirement)
+        }
+      }
+    } header: {
+      shelfHeader("Add to unlock", eyebrow: "One ingredient away")
     }
   }
 
   private func shelf(_ title: String, eyebrow: String?, keys: [IngredientKey]) -> some View {
-    VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader(title, eyebrow: eyebrow)
-        .padding(.horizontal, Theme.Space.xs)
-      GlassEffectContainer(spacing: Theme.Space.s) {
-        FlowLayout(spacing: Theme.Space.s) {
-          ForEach(keys, id: \.self) { key in
-            let isOn = model.contains(key)
-            TagChip(model.name(key), systemImage: isOn ? "checkmark" : nil, isSelected: isOn) {
-              withAnimation(Theme.Motion.snappy) { model.toggle(key) }
-            }
+    Section {
+      ForEach(keys, id: \.self) { key in
+        row(key, title: model.name(key), isOwned: model.contains(key)) { model.toggle(key) }
+          .accessibilityIdentifier("ingredients.item.\(key.rawValue)")
+      }
+    } header: {
+      shelfHeader(title, eyebrow: eyebrow)
+    }
+  }
+
+  private func shelfHeader(_ title: String, eyebrow: String?) -> some View {
+    SectionHeader(title, eyebrow: eyebrow)
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.top, Theme.Space.m)
+  }
+
+  private func row(
+    _ key: IngredientKey, title: String, subtitle: String? = nil, isOwned: Bool = false,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button {
+      withAnimation(motion, action)
+    } label: {
+      HStack(spacing: Theme.Space.m) {
+        IngredientCatalogThumbnail(item: IngredientArtworkIndex.bundled.items[key])
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(title)
+            .textStyle(.ingredient)
+            .foregroundStyle(.textPrimary)
+          if let subtitle {
+            Text(subtitle).textStyle(.meta).foregroundStyle(.textSecondary)
           }
         }
+        Spacer(minLength: Theme.Space.xs)
+        Image(systemName: isOwned ? "checkmark.circle.fill" : "plus.circle")
+          .font(.title3)
+          .foregroundStyle(isOwned ? Color.accent : Color.textSecondary)
+          .accessibilityHidden(true)
+      }
+      .padding(.horizontal, Theme.Space.xs)
+      .padding(.bottom, Theme.Space.xs)
+      .contentShape(.rect)
+      .overlay(alignment: .bottom) {
+        Rectangle().fill(Color.hairline).frame(height: 0.5)
       }
     }
-    .padding(.horizontal, Theme.Space.gutter)
-  }
-}
-
-/// Lays children out left to right, wrapping to a new line when the next one doesn't fit.
-private struct FlowLayout: Layout {
-  var spacing: CGFloat
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let rows = rows(width: proposal.width ?? .infinity, subviews: subviews)
-    let width = rows.map(\.width).max() ?? 0
-    let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
-    return CGSize(width: proposal.width ?? width, height: height)
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isOwned ? .isSelected : [])
   }
 
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    var y = bounds.minY
-    for row in rows(width: bounds.width, subviews: subviews) {
-      var x = bounds.minX
-      for index in row.indices {
-        let size = subviews[index].sizeThatFits(.unspecified)
-        subviews[index].place(
-          at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: .init(size))
-        x += size.width + spacing
-      }
-      y += row.height + spacing
-    }
-  }
-
-  private struct Row {
-    var indices: [Int] = []
-    var width: CGFloat = 0
-    var height: CGFloat = 0
-  }
-
-  private func rows(width: CGFloat, subviews: Subviews) -> [Row] {
-    var rows: [Row] = []
-    var row = Row()
-    for index in subviews.indices {
-      let size = subviews[index].sizeThatFits(.unspecified)
-      let needed = row.indices.isEmpty ? size.width : row.width + spacing + size.width
-      if needed > width, !row.indices.isEmpty {
-        rows.append(row)
-        row = Row()
-      }
-      row.width = row.indices.isEmpty ? size.width : row.width + spacing + size.width
-      row.height = max(row.height, size.height)
-      row.indices.append(index)
-    }
-    if !row.indices.isEmpty { rows.append(row) }
-    return rows
-  }
 }
