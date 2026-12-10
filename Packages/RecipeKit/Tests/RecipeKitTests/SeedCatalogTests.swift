@@ -103,6 +103,39 @@ struct SeedCatalogTests {
     }
   }
 
+  /// A step that names one of the recipe's own ingredients ("Garnish with lime slice") must tag
+  /// it, so the method can show it like every other ingredient. Only the full name counts
+  /// (plural too); steps where the name means something else are listed with the reason.
+  @Test(arguments: BundledSeed.allCases)
+  func ingredientMentionsAreTagged(_ seed: BundledSeed) throws {
+    let notIngredients: [String: Set<Int>] = [
+      "iba.champagne-cocktail": [0],  // "Champagne glass"
+      "iba.french-75": [1],  // "Champagne flute"
+      "iba.irish-coffee": [0, 1],  // "Irish coffee glass"; "(or sugar syrup)"
+      "iba.john-collins": [3],  // variation: "Old Tom gin"
+      "iba.spritz": [3],  // variation: what can stand in for Aperol
+      "iba.bellini": [3],  // variations
+      "iba.pina-colada": [2],  // variation: fresh pineapple
+      "common.hot-toddy": [0],  // hot water to warm the glass
+    ]
+    for recipe in try Self.load(seed).recipes {
+      for (stepIndex, step) in recipe.steps.enumerated()
+      where notIngredients[recipe.id]?.contains(stepIndex) != true {
+        // Untagged text only: tags are replaced by a marker no name contains.
+        let untagged = recipe.stepSegments(step).map { segment in
+          if case .text(let text) = segment { text.lowercased() } else { "§" }
+        }.joined()
+        for ingredient in recipe.ingredients {
+          let name = NSRegularExpression.escapedPattern(for: ingredient.name.lowercased())
+          let mention = try Regex("\\b\(name)(?:s|es)?\\b")
+          #expect(
+            !untagged.contains(mention),
+            "\(recipe.id) step \(stepIndex + 1) names \(ingredient.name) without a tag: \(step)")
+        }
+      }
+    }
+  }
+
   @Test(arguments: BundledSeed.allCases)
   func roundTripsThroughJSON(_ seed: BundledSeed) throws {
     let catalog = try Self.load(seed)
