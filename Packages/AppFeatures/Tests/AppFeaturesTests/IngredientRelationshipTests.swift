@@ -20,7 +20,9 @@ struct IngredientRelationshipTests {
     let scores = results.withSubstitutes.map(\.score)
     #expect(scores == scores.sorted(by: >))
     let manhattan = try #require(results.withSubstitutes.first { $0.id == "iba.manhattan" })
-    #expect(CoverageText.substitutes(in: manhattan) == "Bourbon instead of Rye whiskey")
+    let swaps = CoverageText.swaps(in: manhattan)
+    #expect(swaps.map(\.use) == ["Bourbon"] && swaps.map(\.replaces) == ["Rye whiskey"])
+    #expect(CoverageText.spokenSwaps(swaps) == "Bourbon instead of Rye whiskey")
     #expect(results.all.count == Fixtures.substitutesRecipes.count)
   }
 
@@ -35,18 +37,22 @@ struct IngredientRelationshipTests {
     let captions = Dictionary(
       sour.lines.map { ($0.line.name, CoverageText.caption(for: $0)) }
     ) { a, _ in a }
-    #expect(captions["Fresh lemon juice"] == "Squeeze the lemons")
+    #expect(captions["Fresh lemon juice"]??.text == "Squeeze the lemons")
     let daiquiri = matcher.match(Fixtures.recipe("iba.daiquiri"), bar: Fixtures.substitutesDemoBar)
     let lime = try #require(daiquiri.lines.first { $0.line.name == "Fresh lime juice" })
-    #expect(CoverageText.caption(for: lime)?.hasPrefix("Use Lemon juice instead") == true)
+    let sub = try #require(CoverageText.caption(for: lime))
+    #expect(sub.symbol == CoverageText.swapSymbol && sub.text.hasPrefix("Lemon juice · "))
+    #expect(sub.spoken.hasPrefix("Use Lemon juice instead, "))
     for line in sour.lines + daiquiri.lines {
-      #expect(!(CoverageText.caption(for: line) ?? "").contains("%"))
+      let text = CoverageText.caption(for: line)?.text ?? ""
+      #expect(!text.contains("%"), "\(line.line.name): \(text)")
     }
     var highball = Fixtures.recipe("common.gin-and-tonic")
     highball.ingredients = [RecipeIngredient(name: "Tonic water")]
     let tonic = matcher.match(highball, bar: ["soda-water"])
-    #expect(
-      CoverageText.caption(for: tonic.lines[0])?.hasPrefix("In a pinch, use Soda water") == true)
+    let pinch = try #require(CoverageText.caption(for: tonic.lines[0]))
+    #expect(pinch.text.hasPrefix("Soda water · in a pinch"))
+    #expect(pinch.spoken.hasPrefix("In a pinch, use Soda water"))
   }
 
   @Test func unlocksFollowDerivations() {
