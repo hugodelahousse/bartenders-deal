@@ -621,7 +621,7 @@ func primWheel(_ w: WheelOptions) -> GarnishPrim {
 }
 
 /// A thin citrus cross-section, with a notch in the lower edge that fits over the rim.
-private func refinedWheel(_ w: WheelOptions, seed: UInt32) -> GarnishPrim {
+func refinedWheel(_ w: WheelOptions, seed: UInt32) -> GarnishPrim {
   let ex = V3(cos(w.yaw), 0, -sin(w.yaw))
   let upright = V3(0, 1, 0)
   let exTilted = ex * cos(0.23) + upright * sin(0.23)
