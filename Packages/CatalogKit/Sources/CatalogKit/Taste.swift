@@ -64,18 +64,17 @@ public struct Taste: Hashable, Codable, Sendable {
     }.squareRoot()
   }
 
-  /// The axes that stand out, strongest first: at most two at or above `threshold`, or the single
-  /// strongest flavour when none does. "Bitter · Boozy" in a list row.
-  ///
-  /// Nearly every cocktail is somewhat sweet, so sweetness says the least: it ranks behind the
-  /// other axes unless it leads them by `sweetMargin`, and ties go to the other axis. A Gin &
-  /// Tonic reads "Bitter", an Americano "Bitter · Sweet". Strength alone never stands in for a
-  /// flavour: a mild highball reads by its flavour, not "Boozy".
-  public func headline(threshold: Double = 0.45, sweetMargin: Double = 0.15) -> [TasteAxis] {
-    func rank(_ axis: TasteAxis) -> Double { self[axis] - (axis == .sweet ? sweetMargin : 0) }
-    let sorted = TasteAxis.allCases.sorted { rank($0) > rank($1) }
-    let strong = sorted.filter { self[$0] >= threshold }.prefix(2)
-    if !strong.isEmpty { return Array(strong) }
+  /// The axes that are clearly there, strongest first, at most `limit` of them: "Bitter · Sweet"
+  /// for a Gin & Tonic in a list row. Every axis at or above `threshold` counts, sweetness too;
+  /// the rest of the profile is in the taste bars. When none is, the single strongest flavour
+  /// (never strength alone, which the strength meter shows).
+  public func headline(threshold: Double = 0.3, limit: Int = 2) -> [TasteAxis] {
+    let axes = TasteAxis.allCases
+    let sorted = axes.indices.sorted {
+      self[axes[$0]] != self[axes[$1]] ? self[axes[$0]] > self[axes[$1]] : $0 < $1
+    }.map { axes[$0] }
+    let present = sorted.filter { self[$0] >= threshold }.prefix(limit)
+    if !present.isEmpty { return Array(present) }
     return Array(sorted.filter { $0 != .boozy }.prefix(1))
   }
 
