@@ -52,7 +52,8 @@ public struct IngredientRow: View {
           .foregroundStyle(isMissing ? Color.textSecondary : Color.textPrimary)
         if let status = status ?? (isMissing ? Status("Not in your bar") : nil) {
           let lead = note.map { Text("\($0) · ") } ?? Text("")
-          let symbol = status.symbol.map { Text("\(Image(systemName: $0)) ") } ?? Text("")
+          let symbol =
+            status.symbol.map { Text.inlineSymbol($0, accent: true) + Text(" ") } ?? Text("")
           (lead + symbol + Text(status.text))
             .textStyle(.meta).foregroundStyle(.textSecondary)
             .accessibilityLabel([note, status.spoken].compactMap { $0 }.joined(separator: ", "))
@@ -222,4 +223,13 @@ public struct EmptyState: View {
 
 extension String {
   fileprivate var nilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+extension Text {
+  /// An SF Symbol set inline in small text, like a glyph: about the x-height of the caption around
+  /// it, regular weight, on the baseline; tungsten when `accent`, else the surrounding colour.
+  public static func inlineSymbol(_ name: String, accent: Bool = false) -> Text {
+    let symbol = Text(Image(systemName: name)).font(.system(.caption2, weight: .regular))
+    return accent ? symbol.foregroundStyle(Color.accent) : symbol
+  }
 }
