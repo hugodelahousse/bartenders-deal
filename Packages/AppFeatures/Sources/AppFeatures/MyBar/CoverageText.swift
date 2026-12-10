@@ -1,46 +1,57 @@
 import CatalogKit
 import Foundation
 
-/// How a bar covers recipe lines, in words: row captions on the recipe page and summaries in the
-/// Recipes tab. Ingredient names keep their catalog capitalization ("Bourbon for Rye whiskey").
+/// How a bar covers recipe lines, in plain words: row captions on the recipe page and summaries
+/// in the Recipes tab. No scores or percentages: a fit reads as "close match" or "in a pinch".
+/// Ingredient names keep their catalog capitalization ("Bourbon instead of Rye whiskey").
 enum CoverageText {
   /// The caption under a recipe line, or `nil` when it needs none (owned as written, a staple).
   ///
-  /// - "Squeeze the limes": made from what you own (the derivation's how-to), with its fit when
-  ///   it's an approximation.
-  /// - "Your White rum": a kind of what the recipe asks for. "Your Gin · ~90%": a stand-in kind or
-  ///   parent.
-  /// - "Sub: Bourbon · ~85% · rounder, sweeter": a curated substitute.
-  /// - "Optional", "Not in your bar": nothing covers it.
+  /// - "Squeeze the limes": made from what you own (the derivation's how-to).
+  /// - "Your White rum works": a kind or the generic of what the recipe asks for.
+  /// - "Use Bourbon instead · rounder, sweeter": a curated substitute, with its note.
+  /// - "In a pinch, use Soda water · no quinine, not sweet": a last-resort substitute.
+  /// - "Not in your bar": nothing covers it.
   static func caption(
     for line: LineMatch, catalog: any IngredientCatalog = BundledIngredientCatalog.shared
   ) -> String? {
     guard let coverage = line.coverage else {
-      guard line.isMissing else { return nil }
-      return line.line.isOptional ? "Optional · not in your bar" : "Not in your bar"
+      // Optional lines already say so in their note.
+      return line.isMissing ? "Not in your bar" : nil
     }
-    let percent = coverage.score < 0.995 ? Fit.percent(coverage.score) : nil
+    let name = catalog.displayName(of: coverage.key)
     switch coverage.relation {
     case .exact:
       guard case .derived(let derivation) = coverage.source else { return nil }
-      return join(derivation.how ?? "From your \(inputs(derivation, catalog))", percent)
+      return derivation.how ?? "From your \(inputs(derivation, catalog))"
     case .kind, .parent:
-      return join("Your \(catalog.displayName(of: coverage.key))", percent)
+      return "Your \(name) works"
     case .substitute(let substitution):
-      return join("Sub: \(catalog.displayName(of: coverage.key))", percent, substitution.note)
+      let use =
+        coverage.fit == .lastResort ? "In a pinch, use \(name)" : "Use \(name) instead"
+      return join(use, substitution.note)
     }
   }
 
-  /// "Bourbon for Rye whiskey, Aperol for Campari · ~60%": the stand-ins a drink uses and its
-  /// overall score.
+  /// "Bourbon instead of Rye whiskey, Aperol instead of Campari": the stand-ins a drink uses.
   static func substitutes(
     in match: BarMatch, catalog: any IngredientCatalog = BundledIngredientCatalog.shared
   ) -> String? {
     let swaps = match.substitutes.map {
-      "\(catalog.displayName(of: $0.coverage.key)) for \(name(of: $0.requirement, $0.coverage, catalog))"
+      "\(catalog.displayName(of: $0.coverage.key)) instead of \(name(of: $0.requirement, $0.coverage, catalog))"
     }
     guard !swaps.isEmpty else { return nil }
-    return join(swaps.joined(separator: ", "), Fit.percent(match.score))
+    return swaps.joined(separator: ", ")
+  }
+
+  /// How good a stand-in is, in words.
+  static func label(_ fit: Fit) -> String {
+    switch fit {
+    case .equivalent: "Perfect swap"
+    case .close: "Close match"
+    case .works: "Works"
+    case .lastResort: "In a pinch"
+    }
   }
 
   /// The ingredient a stand-in replaces: the wanted key's name, or the line's wording for "or"

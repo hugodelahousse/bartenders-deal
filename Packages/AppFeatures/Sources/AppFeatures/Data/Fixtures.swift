@@ -104,6 +104,26 @@ public enum Fixtures {
 
   static let groupingDemoBar: Set<IngredientKey> = ["gin", "campari", "sweet-vermouth", "sugar"]
 
+  /// `recipes/substitutes`: classics a bar covers exactly, with stand-ins, or not at all.
+  static var substitutesRecipes: [Recipe] {
+    [
+      "iba.negroni", "iba.boulevardier", "iba.manhattan", "iba.daiquiri", "iba.margarita",
+      "iba.whiskey-sour", "iba.moscow-mule", "iba.old-fashioned", "iba.americano",
+    ].map(recipe)
+  }
+
+  /// No rye, no Campari, no limes: bourbon, Aperol and lemons stand in. Sugar makes the syrup.
+  static let substitutesDemoBar: Set<IngredientKey> = [
+    "bourbon", "aperol", "sweet-vermouth", "gin", "lemon", "sugar", "white-rum", "tequila",
+    "orange-liqueur", "vodka", "ginger-ale", "angostura",
+  ]
+
+  /// `catalog/item/cat.lime/unlocks`: a rum-and-sugar bar that's out of limes.
+  static let limelessBar: Set<IngredientKey> = [
+    "white-rum", "sugar", "mint", "soda-water", "tequila", "orange-liqueur", "vodka",
+    "ginger-beer", "gin", "cachaca",
+  ]
+
   /// The seed repeated until there are `count` rows, with unique IDs and names
   /// ("Negroni No. 2"…). For scroll perf: ~150 rows scroll by too fast to catch hitches.
   public static func stressRecipes(count: Int = 1_000) -> [Recipe] {

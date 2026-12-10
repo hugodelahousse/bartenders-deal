@@ -51,13 +51,24 @@ struct CatalogItemDetailView: View {
   let item: CatalogItem
   private let subcategory: String
   private let relatedRecipes: [Recipe]
+  /// The bar keys this item stocks (`cat.spices` → nutmeg, cloves…).
+  private let keys: [IngredientKey]
+  private let relations: CatalogItemRelations
+  private let index: BarIndex
+  @Environment(\.bars) private var bars
 
-  init(item: CatalogItem, catalog: Catalog, recipes: [Recipe]) {
+  /// How many unlocked drinks the page lists before "and N more".
+  static let unlockLimit = 8
+
+  init(item: CatalogItem, catalog: Catalog, recipes: [Recipe], matcher: BarMatcher = .init()) {
     self.item = item
     subcategory =
       catalog.info(for: item.category)?.subcategories.first { $0.id == item.subcategory }?.name
       ?? item.subcategory
     relatedRecipes = CatalogData.recipes(using: item, catalog: catalog, recipes: recipes)
+    keys = matcher.graph.vocabulary.keys(forItem: item.id)
+    relations = CatalogItemRelations(keys: keys, graph: matcher.graph)
+    index = matcher.index(recipes)
   }
 
   var body: some View {
@@ -67,6 +78,9 @@ struct CatalogItemDetailView: View {
           .clipShape(.rect(cornerRadius: Theme.Radius.heroCard))
         itemDescription
         if !item.references.isEmpty { references }
+        if let bar = bars?.current, !keys.isEmpty { unlocks(at: bar) }
+        if !relations.makes.isEmpty { makes }
+        if !relations.standsIn.isEmpty { standsIn }
         recipes
       }
       .padding(.horizontal, Theme.Space.textInset)
@@ -108,6 +122,135 @@ struct CatalogItemDetailView: View {
     }
   }
 
+  // MARK: Relationships
+
+  /// What adding the item to the current bar would unlock, through derivations and substitutes.
+  private func unlocks(at bar: Bar) -> some View {
+    let owned = Set(keys).isSubset(of: bar.ingredients)
+    let availability = index.matcher.graph.availability(of: bar.ingredients)
+    let madeFrom = keys.lazy.compactMap { key -> Derivation? in
+      guard case .derived(let d) = availability.source(of: key, in: self.index.matcher.graph)
+      else { return nil }
+      return d
+    }.first
+    let all = owned ? [] : index.improvements(adding: Set(keys), to: bar.ingredients)
+    // Drinks it makes possible or better; the rest only get closer.
+    let improvements = all.filter(\.after.canMakeWithSubstitutes)
+    let closer = all.count - improvements.count
+    return VStack(alignment: .leading, spacing: Theme.Space.s) {
+      SectionHeader("At \(bar.title)")
+      Group {
+        if owned {
+          Text("In your bar.")
+        } else if let madeFrom {
+          Text("You can make it from your \(names(madeFrom.from)).")
+        } else {
+          Text(Self.unlockSummary(improvements, closer: closer))
+        }
+      }
+      .textStyle(.body)
+      .foregroundStyle(Color.textSecondary)
+      .accessibilityIdentifier("catalog.unlocks.summary")
+      ForEach(improvements.prefix(Self.unlockLimit)) { improvement in
+        NavigationLink(value: improvement.after.recipe) {
+          relationRow(improvement.after.recipe.name, detail: Self.unlockDetail(improvement))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("catalog.unlocks.\(improvement.id)")
+      }
+      if improvements.count > Self.unlockLimit {
+        Text("and \(improvements.count - Self.unlockLimit) more")
+          .textStyle(.meta)
+          .foregroundStyle(Color.textSecondary)
+      }
+    }
+  }
+
+  /// "Adding it lets you make 9 more drinks (3 with substitutes) and means 2 drinks no longer need
+  /// a substitute. 12 more get closer." New drinks weren't makeable before.
+  static func unlockSummary(_ improvements: [BarIndex.Improvement], closer: Int) -> String {
+    let new = improvements.filter { !$0.before.canMakeWithSubstitutes }
+    let better = improvements.count - new.count
+    let subs = new.count { !$0.after.canMake }
+    var parts: [String] = []
+    if !new.isEmpty {
+      let drinks = new.count == 1 ? "1 more drink" : "\(new.count) more drinks"
+      let with =
+        subs == 0 ? "" : subs == new.count ? " with substitutes" : " (\(subs) with substitutes)"
+      parts.append("lets you make \(drinks)\(with)")
+    }
+    if better > 0 {
+      parts.append(
+        "means \(better == 1 ? "1 drink no longer needs" : "\(better) drinks no longer need")"
+          + " a substitute")
+    }
+    let closerText =
+      closer == 0 ? "" : " \(closer == 1 ? "1 more gets" : "\(closer) more get") closer."
+    guard !parts.isEmpty else {
+      return closer == 0
+        ? "Adding it wouldn't change what you can make."
+        : "No new drinks yet, but \(closer == 1 ? "1 gets" : "\(closer) get") closer."
+    }
+    return "Adding it \(parts.joined(separator: " and ")).\(closerText)"
+  }
+
+  /// "Can make", "Can make with a substitute", "No substitute needed", "One ingredient away".
+  static func unlockDetail(_ improvement: BarIndex.Improvement) -> String {
+    let upgraded = improvement.before.canMakeWithSubstitutes
+    return switch improvement.after.tier {
+    case .makeable: upgraded ? "No substitute needed" : "Can make"
+    case .substitutes: upgraded ? "A better substitute" : "Can make with a substitute"
+    case .missing(let n): n == 1 ? "One ingredient away" : "\(n) ingredients away"
+    }
+  }
+
+  private var makes: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.s) {
+      SectionHeader("Makes")
+      ForEach(relations.makes, id: \.self) { derivation in
+        relationRow(name(derivation.yields), detail: derivation.how)
+      }
+    }
+  }
+
+  private var standsIn: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.s) {
+      SectionHeader("Stands In For")
+      ForEach(relations.standsIn) { relation in
+        relationRow(name(relation.target), detail: relation.detail)
+      }
+    }
+  }
+
+  private func relationRow(_ title: String, detail: String?) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
+      VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+        Text(title)
+          .textStyle(.label)
+          .foregroundStyle(Color.textPrimary)
+        if let detail {
+          Text(detail)
+            .textStyle(.meta)
+            .foregroundStyle(Color.textSecondary)
+        }
+      }
+      Spacer()
+    }
+    .frame(minHeight: Theme.Size.iconButton)
+    .contentShape(.rect)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func name(_ key: IngredientKey) -> String {
+    index.matcher.catalog.displayName(of: key)
+  }
+
+  private func names(_ keys: [IngredientKey]) -> String {
+    let catalog = index.matcher.catalog
+    return ListFormatter.localizedString(
+      byJoining: keys.filter { !catalog.isStaple($0) }.map(catalog.displayName))
+  }
+
   private var recipes: some View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
       SectionHeader("Used In")
@@ -139,6 +282,8 @@ struct CatalogItemDetailView: View {
 
 struct CatalogItemRoute: View {
   let id: CatalogItemID
+  /// For the "At Home" section: what the item would unlock.
+  var bars: BarStore?
 
   var body: some View {
     NavigationStack {
@@ -151,6 +296,55 @@ struct CatalogItemRoute: View {
       }
     }
     .environment(\.recipeBook, Fixtures.makeEmptyBook())
+    .environment(\.bars, bars)
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
+  }
+}
+
+/// What a catalog item's keys make and stand in for, from the relationship graph.
+struct CatalogItemRelations {
+  struct StandIn: Identifiable, Hashable {
+    let target: IngredientKey
+    let score: Double
+    /// "Counts as any rum", "Close match · rounder, sweeter".
+    let detail: String
+    var id: IngredientKey { target }
+  }
+
+  /// Derivations that take one of the keys as an input.
+  let makes: [Derivation]
+  /// What the keys can replace in a recipe (substitutes, and generics they're a kind of), best
+  /// first. The keys themselves are left out.
+  let standsIn: [StandIn]
+
+  init(keys: [IngredientKey], graph: IngredientGraph) {
+    var makes: [Derivation] = []
+    for key in keys {
+      for d in graph.derivations(using: key) where !makes.contains(d) { makes.append(d) }
+    }
+    self.makes = makes
+    var best: [IngredientKey: StandIn] = [:]
+    func offer(_ target: IngredientKey, _ score: Double, _ detail: String) {
+      guard !keys.contains(target), score > (best[target]?.score ?? 0) else { return }
+      best[target] = StandIn(target: target, score: score, detail: detail)
+    }
+    for key in keys {
+      for s in graph.substitutions(using: key) {
+        let label = CoverageText.label(s.fit)
+        offer(
+          s.target, s.effectiveScore, [label, s.note].compactMap { $0 }.joined(separator: " · "))
+      }
+      for kind in graph.relationships.kinds where kind.kind == key {
+        let score = kind.asParent.defaultScore
+        offer(
+          kind.parent, score,
+          score >= 0.95
+            ? "Counts as any \(graph.vocabulary.displayName(of: kind.parent).lowercased())"
+            : CoverageText.label(Fit(score: score)))
+      }
+    }
+    standsIn = best.values.sorted {
+      $0.score != $1.score ? $0.score > $1.score : $0.target < $1.target
+    }
   }
 }

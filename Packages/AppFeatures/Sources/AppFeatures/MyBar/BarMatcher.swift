@@ -67,7 +67,7 @@ struct BarResults: Sendable {
 /// - Can make: every required ingredient (not a garnish, not optional) is owned, made from what
 ///   you own (limes → lime juice, sugar + water → simple syrup), or swapped for an equivalent.
 /// - With substitutes: everything is covered, some of it by a close, workable or last-resort
-///   stand-in (bourbon for rye, ~85%). Sorted by the recipe's score.
+///   stand-in (bourbon for rye). Sorted by the recipe's score.
 /// - Missing one / two / three or more: grouped by the number of uncovered required ingredients.
 /// - Garnishes and optional ingredients never block or lower the score; missing ones are hints.
 /// - Lines that resolve to the same key count once.
