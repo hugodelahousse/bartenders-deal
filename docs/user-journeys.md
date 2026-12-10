@@ -132,7 +132,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     `Recipe.taste`, six profiles (sweet, sour, bitter, boozy, herbal, fruity) from 0 to 3, several
     at once (a Gin & Tonic is bitter *and* sweet). Every seed recipe has a curated one, written as
     a bartender would describe the drink (a seed test requires it). User recipes get theirs from a
-    light taste input that starts from the app's guess. It syncs with the recipe and travels in
+    light taste input in the editor (add, remix, edit, and free-form or voice add, which all end
+    there): six chips, a tap adds a dot (a little, clearly, a lot), a fourth clears it. Until the
+    user sets it, the chips show the app's guess as plain glass with "Looks right"; an untouched
+    guess is never saved as theirs. It syncs with the recipe and travels in
     share links (share format version 2).
   - **Derivation is only the fallback,** for recipes without a taste (version 1 share links, older
     user recipes) and as the input's suggestion. Each catalog ingredient has a flavour and an ABV

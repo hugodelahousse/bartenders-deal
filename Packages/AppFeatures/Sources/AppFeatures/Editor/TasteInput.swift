@@ -53,7 +53,8 @@ private struct TasteLevelChip: View {
   let isSuggestion: Bool
   let action: () -> Void
 
-  private var isOn: Bool { level > 0 }
+  /// Cream once the user has said so; a guess stays glass, its level only in the dots.
+  private var isOn: Bool { level > 0 && !isSuggestion }
 
   var body: some View {
     Button(action: action) {
@@ -70,11 +71,13 @@ private struct TasteLevelChip: View {
           }
         }
       }
-      .foregroundStyle(isOn ? Color.onSelection : Color.textPrimary)
+      .foregroundStyle(
+        isOn ? Color.onSelection : (level > 0 ? Color.textPrimary : Color.textSecondary)
+      )
       .padding(.horizontal, 14)
       .frame(minHeight: Theme.Size.control)
       .background {
-        if isOn { Capsule().fill(Color.selection).opacity(isSuggestion ? 0.45 : 1) }
+        if isOn { Capsule().fill(Color.selection).printGrain() }
       }
       .glassControl()
       .contentShape(Capsule())
