@@ -11,6 +11,9 @@ struct HomeView: View {
   private let searchQuery: BrowseQuery
   private let interpreter: (any SearchInterpreter)?
   private let book: RecipeBook
+  /// The device's history and list in the app; throwaway ones for routes (no device state).
+  private let madeDrinks: MadeDrinks?
+  private let shoppingList: ShoppingList
   @State private var myBar: MyBarModel
   @State private var selection: Destination
   @State private var sharer: Sharer
@@ -41,6 +44,8 @@ struct HomeView: View {
     self.searchQuery = searchQuery
     self.interpreter = interpreter
     self.book = book ?? library.book
+    madeDrinks = services == nil ? nil : .shared
+    shoppingList = services == nil ? .preview() : .shared
     let model =
       myBar
       ?? MyBarModel(
@@ -56,8 +61,10 @@ struct HomeView: View {
 
   var body: some View {
     TabView(selection: $selection) {
-      Tab("Recipes", systemImage: "wineglass", value: .recipes) {
-        RecipesView(recipes: library.recipes, model: myBar, isSelected: selection == .recipes)
+      Tab("Tonight", systemImage: "wineglass", value: .recipes) {
+        RecipesView(
+          recipes: library.recipes, model: myBar, isSelected: selection == .recipes,
+          madeDrinks: madeDrinks)
       }
       Tab("Ingredients", systemImage: "cabinet", value: .ingredients) {
         IngredientsView(model: myBar)
@@ -72,6 +79,7 @@ struct HomeView: View {
     .tabViewSearchActivation(.searchTabSelection)
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
+    .environment(shoppingList)
     .environment(library)
     .environment(navigator)
     .environment(\.sharer, sharer)
