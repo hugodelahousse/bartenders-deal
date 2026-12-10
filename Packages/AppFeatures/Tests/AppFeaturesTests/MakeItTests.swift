@@ -176,6 +176,32 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(center.session?.completedSteps == 1)
   }
 
+  @Test func changingServingsKeepsProgressAndRestartsTheActivity() async {
+    let client = FakeActivityClient()
+    let center = MakeItCenter(client: client)
+    center.start(negroni)
+    center.completeCurrentStep()
+    let double = MakeItActivityAttributes(
+      recipe: Fixtures.recipe("iba.negroni"), servings: 2, volumeUnit: .oz)
+    center.change(double)
+    await center.settle()
+    #expect(center.session?.completedSteps == 1)
+    #expect(center.attributes == double)
+    #expect(client.calls.suffix(2) == [.endAll, .start("iba.negroni", 1)])
+    // The same attributes again: nothing to do.
+    center.change(double)
+    await center.settle()
+    #expect(client.calls.suffix(2) == [.endAll, .start("iba.negroni", 1)])
+  }
+
+  @Test func reopeningAtOtherServingsKeepsProgress() async {
+    let center = MakeItCenter(client: FakeActivityClient())
+    center.start(negroni)
+    center.completeCurrentStep()
+    center.start(.init(recipe: Fixtures.recipe("iba.negroni"), servings: 2))
+    #expect(center.session?.completedSteps == 1)
+  }
+
   @Test func previewIgnoresStart() {
     let center = MakeItCenter.preview(negroni, completedSteps: 4)
     center.start(negroni)
