@@ -9,7 +9,8 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
   `Packages/RecipeKit` (data model) by path.
 - `Packages/RecipeKit`: pure-Swift model, tested with `swift test` on macOS.
 - `Packages/CatalogKit`: the liquor/ingredient catalog (categories, items, recipe-ingredient mapping),
-  pure Foundation, tested with `swift test` (also runs on Linux). Bottle art: `Assets/catalog/`.
+  pure Foundation, tested with `swift test` (also runs on Linux). Bottle art: `Assets/catalog/`
+  (sources; the app bundles 630 px copies, `tools/catalog-art/generate.py bundle`).
 - `web/share-worker`: the share-link service (Cloudflare Worker + KV, TypeScript), see its README.
   `scripts/test` runs its tests with Node 24+; `npm run deploy` there deploys it.
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
