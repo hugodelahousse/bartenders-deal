@@ -82,6 +82,40 @@ enum CoverageText {
     swaps.map { "\($0.use) instead of \($0.replaces)" }.joined(separator: ", ")
   }
 
+  /// A search result's line (journey 2): "Can make", "Can make with a substitute",
+  /// "Missing: Soda water". `nil` for an empty bar, where every drink would say "Missing".
+  static func resultLine(for match: BarMatch, barIsEmpty: Bool) -> String? {
+    guard !barIsEmpty else { return nil }
+    switch match.tier {
+    case .makeable: return "Can make"
+    case .substitutes: return "Can make with a substitute"
+    case .missing(let count):
+      return count <= 2
+        ? "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+        : "Missing \(count) ingredients"
+    }
+  }
+
+  /// The recipe page's one line under the title: can I make it (journey 2)? "Can make it at
+  /// Home", "Can make it with ⇆ Bourbon for rye whiskey", "Missing: Soda water".
+  static func status(for match: BarMatch, barName: String) -> (text: Text, spoken: String) {
+    switch match.tier {
+    case .makeable:
+      let text = "Can make it at \(barName)"
+      return (Text(text), text)
+    case .substitutes:
+      let swaps = swaps(in: match)
+      let line = swapsLine(swaps)
+      return (
+        Text("Can make it with ") + (swapsText(swaps) ?? Text(line)),
+        "Can make it with \(spokenSwaps(swaps))"
+      )
+    case .missing:
+      let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+      return (Text(text), text)
+    }
+  }
+
   /// How good a stand-in is, in words.
   static func label(_ fit: Fit) -> String {
     switch fit {
