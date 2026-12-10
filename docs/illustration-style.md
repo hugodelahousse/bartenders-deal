@@ -4,7 +4,7 @@ Every illustration in Bartenders Deal (the 102 cocktails, bar interiors, bartend
 
 The app UI is **C · Low Light** ([art direction](art-direction/README.md)): true black, a tungsten/ember accent, native type and Liquid Glass. Illustrations replace that direction's photo-real drinks. They keep its rules (one warm light, everything falls to black) but are painted, not photographed.
 
-![Approved cocktails](screenshots/issue-13/moodboard-cocktails.jpg)
+![Approved cocktails](https://gist.githubusercontent.com/hugodelahousse/fffa3efb3d8f8fe2d740788bde803062/raw/9f58222d93b0196f7f0b6f390bc704417292c960/13-moodboard-cocktails.jpg)
 
 - **Source of truth:** the full spec in [`illustration-style/spec.md`](illustration-style/spec.md) (from [#13](https://github.com/hugodelahousse/bartenders-deal/issues/13)). This page adapts it to the app.
 - **Prompts:** [`illustration-style/prompts/`](illustration-style/prompts/). Those files are canonical. The copies below are for copy-paste.
@@ -44,7 +44,7 @@ The hex values are anchors to aim for, not swatches the model will hit exactly. 
 | Empty state *(not yet validated)* | 1:1, 1024×1024 | "No favorites yet", "No results" | One small object (an empty coupe, a jigger, a folded bar towel) at ~35% of the frame width, lots of black. |
 | Onboarding / App Store *(not yet validated)* | 2:3 or 9:19.5 | Full-screen scenes | Same as interior or character, with the upper and lower thirds kept dark for text. |
 
-![Framing](screenshots/issue-13/framing.jpg)
+![Framing](https://gist.githubusercontent.com/hugodelahousse/fffa3efb3d8f8fe2d740788bde803062/raw/9f58222d93b0196f7f0b6f390bc704417292c960/13-framing.jpg)
 
 *Left: the 2:3 master, with the area the subject actually lands in (15–85% of the width, 24–84% of the height) and the 1:1 card crop. Right: the 1:1 card, a wide card (the 1:1 on black) and a thumbnail.*
 
