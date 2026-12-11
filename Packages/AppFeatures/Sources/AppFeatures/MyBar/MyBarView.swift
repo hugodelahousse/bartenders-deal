@@ -24,6 +24,7 @@ struct IngredientsView: View {
       .scrollDismissesKeyboard(.immediately)
       .background(Color.dsBackground)
       .toolbar(.hidden, for: .navigationBar)
+      .catalogRecipeDestinations(recipes: model.recipes)
       .task(id: Appearance.shared.current) {
         let style = Appearance.shared.current
         CatalogArt.prefetch(
@@ -95,7 +96,7 @@ struct IngredientsView: View {
   private func shopping(_ list: ShoppingList) -> some View {
     Section {
       ForEach(list.items, id: \.self) { key in
-        row(key, title: model.name(key), subtitle: "Tap when you've got it") {
+        row(key, title: model.name(key), toggle: "Got it") {
           model.bar.insert(key)
           list.remove(key)
         }
@@ -116,7 +117,8 @@ struct IngredientsView: View {
       ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
         row(
           unlock.requirement.keys[0], title: unlock.requirement.name,
-          subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")"
+          subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")",
+          toggle: "Add to bar"
         ) {
           model.add(unlock.requirement)
         }
@@ -130,7 +132,6 @@ struct IngredientsView: View {
     Section {
       ForEach(keys, id: \.self) { key in
         row(key, title: model.name(key), isOwned: model.contains(key)) { model.toggle(key) }
-          .accessibilityIdentifier("ingredients.item.\(key.rawValue)")
       }
     } header: {
       shelfHeader(title, detail: detail)
@@ -143,39 +144,71 @@ struct IngredientsView: View {
       .padding(.top, Theme.Space.m)
   }
 
+  /// One ingredient: a tap opens its page, the mark on the right adds or removes it (or, for
+  /// `toggle`'s rows, does that action: "Got it", "Add to bar").
   private func row(
     _ key: IngredientKey, title: String, subtitle: String? = nil, isOwned: Bool = false,
-    action: @escaping () -> Void
+    toggle: String? = nil, action: @escaping () -> Void
   ) -> some View {
-    Button {
-      withAnimation(motion, action)
-    } label: {
-      HStack(spacing: Theme.Space.m) {
-        IngredientCatalogThumbnail(
-          item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
-        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-          Text(title)
-            .textStyle(.ingredient)
-            .foregroundStyle(.textPrimary)
-          if let subtitle {
-            Text(subtitle).textStyle(.meta).foregroundStyle(.textSecondary)
-          }
+    let label = HStack(spacing: Theme.Space.m) {
+      IngredientCatalogThumbnail(
+        item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
+      VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+        Text(title)
+          .textStyle(.ingredient)
+          .foregroundStyle(.textPrimary)
+        if let subtitle {
+          Text(subtitle).textStyle(.meta).foregroundStyle(.textSecondary)
         }
-        Spacer(minLength: Theme.Space.xs)
-        Image(systemName: isOwned ? "checkmark.circle.fill" : "plus.circle")
-          .font(.title3)
-          .foregroundStyle(isOwned ? Color.accent : Color.textSecondary)
-          .accessibilityHidden(true)
       }
-      .padding(.horizontal, Theme.Space.xs)
-      .padding(.bottom, Theme.Space.xs)
-      .contentShape(.rect)
-      .overlay(alignment: .bottom) {
-        Rectangle().fill(Color.hairline).frame(height: 0.5)
-      }
+      Spacer(minLength: Theme.Space.xs)
     }
-    .buttonStyle(.plain)
-    .accessibilityAddTraits(isOwned ? .isSelected : [])
+    .contentShape(.rect)
+    return HStack(spacing: 0) {
+      if let item = model.item(for: key) {
+        NavigationLink(value: item) { label }
+          .buttonStyle(.plain)
+          .accessibilityElement(children: .combine)
+          .accessibilityHint("Opens its page")
+          .accessibilityIdentifier("ingredients.item.\(key.rawValue)")
+      } else {
+        label.accessibilityElement(children: .combine)
+      }
+      Button {
+        withAnimation(motion, action)
+      } label: {
+        // The whole right end of the row, not just the glyph.
+        OwnedMark(isOwned: isOwned)
+          .padding(.trailing, Theme.Space.xs)
+          .frame(width: Theme.Size.iconButton + Theme.Space.l, alignment: .trailing)
+          .frame(maxHeight: .infinity)
+          .contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+      .sensoryFeedback(.selection, trigger: isOwned)
+      .accessibilityLabel(toggle ?? title)
+      .accessibilityValue(toggle == nil ? (isOwned ? "Owned" : "Not owned") : "")
+      .accessibilityAddTraits(toggle == nil ? .isToggle : [])
+      .accessibilityIdentifier("ingredients.toggle.\(key.rawValue)")
+    }
+    .padding(.leading, Theme.Space.xs)
+    .padding(.bottom, Theme.Space.xs)
+    .overlay(alignment: .bottom) {
+      Rectangle().fill(Color.hairline).frame(height: 0.5)
+    }
   }
+}
 
+/// Whether an ingredient is in the bar: a filled check when it is, a plus when it isn't. The same
+/// mark on the bar's rows and on the ingredient's page.
+struct OwnedMark: View {
+  let isOwned: Bool
+
+  var body: some View {
+    Image(systemName: isOwned ? "checkmark.circle.fill" : "plus.circle")
+      .font(.title3)
+      .foregroundStyle(isOwned ? Color.accent : Color.textSecondary)
+      .contentTransition(.symbolEffect(.replace))
+      .accessibilityHidden(true)
+  }
 }

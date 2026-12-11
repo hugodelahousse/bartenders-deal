@@ -31,6 +31,7 @@ struct LaunchOptionsTests {
 
   @MainActor @Test func parsesDriverActions() throws {
     #expect(try UIDriver.Action("tap:Gin") == .tap("Gin"))
+    #expect(try UIDriver.Action("scroll:catalog.owned") == .scroll("catalog.owned"))
     #expect(try UIDriver.Action("type:search=lime=x") == .type(target: "search", text: "lime=x"))
     #expect(try UIDriver.Action("type:=lime") == .type(target: nil, text: "lime"))
     #expect(try UIDriver.Action("type:lime") == .type(target: nil, text: "lime"))
