@@ -95,9 +95,9 @@ struct ShareCardView: View {
     }
   }
 
-  /// "SHARED BY SAM · BARTENDERS DEAL"
+  /// "SHARED BY SAM · LAST WORD"
   private var footer: String {
-    let app = "BARTENDERS DEAL"
+    let app = "LAST WORD"
     guard let name = SharePayload.displayName(sharedBy) else { return app }
     return "SHARED BY \(name.uppercased()) · \(app)"
   }

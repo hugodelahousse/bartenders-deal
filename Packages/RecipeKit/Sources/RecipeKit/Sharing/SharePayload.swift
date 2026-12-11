@@ -180,7 +180,7 @@ public struct SharePayload: Codable, Hashable, Sendable {
 
 /// Why a share couldn't be read.
 public enum ShareError: Error, Hashable, Sendable {
-  /// Not a Bartenders Deal share, or corrupt.
+  /// Not a Last Word share, or corrupt.
   case unreadable
   /// Made by a newer version of the app.
   case newerVersion(Int)
