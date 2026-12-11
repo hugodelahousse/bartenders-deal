@@ -13,33 +13,33 @@ private struct CardRoute<Value: Hashable & Identifiable>: Hashable {
   let namespace: Namespace.ID
 }
 
+/// Opens `value` with the system zoom transition (`.navigationTransition(.zoom)`) from the view
+/// marked `.matchedTransitionSource(id: value.id, in: namespace)`: the drink's (or bottle's)
+/// picture, not the whole row, so the page grows out of the picture. The namespace travels with
+/// the route, so a page pushed from another page zooms from that page's picture.
 struct CardNavigationLink<Value: Hashable & Identifiable, Label: View>: View {
   let value: Value
   let namespace: Namespace.ID
-  /// Room above the card, as a fraction of its width, that the zoom counts as part of it. The
-  /// zoom lines the top of the page up with the top of the card, so a page that starts its
-  /// picture lower (under the navigation bar's buttons) asks for the same room here, and the
-  /// card's picture grows straight into the page's instead of next to it. Invisible; doesn't
-  /// change the layout or what can be tapped.
-  var headroom: Double = 0
   @ViewBuilder let label: () -> Label
-  @State private var width: CGFloat = 0
 
   var body: some View {
-    let room = width * headroom
     NavigationLink(value: CardRoute(value: value, sourceID: value.id, namespace: namespace)) {
       label()
     }
-    // No chevron in a List row: the card is the affordance.
+    // No chevron in a List row: the row is the affordance.
     .navigationLinkIndicatorVisibility(.hidden)
-    .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
-    .padding(.top, room)
-    .matchedTransitionSource(id: value.id, in: namespace)
-    .padding(.top, -room)
   }
 }
 
 extension View {
+  /// Marks a recipe card as where its page zooms from: the card is all picture, so the zoom
+  /// starts from the whole card, rounded as the card is.
+  func cardZoomSource<ID: Hashable>(_ id: ID, in namespace: Namespace.ID) -> some View {
+    matchedTransitionSource(id: id, in: namespace) {
+      $0.clipShape(.rect(cornerRadius: Theme.Radius.compactCard))
+    }
+  }
+
   /// The stack's root must show its navigation bar (a title, at least): with a hidden or empty
   /// root bar, a back-swipe cancelled halfway through the zoom leaves the pushed page without
   /// its bar and back button (#137). Put a custom title in `ToolbarItem(placement: .largeTitle)`.

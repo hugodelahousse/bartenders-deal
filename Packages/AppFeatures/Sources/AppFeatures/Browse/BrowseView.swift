@@ -475,16 +475,14 @@ private struct BrowseContent: View {
 
   private func card(_ item: BrowseItem) -> some View {
     let isSaved = model.isSaved(item.id)
-    return CardNavigationLink(
-      value: item.recipe, namespace: cardNamespace,
-      headroom: Appearance.shared.current.plateStyle == nil ? 0 : RecipeHeader.zoomHeadroom
-    ) {
+    return CardNavigationLink(value: item.recipe, namespace: cardNamespace) {
       RecipeCard(
         item.recipe.name, artwork: item.artwork,
         meta: model.tasteNotes[item.id] ?? availability?(item.id)
       ) {
         if item.recipe.isUserRecipe { MineMarker() }
       }
+      .cardZoomSource(item.recipe.id, in: cardNamespace)
     }
     .buttonStyle(.plain)
     .overlay(alignment: .topTrailing) {
