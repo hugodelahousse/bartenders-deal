@@ -51,9 +51,8 @@ import Testing
   for style in PlateArtStyle.allCases {
     for background in ["black", "stripes"] {
       let ctx = try #require(
-        CGContext(
-          data: nil, width: Int(width), height: Int(height), bitsPerComponent: 8, bytesPerRow: 0,
-          space: space,
+        CGContext.bitmap(
+          width: Int(width), height: Int(height), space: space,
           bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue
             | CGBitmapInfo.byteOrder32Little.rawValue))
       ctx.setFillColor(CGColor(srgbRed: 0.07, green: 0.07, blue: 0.07, alpha: 1))
