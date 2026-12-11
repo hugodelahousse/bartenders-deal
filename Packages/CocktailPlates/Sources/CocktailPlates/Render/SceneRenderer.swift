@@ -43,8 +43,8 @@ final class SceneRenderer {
   {
     let alpha = opaque ? CGImageAlphaInfo.noneSkipFirst : .premultipliedFirst
     guard
-      let ctx = CGContext(
-        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+      let ctx = CGContext.bitmap(
+        width: width, height: height, space: space,
         bitmapInfo: alpha.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
     else { return nil }
     ctx.interpolationQuality = .high
@@ -274,8 +274,8 @@ final class SceneRenderer {
       off.clear(device)
       return off
     }
-    let off = CGContext(
-      data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+    let off = CGContext.bitmap(
+      width: width, height: height, space: space,
       bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
         | CGBitmapInfo.byteOrder32Little.rawValue)!
     off.interpolationQuality = .high

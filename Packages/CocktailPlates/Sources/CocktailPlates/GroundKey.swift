@@ -18,11 +18,10 @@ enum GroundKey {
   static func knockOut(_ image: CGImage) -> CGImage? {
     let w = image.width, h = image.height
     guard w > 2, h > 2,
-      let ctx = CGContext(
-        data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
-        space: CGColorSpace(name: CGColorSpace.sRGB)!,
+      let ctx = CGContext.bitmap(
+        width: w, height: h, space: CGColorSpace(name: CGColorSpace.sRGB)!,
         bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
-          | CGBitmapInfo.byteOrder32Little.rawValue),
+          | CGBitmapInfo.byteOrder32Little.rawValue, bytesPerRow: w * 4),
       let data = ctx.data
     else { return nil }
     ctx.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))

@@ -173,9 +173,8 @@ public enum PlateRenderer {
       CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
     func pixels(_ image: CGImage) -> CGContext? {
-      let ctx = CGContext(
-        data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
-        bitmapInfo: info)
+      let ctx = CGContext.bitmap(
+        width: w, height: h, space: space, bitmapInfo: info, bytesPerRow: w * 4)
       ctx?.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
       return ctx
     }
@@ -183,6 +182,8 @@ public enum PlateRenderer {
     else { return nil }
     let op = o.bindMemory(to: UInt8.self, capacity: w * h * 4)
     let tp = t.bindMemory(to: UInt8.self, capacity: w * h * 4)
+    // `tp` points into `tex`'s memory: keep it alive until the loop is done with it.
+    defer { withExtendedLifetime(tex) {} }
     for i in 0..<(w * h) {
       let a = Int(op[i * 4 + 3])
       guard a > 0 else { continue }
