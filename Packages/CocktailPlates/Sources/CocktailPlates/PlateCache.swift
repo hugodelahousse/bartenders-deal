@@ -31,7 +31,7 @@ public final class PlateCache: Sendable {
       directory: directory, version: PlateRenderer.version, memoryLimit: memoryLimit,
       diskLimit: diskLimit, diskKey: RenderCache.jsonKey, render: PlateRenderer.image,
       finish: { request, image in
-        request.ground.isClear ? CatalogArtRenderer.transparent(image) : image
+        request.ground.isClear ? GroundKey.knockOut(image) : image
       })
   }
 
