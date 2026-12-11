@@ -75,22 +75,32 @@ public enum PlateTexture {
   /// between them. Laid over a dark page it matches plates drawn on `.black` (with
   /// `texture: false`, so it isn't doubled), and since it's plain alpha it needs no blend mode.
   /// `pointsPerUnit` sets the tooth's size: ~0.9 matches a Library card's plate.
+  ///
+  /// The pixels are written straight from the noise, not composited with Core Graphics
+  /// (`clip(to:mask:)` + `fill`): on a cold first launch, while the plates render, that drew
+  /// some rows of the tile with the wrong density, and the window's paper showed it as bands
+  /// every tile (#164).
   public static func paper(
     pixels: Int, scale: Double, pointsPerUnit: Double = 0.9, opacity: Double = 0.2
   ) -> CGImage {
     let side = Double(pixels) / scale / pointsPerUnit
-    let mask = PlateFilter.paper.mask(
+    let mask = PlateFilter.paper.maskBytes(
       box: CGRect(x: 0, y: 0, width: side, height: side), width: pixels, height: pixels)
     let (r, g, b) = PlateFilter.paperSpeckle
-    let space = CGColorSpace(name: CGColorSpace.sRGB)!
-    let ctx = CGContext(
-      data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    let rect = CGRect(x: 0, y: 0, width: pixels, height: pixels)
-    ctx.setAlpha(opacity)
-    ctx.clip(to: rect, mask: mask)
-    ctx.setFillColor(CGColor(colorSpace: space, components: [r, g, b, 1])!)
-    ctx.fill(rect)
-    return ctx.makeImage()!
+    // Premultiplied RGBA: the speckle colour at the mask's coverage times `opacity`.
+    var rgba = [UInt8](repeating: 0, count: pixels * pixels * 4)
+    for (i, m) in mask.enumerated() where m > 0 {
+      let a = Double(m) / 255 * opacity
+      rgba[i * 4] = UInt8((r * a * 255).rounded())
+      rgba[i * 4 + 1] = UInt8((g * a * 255).rounded())
+      rgba[i * 4 + 2] = UInt8((b * a * 255).rounded())
+      rgba[i * 4 + 3] = UInt8((a * 255).rounded())
+    }
+    return CGImage(
+      width: pixels, height: pixels, bitsPerComponent: 8, bitsPerPixel: 32,
+      bytesPerRow: pixels * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+      bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+      provider: CGDataProvider(data: Data(rgba) as CFData)!, decode: nil,
+      shouldInterpolate: false, intent: .defaultIntent)!
   }
 }
