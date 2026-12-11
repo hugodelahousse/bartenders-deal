@@ -34,6 +34,42 @@ func silhouette(_ v: PlateView, _ g: GlassGeometry) -> [P2] {
     + g.side.map { v.p(V3($0.x, $0.y, 0)) } + v.ring(g.rimR + g.t, g.rimY, 0, -.pi)
 }
 
+/// A plate's first node: the ground, or on a clear ground (`PlateGround.isClear`) the glass's
+/// back wall instead.
+///
+/// A drink on a clear ground is a stack of see-through layers, drawn back to front, each with its
+/// own opacity, so a drink behind it shows through dimmed rather than cut out:
+/// 1. the glass's back wall: its silhouette in the ground's colour (`backWall`), and a tumbler's
+///    or highball's heavy base a little more (`heavyBase`);
+/// 2. the liquid behind the ice, more opaque the more opaque the drink (riso gives it a body in
+///    the ground's colour under its grained ink, so the grain's gaps don't let the back through);
+/// 3. the ice (its faces' light fills);
+/// 4. the liquid in front of the ice (the tint over the faces below the surface);
+/// 5. the glass's front wall (the style's glass ink).
+/// Outside the glass (garnish, a rim, stipple at the edge) only the ink covers anything.
+func groundNode(
+  _ ground: PlateGround, sheet: CGRect, _ v: PlateView, _ g: GlassGeometry, paper: PlateColor
+) -> PlateNode {
+  let color = ground.color ?? paper
+  guard ground.isClear else { return .rect(sheet, paint(fill: .color(color))) }
+  var wall: [PlateNode] = [
+    .path(PathData(silhouette(v, g), closed: true), PlateStyle(fillOpacity: backWall))
+  ]
+  if !g.stemmed {
+    // The solid glass under the floor, between the foot's front arc and the floor's.
+    let base = v.ring(g.r0, 0, .pi, 0) + v.ring(g.rOut(g.floorY), g.floorY, 0, .pi)
+    wall.append(.path(PathData(base, closed: true), PlateStyle(fillOpacity: heavyBase)))
+  }
+  return .group(wall, PlateStyle(fill: .color(color)))
+}
+
+/// How much of what's behind it the glass's back wall hides, on a clear ground. With the
+/// liquid and front wall over it, a drink behind shows at about half through the empty part of
+/// the glass and a quarter through a clear liquid; an opaque one hides it.
+let backWall = 0.45
+/// How much more a tumbler's or highball's thick base hides, over the back wall.
+let heavyBase = 0.4
+
 func liquidPoly(_ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
   var pr = g.innerBetween(y0, y1, inset: 0).filter { $0.x > 0 }
   // A flat floor is a run of points at one height. Start from its outer edge, so the bottom is
