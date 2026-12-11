@@ -3,7 +3,7 @@
 Draft for the App Store listing. Limits are Apple's; counts are characters.
 
 ## Name
-Bartenders Deal
+Last Word - Bar tracker
 
 ## Subtitle (≤30)
 The classics, poured right
@@ -13,7 +13,7 @@ Every IBA cocktail and the classics behind every good bar, painted and ready to 
 crowd, follow along from your lock screen, and keep your own recipes.
 
 ## Description (≤4000)
-Bartenders Deal is a cocktail book made for the moment you're actually making a drink: low light,
+Last Word is a cocktail book made for the moment you're actually making a drink: low light,
 a shaker in one hand, your phone propped against the bottles.
 
 EVERY CLASSIC, READY TO POUR
@@ -39,7 +39,7 @@ Save your favorites, remix a classic into your house version, write recipes from
 keep notes on every drink.
 
 JUST DESCRIBE IT
-Type or dictate a recipe the way you'd write it on a napkin, and Bartenders Deal fills in the
+Type or dictate a recipe the way you'd write it on a napkin, and Last Word fills in the
 details on your device. Requires Apple Intelligence.
 
 SHARE A DRINK

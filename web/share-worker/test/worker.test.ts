@@ -95,7 +95,7 @@ test("the page credits the sender's name, escaped", async () => {
   const e = env();
   const { url } = await createShare(e, upload({ payload: { ...upload().payload, sharedBy: "Sam <3" } }));
   const html = await (await worker.fetch(new Request(url), e)).text();
-  assert.match(html, /Shared by Sam &lt;3 from Bartenders Deal/);
+  assert.match(html, /Shared by Sam &lt;3 from Last Word/);
   const tooLong = upload({ payload: { ...upload().payload, sharedBy: "x".repeat(41) } });
   assert.equal((await worker.fetch(post(tooLong), env())).status, 400);
 });

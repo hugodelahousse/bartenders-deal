@@ -1,4 +1,4 @@
-// Bartenders Deal share service: short links for shared recipes and recipe books.
+// Last Word share service: short links for shared recipes and recipe books.
 //
 //   POST /api/shares             upload { payload, preview, card? } → 201 { id, url }
 //   GET  /api/shares/<id>        the stored SharePayload (what the app imports)
@@ -15,7 +15,7 @@ export interface Env {
   SHARE_LIMITER?: RateLimit;
   /** `<team id>.<bundle id>`, for the AASA file. */
   APP_ID: string;
-  /** Custom URL scheme, used by the page's "Open in Bartenders Deal" button. */
+  /** Custom URL scheme, used by the page's "Open in Last Word" button. */
   APP_SCHEME: string;
 }
 
@@ -75,7 +75,7 @@ export default {
     }
 
     if (path === "/" && method === "GET") {
-      return messagePage("Bartenders Deal", "Share links for cocktail recipes. Open a link someone sent you.", 200);
+      return messagePage("Last Word", "Share links for cocktail recipes. Open a link someone sent you.", 200);
     }
     return json({ error: "not found" }, 404);
   },
