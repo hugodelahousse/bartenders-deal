@@ -41,7 +41,7 @@ lock "$SHARED_CACHE/publish-shots.lock"   # one publisher at a time on this mach
 # Find the issue's gist by exact description, or create it. The gist API only takes text, so it
 # starts with a README; images are added through git.
 gist="$(gh gist list --secret --limit 1000 --filter "screenshots" |
-  awk -F '\t' -v d="$desc" '$2 == d { print $1; exit }')"
+  awk -F '\t' -v d="$desc" '$2 == d && !found { print $1; found = 1 }')"
 if [ -z "$gist" ]; then
   readme="$(mktemp -d)/README.md"
   printf 'Review screenshots for hugodelahousse/bartenders-deal#%s, published by scripts/publish-shots.\n' \
