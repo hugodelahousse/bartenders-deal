@@ -1,0 +1,117 @@
+#!/bin/bash
+# Put the app (with the MakeItWidget Live Activity extension) on TestFlight: archive Release,
+# sign for the App Store, upload to App Store Connect. Runs the same on a Mac and in CI
+# (.github/workflows/testflight.yml, on a v* tag).
+#   scripts/testflight [version] [--allow-dirty] [--no-upload]
+#
+# version: e.g. 0.2.0 (a leading v is dropped). Default: the newest v* tag, else project.yml's
+# MARKETING_VERSION. The build number is the commit count (`git rev-list --count HEAD`);
+# BUILD_NUMBER overrides it (App Store Connect refuses a build number it has seen for a version).
+# Archives HEAD, so a tree with uncommitted changes is refused unless --allow-dirty.
+# --no-upload stops after the signed archive (checks signing without sending a build).
+#
+# Signing is automatic and cloud-managed: with an App Store Connect API key (role Admin, Users and
+# Access › Integrations › Team Keys), xcodebuild registers the bundle ids, makes the certificates
+# and profiles, and uploads. Without a key it uses the Apple ID in Xcode › Settings › Accounts.
+#   ASC_KEY_ID      the key's id
+#   ASC_ISSUER_ID   the issuer id shown above the keys
+#   ASC_KEY_PATH    the .p8 (default ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8)
+#   TEAM_ID         default: project.yml's DEVELOPMENT_TEAM
+#
+# Output (archive, export, log) goes to artifacts/testflight/.
+source "$(dirname "$0")/lib.sh"
+
+version=""; allow_dirty=""; upload=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --allow-dirty) allow_dirty=1; shift ;;
+    --no-upload) upload=""; shift ;;
+    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) die "unknown argument $1" ;;
+    *) [ -z "$version" ] || die "one version only"; version="${1#v}"; shift ;;
+  esac
+done
+
+project_setting() { # <key> -> first value of `key:` in project.yml
+  sed -n "s/^ *$1: *\"\{0,1\}\([A-Za-z0-9.]*\)\"\{0,1\}.*/\1/p" "$ROOT/project.yml" | head -1
+}
+
+[ -n "$version" ] || version="$(git -C "$ROOT" tag --list 'v*' --sort=-v:refname | head -1 | sed 's/^v//')"
+[ -n "$version" ] || version="$(project_setting MARKETING_VERSION)"
+echo "$version" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ||
+  die "version '$version' isn't like 0.2.0 (usage: scripts/testflight [version])"
+build="${BUILD_NUMBER:-$(git -C "$ROOT" rev-list --count HEAD)}"
+sha="$(git -C "$ROOT" rev-parse --short HEAD)"
+team="${TEAM_ID:-$(project_setting DEVELOPMENT_TEAM)}"
+[ -n "$team" ] || die "no team: set TEAM_ID"
+
+if [ -z "$allow_dirty" ] && [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
+  die "uncommitted changes: build $build would not match commit $sha (commit them, or --allow-dirty)"
+fi
+
+auth=(-allowProvisioningUpdates)
+if [ -n "${ASC_KEY_ID:-}" ]; then
+  [ -n "${ASC_ISSUER_ID:-}" ] || die "set ASC_ISSUER_ID (the API key's issuer id)"
+  key="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8}"
+  [ -f "$key" ] || die "no API key at $key (set ASC_KEY_PATH)"
+  auth+=(-authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID"
+    -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+else
+  info "no ASC_KEY_ID: signing with the Apple ID in Xcode › Settings › Accounts"
+fi
+
+command -v xcodegen >/dev/null || die "XcodeGen is missing: brew install xcodegen"
+generate_project; lap xcodegen
+
+work="$ARTIFACTS/testflight"
+log="$ARTIFACTS/logs/testflight.log"
+archive="$work/$APP_NAME.xcarchive"
+rm -rf "$work"; mkdir -p "$work" "$ARTIFACTS/logs"; : >"$log"
+
+fail() { # <what>: print the log's errors, then exit
+  local errors
+  errors="$(grep -E "error:|Error|\*\* .* FAILED \*\*" "$log" | awk '!seen[$0]++' | head -30 || true)"
+  if [ -n "$errors" ]; then echo "$errors" >&2; else tail -30 "$log" >&2; fi
+  echo "full log: $log" >&2
+  die "$1 failed"
+}
+
+# Command-line build settings apply to every target, so the app and MakeItWidget get the same
+# version and build number (App Store Connect rejects an extension whose versions differ).
+info "archiving $APP_NAME $version ($build) from $sha for team $team"
+xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath "$archive" -derivedDataPath "$work/DerivedData" \
+  -skipPackagePluginValidation -skipMacroValidation \
+  MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" \
+  DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+  INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
+  "${auth[@]}" >>"$log" 2>&1 || fail archive
+lap archive
+if [ -z "$upload" ]; then
+  report; echo "Archived $APP_NAME $version ($build, $sha): $archive (not uploaded)"; exit 0
+fi
+
+cat >"$work/ExportOptions.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>upload</string>
+  <key>teamID</key><string>$team</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>uploadSymbols</key><true/>
+  <key>manageAppVersionAndBuildNumber</key><false/>
+  <key>testFlightInternalTestingOnly</key><false/>
+</dict>
+</plist>
+EOF
+
+info "uploading to App Store Connect"
+xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$work/ExportOptions.plist" \
+  -exportPath "$work/export" "${auth[@]}" >>"$log" 2>&1 || fail upload
+lap upload
+
+report
+echo "Uploaded $APP_NAME $version ($build, $sha). It shows in TestFlight once App Store Connect"
+echo "has processed it (a few minutes); internal testers get it then."
