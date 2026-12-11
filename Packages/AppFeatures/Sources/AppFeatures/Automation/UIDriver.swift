@@ -2,8 +2,11 @@ import UIKit
 
 /// Drives the UI in-process before `scripts/shot` captures: `--do "tap:Gin"`,
 /// `--do "type:search=lime"`, `--do "wait:0.5"`, `--do dismiss` (close menus and the keyboard),
-/// `--do "scroll:catalog.owned"` (scroll the target to the top of its scroll view). Targets match an accessibility identifier first,
-/// then an exact accessibility label. Each step waits for the screen to go idle.
+/// `--do "scroll:catalog.owned"` (scroll the target to the top of its scroll view),
+/// `--do "touch:recipes.title"` (a tap that first checks a finger would reach the target),
+/// `--do "expect:artStyle.sheet"` (fails unless the target is on screen). Targets match an
+/// accessibility identifier first, then an exact accessibility label. Each step waits for the
+/// screen to go idle.
 @MainActor
 enum UIDriver {
   struct Failure: Error, CustomStringConvertible {
@@ -12,6 +15,12 @@ enum UIDriver {
 
   enum Action: Equatable {
     case tap(String)
+    /// A tap that first hit-tests the target's centre like a finger: it fails if the touch
+    /// would land on something else (an overlay, a view that swallows it). `tap` activates
+    /// through accessibility, which reaches a target no finger can (#176).
+    case touch(String)
+    /// Fails unless the target is on screen (within the usual 2 s).
+    case expect(String)
     /// Scrolls the target's scroll view so the target sits near its top.
     case scroll(String)
     /// Target nil: the focused text field, or the only one on screen.
@@ -27,13 +36,15 @@ enum UIDriver {
       guard let colon = spec.firstIndex(of: ":") else {
         throw Failure(
           description:
-            "bad action '\(spec)': use tap:<target>, scroll:<target>, type:<target>=<text>,"
-            + " wait:<s>, dismiss")
+            "bad action '\(spec)': use tap:<target>, touch:<target>, expect:<target>,"
+            + " scroll:<target>, type:<target>=<text>, wait:<s>, dismiss")
       }
       let verb = spec[..<colon]
       let rest = String(spec[spec.index(after: colon)...])
       switch verb {
       case "tap": self = .tap(rest)
+      case "touch": self = .touch(rest)
+      case "expect": self = .expect(rest)
       case "scroll": self = .scroll(rest)
       case "type":
         if let equals = rest.firstIndex(of: "=") {
@@ -49,7 +60,8 @@ enum UIDriver {
       default:
         throw Failure(
           description:
-            "unknown action '\(verb)' in '\(spec)': use tap, scroll, type, wait or dismiss")
+            "unknown action '\(verb)' in '\(spec)': use tap, touch, expect, scroll, type, wait"
+            + " or dismiss")
       }
     }
   }
@@ -75,6 +87,13 @@ enum UIDriver {
       throw Failure(
         description:
           "'\(target)' doesn't respond to a tap (\(type(of: element)) in \(ancestry(element)))")
+    case .touch(let target):
+      let element = try await find(target)
+      try checkReachable(element, target: target)
+      if activate(element) || select(element) { return }
+      throw Failure(description: "'\(target)' doesn't respond to a tap")
+    case .expect(let target):
+      _ = try await find(target)
     case .scroll(let target):
       let element = try await find(target)
       let frame = element.accessibilityFrame
@@ -98,6 +117,37 @@ enum UIDriver {
       if !field.isFirstResponder { field.becomeFirstResponder() }
       (field as? UIKeyInput)?.insertText(text)
     }
+  }
+
+  /// Throws unless a touch at the element's centre would reach it: the window's hit test must
+  /// land on the view that holds the element, or inside it.
+  private static func checkReachable(_ element: NSObject, target: String) throws {
+    let frame = element.accessibilityFrame
+    let center = CGPoint(x: frame.midX, y: frame.midY)
+    guard let view = containerView(element), let window = view.window else {
+      throw Failure(description: "'\(target)' isn't in a window")
+    }
+    let hit = window.hitTest(window.convert(center, from: nil), with: nil)
+    guard let hit, hit === view || hit.isDescendant(of: view) else {
+      throw Failure(
+        description:
+          "a touch on '\(target)' at \(center) lands on \(hit.map { ancestry($0) } ?? "nothing"),"
+          + " not on it (\(ancestry(view)))")
+    }
+  }
+
+  /// The view that holds an accessibility element: the element itself, or its nearest view
+  /// container.
+  private static func containerView(_ element: NSObject) -> UIView? {
+    var current: NSObject? = element
+    let getter = NSSelectorFromString("accessibilityContainer")
+    for _ in 0..<32 {
+      guard let object = current else { return nil }
+      if let view = object as? UIView { return view }
+      guard object.responds(to: getter) else { return nil }
+      current = object.perform(getter)?.takeUnretainedValue() as? NSObject
+    }
+    return nil
   }
 
   /// Accessibility activation on the element, else on the nearest ancestor view that accepts it
