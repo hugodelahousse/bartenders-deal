@@ -56,6 +56,10 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   in order in the app (`Automation/UIDriver.swift`) before the capture. A target is an accessibility
   identifier, else an exact accessibility label. On a miss, it lists what's on screen.
   - `tap:<target>`: buttons, menu chips, menu rows (`--do tap:Spirit --do tap:Gin`)
+  - `touch:<target>`: a tap that first checks a finger would reach the target (the window's hit
+    test lands on it); `tap` activates through accessibility, which reaches what touches can't.
+    `expect:<target>` fails unless the target is on screen. `scripts/check` runs
+    `scripts/shot recipes --do touch:recipes.title` ×7 `--do expect:artStyle.sheet` (#176).
   - `type:<target>=<text>`, or `type:<text>` for the only/focused field (`--do "type:lime"`)
   - `scroll:<target>` scrolls the target to the top of its scroll view (`--do scroll:catalog.owned`)
   - `dismiss` closes menus and the keyboard; `wait:<seconds>` for anything timed
