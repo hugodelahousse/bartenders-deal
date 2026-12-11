@@ -37,6 +37,7 @@ public enum Routes {
   public static let all: [Route] = [
     Route("home") { navigationFixture() },
     Route("home/riso", style: .riso) { navigationFixture() },
+    Route("home/engraved", style: .engraved) { navigationFixture() },
     Route("recipes/shortcut") {
       let navigator = AppNavigator()
       navigator.open(.recipe("iba.negroni"))
@@ -146,6 +147,9 @@ public enum Routes {
     Route("browse/painted", style: .painted) {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
+    Route("browse/engraved", style: .engraved) {
+      BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
+    },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.campari/riso", style: .riso) { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.campari/painted", style: .painted) {
@@ -204,6 +208,7 @@ public enum Routes {
     },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
+    Route("detail/iba.negroni/engraved", style: .engraved) { DetailRoute("iba.negroni") },
     Route("detail/iba.mojito/riso", style: .riso) { DetailRoute("iba.mojito") },
     Route("detail/iba.negroni/method/riso", style: .riso) {
       DetailRoute("iba.negroni", startingAt: .method)
