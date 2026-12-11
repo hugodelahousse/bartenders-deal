@@ -11,19 +11,16 @@ struct IngredientsView: View {
 
   var body: some View {
     NavigationStack {
-      ScrollView {
-        LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
-          header
-          SearchField(text: $model.search, prompt: "Search ingredients")
-          picker
-        }
-        .padding(.horizontal, Theme.Space.gutter)
-        .padding(.top, Theme.Space.s)
-        .padding(.bottom, Theme.Space.section)
+      List {
+        SearchField(text: $model.search, prompt: "Search ingredients")
+          .pageListChrome()
+        picker
       }
+      .pageList()
       .scrollDismissesKeyboard(.immediately)
-      .background(Color.dsBackground)
-      .toolbar(.hidden, for: .navigationBar)
+      .navigationTitle("Ingredients")
+      .toolbarTitleDisplayMode(.inlineLarge)
+      .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: model.recipes)
       .task(id: Appearance.shared.current) {
         let style = Appearance.shared.current
@@ -40,20 +37,25 @@ struct IngredientsView: View {
     }
   }
 
-  private var header: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.xs) {
-      HStack {
-        Text("Ingredients")
-          .textStyle(.display)
-          .accessibilityAddTraits(.isHeader)
-        Spacer(minLength: Theme.Space.s)
-        GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
-          .accessibilityIdentifier("bar.scan")
+  /// "Ingredients" and the scanner in the navigation bar, as on Recipes, so both tabs start at
+  /// the same height.
+  @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    // The bar line and the scanner in the title's area: below it, the system leaves room we
+    // can't use, and a bar button would sit on a row of its own above the title.
+    ToolbarItem(placement: .largeTitle) {
+      VStack(alignment: .leading, spacing: Theme.Space.xs) {
+        HStack {
+          Text("Ingredients")
+            .textStyle(.display)
+            .accessibilityAddTraits(.isHeader)
+          Spacer(minLength: Theme.Space.s)
+          GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+            .accessibilityIdentifier("bar.scan")
+        }
+        BarLine(model: model)
       }
-      BarLine(model: model)
+      .padding(.leading, Theme.Space.xs)
     }
-    .padding(.horizontal, Theme.Space.xs)
-    .padding(.bottom, Theme.Space.m)
   }
 
   private var motion: Animation {
@@ -76,7 +78,9 @@ struct IngredientsView: View {
     if shelves.isEmpty {
       EmptyState(
         "Not on the shelf", systemImage: "magnifyingglass",
-        message: "No ingredient matches “\(model.search)”.")
+        message: "No ingredient matches “\(model.search)”."
+      )
+      .pageListChrome()
     }
     if showsAll {
       let unlocks = model.results.unlocks
@@ -87,6 +91,7 @@ struct IngredientsView: View {
         }
         .buttonStyle(.textAction)
         .padding(Theme.Space.xs)
+        .pageListChrome()
       }
     }
   }
@@ -95,10 +100,17 @@ struct IngredientsView: View {
   /// the bar.
   private func shopping(_ list: ShoppingList) -> some View {
     Section {
-      ForEach(list.items, id: \.self) { key in
+      shelfHeader("Shopping list", detail: "\(list.items.count)")
+      ForEach(list.items.map { ShelfRow(shelf: "shopping", key: $0) }) { item in
+        let key = item.key
         row(key, title: model.name(key), toggle: "Got it") {
           model.bar.insert(key)
           list.remove(key)
+        }
+        .swipeActions {
+          Button("Remove", systemImage: "cart.badge.minus", role: .destructive) {
+            withAnimation(motion) { list.remove(key) }
+          }
         }
         .contextMenu {
           Button("Remove from list", systemImage: "cart.badge.minus", role: .destructive) {
@@ -107,13 +119,12 @@ struct IngredientsView: View {
         }
         .accessibilityIdentifier("ingredients.shopping.\(key.rawValue)")
       }
-    } header: {
-      shelfHeader("Shopping list", detail: "\(list.items.count)")
     }
   }
 
   private func buyNext(_ unlocks: [(requirement: BarRequirement, count: Int)]) -> some View {
     Section {
+      shelfHeader("One ingredient away", detail: nil)
       ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
         row(
           unlock.requirement.keys[0], title: unlock.requirement.name,
@@ -123,29 +134,24 @@ struct IngredientsView: View {
           model.add(unlock.requirement)
         }
       }
-    } header: {
-      shelfHeader("One ingredient away", detail: nil)
     }
   }
 
   private func shelf(_ title: String, detail: String?, keys: [IngredientKey]) -> some View {
     Section {
-      // Ids unique to the shelf: "Most used" repeats keys from the other shelves, and a lazy
-      // stack with the same id twice draws one of them blank (a tap there opened the next row).
+      shelfHeader(title, detail: detail)
+      // Ids unique to the shelf: "Most used" repeats keys from the other shelves, and a list
+      // with the same id twice draws one of them blank (a tap there opened the next row).
       ForEach(keys.map { ShelfRow(shelf: title, key: $0) }) { item in
         row(item.key, title: model.name(item.key), isOwned: model.contains(item.key)) {
           model.toggle(item.key)
         }
       }
-    } header: {
-      shelfHeader(title, detail: detail)
     }
   }
 
   private func shelfHeader(_ title: String, detail: String?) -> some View {
-    SectionHeader(title, detail: detail)
-      .padding(.horizontal, Theme.Space.xs)
-      .padding(.top, Theme.Space.m)
+    SectionHeader(title, detail: detail).pageListHeader()
   }
 
   /// One ingredient: a tap opens its page, the mark on the right adds or removes it (or, for
@@ -165,13 +171,15 @@ struct IngredientsView: View {
           Text(subtitle).textStyle(.meta).foregroundStyle(.textSecondary)
         }
       }
+      // The separator starts at the name, whatever the art draws.
+      .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
       Spacer(minLength: Theme.Space.xs)
     }
     .contentShape(.rect)
     return HStack(spacing: 0) {
       if let item = model.item(for: key) {
         NavigationLink(value: item) { label }
-          .buttonStyle(.plain)
+          .navigationLinkIndicatorVisibility(.hidden)
           .accessibilityElement(children: .combine)
           .accessibilityHint("Opens its page")
           .accessibilityIdentifier("ingredients.item.\(key.rawValue)")
@@ -188,6 +196,7 @@ struct IngredientsView: View {
           .frame(maxHeight: .infinity)
           .contentShape(.rect)
       }
+      // A styled button in a list row takes only its own taps; the rest of the row is the link.
       .buttonStyle(.plain)
       .sensoryFeedback(.selection, trigger: isOwned)
       .accessibilityLabel(toggle ?? title)
@@ -196,8 +205,9 @@ struct IngredientsView: View {
       .accessibilityIdentifier("ingredients.toggle.\(key.rawValue)")
     }
     .padding(.leading, Theme.Space.xs)
-    .padding(.vertical, Theme.Space.xxs)
-    .rowSeparator()
+    .pageListRow()
+    // The bottle art is tall: the system's row inset on top of it would fit a shelf less.
+    .listRowInsets(.vertical, Theme.Space.xs)
   }
 }
 
