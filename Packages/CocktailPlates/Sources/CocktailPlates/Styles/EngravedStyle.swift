@@ -41,9 +41,8 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   }
 
   o.append(
-    .rect(
-      card ? CGRect(x: 0, y: 0, width: w, height: h) : viewBox,
-      paint(fill: .color(ground.color ?? paper))))
+    groundNode(
+      ground, sheet: card ? CGRect(x: 0, y: 0, width: w, height: h) : viewBox, v, g, paper: paper))
   if card {
     o.append(.rect(CGRect(x: 10.5, y: 10.5, width: w - 21, height: h - 21), inkLine(0.5, 0.7)))
     o.append(.rect(CGRect(x: 13.5, y: 13.5, width: w - 27, height: h - 27), inkLine(0.3, 0.5)))
@@ -388,7 +387,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     )
   }
   return PlateScene(
-    viewBox: viewBox, defs: defs + s.defs, nodes: o, glassStart: glassStart,
-    overlayStart: o.count,
+    viewBox: viewBox, defs: defs + s.defs, nodes: o, isClear: ground.isClear,
+    glassStart: glassStart, overlayStart: o.count,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
 }

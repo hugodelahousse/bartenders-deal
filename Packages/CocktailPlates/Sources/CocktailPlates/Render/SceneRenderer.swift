@@ -33,8 +33,9 @@ final class SceneRenderer {
     self.defs = defs
   }
 
-  /// Renders an opaque image (the paper covers the whole frame).
-  func render() -> CGImage? { render(nodes: scene.nodes, opaque: true, fade: true) }
+  /// Renders the whole scene: opaque (the paper covers the frame), or on a transparent canvas
+  /// for a clear ground (`PlateScene.isClear`).
+  func render() -> CGImage? { render(nodes: scene.nodes, opaque: !scene.isClear, fade: true) }
 
   /// Renders some of the scene's nodes: opaque when they include the ground, else on a
   /// transparent canvas, where ink and screen passes keep their own colour (an app icon's layer).
@@ -58,6 +59,8 @@ final class SceneRenderer {
     for node in nodes { draw(node, root, ctx) }
     if drawsFade, let fade = scene.fade {
       let colors = [cgColor(fade.color, 0), cgColor(fade.color, 1)] as CFArray
+      // On a transparent canvas the drawing fades out instead of the ground fading in.
+      if !opaque { ctx.setBlendMode(.destinationOut) }
       if let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 1]) {
         ctx.saveGState()
         ctx.clip(to: CGRect(x: vb.minX, y: fade.from, width: vb.width, height: vb.maxY - fade.from))

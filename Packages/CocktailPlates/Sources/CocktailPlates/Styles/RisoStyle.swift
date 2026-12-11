@@ -49,7 +49,7 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
     let solid = dark && s.look == .refined && !nodes.isEmpty
     return .group(nodes, PlateStyle(multiply: !solid, filter: grain))
   }
-  var o: [PlateNode] = [.rect(sheet, paint(fill: .color(ground.color ?? paper)))]
+  var o: [PlateNode] = [groundNode(ground, sheet: sheet, v, g, paper: paper)]
 
   if card {
     let raw = spec.name.uppercased().split(separator: " ", omittingEmptySubsequences: false).map(
@@ -101,6 +101,17 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
         PathData(bandOf(v, lp, 0, 0.2), closed: true), paint(fill: .color(dk), fillOpacity: 0.55)))
   }
   let shift = P2(1.6, -1)
+  if ground.isClear {
+    // The liquid's own body under its grained ink, so the grain's gaps don't let what's behind
+    // through: as see-through as the drink is (`groundNode`).
+    let body = layers.map { y0, y1, _ in liquidPoly(v, g, y0, y1) }
+    o.append(
+      .path(
+        multiPath(body),
+        paint(
+          fill: .color(ground.color ?? paper), fillOpacity: lerp(0.5, 1, m.opacity),
+          offset: shift)))
+  }
   o.append(inkPass(li, offset: shift))
 
   // Knockouts
@@ -327,7 +338,7 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
       .rect(sheet, PlateStyle(opacity: dark ? 0.25 : 0.55, multiply: true, filter: id + "p")))
   }
   return PlateScene(
-    viewBox: viewBox, defs: defs + s.defs, nodes: o, screen: dark, glassStart: glassStart,
-    overlayStart: overlayStart,
+    viewBox: viewBox, defs: defs + s.defs, nodes: o, screen: dark, isClear: ground.isClear,
+    glassStart: glassStart, overlayStart: overlayStart,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
 }
