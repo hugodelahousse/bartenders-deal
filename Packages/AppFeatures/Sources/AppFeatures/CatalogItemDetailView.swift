@@ -227,12 +227,10 @@ struct CatalogItemDetailView: View {
     ScrollView(.horizontal) {
       LazyHStack(spacing: Theme.Space.cardGap) {
         ForEach(drinks, id: \.recipe.id) { drink in
-          CardNavigationLink(
-            value: drink.recipe, namespace: cardNamespace,
-            headroom: Appearance.shared.current.plateStyle == nil ? 0 : RecipeHeader.zoomHeadroom
-          ) {
+          CardNavigationLink(value: drink.recipe, namespace: cardNamespace) {
             RecipeCard(drink.recipe.name, artwork: .recipe(drink.recipe), meta: drink.meta)
               .frame(width: Self.cardWidth)
+              .cardZoomSource(drink.recipe.id, in: cardNamespace)
           }
           .buttonStyle(.plain)
           .accessibilityIdentifier("\(id).\(drink.recipe.id)")

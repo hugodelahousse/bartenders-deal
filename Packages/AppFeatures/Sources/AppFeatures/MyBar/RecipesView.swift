@@ -278,6 +278,9 @@ struct RecipesView: View {
         ArtworkView(.recipeCentered(match.recipe))
           .frame(width: 48, height: 56)
           .clipShape(.rect(cornerRadius: Theme.Space.s))
+          .matchedTransitionSource(id: match.recipe.id, in: cardNamespace) {
+            $0.clipShape(.rect(cornerRadius: Theme.Space.s))
+          }
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: Theme.Space.xxs) {
           Text(match.recipe.name)
