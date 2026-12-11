@@ -5,13 +5,16 @@ import Testing
 
 @testable import AppFeatures
 
-/// `RecipeDraftParser` with the real on-device model. Runs only where Apple Intelligence is
-/// available (a device, or a simulator on a Mac with it turned on); skipped elsewhere, and skipped
-/// mid-run when the model or its safety guardrail can't run (see `parse(_:)`). What these check
-/// about our code (mapping the model's output, assembling it) is also covered without the model
-/// by `FreeformModelOutputTests` below and `FreeformRecipeTests`.
+/// `RecipeDraftParser` with the real on-device model. Opt-in (`scripts/test --model`): it takes
+/// seconds and mostly tests the model. What it checks about our code (mapping the model's output,
+/// assembling it) is covered without the model by `FreeformModelOutputTests` below and
+/// `FreeformRecipeTests`. Runs only where Apple Intelligence is available (a device, or a simulator
+/// on a Mac with it turned on); skipped elsewhere, and skipped mid-run when the model or its safety
+/// guardrail can't run (see `parse(_:)`).
 @MainActor
-@Suite(.enabled(if: SystemLanguageModel.default.isAvailable))
+@Suite(
+  .enabled(if: ProcessInfo.processInfo.environment["BD_MODEL_TESTS"] == "1"),
+  .enabled(if: SystemLanguageModel.default.isAvailable))
 struct FreeformModelTests {
   /// Parses with the real model, skipping the test (not failing it) when the environment can't
   /// generate. On the simulator the safety guardrail fails intermittently even though

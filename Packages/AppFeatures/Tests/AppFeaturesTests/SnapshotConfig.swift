@@ -22,9 +22,13 @@ extension ViewImageConfig {
   }
 }
 
-/// Renders `value` to an image. By default it doesn't compare pixels: it writes the PNG to
-/// `$BD_SNAPSHOT_OUT/<TestFile>/` (`artifacts/snapshots/` under `scripts/test`) and only fails if
-/// rendering fails (a crash fails the whole run). With `BD_STRICT_SNAPSHOTS=1`
+@MainActor private var unnamedSnapshotCount: [String: Int] = [:]
+
+/// Renders `value` to an image, only when asked (`BD_SNAPSHOTS=1`, `scripts/test --snapshots`):
+/// otherwise `value` isn't even built, since rendering every route takes most of a test run. It
+/// doesn't compare pixels: it writes the PNG to `$BD_SNAPSHOT_OUT/<TestFile>/`
+/// (`artifacts/snapshots/` under `scripts/test`) and only fails if rendering fails (a crash fails
+/// the whole run). With `BD_STRICT_SNAPSHOTS=1`
 /// (`scripts/test --strict-snapshots`) it's `assertSnapshot` against `__Snapshots__/` references.
 @MainActor
 func renderSnapshot<Value, Format>(
@@ -47,21 +51,39 @@ func renderSnapshot<Value, Format>(
       testName: testName, line: line, column: column)
     return
   }
+  guard env["BD_SNAPSHOTS"] == "1" else { return }
   let outDir = URL(
     fileURLWithPath: env["BD_SNAPSHOT_OUT"]
       ?? FileManager.default.temporaryDirectory.appendingPathComponent("snapshots").path)
   let suite = URL(fileURLWithPath: "\(filePath)").deletingPathExtension().lastPathComponent
   // `route(_:style:)` → `route`, so files read `route.browse-light.png`.
   let shortName = String(testName.prefix { $0 != "(" })
-  let message = verifySnapshot(
-    of: try value(), as: strategy, named: name, record: .all,
-    snapshotDirectory: outDir.appendingPathComponent(suite).path,
-    fileID: fileID, file: filePath, testName: shortName, line: line, column: column)
-  // With record: .all, success is the "Record mode is on…" message; anything else failed to render.
-  if let message, !message.hasPrefix("Record mode is on") {
-    Issue.record(
-      Comment(rawValue: message),
-      sourceLocation: SourceLocation(
-        fileID: "\(fileID)", filePath: "\(filePath)", line: Int(line), column: Int(column)))
+  let location = SourceLocation(
+    fileID: "\(fileID)", filePath: "\(filePath)", line: Int(line), column: Int(column))
+  // Render and write the PNG directly: `verifySnapshot` in record mode also attaches every image
+  // to the xcresult (88 MB for a full run).
+  do {
+    var data: Data?
+    strategy.snapshot(try value()).run { data = strategy.diffing.toData($0) }
+    let deadline = Date().addingTimeInterval(10)
+    while data == nil, Date() < deadline {
+      RunLoop.main.run(until: Date().addingTimeInterval(0.005))
+    }
+    guard let data else {
+      Issue.record("Snapshot didn't render in 10s", sourceLocation: location)
+      return
+    }
+    let dir = outDir.appendingPathComponent(suite)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    // SnapshotTesting's file names: `<test>.<name>.png`, or a per-test counter when unnamed.
+    let key = "\(suite)/\(shortName)"
+    unnamedSnapshotCount[key, default: 0] += name == nil ? 1 : 0
+    let label =
+      name?.replacingOccurrences(of: "\\W+", with: "-", options: .regularExpression)
+      .trimmingCharacters(in: CharacterSet(charactersIn: "-")) ?? "\(unnamedSnapshotCount[key]!)"
+    let file = "\(shortName).\(label).\(strategy.pathExtension ?? "png")"
+    try data.write(to: dir.appendingPathComponent(file))
+  } catch {
+    Issue.record(error, sourceLocation: location)
   }
 }

@@ -1,18 +1,24 @@
 #!/bin/bash
-# Run tests: `swift test` for pure-logic packages (macOS, fast), then the AppFeatures tests
-# (logic + snapshots) on this worktree's simulator.
-#   scripts/test [--strict-snapshots [--record]] [--only Target/Suite[/test]]... [--swift-only|--sim-only]
-# Snapshot tests render every route and component to artifacts/snapshots/ without comparing pixels:
-# only a render error or crash fails. --strict-snapshots compares against __Snapshots__/ references
-# instead (failure diffs in artifacts/snapshot-failures/); --record (implies strict) re-records them.
+# Run tests: `swift test` for the pure-logic packages and the share worker's tests (macOS), while
+# the AppFeatures tests build and run on this worktree's simulator.
+#   scripts/test [--snapshots | --strict-snapshots [--record]] [--model]
+#                [--only Target/Suite[/test]]... [--swift-only|--sim-only]
+# --snapshots renders every route (light + dark) and component to artifacts/snapshots/ without
+# comparing pixels (only a render error or crash fails) and lists the PNGs that changed since the
+# last --snapshots run. Off by default: it's most of a run's time.
+# --strict-snapshots compares against __Snapshots__/ references instead (failure diffs in
+# artifacts/snapshot-failures/); --record (implies strict) re-records them.
+# --model also runs the tests that call the real on-device language model (slow, simulator-flaky).
 # xcresult in artifacts/TestResults.xcresult.
 source "$(dirname "$0")/lib.sh"
 
-record=""; strict=""; only=(); swift=1; sim=1
+record=""; strict=""; snapshots=""; model=""; only=(); swift=1; sim=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --record) record=1; strict=1; shift ;;
     --strict-snapshots) strict=1; shift ;;
+    --snapshots) snapshots=1; shift ;;
+    --model) model=1; shift ;;
     --only) only+=("-only-testing:$2"); shift 2 ;;
     --swift-only) sim=""; shift ;;
     --sim-only) swift=""; shift ;;
@@ -44,31 +50,46 @@ report_snapshots() {
   fi
 }
 
-failed=""
-if [ -n "$swift" ]; then
+# logic_tests: swift test per package, then the share worker. Prints one line each (and errors);
+# returns non-zero if any failed. Runs in the background while the simulator tests build and run.
+logic_tests() {
+  local pkg dir log t status=0
+  mkdir -p "$ARTIFACTS/logs"
   for pkg in $SWIFT_TEST_PACKAGES; do
     dir="$ROOT/Packages/$pkg"
     [ -f "$dir/Package.swift" ] || continue
-    log="$ARTIFACTS/logs/swift-test-$pkg.log"; mkdir -p "$ARTIFACTS/logs"
+    log="$ARTIFACTS/logs/swift-test-$pkg.log"; t="$(now)"
     if swift test --package-path "$dir" >"$log" 2>&1; then
       grep -E "Test run with|Executed [0-9]+ tests" "$log" | tail -1 | sed "s/^/$pkg: /"
     else
-      grep -E "error:|✘|failed" "$log" | head -40 >&2; echo "full log: $log" >&2; failed=1
+      grep -E "error:|✘|failed" "$log" | head -40; echo "full log: $log"; status=1
     fi
-    lap "swift test $pkg"
+    awk -v a="$t" -v b="$(now)" -v p="$pkg" 'BEGIN{printf "  (%s %.1fs)\n", p, b-a}'
   done
   # The share service (web/share-worker): Node's test runner, no npm install needed (Node 24+).
-  worker="$ROOT/web/share-worker"
+  local worker="$ROOT/web/share-worker"
   if command -v node >/dev/null && [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 24 ]; then
     log="$ARTIFACTS/logs/share-worker-test.log"
     if (cd "$worker" && node --test test/*.test.ts) >"$log" 2>&1; then
       echo "share-worker: $(grep -E '^ℹ pass' "$log" | sed 's/ℹ //') tests"
     else
-      grep -E "✖|Error|not ok" "$log" | head -40 >&2; echo "full log: $log" >&2; failed=1
+      grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
     fi
-    lap "share-worker"
   else
     echo "share-worker: skipped (needs Node 24+)"
+  fi
+  return $status
+}
+
+failed=""; logic_pid=""; logic_out="$ARTIFACTS/logs/logic-tests.out"
+if [ -n "$swift" ]; then
+  mkdir -p "$ARTIFACTS/logs"
+  if [ -n "$sim" ]; then
+    logic_tests >"$logic_out" 2>&1 &
+    logic_pid=$!
+  else
+    logic_tests || failed=1
+    lap "logic tests"
   fi
 fi
 
@@ -76,8 +97,13 @@ if [ -n "$sim" ]; then
   ensure_sim; lap sim
   xcrun simctl ui "$SIM_UDID" appearance light  # scripts/shot --dark may have left it dark
   generate_project
-  rm -rf "$ARTIFACTS/TestResults.xcresult" "$ARTIFACTS/snapshot-failures" "$ARTIFACTS/snapshots.prev"
-  if [ -d "$ARTIFACTS/snapshots" ]; then mv "$ARTIFACTS/snapshots" "$ARTIFACTS/snapshots.prev"; fi
+  rm -rf "$ARTIFACTS/TestResults.xcresult" "$ARTIFACTS/snapshot-failures"
+  if [ -n "$snapshots" ]; then
+    rm -rf "$ARTIFACTS/snapshots.prev"
+    if [ -d "$ARTIFACTS/snapshots" ]; then mv "$ARTIFACTS/snapshots" "$ARTIFACTS/snapshots.prev"; fi
+  fi
+  export TEST_RUNNER_BD_SNAPSHOTS="${snapshots:+1}"
+  export TEST_RUNNER_BD_MODEL_TESTS="${model:+1}"
   export TEST_RUNNER_BD_SNAPSHOT_OUT="$ARTIFACTS/snapshots"
   export TEST_RUNNER_BD_STRICT_SNAPSHOTS="${strict:+1}"
   export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${record:+failed}"
@@ -90,7 +116,7 @@ if [ -n "$sim" ]; then
       --path "$ARTIFACTS/TestResults.xcresult" | sed -n -E 's/.*"totalTestCount":([0-9]+).*/\1/p')"
     if [ "${ran:-0}" != 0 ]; then
       grep -E "Test run with .* (passed|failed)|Executed [1-9][0-9]* tests?, with" "$ARTIFACTS/logs/test.log" | tail -2
-      if [ -z "$strict" ]; then report_snapshots; fi
+      if [ -n "$snapshots" ] && [ -z "$strict" ]; then report_snapshots; fi
     else
       echo "error: 0 tests ran. Check the --only filter: Swift Testing ids need the parameter list," >&2
       echo "  e.g. AppFeaturesTests/RouteSnapshotTests/recipeRow() or .../route(_:style:);" >&2
@@ -107,6 +133,14 @@ if [ -n "$sim" ]; then
     failed=1
   fi
   lap "sim tests"
+fi
+if [ -n "$logic_pid" ]; then
+  wait "$logic_pid" || failed=1
+  cat "$logic_out"
+  lap "logic tests (in parallel)"
+fi
+if [ -z "$snapshots" ] && [ -z "$strict" ] && [ -n "$sim" ]; then
+  echo "snapshots: not rendered (scripts/test --snapshots, or scripts/shot <route> for one screen)"
 fi
 report
 [ -z "$failed" ] || die "tests failed"
