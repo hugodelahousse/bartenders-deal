@@ -1,6 +1,6 @@
 #!/bin/bash
-# Redraws the alternate app icons from the plate renderer: App/AppIcon-Engraved.icon and
-# App/AppIcon-Riso.icon, Icon Composer documents. Each has three layers, drawn light (on the
+# Redraws the plate app icons from the plate renderer: App/AppIcon.icon (Riso, the primary icon)
+# and App/AppIcon-Engraved.icon, Icon Composer documents. Each has three layers, drawn light (on the
 # style's paper) and dark (on black): the drink, the glass in front of it (Liquid Glass), and the
 # ground. The app switches to the one matching the art style (`AppIcon.swift`). Check the
 # renditions with ictool (see below) after changing the plates or this file.
@@ -89,7 +89,7 @@ JSON
 }
 
 make_icon AppIcon-Engraved engraved "srgb:0.94510,0.92549,0.88235,1.00000"
-make_icon AppIcon-Riso riso "srgb:0.93725,0.90588,0.85098,1.00000"
+make_icon AppIcon riso "srgb:0.93725,0.90588,0.85098,1.00000"
 
-# Preview: ictool App/AppIcon-Riso.icon --export-image --output-file riso-dark.png \
+# Preview: ictool App/AppIcon.icon --export-image --output-file riso-dark.png \
 #   --platform iOS --rendition Dark --width 1024 --height 1024 --scale 1
