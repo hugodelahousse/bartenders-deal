@@ -1,0 +1,3 @@
+# actionlint: the macOS runner label testflight.yml uses (not a GitHub-hosted label actionlint knows).
+self-hosted-runner:
+  labels: [xcode-27]
