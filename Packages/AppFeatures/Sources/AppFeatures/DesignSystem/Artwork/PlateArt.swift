@@ -38,11 +38,11 @@ enum RecipePlates {
   /// (`printPaper()`), so plates don't end in an edge.
   static let ground = PlateGround.black.untextured
 
-  /// The ground of a drink-only slot: riso leaves it out, so the drink sits on whatever is
-  /// behind it (a card, a list row) instead of in a black box. Engraved keeps its black, which
-  /// its glass needs to read.
+  /// The ground of a drink-only slot: left out, so the drink sits on whatever is behind it (a
+  /// card, a list row, another drink) instead of in a black box, its glass and liquid
+  /// see-through. The whole card keeps its black.
   static func ground(_ style: PlateArtStyle, slot: PlateSlot) -> PlateGround {
-    style == .riso && slot != .card ? ground.clear : ground
+    slot != .card ? ground.clear : ground
   }
 
   /// Glass framings come in three shapes, the nearest to the slot's: a slot crops the drink
