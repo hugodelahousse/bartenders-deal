@@ -377,6 +377,39 @@ public enum Routes {
     Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/review/riso", style: .riso) { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },
+    // #157 onboarding proposals: A · Shelf, B · Kits, C · Deck.
+    Route("onboarding/a/welcome") { ShelfWelcome(state: .init()) },
+    Route("onboarding/a/bar") {
+      ShelfBar(state: .init(bar: StarterKit.starting.keys.union(["campari", "mint"])))
+    },
+    Route("onboarding/a/taste") {
+      ShelfTaste(
+        state: .init(
+          bar: StarterKit.starting.keys,
+          loved: ["iba.negroni", "iba.old-fashioned", "iba.whiskey-sour"]))
+    },
+    Route("onboarding/b/kits") {
+      KitsBar(state: .init(bar: StarterKit.starting.keys))
+    },
+    Route("onboarding/b/taste") {
+      KitsTaste(state: .init(bar: StarterKit.starting.keys, loved: ["iba.negroni"]))
+    },
+    Route("onboarding/c/welcome") { DeckWelcome(state: .init()) },
+    Route("onboarding/c/bar") {
+      DeckBar(
+        state: .init(bar: [
+          "gin", "lime", "lemon", "sugar", "sweet-vermouth", "campari", "bourbon", "angostura",
+        ]),
+        seen: [
+          "gin", "lime", "lemon", "sugar", "sweet-vermouth", "campari", "bourbon", "angostura",
+          "vodka",
+        ])
+    },
+    Route("onboarding/c/taste") {
+      DeckTaste(
+        state: .init(bar: StarterKit.starting.keys, loved: ["iba.negroni", "iba.daiquiri"]))
+    },
+    Route("onboarding/landing") { OnboardingLanding() },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
