@@ -38,6 +38,13 @@ enum RecipePlates {
   /// (`printPaper()`), so plates don't end in an edge.
   static let ground = PlateGround.black.untextured
 
+  /// The ground of a drink-only slot: riso leaves it out, so the drink sits on whatever is
+  /// behind it (a card, a list row) instead of in a black box. Engraved keeps its black, which
+  /// its glass needs to read.
+  static func ground(_ style: PlateArtStyle, slot: PlateSlot) -> PlateGround {
+    style == .riso && slot != .card ? ground.clear : ground
+  }
+
   /// Glass framings come in three shapes, the nearest to the slot's: a slot crops the drink
   /// out of one of these instead of drawing its own.
   static let glassAspects: [Double] = [3.0 / 4.0, 1, 4.0 / 3.0]
@@ -77,7 +84,7 @@ enum RecipePlates {
       lastShapes.withLock { $0[slot] = shape }
       return PlateRequest(
         spec: spec, style: style, layout: glassLayout(aspect: shape.aspect, slot: slot),
-        ground: ground,
+        ground: ground(style, slot: slot),
         pixelWidth: shape.pixelWidth)
     }
   }
@@ -92,7 +99,7 @@ enum RecipePlates {
       recipes.map {
         PlateRequest(
           spec: spec($0), style: style, layout: glassLayout(aspect: shape.aspect, slot: slot),
-          ground: ground,
+          ground: ground(style, slot: slot),
           pixelWidth: shape.pixelWidth)
       })
   }
@@ -152,7 +159,7 @@ struct PlateArtView: View {
             .aspectRatio(contentMode: slot == .card ? .fit : .fill)
             .frame(width: proxy.size.width, height: proxy.size.height)
         } else {
-          Palette.black.color
+          request.ground.isClear ? Color.clear : Palette.black.color
         }
       }
       .frame(width: proxy.size.width, height: proxy.size.height)
