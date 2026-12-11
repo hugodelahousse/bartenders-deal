@@ -31,7 +31,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
-| `scripts/app-icons` | redraw the Engraved and Riso alternate app icons (`App/AppIcon-*.icon`) from the plate renderer; the app switches icon with the art style | ~20s |
+| `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style (Painted is `App/AppIcon-Painted.icon`) | ~20s |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the

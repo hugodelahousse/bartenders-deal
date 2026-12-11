@@ -61,7 +61,7 @@ for entry in "${shots[@]}"; do
 done
 
 # The Riso app icon, dark appearance, from its Icon Composer layers (back to front).
-icon="$root/App/AppIcon-Riso.icon/Assets"
+icon="$root/App/AppIcon.icon/Assets"
 magick -size 1024x1024 xc:black "$icon/ground-dark.png" -composite "$icon/contents-dark.png" \
   -composite "$icon/glass-dark.png" -composite \
   \( -size 1024x1024 xc:none -fill white -draw "roundrectangle 0,0 1023,1023 230,230" \) \
