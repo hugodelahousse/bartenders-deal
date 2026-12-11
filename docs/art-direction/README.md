@@ -229,8 +229,8 @@ Recipes title (a hidden sheet), or a long-press on a recipe's art (`ArtStylePick
 | Art style | Cocktail art | Interface skin |
 |---|---|---|
 | Painted | The painted illustrations (`Cocktails.xcassets`), procedural art where none | Low Light |
-| Engraved (default) | `CocktailPlates` engraved plates, white-line on black | Low Light |
-| Riso | `CocktailPlates` riso plates, screened spot inks on black | **Riso** |
+| Engraved | `CocktailPlates` engraved plates, white-line on black | Low Light |
+| Riso (default) | `CocktailPlates` riso plates, screened spot inks on black | **Riso** |
 
 **How skins work.** Tokens stay the API: `Theme.Colors`, `Theme.Radius`, `Theme.Elevation`
 and `.textStyle(_:)` return the current skin's values (`Theme.ColorRoles.lowLight` / `.riso`,
