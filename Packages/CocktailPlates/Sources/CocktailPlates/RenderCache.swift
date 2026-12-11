@@ -27,7 +27,7 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
   private let diskLimit: Int
   private let diskKey: @Sendable (Request) -> Data?
   private let render: @Sendable (Request) -> CGImage?
-  private let finish: @Sendable (CGImage) -> CGImage?
+  private let finish: @Sendable (Request, CGImage) -> CGImage?
   private let inFlight = Mutex<[Request: Task<CGImage?, Never>]>([:])
   private let prepared = Mutex(false)
 
@@ -41,7 +41,7 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
     directory: URL?, version: Int, memoryLimit: Int, diskLimit: Int,
     diskKey: @escaping @Sendable (Request) -> Data?,
     render: @escaping @Sendable (Request) -> CGImage?,
-    finish: @escaping @Sendable (CGImage) -> CGImage? = { $0 }
+    finish: @escaping @Sendable (Request, CGImage) -> CGImage? = { $1 }
   ) {
     self.directory = directory?.appendingPathComponent("v\(version)", isDirectory: true)
     self.diskLimit = diskLimit
@@ -91,12 +91,12 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
   private func load(_ request: Request) -> CGImage? {
     if let hit = cachedImage(request) { return hit }
     let file = fileURL(request)
-    if let file, let stored = Self.decode(file), let image = finish(stored) {
+    if let file, let stored = Self.decode(file), let image = finish(request, stored) {
       remember(image, request)
       try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
       return image
     }
-    guard let drawn = render(request), let image = finish(drawn) else { return nil }
+    guard let drawn = render(request), let image = finish(request, drawn) else { return nil }
     remember(image, request)
     if let file { store(drawn, at: file) }
     return image
