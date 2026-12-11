@@ -43,7 +43,7 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
   }
 
   static let storageKey = "artStyle"
-  public static let `default` = ArtStyle.engraved
+  public static let `default` = ArtStyle.riso
 }
 
 /// The interface's look: which token values `Theme`, `TextStyle` and the components use.
