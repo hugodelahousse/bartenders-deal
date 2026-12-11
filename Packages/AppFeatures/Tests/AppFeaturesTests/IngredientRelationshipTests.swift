@@ -87,24 +87,6 @@ struct IngredientRelationshipTests {
     #expect(CatalogItemDetailView.unlockDetail(improvements[0]) == "No substitute needed")
   }
 
-  /// An owned item's page lists what the bar would lose without it (#163).
-  @Test func ownedItemListsWhatItsBehind() {
-    let index = matcher.index(Fixtures.library.recipes)
-    let bar = Set<IngredientKey>.homeBar
-    let behind = index.improvements(
-      adding: ["sweet-vermouth"], to: bar.subtracting(["sweet-vermouth"])
-    )
-    .filter(\.after.canMakeWithSubstitutes)
-    #expect(behind.map(\.id).contains("iba.negroni"))
-    #expect(CatalogItemDetailView.ownedSummary(behind).hasSuffix("of your drinks need it."))
-    #expect(CatalogItemDetailView.ownedSummary([]) == "None of the drinks you can make need it.")
-    // Lemons stand in for limes: nothing needs limes outright, some would need a substitute.
-    let limes = index.improvements(adding: ["lime"], to: bar.subtracting(["lime"]))
-      .filter(\.after.canMakeWithSubstitutes)
-    #expect(CatalogItemDetailView.ownedSummary(limes).hasPrefix("Without it, "))
-    #expect(limes.allSatisfy { CatalogItemDetailView.ownedDetail($0) != nil })
-  }
-
   /// A bar row opens the item named like its key (the fruit, not the purée); brands show only where the bottle matters.
   @Test func barRowsOpenTheirItem() throws {
     let model = MyBarModel(recipes: Fixtures.library.recipes)
@@ -119,15 +101,5 @@ struct IngredientRelationshipTests {
     #expect(try brands("cat.vermouth.sweet").contains("Carpano Antica Formula"))
     #expect(try brands("cat.lime").isEmpty)
     #expect(try brands("cat.campari").isEmpty, "Campari is the brand")
-  }
-
-  @Test func standsInForUsesWords() {
-    let relations = CatalogItemRelations(keys: ["bourbon"], graph: .bundled)
-    let rye = relations.standsIn.first { $0.target == "rye" }
-    #expect(rye?.detail == "Close match · rounder, sweeter")
-    let rum = CatalogItemRelations(keys: ["white-rum"], graph: .bundled)
-    #expect(rum.standsIn.contains { $0.detail == "Counts as any rum" })
-    #expect(
-      CatalogItemRelations(keys: ["lime"], graph: .bundled).makes.map(\.yields) == ["lime-juice"])
   }
 }

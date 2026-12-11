@@ -50,25 +50,20 @@ extension View {
 struct CatalogItemDetailView: View {
   let item: CatalogItem
   private let subcategory: String
-  private let relatedRecipes: [Recipe]
+  private let related: [Recipe]
   /// The bar keys this item stocks (`cat.spices` → nutmeg, cloves…).
   private let keys: [IngredientKey]
-  private let relations: CatalogItemRelations
   private let index: BarIndex
   @Environment(\.bars) private var bars
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-  /// How many unlocked drinks the page lists before "and N more".
-  static let unlockLimit = 8
 
   init(item: CatalogItem, catalog: Catalog, recipes: [Recipe], matcher: BarMatcher = .init()) {
     self.item = item
     subcategory =
       catalog.info(for: item.category)?.subcategories.first { $0.id == item.subcategory }?.name
       ?? item.subcategory
-    relatedRecipes = CatalogData.recipes(using: item, catalog: catalog, recipes: recipes)
+    related = CatalogData.recipes(using: item, catalog: catalog, recipes: recipes)
     keys = matcher.graph.vocabulary.keys(forItem: item.id)
-    relations = CatalogItemRelations(keys: keys, graph: matcher.graph)
     index = matcher.index(recipes)
   }
 
@@ -79,10 +74,11 @@ struct CatalogItemDetailView: View {
           .clipShape(.rect(cornerRadius: Theme.Radius.heroCard))
         itemDescription
         if !brands.isEmpty || item.lookFor != nil { brandsSection }
-        if let bars, !keys.isEmpty { unlocks(at: bars) }
-        if !relations.makes.isEmpty { makes }
-        if !relations.standsIn.isEmpty { standsIn }
-        recipes
+        if let bars, !keys.isEmpty {
+          barSection(bars)
+        } else {
+          drinks(Self.usedInTitle, related.map { ($0, nil) }, id: "catalog.recipe")
+        }
       }
       .padding(.horizontal, Theme.Space.textInset)
       .padding(.vertical, Theme.Space.xl)
@@ -143,10 +139,12 @@ struct CatalogItemDetailView: View {
 
   // MARK: Relationships
 
-  /// The item at the current bar: whether you own it (a toggle), then the drinks it's behind.
-  /// Owned, those you can make because of it; not owned, what adding it would unlock, through
-  /// derivations and substitutes.
-  private func unlocks(at bars: BarStore) -> some View {
+  static let usedInTitle = "Used In"
+
+  /// The item at the current bar: whether you own it (a toggle), then drinks as cards. Owned, the
+  /// drinks the bar makes with it; not owned, the drinks adding it would unlock. Then every other
+  /// drink that uses it, closest to makeable first.
+  private func barSection(_ bars: BarStore) -> some View {
     let bar = bars.current
     let owned = Set(keys).isSubset(of: bar.ingredients)
     let graph = index.matcher.graph
@@ -159,46 +157,90 @@ struct CatalogItemDetailView: View {
         else { return nil }
         return d
       }.first
-    // Owned: what the bar would lose without it, i.e. what adding it back brings.
-    let all = index.improvements(
-      adding: Set(keys), to: owned ? bar.ingredients.subtracting(keys) : bar.ingredients)
-    // Drinks it makes possible or better; the rest only get closer.
-    let improvements = all.filter(\.after.canMakeWithSubstitutes)
-    let closer = all.count - improvements.count
-    return VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("At \(bar.title)")
-      ownedToggle(owned, bars: bars)
-      Group {
-        if let madeFrom {
-          Text("You can make it from your \(names(madeFrom.from)).")
-        } else if owned {
-          Text(Self.ownedSummary(improvements))
-        } else {
-          Text(Self.unlockSummary(improvements, closer: closer))
-        }
+    let related = Set(self.related.map(\.id))
+    let matches = index.results(for: bar.ingredients).all.filter { related.contains($0.id) }
+    let drinks: [(recipe: Recipe, meta: String?)]
+    let summary: String
+    if owned || madeFrom != nil {
+      let makeable = matches.filter(\.canMakeWithSubstitutes)
+      drinks = makeable.map { ($0.recipe, $0.canMake ? nil : "With a substitute") }
+      let you =
+        madeFrom.map { "You can make it from your \(names($0.from)). " } ?? ""
+      summary =
+        you
+        + (makeable.isEmpty
+          ? "Nothing you can make uses it yet."
+          : "You can make \(makeable.count == 1 ? "1 drink" : "\(makeable.count) drinks") with it.")
+    } else {
+      let all = index.improvements(adding: Set(keys), to: bar.ingredients)
+      // Drinks it makes possible or better; the rest only get closer.
+      let improvements = all.filter(\.after.canMakeWithSubstitutes)
+      drinks = improvements.map {
+        let detail = Self.unlockDetail($0)
+        return ($0.after.recipe, detail == "Can make" ? nil : detail)
       }
-      .textStyle(.body)
-      .foregroundStyle(Color.textSecondary)
-      .accessibilityIdentifier("catalog.unlocks.summary")
-      ForEach(improvements.prefix(Self.unlockLimit)) { improvement in
-        NavigationLink(value: improvement.after.recipe) {
-          relationRow(
-            improvement.after.recipe.name,
-            detail: owned ? Self.ownedDetail(improvement) : Self.unlockDetail(improvement),
-            chevron: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("catalog.unlocks.\(improvement.id)")
-      }
-      if improvements.count > Self.unlockLimit {
-        Text("and \(improvements.count - Self.unlockLimit) more")
-          .textStyle(.meta)
-          .foregroundStyle(Color.textSecondary)
-      }
+      summary = Self.unlockSummary(improvements, closer: all.count - improvements.count)
     }
-    .accessibilityElement(children: .contain)
-    .accessibilityIdentifier("catalog.bar")
+    let shown = Set(drinks.map(\.recipe.id))
+    let rest: [(recipe: Recipe, meta: String?)] = matches.filter { !shown.contains($0.id) }.map {
+      ($0.recipe, CoverageText.resultLine(for: $0, barIsEmpty: bar.ingredients.isEmpty))
+    }
+    // A Group, so the two sections space like the page's others.
+    return Group {
+      VStack(alignment: .leading, spacing: Theme.Space.s) {
+        SectionHeader("At \(bar.title)")
+        ownedToggle(owned, bars: bars)
+        Text(summary)
+          .textStyle(.body)
+          .foregroundStyle(Color.textSecondary)
+          .accessibilityIdentifier("catalog.unlocks.summary")
+        if !drinks.isEmpty {
+          carousel(drinks, id: "catalog.unlocks")
+            .padding(.top, Theme.Space.xs)
+        }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityIdentifier("catalog.bar")
+      self.drinks(
+        drinks.isEmpty ? Self.usedInTitle : "Also \(Self.usedInTitle)", rest, id: "catalog.recipe")
+    }
   }
+
+  /// A titled carousel of drinks; nothing when there are none.
+  @ViewBuilder private func drinks(
+    _ title: String, _ drinks: [(recipe: Recipe, meta: String?)], id: String
+  ) -> some View {
+    if !drinks.isEmpty {
+      VStack(alignment: .leading, spacing: Theme.Space.m) {
+        SectionHeader(title, detail: "\(drinks.count)")
+        carousel(drinks, id: id)
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityIdentifier("\(id)s")
+    }
+  }
+
+  /// Recipe cards in a row that scrolls sideways, edge to edge; a tap opens the drink.
+  private func carousel(_ drinks: [(recipe: Recipe, meta: String?)], id: String) -> some View {
+    ScrollView(.horizontal) {
+      LazyHStack(spacing: Theme.Space.cardGap) {
+        ForEach(drinks, id: \.recipe.id) { drink in
+          NavigationLink(value: drink.recipe) {
+            RecipeCard(drink.recipe.name, artwork: .recipe(drink.recipe), meta: drink.meta)
+              .frame(width: Self.cardWidth)
+          }
+          .buttonStyle(.plain)
+          .accessibilityIdentifier("\(id).\(drink.recipe.id)")
+        }
+      }
+      .padding(.horizontal, Theme.Space.textInset)
+    }
+    .scrollIndicators(.hidden)
+    .padding(.horizontal, -Theme.Space.textInset)
+  }
+
+  /// As wide as Explore's cards.
+  static let cardWidth: CGFloat = 168
 
   /// "In your bar" with the same mark as the bar's rows; a tap adds or removes it.
   private func ownedToggle(_ owned: Bool, bars: BarStore) -> some View {
@@ -227,28 +269,6 @@ struct CatalogItemDetailView: View {
     .accessibilityValue(owned ? "Owned" : "Not owned")
     .accessibilityAddTraits(.isToggle)
     .accessibilityIdentifier("catalog.owned")
-  }
-
-  /// "8 of the drinks you can make need it. 2 more would need a substitute without it." Owned
-  /// limes, where lemons would stand in: "Without it, 4 of your drinks would need a substitute."
-  static func ownedSummary(_ improvements: [BarIndex.Improvement]) -> String {
-    let needed = improvements.count { !$0.before.canMakeWithSubstitutes }
-    let better = improvements.count - needed
-    let drinks = { (n: Int) in n == 1 ? "1 of your drinks" : "\(n) of your drinks" }
-    switch (needed, better) {
-    case (0, 0): return "None of the drinks you can make need it."
-    case (0, _): return "Without it, \(drinks(better)) would need a substitute."
-    default:
-      let need = needed == 1 ? "1 of your drinks needs it." : "\(drinks(needed)) need it."
-      guard better > 0 else { return need }
-      return need + " \(better) more would need a substitute without it."
-    }
-  }
-
-  /// Why an owned item matters to a drink, only when it isn't plain "needs it": "Needs a
-  /// substitute without it".
-  static func ownedDetail(_ improvement: BarIndex.Improvement) -> String? {
-    improvement.before.canMakeWithSubstitutes ? "Needs a substitute without it" : nil
   }
 
   /// "Adding it lets you make 9 more drinks (3 with substitutes) and means 2 drinks no longer need
@@ -289,85 +309,12 @@ struct CatalogItemDetailView: View {
     }
   }
 
-  private var makes: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("Makes")
-      ForEach(relations.makes, id: \.self) { derivation in
-        relationRow(name(derivation.yields), detail: derivation.how)
-      }
-    }
-  }
-
-  private var standsIn: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("Stands In For")
-      ForEach(relations.standsIn) { relation in
-        relationRow(name(relation.target), detail: relation.detail)
-      }
-    }
-  }
-
-  private func relationRow(_ title: String, detail: String?, chevron: Bool = false) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
-      VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-        Text(title)
-          .textStyle(.label)
-          .foregroundStyle(Color.textPrimary)
-        if let detail {
-          Text(detail)
-            .textStyle(.meta)
-            .foregroundStyle(Color.textSecondary)
-        }
-      }
-      Spacer()
-      if chevron {
-        Image(systemName: "chevron.right")
-          .foregroundStyle(Color.textSecondary)
-          .accessibilityHidden(true)
-      }
-    }
-    .frame(minHeight: Theme.Size.iconButton)
-    .contentShape(.rect)
-    .accessibilityElement(children: .combine)
-  }
-
-  private func name(_ key: IngredientKey) -> String {
-    index.matcher.catalog.displayName(of: key)
-  }
-
   private func names(_ keys: [IngredientKey]) -> String {
     let catalog = index.matcher.catalog
     return ListFormatter.localizedString(
       byJoining: keys.filter { !catalog.isStaple($0) }.map(catalog.displayName))
   }
 
-  private var recipes: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("Used In")
-      if relatedRecipes.isEmpty {
-        Text("No recipes in the library use this item.")
-          .textStyle(.body)
-          .foregroundStyle(Color.textSecondary)
-      }
-      ForEach(relatedRecipes) { recipe in
-        NavigationLink(value: recipe) {
-          HStack(spacing: Theme.Space.m) {
-            Text(recipe.name)
-              .textStyle(.label)
-              .foregroundStyle(Color.textPrimary)
-            Spacer()
-            Image(systemName: "chevron.right")
-              .foregroundStyle(Color.textSecondary)
-              .accessibilityHidden(true)
-          }
-          .frame(minHeight: Theme.Size.iconButton)
-          .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("catalog.recipe.\(recipe.id)")
-      }
-    }
-  }
 }
 
 struct CatalogItemRoute: View {
@@ -388,53 +335,5 @@ struct CatalogItemRoute: View {
     .environment(\.recipeBook, Fixtures.makeEmptyBook())
     .environment(\.bars, bars)
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
-  }
-}
-
-/// What a catalog item's keys make and stand in for, from the relationship graph.
-struct CatalogItemRelations {
-  struct StandIn: Identifiable, Hashable {
-    let target: IngredientKey
-    let score: Double
-    /// "Counts as any rum", "Close match · rounder, sweeter".
-    let detail: String
-    var id: IngredientKey { target }
-  }
-
-  /// Derivations that take one of the keys as an input.
-  let makes: [Derivation]
-  /// What the keys can replace in a recipe (substitutes, and generics they're a kind of), best
-  /// first. The keys themselves are left out.
-  let standsIn: [StandIn]
-
-  init(keys: [IngredientKey], graph: IngredientGraph) {
-    var makes: [Derivation] = []
-    for key in keys {
-      for d in graph.derivations(using: key) where !makes.contains(d) { makes.append(d) }
-    }
-    self.makes = makes
-    var best: [IngredientKey: StandIn] = [:]
-    func offer(_ target: IngredientKey, _ score: Double, _ detail: String) {
-      guard !keys.contains(target), score > (best[target]?.score ?? 0) else { return }
-      best[target] = StandIn(target: target, score: score, detail: detail)
-    }
-    for key in keys {
-      for s in graph.substitutions(using: key) {
-        let label = CoverageText.label(s.fit)
-        offer(
-          s.target, s.effectiveScore, [label, s.note].compactMap { $0 }.joined(separator: " · "))
-      }
-      for kind in graph.relationships.kinds where kind.kind == key {
-        let score = kind.asParent.defaultScore
-        offer(
-          kind.parent, score,
-          score >= 0.95
-            ? "Counts as any \(graph.vocabulary.displayName(of: kind.parent).lowercased())"
-            : CoverageText.label(Fit(score: score)))
-      }
-    }
-    standsIn = best.values.sorted {
-      $0.score != $1.score ? $0.score > $1.score : $0.target < $1.target
-    }
   }
 }

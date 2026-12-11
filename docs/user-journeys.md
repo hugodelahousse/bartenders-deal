@@ -147,9 +147,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     adds or removes the ingredient, and nothing else on the row does. The page goes: what it is →
     common brands, with a one-line tip on what to look for, only where the bottle matters (sweet
     vermouth yes; limes, sugar, soda and single-brand bottles like Campari no) → at the current
-    bar, the same owned mark as a toggle, then the drinks it's behind: owned, the drinks you can
-    make because of it ("8 of your drinks need it"); not owned, what adding it unlocks → what it
-    makes and stands in for → every drink that uses it. Each drink opens in one tap.
+    bar, the same owned mark as a toggle, then drink cards: owned, the drinks your bar makes with
+    it; not owned, what adding it unlocks → "Also used in": every other drink with it, closest to
+    makeable first, each card saying what's missing. Each card opens in one tap. No "makes" or
+    "stands in for" sections (people know limes make lime juice).
   - Selecting the Search tab still focuses the field (fast for J2); scrolling dismisses the
     keyboard and shows Explore.
 - **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.
