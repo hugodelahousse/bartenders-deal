@@ -117,9 +117,7 @@ extension PlateFilter {
     let key = MaskKey(
       filter: seed, box: [box.minX, box.minY, box.width, box.height], width: width, height: height)
     if let hit = Self.masks.withLock({ $0.images[key] }) { return hit }
-    let bytes =
-      GPUNoise.shared?.mask(self, box: box, width: width, height: height)
-      ?? cpuMask(box: box, width: width, height: height)
+    let bytes = maskBytes(box: box, width: width, height: height)
     let image = Self.grayImage(bytes, width: width, height: height)
     Self.masks.withLock { store in
       if store.images.updateValue(image, forKey: key) == nil { store.order.append(key) }
@@ -127,6 +125,12 @@ extension PlateFilter {
       while store.order.count > 12 { store.images[store.order.removeFirst()] = nil }
     }
     return image
+  }
+
+  /// The mask's bytes, one a pixel, rows top to bottom: on the GPU when there is one.
+  func maskBytes(box: CGRect, width: Int, height: Int) -> [UInt8] {
+    GPUNoise.shared?.mask(self, box: box, width: width, height: height)
+      ?? cpuMask(box: box, width: width, height: height)
   }
 
   /// The mask's bytes, computed on the CPU: the reference the GPU version is tested against.
