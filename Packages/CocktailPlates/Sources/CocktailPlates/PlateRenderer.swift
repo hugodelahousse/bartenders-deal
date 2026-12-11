@@ -18,10 +18,10 @@ public struct PlateGround: Hashable, Codable, Sendable {
   /// Draws the style's paper tooth (riso). Off when the host lays one texture over the whole
   /// page instead (`PlateTexture.paper`), so plates don't end in a visible edge.
   public var texture: Bool
-  /// Keys the ground around the drink out of the image (`PlateCache`, `GroundKey`, for a dark
-  /// ground): the drink comes back whole and opaque on a clear ground, so it sits on any dark
-  /// surface (a card, a list row) and in front of other drinks instead of in a box. Rendering is
-  /// unchanged, so the disk cache still holds an opaque JPEG.
+  /// Leaves the ground out (for a dark one): the drink is drawn on a transparent canvas, so it
+  /// sits on any dark surface (a card, a list row) instead of in a box. Its glass and liquid stay
+  /// see-through, each with its own opacity, so a drink behind it shows through dimmed
+  /// (`groundNode`). The colour still sets the ink (light on dark) and the glass's back wall.
   public var isClear: Bool
 
   public init(_ color: PlateColor?, texture: Bool = true, isClear: Bool = false) {
@@ -121,14 +121,33 @@ public struct PlateRequest: Hashable, Codable, Sendable {
 /// memory and disk caching and background rendering.
 public enum PlateRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
-  public static let version = 9
+  public static let version = 10
 
-  /// The plate as an image, `request.pixelWidth` wide. Opaque (the paper fills it); `PlateCache`
-  /// keys out a clear ground (`PlateGround.isClear`).
+  /// The plate as an image, `request.pixelWidth` wide. Opaque (the paper fills it), or on a
+  /// clear ground (`PlateGround.isClear`) transparent around the drink and see-through in it.
   public static func image(_ request: PlateRequest) -> CGImage? {
     let scene = scene(
       request.spec, style: request.style, layout: request.layout, ground: request.ground)
-    return SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight).render()
+    let renderer = SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight)
+    guard scene.isClear, let overlay = scene.overlayStart, overlay < scene.nodes.count else {
+      return renderer.render()
+    }
+    // The paper's grain goes on the ink only, not on the clear ground around it.
+    guard
+      let drink = renderer.render(nodes: scene.nodes[..<overlay], opaque: false, fade: true),
+      let texture = renderer.render(
+        nodes: [neutral(scene)] + scene.nodes[overlay...], opaque: true)
+    else { return nil }
+    return printing(texture, onto: drink, screen: scene.screen)
+  }
+
+  /// A ground the overlay leaves as it is: white under multiply, black under screen.
+  private static func neutral(_ scene: PlateScene) -> PlateNode {
+    .rect(
+      scene.viewBox,
+      PlateStyle(
+        fill: .color(
+          scene.screen ? PlateColor(r: 0, g: 0, b: 0) : PlateColor(r: 255, g: 255, b: 255))))
   }
 
   /// The plate in three layers for an Icon Composer app icon, `pixelWidth` square: the ground
@@ -145,11 +164,7 @@ public enum PlateRenderer {
     let glass = scene.glassStart ?? nodes.count, overlay = scene.overlayStart ?? nodes.count
     // The overlay (riso's paper grain) goes on the drink and glass only, not the plain ground:
     // it's drawn alone on a neutral ground, then printed onto each layer where it has ink.
-    let neutral = PlateNode.rect(
-      scene.viewBox,
-      PlateStyle(
-        fill: .color(
-          scene.screen ? PlateColor(r: 0, g: 0, b: 0) : PlateColor(r: 255, g: 255, b: 255))))
+    let neutral = neutral(scene)
     guard let first = nodes.first,
       let groundImage = renderer.render(nodes: [first], opaque: true),
       let contents = renderer.render(nodes: nodes[1..<glass], opaque: false),

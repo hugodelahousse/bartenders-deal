@@ -19,8 +19,8 @@ import UniformTypeIdentifiers
 /// Disk entries live in `directory/v<version>`, named by a hash of the request's `diskKey`, so a
 /// drawing change (a new version) invalidates them; other versions' folders are deleted on first
 /// use, and the folder is trimmed to `diskLimit` bytes, least recently used first. Entries are
-/// JPEG, so what `render` returns is stored opaque; `finish` turns it into what callers get
-/// (after a render and after a disk read alike).
+/// JPEG (opaque) unless `keepsAlpha` says the request's image is transparent, then PNG; `finish`
+/// turns what's stored into what callers get (after a render and after a disk read alike).
 final class RenderCache<Request: Hashable & Sendable>: Sendable {
   private let memory = MemoryCache<Request>()
   private let directory: URL?
@@ -28,6 +28,7 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
   private let diskKey: @Sendable (Request) -> Data?
   private let render: @Sendable (Request) -> CGImage?
   private let finish: @Sendable (Request, CGImage) -> CGImage?
+  private let keepsAlpha: @Sendable (Request) -> Bool
   private let inFlight = Mutex<[Request: Task<CGImage?, Never>]>([:])
   private let prepared = Mutex(false)
 
@@ -37,17 +38,20 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
   ///   - memoryLimit: decoded bytes to keep (an image costs width × height × 4).
   ///   - diskLimit: encoded bytes to keep on disk.
   ///   - diskKey: the request's stable identity on disk; nil skips the disk for it.
+  ///   - keepsAlpha: whether the request's image has transparency to keep on disk (PNG).
   init(
     directory: URL?, version: Int, memoryLimit: Int, diskLimit: Int,
     diskKey: @escaping @Sendable (Request) -> Data?,
     render: @escaping @Sendable (Request) -> CGImage?,
-    finish: @escaping @Sendable (Request, CGImage) -> CGImage? = { $1 }
+    finish: @escaping @Sendable (Request, CGImage) -> CGImage? = { $1 },
+    keepsAlpha: @escaping @Sendable (Request) -> Bool = { _ in false }
   ) {
     self.directory = directory?.appendingPathComponent("v\(version)", isDirectory: true)
     self.diskLimit = diskLimit
     self.diskKey = diskKey
     self.render = render
     self.finish = finish
+    self.keepsAlpha = keepsAlpha
     memory.cache.totalCostLimit = memoryLimit
   }
 
@@ -98,7 +102,7 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
     }
     guard let drawn = render(request), let image = finish(request, drawn) else { return nil }
     remember(image, request)
-    if let file { store(drawn, at: file) }
+    if let file { store(drawn, at: file, alpha: keepsAlpha(request)) }
     return image
   }
 
@@ -111,15 +115,16 @@ final class RenderCache<Request: Hashable & Sendable>: Sendable {
     guard let directory, let data = diskKey(request) else { return nil }
     prepareDirectory()
     let name = SHA256.hash(data: data).prefix(16).map { String(format: "%02x", $0) }.joined()
-    return directory.appendingPathComponent(name + ".jpg")
+    return directory.appendingPathComponent(name + (keepsAlpha(request) ? ".png" : ".jpg"))
   }
 
-  /// JPEG at high quality: ~10× smaller than PNG for paper grain, and quick to decode.
-  private func store(_ image: CGImage, at url: URL) {
+  /// JPEG at high quality: ~10× smaller than PNG for paper grain, and quick to decode. PNG when
+  /// the image's transparency has to survive.
+  private func store(_ image: CGImage, at url: URL, alpha: Bool) {
     let tmp = url.appendingPathExtension("tmp")
+    let type = alpha ? UTType.png : .jpeg
     guard
-      let dest = CGImageDestinationCreateWithURL(
-        tmp as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
+      let dest = CGImageDestinationCreateWithURL(tmp as CFURL, type.identifier as CFString, 1, nil)
     else { return }
     CGImageDestinationAddImage(
       dest, image, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
