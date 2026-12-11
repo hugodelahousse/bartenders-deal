@@ -15,6 +15,9 @@ public struct CatalogItem: Codable, Hashable, Sendable, Identifiable {
   public var summary: String
   /// Real products that fit, for reference and shopping. Text only: the bottle art is original.
   public var references: [String]
+  /// What to look for when buying, in a short line ("Rich and vanilla-forward for a Manhattan").
+  /// Only where it helps.
+  public var lookFor: String?
   /// Ingredient names, exactly as they appear in recipes, that this item satisfies.
   public var ingredients: [String]
 
@@ -23,7 +26,7 @@ public struct CatalogItem: Codable, Hashable, Sendable, Identifiable {
   public var imageName: String { id }
 
   enum CodingKeys: String, CodingKey {
-    case id, name, category, subcategory, abv, summary, references, ingredients
+    case id, name, category, subcategory, abv, summary, references, lookFor, ingredients
   }
 
   public init(from decoder: any Decoder) throws {
@@ -35,6 +38,7 @@ public struct CatalogItem: Codable, Hashable, Sendable, Identifiable {
     abv = try c.decodeIfPresent(Double.self, forKey: .abv)
     summary = try c.decode(String.self, forKey: .summary)
     references = try c.decodeIfPresent([String].self, forKey: .references) ?? []
+    lookFor = try c.decodeIfPresent(String.self, forKey: .lookFor)
     ingredients = try c.decode([String].self, forKey: .ingredients)
   }
 
@@ -47,6 +51,7 @@ public struct CatalogItem: Codable, Hashable, Sendable, Identifiable {
     try c.encodeIfPresent(abv, forKey: .abv)
     try c.encode(summary, forKey: .summary)
     if !references.isEmpty { try c.encode(references, forKey: .references) }
+    try c.encodeIfPresent(lookFor, forKey: .lookFor)
     try c.encode(ingredients, forKey: .ingredients)
   }
 }

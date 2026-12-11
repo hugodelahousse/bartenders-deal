@@ -95,6 +95,9 @@ private struct FocusedImage: View {
           y: (frame.height - drawn.height) * focus.y)
     }
     .clipped()
+    // Clipping hides an overflowing (`.fill`) image but doesn't stop it catching taps meant
+    // for the rows above and below.
+    .contentShape(.rect)
     .accessibilityHidden(true)
   }
 }

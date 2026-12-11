@@ -156,6 +156,7 @@ public struct RecipeHeader: View {
         .frame(height: Theme.Size.detailHeroHeight)
         .overlay { EdgeFade() }
         .clipped()
+        .contentShape(.rect)
         .contextMenu { ArtStylePicker() }
       VStack(alignment: .leading, spacing: Theme.Space.s) {
         if let eyebrow {
