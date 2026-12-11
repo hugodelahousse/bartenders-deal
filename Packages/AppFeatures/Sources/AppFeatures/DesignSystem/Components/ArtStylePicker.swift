@@ -27,3 +27,47 @@ struct ArtStyleMenu: View {
     .accessibilityLabel("Art Style")
   }
 }
+
+/// The art style as a small sheet, for places a menu can't open from (the Recipes title's
+/// seven taps, `SecretTaps`). Picking a style redraws the app behind it; the sheet stays open
+/// so you can compare.
+struct ArtStyleSheet: View {
+  @Environment(\.dismiss) private var dismiss
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        ArtStylePicker()
+          .pickerStyle(.inline)
+          .labelsHidden()
+      }
+      .navigationTitle("Art Style")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button("Done", systemImage: "checkmark") { dismiss() }
+        }
+      }
+    }
+    .presentationDetents([.height(260)])
+  }
+}
+
+/// Counts quick taps toward a hidden gesture: `count` taps, each within `window` of the last.
+/// A slower tap starts over, so ordinary taps never add up.
+struct SecretTaps: Equatable {
+  var count = 7
+  var window: Duration = .seconds(2)
+  private(set) var taps = 0
+  private var last: ContinuousClock.Instant?
+
+  /// Records a tap; `true` on the one that completes the gesture (the count then restarts).
+  mutating func tap(at now: ContinuousClock.Instant) -> Bool {
+    if let last, now - last <= window { taps += 1 } else { taps = 1 }
+    last = now
+    guard taps >= count else { return false }
+    taps = 0
+    last = nil
+    return true
+  }
+}

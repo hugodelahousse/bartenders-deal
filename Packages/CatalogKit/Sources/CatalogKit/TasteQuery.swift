@@ -81,7 +81,13 @@ public struct TasteQuery: Hashable, Sendable {
 
   /// Drinks that answer the query, best first: near the anchor on every axis it doesn't shift and
   /// clearly shifted on those it does, or strongest on what it wants.
-  public func rank(_ tastes: [String: Taste], limit: Int = 10) -> [String] {
+  ///
+  /// - Parameter kinship: how much each drink is made like the anchor, 0 to 1 (shared bottles and
+  ///   their families). It counts alongside taste, so "like a Negroni but lighter" leads with the
+  ///   Campari family, not every bitter highball. Ignored without an anchor.
+  public func rank(
+    _ tastes: [String: Taste], kinship: [String: Double] = [:], limit: Int = 10
+  ) -> [String] {
     let anchorTaste = anchor.flatMap { tastes[$0] }
     let scored: [(String, Double)] = tastes.compactMap { id, taste in
       guard id != anchor else { return nil }
@@ -93,7 +99,8 @@ public struct TasteQuery: Hashable, Sendable {
         }
       }
       if let anchorTaste {
-        return (id, -taste.distance(to: anchorTaste, ignoring: Set(shifts.keys)))
+        let distance = taste.distance(to: anchorTaste, ignoring: Set(shifts.keys))
+        return (id, -distance + Self.kinshipWeight * (kinship[id] ?? 0))
       }
       let score = wants.reduce(0) { $0 + taste[$1] }
       guard wants.isEmpty || wants.allSatisfy({ taste[$0] >= 0.4 }) else { return nil }
@@ -101,6 +108,9 @@ public struct TasteQuery: Hashable, Sendable {
     }
     return scored.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }.prefix(limit).map(\.0)
   }
+
+  /// How much a fully shared make-up is worth against taste distance (which runs about 0 to 1.5).
+  static let kinshipWeight = 1.5
 
   /// How much a shifted axis must move to count: a noticeable difference, not a rounding one.
   static let margin = 0.1
