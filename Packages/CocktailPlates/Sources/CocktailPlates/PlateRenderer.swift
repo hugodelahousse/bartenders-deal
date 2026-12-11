@@ -18,16 +18,10 @@ public struct PlateGround: Hashable, Codable, Sendable {
   /// Draws the style's paper tooth (riso). Off when the host lays one texture over the whole
   /// page instead (`PlateTexture.paper`), so plates don't end in a visible edge.
   public var texture: Bool
-  /// Keys the ground around the drink out of the image (`PlateCache`, `GroundKey`, for a dark
-  /// ground): the drink comes back whole and opaque on a clear ground, so it sits on any dark
-  /// surface (a card, a list row) and in front of other drinks instead of in a box. Rendering is
-  /// unchanged, so the disk cache still holds an opaque JPEG.
-  public var isClear: Bool
 
-  public init(_ color: PlateColor?, texture: Bool = true, isClear: Bool = false) {
+  public init(_ color: PlateColor?, texture: Bool = true) {
     self.color = color
     self.texture = texture
-    self.isClear = isClear
   }
 
   /// The style's own paper: the plates as designed.
@@ -36,10 +30,7 @@ public struct PlateGround: Hashable, Codable, Sendable {
   public static let black = PlateGround(PlateColor(r: 0, g: 0, b: 0))
 
   /// A copy without its own paper texture.
-  public var untextured: PlateGround { PlateGround(color, texture: false, isClear: isClear) }
-
-  /// A copy whose ground isn't drawn (`isClear`).
-  public var clear: PlateGround { PlateGround(color, texture: texture, isClear: true) }
+  public var untextured: PlateGround { PlateGround(color, texture: false) }
 
   /// Dark enough that ink has to be light to read on it.
   var isDark: Bool {
@@ -123,8 +114,7 @@ public enum PlateRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
   public static let version = 9
 
-  /// The plate as an image, `request.pixelWidth` wide. Opaque (the paper fills it); `PlateCache`
-  /// keys out a clear ground (`PlateGround.isClear`).
+  /// The plate as an image, `request.pixelWidth` wide. Opaque (the paper fills it).
   public static func image(_ request: PlateRequest) -> CGImage? {
     let scene = scene(
       request.spec, style: request.style, layout: request.layout, ground: request.ground)

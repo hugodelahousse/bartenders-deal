@@ -130,8 +130,12 @@ struct IngredientsView: View {
 
   private func shelf(_ title: String, detail: String?, keys: [IngredientKey]) -> some View {
     Section {
-      ForEach(keys, id: \.self) { key in
-        row(key, title: model.name(key), isOwned: model.contains(key)) { model.toggle(key) }
+      // Ids unique to the shelf: "Most used" repeats keys from the other shelves, and a lazy
+      // stack with the same id twice draws one of them blank (a tap there opened the next row).
+      ForEach(keys.map { ShelfRow(shelf: title, key: $0) }) { item in
+        row(item.key, title: model.name(item.key), isOwned: model.contains(item.key)) {
+          model.toggle(item.key)
+        }
       }
     } header: {
       shelfHeader(title, detail: detail)
@@ -211,4 +215,11 @@ struct OwnedMark: View {
       .contentTransition(.symbolEffect(.replace))
       .accessibilityHidden(true)
   }
+}
+
+/// A row's identity on one shelf.
+private struct ShelfRow: Identifiable, Hashable {
+  let shelf: String
+  let key: IngredientKey
+  var id: Self { self }
 }
