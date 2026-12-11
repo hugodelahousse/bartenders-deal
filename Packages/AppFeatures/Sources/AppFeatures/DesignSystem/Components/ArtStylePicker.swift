@@ -43,6 +43,7 @@ struct ArtStyleSheet: View {
       }
       .navigationTitle("Art Style")
       .navigationBarTitleDisplayMode(.inline)
+      .accessibilityIdentifier("artStyle.sheet")
       .toolbar {
         ToolbarItem(placement: .confirmationAction) {
           Button("Done", systemImage: "checkmark") { dismiss() }

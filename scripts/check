@@ -10,4 +10,10 @@ if ! swift_sources | xargs xcrun swift-format lint --strict --parallel; then
 fi
 lap lint
 "$ROOT/scripts/test"
+# Hidden gestures, with touches a finger must reach (accessibility taps reach anything): seven
+# taps on the Recipes title open the art style (#176).
+taps=(); for _ in 1 2 3 4 5 6 7; do taps+=(--do touch:recipes.title); done
+"$ROOT/scripts/shot" recipes --out "$ROOT/artifacts/checks/recipes-art-style.png" "${taps[@]}" \
+  --do expect:artStyle.sheet >/dev/null || die "7 taps on the Recipes title don't open the art style"
+lap touches
 report

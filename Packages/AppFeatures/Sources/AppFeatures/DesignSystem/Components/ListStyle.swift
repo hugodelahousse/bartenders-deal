@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // The app's long lists (Recipes, Ingredients) are plain `List`s on the page's background: the
 // system spaces rows and sections and draws the separators (aligned to the text, midway between
@@ -7,10 +8,17 @@ import SwiftUI
 extension View {
   /// A plain list on the page's background.
   func pageList() -> some View {
-    listStyle(.plain)
-      .listSectionSpacing(Theme.Space.l)
-      .scrollContentBackground(.hidden)
-      .background(Color.dsBackground)
+    GeometryReader { proxy in
+      listStyle(.plain)
+        .listSectionSpacing(Theme.Space.l)
+        .scrollContentBackground(.hidden)
+        .background(Color.dsBackground)
+        .overlay(alignment: .top) {
+          LargeTitleTouches()
+            .frame(height: proxy.safeAreaInsets.top)
+            .offset(y: -proxy.safeAreaInsets.top)
+        }
+    }
   }
 
   /// An item of a `pageList`: inset by the gutter, a hairline under it.
@@ -36,5 +44,75 @@ extension View {
     padding(.horizontal, Theme.Space.xs)
       .listRowInsets(.horizontal, Theme.Space.gutter)
       .listRowInsets(.vertical, Theme.Space.s)
+  }
+}
+
+/// Hands taps on a `.largeTitle` toolbar item (a title, a button, a menu) back to it.
+///
+/// Over a `List`, UIKit moves the large title into the list's collection view, above the list's
+/// frame (the list starts under the bar). SwiftUI only gives the list the touches inside its own
+/// frame, so the title, "+" and bar switcher took no taps there (#176). This view sits over the
+/// bar's area and forwards a touch to the title item; anything else falls through, as if it
+/// weren't there. A control in the item gets at least a 44 pt target (the bar line's meta-size
+/// "Home ⌄"), without changing the layout.
+private struct LargeTitleTouches: UIViewRepresentable {
+  func makeUIView(context: Context) -> ForwardingView { ForwardingView() }
+  func updateUIView(_ uiView: ForwardingView, context: Context) {}
+
+  final class ForwardingView: UIView {
+    static let minimumTarget: CGFloat = 44
+    private weak var list: UICollectionView?
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+      guard let list = list ?? findList(),
+        let title = list.subviews.first(where: { Self.isLargeTitle($0) }), !title.isHidden
+      else { return nil }
+      let hit = title.hitTest(convert(point, to: title), with: event)
+      if let hit, hit is UIControl || hit.superview is UIControl { return hit }
+      return nearbyControl(in: title, at: convert(point, to: nil)) ?? hit
+    }
+
+    /// The control whose target, grown to the minimum size, holds the point; the closest one.
+    private func nearbyControl(in root: UIView, at point: CGPoint) -> UIControl? {
+      var best: (control: UIControl, distance: CGFloat)?
+      func visit(_ view: UIView) {
+        if let control = view as? UIControl, !control.isHidden, control.isUserInteractionEnabled {
+          let frame = control.convert(control.bounds, to: nil)
+          let grow = { (side: CGFloat) in max(0, (Self.minimumTarget - side) / 2) }
+          if frame.insetBy(dx: -grow(frame.width), dy: -grow(frame.height)).contains(point) {
+            let distance = hypot(point.x - frame.midX, point.y - frame.midY)
+            if distance < best?.distance ?? .infinity { best = (control, distance) }
+          }
+          return
+        }
+        view.subviews.forEach(visit)
+      }
+      visit(root)
+      return best?.control
+    }
+
+    private static func isLargeTitle(_ view: UIView) -> Bool {
+      String(describing: type(of: view)).contains("LargeTitle")
+    }
+
+    /// The nearest collection view: this page's list.
+    private func findList() -> UICollectionView? {
+      func search(_ view: UIView) -> UICollectionView? {
+        if let list = view as? UICollectionView { return list }
+        for subview in view.subviews where subview !== self {
+          if let list = search(subview) { return list }
+        }
+        return nil
+      }
+      var ancestor = superview
+      while let view = ancestor {
+        if let found = search(view) {
+          list = found
+          return found
+        }
+        ancestor = view.superview
+      }
+      return nil
+    }
   }
 }
