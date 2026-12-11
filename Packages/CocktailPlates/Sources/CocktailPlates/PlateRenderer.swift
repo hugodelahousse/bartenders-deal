@@ -18,9 +18,10 @@ public struct PlateGround: Hashable, Codable, Sendable {
   /// Draws the style's paper tooth (riso). Off when the host lays one texture over the whole
   /// page instead (`PlateTexture.paper`), so plates don't end in a visible edge.
   public var texture: Bool
-  /// Keys the ground out of the image (`PlateCache`, for a dark ground): the drink comes back
-  /// as ink over a clear ground, so it sits on any dark surface (a card, a list row) instead of
-  /// in a box. Rendering is unchanged, so the disk cache still holds an opaque JPEG.
+  /// Keys the ground around the drink out of the image (`PlateCache`, `GroundKey`, for a dark
+  /// ground): the drink comes back whole and opaque on a clear ground, so it sits on any dark
+  /// surface (a card, a list row) and in front of other drinks instead of in a box. Rendering is
+  /// unchanged, so the disk cache still holds an opaque JPEG.
   public var isClear: Bool
 
   public init(_ color: PlateColor?, texture: Bool = true, isClear: Bool = false) {
