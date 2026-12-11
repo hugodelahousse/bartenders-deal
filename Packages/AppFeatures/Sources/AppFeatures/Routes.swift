@@ -36,6 +36,7 @@ public enum Routes {
   /// The single registry of routes. Keep one `Route("…")` per line: `scripts/shot --list` greps it.
   public static let all: [Route] = [
     Route("home") { navigationFixture() },
+    Route("home/riso", style: .riso) { navigationFixture() },
     Route("recipes/shortcut") {
       let navigator = AppNavigator()
       navigator.open(.recipe("iba.negroni"))
@@ -96,6 +97,7 @@ public enum Routes {
     // Journey 6: Explore, the Search tab before typing. Day one (the bar only), after loving a
     // few drinks, and a plain-language taste search.
     Route("search/explore") { navigationFixture(selection: .search) },
+    Route("search/explore/riso", style: .riso) { navigationFixture(selection: .search) },
     Route("search/explore/learned") {
       navigationFixture(
         selection: .search,
@@ -207,6 +209,9 @@ public enum Routes {
       DetailRoute("iba.negroni", startingAt: .method)
     },
     Route("makeit/iba.negroni/riso", style: .riso) { MakeItRoute("iba.negroni") },
+    Route("makeit/iba.negroni/step2/riso", style: .riso) {
+      MakeItRoute("iba.negroni", completedSteps: 1)
+    },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
