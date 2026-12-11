@@ -196,10 +196,8 @@ struct IngredientsView: View {
       .accessibilityIdentifier("ingredients.toggle.\(key.rawValue)")
     }
     .padding(.leading, Theme.Space.xs)
-    .padding(.bottom, Theme.Space.xs)
-    .overlay(alignment: .bottom) {
-      Rectangle().fill(Color.hairline).frame(height: 0.5)
-    }
+    .padding(.vertical, Theme.Space.xxs)
+    .rowSeparator()
   }
 }
 
