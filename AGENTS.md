@@ -32,6 +32,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/app-icons` | redraw the Engraved and Riso alternate app icons (`App/AppIcon-*.icon`) from the plate renderer; the app switches icon with the art style | ~20s |
+| `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
 parameter list: `AppFeaturesTests/RouteSnapshotTests/recipeRow()`, `.../route(_:style:)`. A filter
@@ -101,6 +102,18 @@ specific drink, make it step by step, explore by taste. They live in
 [`docs/user-journeys.md`](docs/user-journeys.md): read it before any UI/UX change.
 - Every PR that changes UI names the journey it serves and answers the doc's checklist.
 - When a journey or its information hierarchy changes, update the doc in the same PR.
+
+## Releasing
+- `git tag v0.x.y && git push origin v0.x.y` sends that commit to TestFlight:
+  `.github/workflows/testflight.yml` runs `scripts/testflight 0.x.y` on the `xcode-27` macOS runner.
+  The version comes from the tag. The build number is the commit count (`git rev-list --count HEAD`).
+- Actions › TestFlight › Run workflow on `main` does the same without a tag, with the version you type.
+- Signing is automatic and cloud-managed through an App Store Connect API key, stored as the
+  `testflight` environment's secrets (`ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`). Only `main` and
+  `v*` tags can use that environment.
+- Locally: export the three `ASC_*` variables and run `scripts/testflight [version]` from a clean
+  checkout. Add `--no-upload` to check the signed archive without sending it.
+- Only push a release tag when Hugo asks for a release.
 
 ## Conventions
 - New feature code goes in `Packages/AppFeatures` (or a new package), not `App/`.

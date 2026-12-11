@@ -33,3 +33,8 @@ your servings in ml or oz. The current step stays on your Lock Screen.
 ### Developers
 
 Native SwiftUI, iOS 26+, Swift 6. Start with [AGENTS.md](AGENTS.md).
+
+Releasing: `git tag v0.x.y && git push origin v0.x.y` uploads that build to TestFlight
+([`.github/workflows/testflight.yml`](.github/workflows/testflight.yml), which runs
+[`scripts/testflight`](scripts/testflight); the same script works on a Mac with an App Store
+Connect API key). See AGENTS.md, "Releasing".
