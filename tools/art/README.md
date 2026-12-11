@@ -35,6 +35,6 @@ To add a drink: add the recipe in RecipeKit, add its line to `shots.json`, then 
 
 ## App icon
 
-`App/AppIcon.icon` is an Icon Composer document: layered SVGs (a coupe glyph with ember liquid on a warm black gradient) + `icon.json`, with Liquid Glass and Default/Dark/Tinted/Clear appearances. The app target compiles it through `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon` in `project.yml`. Edit it in Icon Composer (Xcode ▸ Open Developer Tool) or by hand.
+`App/AppIcon-Painted.icon` (the Painted style's alternate icon) is an Icon Composer document: layered SVGs (a coupe glyph with ember liquid on a warm black gradient) + `icon.json`, with Liquid Glass and Default/Dark/Tinted/Clear appearances. Edit it in Icon Composer (Xcode ▸ Open Developer Tool) or by hand. The primary `App/AppIcon.icon` is the Riso one, drawn by `scripts/app-icons`.
 
-`render-icon.sh [out-dir]` renders every appearance with Icon Composer's `ictool` into a preview strip (`artifacts/art/app-icon.png` by default).
+`render-icon.sh [out-dir]` renders every appearance of `App/AppIcon.icon` with Icon Composer's `ictool` into a preview strip (`artifacts/art/app-icon.png` by default).

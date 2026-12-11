@@ -58,10 +58,11 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Last Word
-        # App/AppIcon.icon: Icon Composer document (layered, Liquid Glass, light/dark/tinted).
+        # App/AppIcon.icon: the Riso icon, for the default art style (scripts/app-icons draws it).
+        # Icon Composer document (layered, Liquid Glass, light/dark/tinted).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # The art styles' icons (scripts/app-icons draws them); the app switches with the style.
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Engraved AppIcon-Riso
+        # The other art styles' icons; the app switches with the style.
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Painted AppIcon-Engraved
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
