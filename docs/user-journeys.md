@@ -143,6 +143,13 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - On a recipe, under the method: "Like this, but…" with three chips that move away from the
     drink (Lighter or Stronger, Drier or Sweeter, Less bitter / Less sour / More bitter). A tap
     opens Search with that phrase.
+  - **The ingredient page** (#163; also J1). A bar row opens it; the mark on the row's right
+    adds or removes the ingredient, and nothing else on the row does. The page goes: what it is →
+    common brands, with a one-line tip on what to look for, only where the bottle matters (sweet
+    vermouth yes; limes, sugar, soda and single-brand bottles like Campari no) → at the current
+    bar, the same owned mark as a toggle, then the drinks it's behind: owned, the drinks you can
+    make because of it ("8 of your drinks need it"); not owned, what adding it unlocks → what it
+    makes and stands in for → every drink that uses it. Each drink opens in one tap.
   - Selecting the Search tab still focuses the field (fast for J2); scrolling dismisses the
     keyboard and shows Explore.
 - **Taste model:** CatalogKit's `Taste`, `TasteProfile` and `TasteQuery`.

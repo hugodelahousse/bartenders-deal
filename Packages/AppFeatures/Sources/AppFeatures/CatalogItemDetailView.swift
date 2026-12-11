@@ -56,6 +56,7 @@ struct CatalogItemDetailView: View {
   private let relations: CatalogItemRelations
   private let index: BarIndex
   @Environment(\.bars) private var bars
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// How many unlocked drinks the page lists before "and N more".
   static let unlockLimit = 8
@@ -77,8 +78,8 @@ struct CatalogItemDetailView: View {
         CatalogThumbnailView(item: item)
           .clipShape(.rect(cornerRadius: Theme.Radius.heroCard))
         itemDescription
-        if !item.references.isEmpty { references }
-        if let bar = bars?.current, !keys.isEmpty { unlocks(at: bar) }
+        if !brands.isEmpty || item.lookFor != nil { brandsSection }
+        if let bars, !keys.isEmpty { unlocks(at: bars) }
         if !relations.makes.isEmpty { makes }
         if !relations.standsIn.isEmpty { standsIn }
         recipes
@@ -111,39 +112,67 @@ struct CatalogItemDetailView: View {
     }
   }
 
-  private var references: some View {
+  /// Common bottlings, when the choice matters: none for limes or sugar, and none for an item
+  /// that is itself the brand (Campari's only reference is "Campari").
+  var brands: [String] {
+    let name = BrowseItem.fold(item.name)
+    if item.references.count == 1, let only = item.references.first {
+      let reference = BrowseItem.fold(only)
+      if reference.contains(name) || name.contains(reference) { return [] }
+    }
+    return item.references
+  }
+
+  private var brandsSection: some View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("Reference Products")
-      ForEach(item.references, id: \.self) { reference in
-        Text(reference)
+      SectionHeader("Common Brands")
+      if let lookFor = item.lookFor {
+        Text(lookFor)
           .textStyle(.body)
           .foregroundStyle(Color.textSecondary)
+          .padding(.bottom, Theme.Space.xxs)
+      }
+      ForEach(brands, id: \.self) { brand in
+        Text(brand)
+          .textStyle(.label)
+          .foregroundStyle(Color.textPrimary)
       }
     }
+    .accessibilityElement(children: .combine)
   }
 
   // MARK: Relationships
 
-  /// What adding the item to the current bar would unlock, through derivations and substitutes.
-  private func unlocks(at bar: Bar) -> some View {
+  /// The item at the current bar: whether you own it (a toggle), then the drinks it's behind.
+  /// Owned, those you can make because of it; not owned, what adding it would unlock, through
+  /// derivations and substitutes.
+  private func unlocks(at bars: BarStore) -> some View {
+    let bar = bars.current
     let owned = Set(keys).isSubset(of: bar.ingredients)
-    let availability = index.matcher.graph.availability(of: bar.ingredients)
-    let madeFrom = keys.lazy.compactMap { key -> Derivation? in
-      guard case .derived(let d) = availability.source(of: key, in: self.index.matcher.graph)
-      else { return nil }
-      return d
-    }.first
-    let all = owned ? [] : index.improvements(adding: Set(keys), to: bar.ingredients)
+    let graph = index.matcher.graph
+    let madeFrom =
+      owned
+      ? nil
+      : keys.lazy.compactMap { key -> Derivation? in
+        guard
+          case .derived(let d) = graph.availability(of: bar.ingredients).source(of: key, in: graph)
+        else { return nil }
+        return d
+      }.first
+    // Owned: what the bar would lose without it, i.e. what adding it back brings.
+    let all = index.improvements(
+      adding: Set(keys), to: owned ? bar.ingredients.subtracting(keys) : bar.ingredients)
     // Drinks it makes possible or better; the rest only get closer.
     let improvements = all.filter(\.after.canMakeWithSubstitutes)
     let closer = all.count - improvements.count
     return VStack(alignment: .leading, spacing: Theme.Space.s) {
       SectionHeader("At \(bar.title)")
+      ownedToggle(owned, bars: bars)
       Group {
-        if owned {
-          Text("In your bar.")
-        } else if let madeFrom {
+        if let madeFrom {
           Text("You can make it from your \(names(madeFrom.from)).")
+        } else if owned {
+          Text(Self.ownedSummary(improvements))
         } else {
           Text(Self.unlockSummary(improvements, closer: closer))
         }
@@ -153,7 +182,10 @@ struct CatalogItemDetailView: View {
       .accessibilityIdentifier("catalog.unlocks.summary")
       ForEach(improvements.prefix(Self.unlockLimit)) { improvement in
         NavigationLink(value: improvement.after.recipe) {
-          relationRow(improvement.after.recipe.name, detail: Self.unlockDetail(improvement))
+          relationRow(
+            improvement.after.recipe.name,
+            detail: owned ? Self.ownedDetail(improvement) : Self.unlockDetail(improvement),
+            chevron: true)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("catalog.unlocks.\(improvement.id)")
@@ -164,6 +196,59 @@ struct CatalogItemDetailView: View {
           .foregroundStyle(Color.textSecondary)
       }
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("catalog.bar")
+  }
+
+  /// "In your bar" with the same mark as the bar's rows; a tap adds or removes it.
+  private func ownedToggle(_ owned: Bool, bars: BarStore) -> some View {
+    Button {
+      withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
+        if owned {
+          bars.currentIngredients.subtract(keys)
+        } else {
+          bars.currentIngredients.formUnion(keys)
+        }
+      }
+    } label: {
+      HStack(spacing: Theme.Space.m) {
+        Text(owned ? "In your bar" : "Not in your bar")
+          .textStyle(.label)
+          .foregroundStyle(Color.textPrimary)
+        Spacer(minLength: Theme.Space.xs)
+        OwnedMark(isOwned: owned)
+      }
+      .frame(minHeight: Theme.Size.iconButton)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .sensoryFeedback(.selection, trigger: owned)
+    .accessibilityLabel(item.name)
+    .accessibilityValue(owned ? "Owned" : "Not owned")
+    .accessibilityAddTraits(.isToggle)
+    .accessibilityIdentifier("catalog.owned")
+  }
+
+  /// "8 of the drinks you can make need it. 2 more would need a substitute without it." Owned
+  /// limes, where lemons would stand in: "Without it, 4 of your drinks would need a substitute."
+  static func ownedSummary(_ improvements: [BarIndex.Improvement]) -> String {
+    let needed = improvements.count { !$0.before.canMakeWithSubstitutes }
+    let better = improvements.count - needed
+    let drinks = { (n: Int) in n == 1 ? "1 of your drinks" : "\(n) of your drinks" }
+    switch (needed, better) {
+    case (0, 0): return "None of the drinks you can make need it."
+    case (0, _): return "Without it, \(drinks(better)) would need a substitute."
+    default:
+      let need = needed == 1 ? "1 of your drinks needs it." : "\(drinks(needed)) need it."
+      guard better > 0 else { return need }
+      return need + " \(better) more would need a substitute without it."
+    }
+  }
+
+  /// Why an owned item matters to a drink, only when it isn't plain "needs it": "Needs a
+  /// substitute without it".
+  static func ownedDetail(_ improvement: BarIndex.Improvement) -> String? {
+    improvement.before.canMakeWithSubstitutes ? "Needs a substitute without it" : nil
   }
 
   /// "Adding it lets you make 9 more drinks (3 with substitutes) and means 2 drinks no longer need
@@ -222,7 +307,7 @@ struct CatalogItemDetailView: View {
     }
   }
 
-  private func relationRow(_ title: String, detail: String?) -> some View {
+  private func relationRow(_ title: String, detail: String?, chevron: Bool = false) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
         Text(title)
@@ -235,6 +320,11 @@ struct CatalogItemDetailView: View {
         }
       }
       Spacer()
+      if chevron {
+        Image(systemName: "chevron.right")
+          .foregroundStyle(Color.textSecondary)
+          .accessibilityHidden(true)
+      }
     }
     .frame(minHeight: Theme.Size.iconButton)
     .contentShape(.rect)

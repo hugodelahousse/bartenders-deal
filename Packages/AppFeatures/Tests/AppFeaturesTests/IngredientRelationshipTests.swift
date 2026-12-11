@@ -87,6 +87,40 @@ struct IngredientRelationshipTests {
     #expect(CatalogItemDetailView.unlockDetail(improvements[0]) == "No substitute needed")
   }
 
+  /// An owned item's page lists what the bar would lose without it (#163).
+  @Test func ownedItemListsWhatItsBehind() {
+    let index = matcher.index(Fixtures.library.recipes)
+    let bar = Set<IngredientKey>.homeBar
+    let behind = index.improvements(
+      adding: ["sweet-vermouth"], to: bar.subtracting(["sweet-vermouth"])
+    )
+    .filter(\.after.canMakeWithSubstitutes)
+    #expect(behind.map(\.id).contains("iba.negroni"))
+    #expect(CatalogItemDetailView.ownedSummary(behind).hasSuffix("of your drinks need it."))
+    #expect(CatalogItemDetailView.ownedSummary([]) == "None of the drinks you can make need it.")
+    // Lemons stand in for limes: nothing needs limes outright, some would need a substitute.
+    let limes = index.improvements(adding: ["lime"], to: bar.subtracting(["lime"]))
+      .filter(\.after.canMakeWithSubstitutes)
+    #expect(CatalogItemDetailView.ownedSummary(limes).hasPrefix("Without it, "))
+    #expect(limes.allSatisfy { CatalogItemDetailView.ownedDetail($0) != nil })
+  }
+
+  /// A bar row opens the item named like its key (the fruit, not the purée); brands show only where the bottle matters.
+  @Test func barRowsOpenTheirItem() throws {
+    let model = MyBarModel(recipes: Fixtures.library.recipes)
+    #expect(model.item(for: "passion-fruit")?.id == "cat.passion-fruit")
+    #expect(model.item(for: "sweet-vermouth")?.id == "cat.vermouth.sweet")
+    #expect(model.item(for: "lime")?.id == "cat.lime")
+    let catalog = try #require(Fixtures.catalog)
+    func brands(_ id: CatalogItemID) throws -> [String] {
+      CatalogItemDetailView(item: try #require(catalog.item(id)), catalog: catalog, recipes: [])
+        .brands
+    }
+    #expect(try brands("cat.vermouth.sweet").contains("Carpano Antica Formula"))
+    #expect(try brands("cat.lime").isEmpty)
+    #expect(try brands("cat.campari").isEmpty, "Campari is the brand")
+  }
+
   @Test func standsInForUsesWords() {
     let relations = CatalogItemRelations(keys: ["bourbon"], graph: .bundled)
     let rye = relations.standsIn.first { $0.target == "rye" }

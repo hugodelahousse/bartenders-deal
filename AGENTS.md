@@ -57,6 +57,7 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   identifier, else an exact accessibility label. On a miss, it lists what's on screen.
   - `tap:<target>`: buttons, menu chips, menu rows (`--do tap:Spirit --do tap:Gin`)
   - `type:<target>=<text>`, or `type:<text>` for the only/focused field (`--do "type:lime"`)
+  - `scroll:<target>` scrolls the target to the top of its scroll view (`--do scroll:catalog.owned`)
   - `dismiss` closes menus and the keyboard; `wait:<seconds>` for anything timed
   - Give controls you'll drive a stable `.accessibilityIdentifier("…")` when the label is long or
     not unique. A shot with `--do` turns on the sim's accessibility (`scripts/perf` turns it off).
