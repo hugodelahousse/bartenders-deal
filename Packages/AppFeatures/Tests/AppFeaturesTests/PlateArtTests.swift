@@ -45,6 +45,6 @@ import Testing
     }
     #expect(request(179, 178) == request(185, 178))
     #expect(request(44, 56).layout != request(179, 178).layout)
-    #expect(request(179, 178).ground == PlateGround.black.untextured)
+    #expect(request(179, 178).ground == PlateGround.black.untextured.clear)
   }
 }

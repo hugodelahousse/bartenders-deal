@@ -30,9 +30,7 @@ public final class PlateCache: Sendable {
     store = RenderCache(
       directory: directory, version: PlateRenderer.version, memoryLimit: memoryLimit,
       diskLimit: diskLimit, diskKey: RenderCache.jsonKey, render: PlateRenderer.image,
-      finish: { request, image in
-        request.ground.isClear ? GroundKey.knockOut(image) : image
-      })
+      keepsAlpha: { $0.ground.isClear })
   }
 
   /// The plate if it's decoded in memory.
