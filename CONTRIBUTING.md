@@ -28,6 +28,6 @@ scripts/check            # lint + all tests; run before pushing (there is no CI)
 
 ## README images
 
-The hero banner and framed screenshots in `docs/readme/` come from `scripts/shot` captures. To
-refresh them, capture the routes listed in [docs/readme/make-images.sh](docs/readme/make-images.sh)
-into a folder and run `docs/readme/make-images.sh <folder>`.
+The README's App Store-style screenshots and icon in `docs/readme/` are Riso captures from
+`scripts/shot` with a caption in the app's Riso faces. To refresh them, run
+[docs/readme/make-images.sh](docs/readme/make-images.sh) (needs ImageMagick and uv).
