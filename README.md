@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/readme/icon.png" width="120" alt="Bartenders Deal app icon">
+  <img src="docs/readme/icon.png" width="120" alt="Last Word app icon">
 </p>
 
-<h1 align="center">Bartenders Deal</h1>
+<h1 align="center">Last Word</h1>
 
 <p align="center"><b>The classics, poured right.</b><br>A cocktail app for iPhone.</p>
 
@@ -13,7 +13,7 @@
   <img src="docs/readme/taste.jpg" width="24%" alt="Explore: your taste and drinks you'd like">
 </p>
 
-Bartenders Deal is a cocktail book for home bars: every drink on the IBA list and the classics
+Last Word is a cocktail book for home bars: every drink on the IBA list and the classics
 that never made it, made to read at arm's length with a shaker in your other hand.
 
 **What can I make tonight?** Open the app and it lists the drinks your bottles can make, best

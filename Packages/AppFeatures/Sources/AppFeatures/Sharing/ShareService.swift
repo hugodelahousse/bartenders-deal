@@ -93,7 +93,7 @@ extension ShareError: @retroactive LocalizedError {
   public var errorDescription: String? {
     switch self {
     case .newerVersion:
-      "This was shared from a newer version of Bartenders Deal. Update the app to open it."
+      "This was shared from a newer version of Last Word. Update the app to open it."
     case .unreadable, .invalid, .tooLarge: "This link doesn't contain a recipe the app can read."
     }
   }
