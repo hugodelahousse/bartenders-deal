@@ -4,12 +4,12 @@ import UIKit
 
 extension ArtStyle {
   /// The home screen icon that goes with the style: an alternate icon in `App/`
-  /// (`scripts/app-icons` draws them), or `nil` for the primary one (the painted coupe).
+  /// (`scripts/app-icons` draws the plate ones), or `nil` for the primary one (the riso coupe).
   var appIconName: String? {
     switch self {
-    case .painted: nil
+    case .painted: "AppIcon-Painted"
     case .engraved: "AppIcon-Engraved"
-    case .riso: "AppIcon-Riso"
+    case .riso: nil
     }
   }
 }
