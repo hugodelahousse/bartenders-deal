@@ -52,10 +52,10 @@ export function sharePage(share: StoredShare, id: string, origin: string, appSch
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${escape(preview.title)} · Bartenders Deal</title>
+<title>${escape(preview.title)} · Last Word</title>
 <meta name="description" content="${escape(ogDescription)}">
 <meta name="theme-color" content="#0A0806">
-<meta property="og:site_name" content="Bartenders Deal">
+<meta property="og:site_name" content="Last Word">
 <meta property="og:type" content="article">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${escape(preview.title)}">
@@ -78,9 +78,9 @@ ${card ? `<img class="card" src="${card}" alt="" width="1200" height="630">` : "
 <h1>${escape(preview.title)}</h1>
 ${preview.description ? `<p class="description">${escape(preview.description)}</p>` : ""}
 ${sections}
-<a class="open" href="${escape(appScheme)}://r/${id}">Open in Bartenders Deal</a>
+<a class="open" href="${escape(appScheme)}://r/${id}">Open in Last Word</a>
 <p class="fine">Add it to your recipes in the app.</p>
-<footer>${sharedBy ? `Shared by ${escape(sharedBy)} from Bartenders Deal` : "Shared from Bartenders Deal"}</footer>
+<footer>${sharedBy ? `Shared by ${escape(sharedBy)} from Last Word` : "Shared from Last Word"}</footer>
 </main>
 </body>
 </html>`;
@@ -88,8 +88,8 @@ ${sections}
 
 export function messagePage(title: string, message: string, status: number): Response {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} · Bartenders Deal</title>
-<style>${styles}</style></head><body><main><p class="eyebrow">Bartenders Deal</p><h1>${escape(title)}</h1>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} · Last Word</title>
+<style>${styles}</style></head><body><main><p class="eyebrow">Last Word</p><h1>${escape(title)}</h1>
 <p class="description">${escape(message)}</p></main></body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });
 }

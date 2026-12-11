@@ -57,7 +57,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Bartenders Deal
+        INFOPLIST_KEY_CFBundleDisplayName: Last Word
         # App/AppIcon.icon: Icon Composer document (layered, Liquid Glass, light/dark/tinted).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The art styles' icons (scripts/app-icons draws them); the app switches with the style.
@@ -86,7 +86,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.hugodelahousse.BartendersDeal.MakeItWidget
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: App/MakeItWidget/Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: Bartenders Deal
+        INFOPLIST_KEY_CFBundleDisplayName: Last Word
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
