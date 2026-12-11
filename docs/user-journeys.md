@@ -136,7 +136,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     those choices count, not what the bar already makes; the cart adds to the J1 shopping list).
   - The field reads plain taste phrases ("like a Negroni but lighter", "bitter and boozy") and
     ranks by taste; each card says how it differs, what you asked first ("Lighter · more
-    herbal"). "Search as keywords" turns that off. Other text searches as before.
+    herbal"). "Like X but…" also weighs the bottles a drink shares with X (its base spirit,
+    bitter liqueur, vermouth; rarer bottles count more, a sibling from the same category counts
+    part), so a lighter Negroni is the Americano, Sbagliato, Campari Soda or Spritz before a
+    Gin & Tonic. "Search as keywords" turns that off. Other text searches as before.
   - On a recipe, under the method: "Like this, but…" with three chips that move away from the
     drink (Lighter or Stronger, Drier or Sweeter, Less bitter / Less sour / More bitter). A tap
     opens Search with that phrase.
@@ -147,8 +150,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     `Recipe.taste`, six profiles (sweet, sour, bitter, boozy, herbal, fruity) from 0 to 3, several
     at once (a Gin & Tonic is bitter *and* sweet). Every seed recipe has a curated one, written as
     a bartender would describe the drink (a seed test requires it). User recipes get theirs from a
-    light taste input in the editor (add, remix, edit, and free-form or voice add, which all end
-    there): six chips, a tap adds a dot (a little, clearly, a lot), a fourth clears it. Until the
+    light taste input in the editor (add, remix, edit, and Siri's "Add a cocktail", which all
+    end there): six chips, a tap adds a dot (a little, clearly, a lot), a fourth clears it. Until the
     user sets it, the chips show the app's guess as plain glass with "Looks right"; an untouched
     guess is never saved as theirs. It syncs with the recipe and travels in
     share links (share format version 2).
@@ -162,6 +165,17 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
   - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".
   - Taste is never shown as a number: bars, and words ("Bitter · Boozy", "lighter").
+
+### Making it mine: adding a recipe
+
+- **Goal:** get a drink I make (or found) into the app, quickly, without a form fight.
+- **Entry points:** "+" in Recipes and Search, Siri and Shortcuts "Add a cocktail".
+- **Design (#146):** "+" opens the editor directly, no chooser. A quiet icon in its title bar
+  ("Describe it") opens a text field: type, paste, or dictate with the keyboard's mic. The text
+  is read into the form and only fills what's still empty. Anything you filled in by hand stays,
+  and a line says which parts were kept. Siri's "Add a cocktail" lands in the same editor,
+  already filled in. The method's step numbers match the recipe page's. The drink's art (current
+  style) and name close the form, like make mode's finish screen.
 
 ## UI principles
 

@@ -44,6 +44,9 @@ final class BrowseModel {
   @ObservationIgnored var tastes: [RecipeID: Taste] = [:] {
     didSet { if !query.text.isEmpty { textDidChange() } }
   }
+  /// How drinks are made alike, so "like a Negroni" stays in the Negroni's family. Built with
+  /// the first taste search.
+  @ObservationIgnored private var kinship: DrinkKinship?
 
   @ObservationIgnored private let interpreter: any SearchInterpreter
   @ObservationIgnored private var vocabulary: IngredientVocabulary
@@ -106,6 +109,7 @@ final class BrowseModel {
   /// Swaps in the library's current recipes (after the user adds, edits or deletes one).
   func update(recipes: [Recipe]) {
     items = recipes.map(BrowseItem.init)
+    kinship = nil
     facetOptions = Self.facetOptions(recipes)
     hasMine = recipes.contains(where: \.isUserRecipe)
     if !hasMine { query.onlyMine = false }
@@ -178,7 +182,13 @@ final class BrowseModel {
   private func currentResults() -> [BrowseItem] {
     guard let tasteQuery else { return query.apply(to: items, saved: savedIDs) }
     let byID = Dictionary(items.map { ($0.id, $0) }) { first, _ in first }
-    let ranked = tasteQuery.rank(tastes, limit: Self.tasteResultLimit).compactMap { byID[$0] }
+    var kinships: [RecipeID: Double] = [:]
+    if let anchor = tasteQuery.anchor {
+      if kinship == nil { kinship = DrinkKinship(recipes: items.map(\.recipe)) }
+      kinships = kinship?.kinships(to: anchor) ?? [:]
+    }
+    let ranked = tasteQuery.rank(tastes, kinship: kinships, limit: Self.tasteResultLimit)
+      .compactMap { byID[$0] }
     var filters = query
     filters.text = ""
     filters.interpretation = nil
@@ -293,7 +303,7 @@ struct BrowseView: View {
       navigator?.pending = nil
     }
     .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
+      RecipeEditorView(newFrom: recipes) { saved in path.append(saved) }
         .lowLightTheme()
     }
   }

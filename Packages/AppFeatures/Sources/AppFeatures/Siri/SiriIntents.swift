@@ -126,8 +126,8 @@ public struct OpenRecipeIntent: OpenIntent {
 
 // MARK: - Add a recipe by voice
 
-/// Siri asks for the recipe; the dictated text goes through `RecipeDraftParser` (#105) like
-/// Library → + → "Fill In Recipe", and the draft opens in the editor for review. Nothing is saved
+/// Siri asks for the recipe; the dictated text goes through `RecipeDraftParser` (#105) like the
+/// editor's "Describe it", and the draft opens in the same editor for review. Nothing is saved
 /// until the user taps Save.
 public struct AddRecipeByVoiceIntent: AppIntent {
   public static let title: LocalizedStringResource = "Add a Cocktail"

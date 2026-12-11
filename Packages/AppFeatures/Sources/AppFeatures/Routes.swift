@@ -258,18 +258,16 @@ public enum Routes {
     },
     Route("detail/user.sample") { DetailRoute("user.sample", library: Fixtures.myLibrary) },
     Route("editor/new") { EditorRoute(.new(id: "user.new")) },
-    Route("editor/new/voice") { EditorRoute.voiceEntry() },
-    Route("editor/new/voice-transcript") {
-      EditorRoute(.new(id: "user.new"), transcript: EditorRoute.sampleTranscript)
-    },
     Route("editor/remix/iba.negroni") {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
     },
-    Route("editor/freeform") { FreeformRoute() },
-    Route("editor/freeform/typed") { FreeformRoute(text: FreeformRoute.sample) },
-    Route("editor/freeform/unavailable") {
-      FreeformRoute(text: FreeformRoute.sample, unavailable: true)
+    // "+" → the editor; its "describe it" sheet reads free text or dictation into the form.
+    Route("editor/describe") { EditorRoute(.new(id: "user.new"), describing: .init()) },
+    Route("editor/describe/typed") {
+      EditorRoute(.new(id: "user.new"), describing: .init(text: FreeformRoute.sample))
     },
+    // Filled in from text after the name and glass were set by hand: those are kept.
+    Route("editor/describe/kept") { EditorRoute(FreeformRoute.keptDraft()) },
     Route("editor/freeform/parsed") { EditorRoute(FreeformRoute.parsedDraft()) },
     Route("editor/freeform/parsed/ingredients") {
       EditorRoute(FreeformRoute.parsedDraft(), startsAt: .ingredients)
@@ -280,6 +278,8 @@ public enum Routes {
       EditorRoute(
         .remix(of: Fixtures.recipe("common.gin-and-tonic"), id: "user.remix"), startsAt: .taste)
     },
+    Route("editor/preview") { EditorRoute(FreeformRoute.parsedDraft(), startsAt: .preview) },
+    Route("editor/method") { EditorRoute(FreeformRoute.parsedDraft(), startsAt: .method) },
     Route("editor/freeform/fallback") { EditorRoute(FreeformRoute.fallbackDraft()) },
     Route("editor/user.sample") {
       EditorRoute(.edit(Fixtures.myLibrary.recipe(id: "user.sample")!))

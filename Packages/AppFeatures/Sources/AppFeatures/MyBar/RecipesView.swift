@@ -27,6 +27,8 @@ struct RecipesView: View {
   @Namespace private var cardNamespace
   @State private var path = NavigationPath()
   @State private var creatingRecipe = false
+  @State private var titleTaps = SecretTaps()
+  @State private var pickingArtStyle = false
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -56,14 +58,17 @@ struct RecipesView: View {
       navigator?.pending = nil
     }
     .sheet(isPresented: $creatingRecipe) {
-      FreeformRecipeView(recipes: recipes) { saved in path.append(saved) }
+      RecipeEditorView(newFrom: recipes) { saved in path.append(saved) }
         .lowLightTheme()
     }
+    .sheet(isPresented: $pickingArtStyle) { ArtStyleSheet() }
+    .sensoryFeedback(.impact(weight: .light), trigger: pickingArtStyle) { _, open in open }
   }
 
   // MARK: Header
 
-  /// "Recipes" and one quiet menu for the rest (new recipe, art style), in the navigation bar.
+  /// "Recipes" and a "+" for a new recipe, in the navigation bar. Seven quick taps on the title
+  /// open the art style (also on a recipe card's long-press): a hidden setting, so no chrome.
   /// A real bar, not a hidden one with a header in the content: a hidden root bar loses the
   /// pushed page's bar when a zoom back-swipe is cancelled (#137).
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -72,21 +77,23 @@ struct RecipesView: View {
         .textStyle(.display)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, Theme.Space.xs)
+        .contentShape(.rect)
+        .onTapGesture(perform: tapTitle)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityAction { tapTitle() }
+        .accessibilityIdentifier("recipes.title")
     }
-    ToolbarItem(placement: .topBarTrailing) {
-      Menu {
-        if library != nil {
-          Button("New recipe", systemImage: "plus") { creatingRecipe = true }
-        }
-        Menu("Art style", systemImage: "paintpalette") { ArtStylePicker() }
-      } label: {
-        Image(systemName: "ellipsis")
+    if library != nil {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button("New recipe", systemImage: "plus") { creatingRecipe = true }
+          .tint(.textPrimary)
+          .accessibilityIdentifier("recipes.new")
       }
-      .tint(.textPrimary)
-      .accessibilityLabel("More")
-      .accessibilityIdentifier("recipes.more")
     }
+  }
+
+  private func tapTitle() {
+    if titleTaps.tap(at: .now) { pickingArtStyle = true }
   }
 
   /// The bar in a line (`BarLine`), under the title.
