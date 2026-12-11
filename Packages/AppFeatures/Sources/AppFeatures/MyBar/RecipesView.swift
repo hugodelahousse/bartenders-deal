@@ -282,9 +282,7 @@ struct RecipesView: View {
     }
     .padding(.horizontal, Theme.Space.xs)
     .padding(.vertical, Theme.Space.s)
-    .overlay(alignment: .bottom) {
-      Rectangle().fill(Color.hairline).frame(height: 0.5)
-    }
+    .rowSeparator()
     .sensoryFeedback(.selection, trigger: onList)
   }
 
@@ -320,9 +318,7 @@ struct RecipesView: View {
     .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("recipes.row.\(match.id)")
-    .overlay(alignment: .bottom) {
-      Rectangle().fill(Color.hairline).frame(height: 0.5)
-    }
+    .rowSeparator()
   }
 
   /// "Stirred · 3 min · Bitter · Boozy", the stand-ins ("⇆ Bourbon for rye whiskey"), or what's
@@ -348,5 +344,16 @@ struct RecipesView: View {
 
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
+  }
+}
+
+extension View {
+  /// A hairline centred in the gap below a row of a stack spaced `Theme.Space.s` (Recipes,
+  /// Ingredients). The row's padding must be the same above and below for it to sit midway.
+  func rowSeparator() -> some View {
+    overlay(alignment: .bottom) {
+      Rectangle().fill(Color.hairline).frame(height: 0.5)
+        .offset(y: Theme.Space.s / 2)
+    }
   }
 }

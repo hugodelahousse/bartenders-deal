@@ -161,6 +161,17 @@ public enum Routes {
     Route("catalog/item/cat.lime/unlocks") {
       CatalogItemRoute(id: "cat.lime", bars: BarStore(home: Fixtures.limelessBar))
     },
+    // #163: brands and what it's behind (owned), what it would unlock (not owned).
+    Route("catalog/item/cat.vermouth.sweet/owned") {
+      CatalogItemRoute(id: "cat.vermouth.sweet", bars: BarStore(home: .homeBar))
+    },
+    Route("catalog/item/cat.vermouth.sweet/unlocks") {
+      CatalogItemRoute(
+        id: "cat.vermouth.sweet", bars: BarStore(home: Set.homeBar.subtracting(["sweet-vermouth"])))
+    },
+    Route("catalog/item/cat.lime/owned") {
+      CatalogItemRoute(id: "cat.lime", bars: BarStore(home: .homeBar))
+    },
     Route("catalog/item/cat.whiskey.rye/unlocks") {
       CatalogItemRoute(id: "cat.whiskey.rye", bars: BarStore(home: Fixtures.substitutesDemoBar))
     },

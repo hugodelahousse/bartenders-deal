@@ -87,13 +87,19 @@ struct IngredientRelationshipTests {
     #expect(CatalogItemDetailView.unlockDetail(improvements[0]) == "No substitute needed")
   }
 
-  @Test func standsInForUsesWords() {
-    let relations = CatalogItemRelations(keys: ["bourbon"], graph: .bundled)
-    let rye = relations.standsIn.first { $0.target == "rye" }
-    #expect(rye?.detail == "Close match · rounder, sweeter")
-    let rum = CatalogItemRelations(keys: ["white-rum"], graph: .bundled)
-    #expect(rum.standsIn.contains { $0.detail == "Counts as any rum" })
-    #expect(
-      CatalogItemRelations(keys: ["lime"], graph: .bundled).makes.map(\.yields) == ["lime-juice"])
+  /// A bar row opens the item named like its key (the fruit, not the purée); brands show only where the bottle matters.
+  @Test func barRowsOpenTheirItem() throws {
+    let model = MyBarModel(recipes: Fixtures.library.recipes)
+    #expect(model.item(for: "passion-fruit")?.id == "cat.passion-fruit")
+    #expect(model.item(for: "sweet-vermouth")?.id == "cat.vermouth.sweet")
+    #expect(model.item(for: "lime")?.id == "cat.lime")
+    let catalog = try #require(Fixtures.catalog)
+    func brands(_ id: CatalogItemID) throws -> [String] {
+      CatalogItemDetailView(item: try #require(catalog.item(id)), catalog: catalog, recipes: [])
+        .brands
+    }
+    #expect(try brands("cat.vermouth.sweet").contains("Carpano Antica Formula"))
+    #expect(try brands("cat.lime").isEmpty)
+    #expect(try brands("cat.campari").isEmpty, "Campari is the brand")
   }
 }

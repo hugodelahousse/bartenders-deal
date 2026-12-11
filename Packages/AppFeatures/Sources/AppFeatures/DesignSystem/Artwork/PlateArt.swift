@@ -170,6 +170,9 @@ struct PlateArtView: View {
       .screenshotPending(image == nil && proxy.size.width > 0)
     }
     .clipped()
+    // Clipping hides an overflowing (`.fill`) image but doesn't stop it catching taps meant
+    // for the rows above and below.
+    .contentShape(.rect)
     .accessibilityHidden(true)
   }
 

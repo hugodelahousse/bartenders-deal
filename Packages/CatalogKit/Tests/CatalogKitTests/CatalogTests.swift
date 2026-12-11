@@ -43,6 +43,23 @@ struct CatalogTests {
     }
   }
 
+  /// Brands where the bottle matters (#163): every spirit, liqueur, bitters, amaro and fortified
+  /// wine lists some; produce never does ("limes" has no brand). A buying tip stays one short line.
+  @Test func brandsWhereTheyMatter() {
+    let branded: Set<CatalogCategory> = [.spirit, .liqueur, .bitters, .amaro, .fortified]
+    for item in catalog.items {
+      if branded.contains(item.category) {
+        #expect(!item.references.isEmpty, "\(item.id) needs common brands")
+      }
+      if item.category == .produce {
+        #expect(item.references.isEmpty && item.lookFor == nil, "\(item.id) has no brands")
+      }
+      if let tip = item.lookFor {
+        #expect(!tip.isEmpty && tip.count <= 80, "\(item.id): keep the tip short")
+      }
+    }
+  }
+
   @Test func itemsAreGroupedByCategoryInDisplayOrder() {
     let order = catalog.items.map { CatalogCategory.allCases.firstIndex(of: $0.category)! }
     #expect(order == order.sorted())

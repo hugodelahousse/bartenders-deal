@@ -1,7 +1,8 @@
 import UIKit
 
 /// Drives the UI in-process before `scripts/shot` captures: `--do "tap:Gin"`,
-/// `--do "type:search=lime"`, `--do "wait:0.5"`, `--do dismiss` (close menus and the keyboard). Targets match an accessibility identifier first,
+/// `--do "type:search=lime"`, `--do "wait:0.5"`, `--do dismiss` (close menus and the keyboard),
+/// `--do "scroll:catalog.owned"` (scroll the target to the top of its scroll view). Targets match an accessibility identifier first,
 /// then an exact accessibility label. Each step waits for the screen to go idle.
 @MainActor
 enum UIDriver {
@@ -11,6 +12,8 @@ enum UIDriver {
 
   enum Action: Equatable {
     case tap(String)
+    /// Scrolls the target's scroll view so the target sits near its top.
+    case scroll(String)
     /// Target nil: the focused text field, or the only one on screen.
     case type(target: String?, text: String)
     case wait(Double)
@@ -24,12 +27,14 @@ enum UIDriver {
       guard let colon = spec.firstIndex(of: ":") else {
         throw Failure(
           description:
-            "bad action '\(spec)': use tap:<target>, type:<target>=<text>, wait:<s>, dismiss")
+            "bad action '\(spec)': use tap:<target>, scroll:<target>, type:<target>=<text>,"
+            + " wait:<s>, dismiss")
       }
       let verb = spec[..<colon]
       let rest = String(spec[spec.index(after: colon)...])
       switch verb {
       case "tap": self = .tap(rest)
+      case "scroll": self = .scroll(rest)
       case "type":
         if let equals = rest.firstIndex(of: "=") {
           let target = String(rest[..<equals])
@@ -43,7 +48,8 @@ enum UIDriver {
         self = .wait(seconds)
       default:
         throw Failure(
-          description: "unknown action '\(verb)' in '\(spec)': use tap, type, wait or dismiss")
+          description:
+            "unknown action '\(verb)' in '\(spec)': use tap, scroll, type, wait or dismiss")
       }
     }
   }
@@ -69,6 +75,24 @@ enum UIDriver {
       throw Failure(
         description:
           "'\(target)' doesn't respond to a tap (\(type(of: element)) in \(ancestry(element)))")
+    case .scroll(let target):
+      let element = try await find(target)
+      let frame = element.accessibilityFrame
+      // The front-most vertical scroll view in the target's column (the target itself may be
+      // below the screen).
+      guard
+        let scrollView = allViews().compactMap({ $0 as? UIScrollView }).last(where: {
+          let column = screenFrame($0)
+          return $0.contentSize.height > $0.bounds.height
+            && (column.minX...column.maxX).contains(frame.midX)
+        })
+      else { throw Failure(description: "'\(target)' isn't in a scroll view") }
+      let top = scrollView.convert(frame.origin, from: nil).y - scrollView.adjustedContentInset.top
+      let maxY =
+        scrollView.contentSize.height - scrollView.bounds.height
+        + scrollView.adjustedContentInset.bottom
+      let y = min(max(top - 16, -scrollView.adjustedContentInset.top), maxY)
+      scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: y), animated: false)
     case .type(let target, let text):
       let field = try await textInput(target)
       if !field.isFirstResponder { field.becomeFirstResponder() }
