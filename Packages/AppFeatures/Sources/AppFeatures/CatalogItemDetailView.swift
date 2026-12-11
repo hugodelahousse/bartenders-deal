@@ -56,6 +56,8 @@ struct CatalogItemDetailView: View {
   private let index: BarIndex
   @Environment(\.bars) private var bars
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// Cards zoom into the drink, as in Recipes and Search.
+  @Namespace private var cardNamespace
 
   init(item: CatalogItem, catalog: Catalog, recipes: [Recipe], matcher: BarMatcher = .init()) {
     self.item = item
@@ -225,7 +227,10 @@ struct CatalogItemDetailView: View {
     ScrollView(.horizontal) {
       LazyHStack(spacing: Theme.Space.cardGap) {
         ForEach(drinks, id: \.recipe.id) { drink in
-          NavigationLink(value: drink.recipe) {
+          CardNavigationLink(
+            value: drink.recipe, namespace: cardNamespace,
+            headroom: Appearance.shared.current.plateStyle == nil ? 0 : RecipeHeader.zoomHeadroom
+          ) {
             RecipeCard(drink.recipe.name, artwork: .recipe(drink.recipe), meta: drink.meta)
               .frame(width: Self.cardWidth)
           }
