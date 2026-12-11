@@ -143,12 +143,6 @@ public struct RecipeHeader: View {
   /// Clears the status bar and the navigation bar's buttons: the page scrolls under them.
   static let plateTopInset: CGFloat = 96
 
-  /// How far below the top of the page a plate hero's drink starts (under the navigation bar's
-  /// buttons), as a fraction of the page's width: a Library card asks the zoom for as much room
-  /// above it (`CardNavigationLink.headroom`), so the card grows straight into the hero.
-  /// Paintings start at the top: no room.
-  static let zoomHeadroom = 0.26
-
   private var bleedHeader: some View {
     VStack(alignment: .leading, spacing: 0) {
       ArtworkView(artwork)
