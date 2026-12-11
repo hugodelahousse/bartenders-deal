@@ -8,6 +8,7 @@ extension View {
   /// A plain list on the page's background.
   func pageList() -> some View {
     listStyle(.plain)
+      .listSectionSpacing(Theme.Space.l)
       .scrollContentBackground(.hidden)
       .background(Color.dsBackground)
   }
@@ -29,11 +30,11 @@ extension View {
       .listRowSeparator(.hidden)
   }
 
-  /// A section's title, as its first row: it scrolls away with the section (a pinned header
-  /// slides under the navigation bar's blur).
-  func pageListHeader() -> some View {
+  /// A section's title, as its header: it pins under the navigation bar while its rows scroll,
+  /// until the next section's header pushes it up under the bar's scroll edge.
+  func pageListSectionHeader() -> some View {
     padding(.horizontal, Theme.Space.xs)
-      .padding(.top, Theme.Space.l)
-      .pageListChrome()
+      .listRowInsets(.horizontal, Theme.Space.gutter)
+      .listRowInsets(.vertical, Theme.Space.s)
   }
 }
