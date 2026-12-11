@@ -95,6 +95,9 @@ struct PlaceholderArtView: View {
       }
     }
     .clipped()
+    // Clipping hides an overflowing (`.fill`) image but doesn't stop it catching taps meant
+    // for the rows above and below.
+    .contentShape(.rect)
     .accessibilityHidden(true)
   }
 
