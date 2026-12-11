@@ -76,7 +76,7 @@ struct FreeformRecipeTests {
     #expect(parsed.garnishes.map(\.name) == ["Cherry"])
     #expect(parsed.technique == .stir)
     #expect(parsed.glass == .cocktail)
-    #expect(parsed.ice == .none)
+    #expect(parsed.ice == Ice.none)
     #expect(parsed.notes.isEmpty)
     // Stated: method, glass, ingredients. Guessed: name and steps.
     #expect(parsed.uncertain == [.name, .steps])
@@ -108,7 +108,7 @@ struct FreeformRecipeTests {
       text:
         "Daiquiri: 2 oz white rum, 1 oz lime, 3/4 oz simple. Shake hard, double strain into a coupe.",
       name: "Daiquiri", ingredients: ["White rum", "Lime juice", "Simple syrup"],
-      technique: .shake, glass: .cocktail, ice: .none),
+      technique: .shake, glass: .cocktail, ice: Ice.none),
     Case(
       text:
         "- 50ml vodka\n- 25ml coffee liqueur\n- 1 shot espresso\nshake, martini glass, 3 coffee beans",
@@ -134,7 +134,7 @@ struct FreeformRecipeTests {
       text: "Last Word\n¾ gin\n¾ green chartreuse\n¾ maraschino\n¾ lime\nshaken, served up",
       name: "Last Word",
       ingredients: ["Gin", "Green Chartreuse", "Maraschino liqueur", "Lime juice"],
-      technique: .shake, ice: .none),
+      technique: .shake, ice: Ice.none),
     Case(
       text:
         "Paloma: 2 oz tequila, 1/2 oz lime juice, pinch of salt, top with grapefruit soda, highball, ice",
@@ -150,7 +150,7 @@ struct FreeformRecipeTests {
       text:
         "Gimlet\n2 oz gin\n3/4 oz lime cordial\nshake and strain into a chilled coupe\nlime wheel",
       name: "Gimlet", ingredients: ["Gin", "Lime cordial"], garnishes: ["Lime wheel"],
-      technique: .shake, glass: .cocktail, ice: .none),
+      technique: .shake, glass: .cocktail, ice: Ice.none),
     Case(
       text:
         "Moscow mule — 2 oz vodka, 1/2 oz lime, ginger beer to top. Build in a copper mug with ice. Lime wedge.",
@@ -166,19 +166,19 @@ struct FreeformRecipeTests {
         "Hemingway daiquiri\n2 oz rum\n3/4 oz lime\n1/2 oz grapefruit\n1 bsp maraschino\nshaken, up",
       name: "Hemingway Daiquiri",
       ingredients: ["Rum", "Lime juice", "Grapefruit juice", "Maraschino liqueur"],
-      technique: .shake, ice: .none),
+      technique: .shake, ice: Ice.none),
     Case(
       text:
         "Martini. 2.5 oz gin, .5 oz dry vermouth, dash orange bitters (optional). stirred, martini glass, olive or twist",
       name: "Martini", ingredients: ["Gin", "Dry vermouth", "Orange bitters"],
       garnishes: ["Olive or twist"],
-      technique: .stir, glass: .cocktail, ice: .none),
+      technique: .stir, glass: .cocktail, ice: Ice.none),
     Case(
       text:
         "French 75\n1 oz gin\n1/2 oz lemon\n1/2 oz simple\nshake, strain into flute, top with champagne\nlemon twist",
       name: "French 75",
       ingredients: ["Gin", "Lemon juice", "Simple syrup", "Champagne"],
-      garnishes: ["Lemon twist"], technique: .shake, glass: .flute, ice: .none),
+      garnishes: ["Lemon twist"], technique: .shake, glass: .flute, ice: Ice.none),
     Case(
       text:
         "Piña colada: 2 oz rum, 1.5 oz coconut cream, 1.5 oz pineapple juice. Blend with crushed ice, hurricane glass, pineapple wedge and a cherry",
@@ -194,7 +194,7 @@ struct FreeformRecipeTests {
       text:
         "Sazerac\n2 oz rye\n1 sugar cube\n3 dashes peychauds\nabsinthe rinse\nstir, rocks glass no ice, lemon peel",
       name: "Sazerac", ingredients: ["Rye whiskey", "Sugar", "Peychaud's bitters"],
-      garnishes: ["Lemon peel"], technique: .stir, glass: .rocks, ice: .none, hasNotes: true),
+      garnishes: ["Lemon peel"], technique: .stir, glass: .rocks, ice: Ice.none, hasNotes: true),
     Case(
       text: "Espresso martini 50ml vodka 30ml espresso 20ml kahlua 10ml sugar syrup shake hard",
       name: "Espresso Martini", ingredients: ["Vodka", "Espresso", "Kahlua", "Sugar syrup"],
@@ -239,6 +239,25 @@ struct FreeformRecipeTests {
       ])
     #expect(
       steps == ["Stir the {0:rye} and {1:vermouth} with ice.", "Garnish with the {2:cherry}."])
+  }
+
+  /// "Up", "neat" and "no ice" state no ice (`Ice.none`); text that says nothing about ice
+  /// gives `nil`, so the assembler picks a default and marks it a guess.
+  @Test(arguments: ["shaken, served up", "rocks glass no ice", "pour it neat", "straight up", "up"])
+  func noIceIsStated(_ text: String) {
+    #expect(KeywordReader.ice(in: text) == Ice.none)
+  }
+
+  @Test func silenceOnIceIsNil() {
+    #expect(KeywordReader.ice(in: "2 oz gin, stir, lemon twist") == nil)
+  }
+
+  @Test func neatInARocksGlassHasNoIce() {
+    let parsed = parser.parseWithoutModel(
+      "2 oz bourbon, 2 dashes angostura, stir, rocks glass, neat")
+    #expect(parsed.glass == .rocks)
+    #expect(parsed.ice == Ice.none)
+    #expect(!parsed.uncertain.contains(.ice))
   }
 
   // MARK: Model + fallback
