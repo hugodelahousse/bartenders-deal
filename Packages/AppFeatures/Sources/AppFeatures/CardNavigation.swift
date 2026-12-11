@@ -30,6 +30,8 @@ struct CardNavigationLink<Value: Hashable & Identifiable, Label: View>: View {
     NavigationLink(value: CardRoute(value: value, sourceID: value.id, namespace: namespace)) {
       label()
     }
+    // No chevron in a List row: the card is the affordance.
+    .navigationLinkIndicatorVisibility(.hidden)
     .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
     .padding(.top, room)
     .matchedTransitionSource(id: value.id, in: namespace)

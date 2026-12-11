@@ -32,19 +32,13 @@ struct RecipesView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      ScrollView {
-        LazyVStack(alignment: .leading, spacing: Theme.Space.s) {
-          header
-          moods
-          makeable
-          substitutes
-          oneAway
-        }
-        .padding(.horizontal, Theme.Space.gutter)
-        .padding(.top, Theme.Space.s)
-        .padding(.bottom, Theme.Space.section)
+      List {
+        moods.pageListChrome(gutter: false)
+        makeable
+        substitutes
+        oneAway
       }
-      .background(Color.dsBackground)
+      .pageList()
       .navigationTitle("Recipes")
       .toolbarTitleDisplayMode(.inlineLarge)
       .toolbar { toolbar }
@@ -72,35 +66,32 @@ struct RecipesView: View {
   /// A real bar, not a hidden one with a header in the content: a hidden root bar loses the
   /// pushed page's bar when a zoom back-swipe is cancelled (#137).
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    // The bar line and "+" in the title's area: below it, the system leaves room we can't use,
+    // and a bar button would sit on a row of its own above the title.
     ToolbarItem(placement: .largeTitle) {
-      Text("Recipes")
-        .textStyle(.display)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, Theme.Space.xs)
-        .contentShape(.rect)
-        .onTapGesture(perform: tapTitle)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityAction { tapTitle() }
-        .accessibilityIdentifier("recipes.title")
-    }
-    if library != nil {
-      ToolbarItem(placement: .topBarTrailing) {
-        Button("New recipe", systemImage: "plus") { creatingRecipe = true }
-          .tint(.textPrimary)
-          .accessibilityIdentifier("recipes.new")
+      VStack(alignment: .leading, spacing: Theme.Space.xs) {
+        HStack {
+          Text("Recipes")
+            .textStyle(.display)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture(perform: tapTitle)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityAction { tapTitle() }
+            .accessibilityIdentifier("recipes.title")
+          if library != nil {
+            GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
+              .accessibilityIdentifier("recipes.new")
+          }
+        }
+        BarLine(model: model)
       }
+      .padding(.leading, Theme.Space.xs)
     }
   }
 
   private func tapTitle() {
     if titleTaps.tap(at: .now) { pickingArtStyle = true }
-  }
-
-  /// The bar in a line (`BarLine`), under the title.
-  private var header: some View {
-    BarLine(model: model)
-      .padding(.horizontal, Theme.Space.xs)
-      .padding(.bottom, Theme.Space.m)
   }
 
   // MARK: Moods
@@ -145,8 +136,6 @@ struct RecipesView: View {
       .padding(.horizontal, Theme.Space.gutter)
     }
     .scrollIndicators(.hidden)
-    .padding(.horizontal, -Theme.Space.gutter)
-    .padding(.bottom, Theme.Space.m)
   }
 
   private func filtered(_ matches: [BarMatch]) -> [BarMatch] {
@@ -168,21 +157,20 @@ struct RecipesView: View {
     let all = model.results.canMake
     let matches = filtered(model.ranked(all, signals: signals))
     return Section {
-      ForEach(matches) { match in row(match) }
-    } header: {
-      VStack(alignment: .leading, spacing: Theme.Space.s) {
-        SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
-        if all.isEmpty {
-          Text("Nothing yet. Add what you own in Ingredients.")
-            .textStyle(.body)
-            .foregroundStyle(.textSecondary)
-        } else if matches.isEmpty {
-          Text("Nothing \(mood.rawValue.lowercased()) on hand.")
-            .textStyle(.body)
-            .foregroundStyle(.textSecondary)
-        }
+      SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
+        .pageListHeader()
+      if all.isEmpty || matches.isEmpty {
+        Text(
+          all.isEmpty
+            ? "Nothing yet. Add what you own in Ingredients."
+            : "Nothing \(mood.rawValue.lowercased()) on hand."
+        )
+        .textStyle(.body)
+        .foregroundStyle(.textSecondary)
+        .padding(.horizontal, Theme.Space.xs)
+        .pageListChrome()
       }
-      .padding(.horizontal, Theme.Space.xs)
+      ForEach(matches) { match in row(match) }
     }
   }
 
@@ -191,11 +179,8 @@ struct RecipesView: View {
     let matches = filtered(model.results.withSubstitutes)
     if !matches.isEmpty {
       Section {
+        SectionHeader("With substitutes", detail: "\(matches.count)").pageListHeader()
         ForEach(matches) { match in row(match) }
-      } header: {
-        SectionHeader("With substitutes", detail: "\(matches.count)")
-          .padding(.horizontal, Theme.Space.xs)
-          .padding(.top, Theme.Space.xxl)
       }
     }
   }
@@ -206,16 +191,13 @@ struct RecipesView: View {
     let groups = Self.groups(filtered(model.results.missingOne))
     if !groups.isEmpty {
       Section {
+        SectionHeader("One ingredient away").pageListHeader()
         ForEach(groups, id: \.requirement) { group in
           unlockRow(group.requirement, group.matches)
           if expanded.contains(group.requirement.purchaseKey) {
             ForEach(group.matches) { match in row(match, showsMissing: false) }
           }
         }
-      } header: {
-        SectionHeader("One ingredient away")
-          .padding(.horizontal, Theme.Space.xs)
-          .padding(.top, Theme.Space.xxl)
       }
     }
   }
@@ -264,6 +246,7 @@ struct RecipesView: View {
         }
         .contentShape(.rect)
       }
+      // A styled button in a list row takes only its own taps; the cart keeps its own.
       .buttonStyle(.plain)
       .accessibilityLabel(
         "\(name): makes \(matches.count) more \(matches.count == 1 ? "drink" : "drinks"), \(matches.map(\.recipe.name).joined(separator: ", "))"
@@ -281,8 +264,7 @@ struct RecipesView: View {
       }
     }
     .padding(.horizontal, Theme.Space.xs)
-    .padding(.vertical, Theme.Space.s)
-    .rowSeparator()
+    .pageListRow()
     .sensoryFeedback(.selection, trigger: onList)
   }
 
@@ -308,17 +290,17 @@ struct RecipesView: View {
             .lineLimit(2)
             .accessibilityLabel(line.spoken)
         }
+        // The separator starts at the name, whatever the art draws.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         Spacer(minLength: Theme.Space.s)
         StrengthMeter(strength: match.recipe.tags.strength)
       }
       .padding(.horizontal, Theme.Space.xs)
-      .padding(.vertical, Theme.Space.xs)
       .contentShape(.rect)
     }
-    .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("recipes.row.\(match.id)")
-    .rowSeparator()
+    .pageListRow()
   }
 
   /// "Stirred · 3 min · Bitter · Boozy", the stand-ins ("⇆ Bourbon for rye whiskey"), or what's
@@ -344,16 +326,5 @@ struct RecipesView: View {
 
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
-  }
-}
-
-extension View {
-  /// A hairline centred in the gap below a row of a stack spaced `Theme.Space.s` (Recipes,
-  /// Ingredients). The row's padding must be the same above and below for it to sit midway.
-  func rowSeparator() -> some View {
-    overlay(alignment: .bottom) {
-      Rectangle().fill(Color.hairline).frame(height: 0.5)
-        .offset(y: Theme.Space.s / 2)
-    }
   }
 }
