@@ -8,6 +8,8 @@ struct IngredientsView: View {
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isScanning = false
+  /// A row's bottle zooms into its page.
+  @Namespace private var cardNamespace
 
   var body: some View {
     NavigationStack {
@@ -160,9 +162,15 @@ struct IngredientsView: View {
     _ key: IngredientKey, title: String, subtitle: String? = nil, isOwned: Bool = false,
     toggle: String? = nil, action: @escaping () -> Void
   ) -> some View {
+    let item = model.item(for: key)
+    let thumbnail = IngredientCatalogThumbnail(
+      item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
     let label = HStack(spacing: Theme.Space.m) {
-      IngredientCatalogThumbnail(
-        item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
+      if let item {
+        thumbnail.matchedTransitionSource(id: item.id, in: cardNamespace)
+      } else {
+        thumbnail
+      }
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
         Text(title)
           .textStyle(.ingredient)
@@ -177,9 +185,8 @@ struct IngredientsView: View {
     }
     .contentShape(.rect)
     return HStack(spacing: 0) {
-      if let item = model.item(for: key) {
-        NavigationLink(value: item) { label }
-          .navigationLinkIndicatorVisibility(.hidden)
+      if let item {
+        CardNavigationLink(value: item, namespace: cardNamespace) { label }
           .accessibilityElement(children: .combine)
           .accessibilityHint("Opens its page")
           .accessibilityIdentifier("ingredients.item.\(key.rawValue)")

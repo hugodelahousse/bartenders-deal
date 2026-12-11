@@ -110,6 +110,8 @@ struct ExploreSections: View {
   @Environment(LovedDrinks.self) private var loved: LovedDrinks?
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  /// "You'd like" cards zoom into the drink, as Search's do.
+  @Namespace private var cardNamespace
 
   var body: some View {
     VStack(alignment: .leading, spacing: Theme.Space.section) {
@@ -200,9 +202,10 @@ struct ExploreSections: View {
       ScrollView(.horizontal) {
         HStack(spacing: Theme.Space.cardGap) {
           ForEach(explore.youdLike) { recipe in
-            NavigationLink(value: recipe) {
+            CardNavigationLink(value: recipe, namespace: cardNamespace) {
               RecipeCard(recipe.name, artwork: .recipe(recipe), meta: explore.words(recipe.id))
                 .frame(width: 168)
+                .cardZoomSource(recipe.id, in: cardNamespace)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("explore.like.\(recipe.id)")
