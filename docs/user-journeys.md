@@ -177,6 +177,33 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   already filled in. The method's step numbers match the recipe page's. The drink's art (current
   style) and name close the form, like make mode's finish screen.
 
+### First launch: a stocked bar in a minute
+
+- **Goal:** tell the app roughly what's on my shelf and land on Recipes with drinks I can make
+  tonight. About a minute, every step skippable.
+- **Context:** just installed it (or updated it and never saw this). Curious, not committed:
+  anything that feels like a form loses me.
+- **Entry points:** the first launch without the onboarding flag. That includes existing users
+  who never saw it (Hugo, on #157); it works over their bar and loved drinks, so nothing is lost.
+  Finishing or skipping sets the flag on that device and it never comes back. A share link or a
+  Siri request at launch wins; the onboarding then waits for the next launch.
+- **Information, in order:**
+  1. Welcome: what the app does, in a line, over three drinks. Stock my bar, or Skip.
+  2. Your shelf: starter kits first (Starting out, Home bar, Bitter & stirred, Sours &
+     margaritas, Tiki), then big bottle tiles by shelf (the common ones; More bottles shows every
+     shelf). "N drinks you can make" rises with every tap.
+  3. Drinks you love: twelve well-known drinks to heart, the same row Explore starts from
+     (journey 6), with "Your taste: Bitter · Sweet" in words as you tap.
+  4. Recipes, already showing what the bar makes.
+- **Leave out:** accounts, permission prompts, questionnaires, percentages, tips. No Siri or
+  sharing pitch: they haven't earned a screen.
+- **Target:** a stocked bar in **2 taps** (Stock my bar, a kit); Recipes in **4**.
+- **Design (picked in #157, direction A · Shelf):** three screens. Taps save as they happen, like
+  the Ingredients tab. Taking a kit back out never removes a bottle the user already had, or one
+  another chosen kit holds. "Starting out" is kept small (gin, vodka, rum, limes, lemons, sugar,
+  soda, tonic, ginger beer: about ten drinks), since "the basics" of a stocked bar oversells a
+  casual drinker; "Home bar" is the bigger set.
+
 ## UI principles
 
 - **Relevant information first.** Each screen answers its journey's question above the fold;

@@ -98,7 +98,7 @@ public final class CatalogArtCache: Sendable {
     store = RenderCache(
       directory: directory, version: CatalogArtRenderer.version, memoryLimit: memoryLimit,
       diskLimit: diskLimit, diskKey: RenderCache.jsonKey, render: render,
-      finish: CatalogArtRenderer.transparent)
+      finish: { CatalogArtRenderer.transparent($1) })
   }
 
   public func cachedImage(_ request: CatalogArtRequest) -> CGImage? { store.cachedImage(request) }
