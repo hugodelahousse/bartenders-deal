@@ -25,7 +25,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/run [--route ID] [--console]` | incremental build, install, launch | ~4s |
 | `scripts/shot <route> [--dark] [--device "iPhone 17 Pro Max"] [--do ACTION]...` | build, launch into route with seeded data, optionally drive the UI, wait for idle, PNG in `artifacts/screenshots/` | ~4s |
 | `scripts/shot --list` | list routes | |
-| `scripts/test [--only AppFeaturesTests/Suite] [--strict-snapshots]` | `swift test` on logic packages + AppFeatures tests on the sim; renders snapshots to `artifacts/snapshots/` | ~4s |
+| `scripts/test [--only AppFeaturesTests/Suite] [--snapshots] [--model]` | AppFeatures tests on the sim, with `swift test` on the logic packages in parallel. `--snapshots` also renders every route and component to `artifacts/snapshots/`; `--model` runs the real on-device model tests | ~4s |
 | `scripts/check [--fix]` | swift-format lint, then all tests. Run before pushing (there is no CI). | ~5s |
 | `scripts/format` | swift-format in place (`.swift-format`), same files `scripts/check` lints | |
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
@@ -48,7 +48,7 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 ## Screens, routes, snapshots
 - Register every screen in `Routes.all` (`Packages/AppFeatures/Sources/AppFeatures/Routes.swift`),
   one `Route("id") { … }` per line. The builder must be deterministic: seeded data only, no network,
-  clock or device state. That gives you `scripts/shot <id>` and a light + dark snapshot render for free.
+  clock or device state. That gives you `scripts/shot <id>` and a light + dark render (`scripts/test --snapshots`) for free.
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
   `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
@@ -61,11 +61,12 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   - Give controls you'll drive a stable `.accessibilityIdentifier("…")` when the label is long or
     not unique. A shot with `--do` turns on the sim's accessibility (`scripts/perf` turns it off).
 - For scroll perf, add the route to `perf-budget.json`'s `scroll` list with its own budget.
-- Snapshot tests render, they don't gate: every route (light + dark) and component renders to
-  `artifacts/snapshots/<TestFile>/` on each `scripts/test`, which prints the count and the PNGs that
-  changed since this worktree's previous run. Pixel differences never fail; a render error or a crash
-  does. Look at the PNGs for screens you touched. No reference images are committed, so UI changes
-  need no re-recording.
+- Snapshots render, they don't gate, and only on request: `scripts/test --snapshots` renders every
+  route (light + dark) and component to `artifacts/snapshots/<TestFile>/`, then prints the count and
+  the PNGs that changed since the previous `--snapshots` run. Pixel differences never fail; a render
+  error or a crash does. Plain `scripts/test` and `scripts/check` skip them (rendering is most of a
+  run). For UI work, look at the screens you touched with `scripts/shot`, or run `--snapshots` to
+  sweep every screen. No reference images are committed, so UI changes need no re-recording.
 - Use `renderSnapshot(of:as:named:)` (`SnapshotConfig.swift`), not `assertSnapshot`. Component
   snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
   so the image doesn't depend on the simulator's appearance. Rendering is pinned to iPhone 17 Pro /
