@@ -377,39 +377,35 @@ public enum Routes {
     Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/review/riso", style: .riso) { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },
-    // #157 onboarding proposals: A · Shelf, B · Kits, C · Deck.
-    Route("onboarding/a/welcome") { ShelfWelcome(state: .init()) },
-    Route("onboarding/a/bar") {
-      ShelfBar(state: .init(bar: StarterKit.starting.keys.union(["campari", "mint"])))
+    // The first-run onboarding (#157): welcome, your shelf, drinks you love. `bar` is a new
+    // user part way through; `bar/existing` someone who already stocked a bar.
+    Route("onboarding/welcome") { OnboardingRoute() },
+    // The whole flow over the app, from a fresh flag and an empty bar: drive it with
+    // `--do tap:onboarding.start --do "tap:onboarding.kit.Starting out" --do tap:onboarding.next`.
+    Route("home/onboarding") {
+      navigationFixture(
+        bars: BarStore(), onboarding: OnboardingGate(defaults: .fresh("routes.onboarding")))
     },
-    Route("onboarding/a/taste") {
-      ShelfTaste(
-        state: .init(
-          bar: StarterKit.starting.keys,
-          loved: ["iba.negroni", "iba.old-fashioned", "iba.whiskey-sour"]))
+    Route("onboarding/bar") { OnboardingRoute(step: .bar, bar: OnboardingRoute.partWay) },
+    Route("onboarding/bar/empty") { OnboardingRoute(step: .bar) },
+    Route("onboarding/bar/existing") { OnboardingRoute(step: .bar, bar: .homeBar) },
+    Route("onboarding/bar/more") {
+      OnboardingRoute(step: .bar, bar: OnboardingRoute.partWay, showsAll: true)
     },
-    Route("onboarding/b/kits") {
-      KitsBar(state: .init(bar: StarterKit.starting.keys))
+    Route("onboarding/taste") {
+      OnboardingRoute(
+        step: .taste, bar: OnboardingRoute.partWay,
+        loved: ["iba.negroni", "iba.old-fashioned", "iba.whiskey-sour"])
     },
-    Route("onboarding/b/taste") {
-      KitsTaste(state: .init(bar: StarterKit.starting.keys, loved: ["iba.negroni"]))
+    Route("onboarding/taste/empty") { OnboardingRoute(step: .taste) },
+    // Where it ends: Recipes after "Starting out".
+    Route("onboarding/landing") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(
+        recipes: recipes, model: .init(recipes: recipes, bar: StarterKit.startingOut.keys)
+      )
+      .environment(Fixtures.library)
     },
-    Route("onboarding/c/welcome") { DeckWelcome(state: .init()) },
-    Route("onboarding/c/bar") {
-      DeckBar(
-        state: .init(bar: [
-          "gin", "lime", "lemon", "sugar", "sweet-vermouth", "campari", "bourbon", "angostura",
-        ]),
-        seen: [
-          "gin", "lime", "lemon", "sugar", "sweet-vermouth", "campari", "bourbon", "angostura",
-          "vodka",
-        ])
-    },
-    Route("onboarding/c/taste") {
-      DeckTaste(
-        state: .init(bar: StarterKit.starting.keys, loved: ["iba.negroni", "iba.daiquiri"]))
-    },
-    Route("onboarding/landing") { OnboardingLanding() },
     Route("gallery") { GalleryIndex() },
     Route("gallery-tokens") { GalleryPage.tokens.view },
     Route("gallery-type") { GalleryPage.type.view },
@@ -428,7 +424,8 @@ public enum Routes {
   private static func navigationFixture(
     selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
     ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar),
-    navigator: AppNavigator? = nil, loved: LovedDrinks = .preview()
+    navigator: AppNavigator? = nil, loved: LovedDrinks = .preview(),
+    onboarding: OnboardingGate? = nil
   ) -> some View {
     let library = Fixtures.library
     let myBar = MyBarModel(recipes: library.recipes, bars: bars)
@@ -441,7 +438,7 @@ public enum Routes {
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
       book: Fixtures.makeEmptyBook(),
       sharer: Sharer(client: OfflineShareClient(), defaults: defaults),
-      navigator: navigator, lovedDrinks: loved
+      navigator: navigator, lovedDrinks: loved, onboardingGate: onboarding
     )
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
@@ -462,4 +459,13 @@ extension BrowseQuery {
   /// `browse/interpreted`: a sentence the model read as Gin · Bitter · Stirred.
   static let browseInterpreted = BrowseQuery(
     text: "something bitter and stirred with gin", interpretation: .ginBitterStirred)
+}
+
+extension UserDefaults {
+  /// An empty suite, cleared each time: device-free state for a route.
+  static func fresh(_ name: String) -> UserDefaults {
+    let defaults = UserDefaults(suiteName: name)!
+    defaults.removePersistentDomain(forName: name)
+    return defaults
+  }
 }

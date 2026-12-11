@@ -24,6 +24,9 @@ struct HomeView: View {
   @State private var reviewing: RecipeDraft?
   /// Units, sharing name and current bar, mirrored with iCloud (when the library syncs).
   @State private var preferences: PreferenceSync?
+  /// The first-run onboarding, over everything until it's finished or skipped (#157).
+  @State private var onboarding: OnboardingModel?
+  private let onboardingGate: OnboardingGate?
 
   init(services: AppServices) {
     self.init(library: services.library, services: services)
@@ -38,7 +41,8 @@ struct HomeView: View {
     interpreter: (any SearchInterpreter)? = nil, book: RecipeBook? = nil,
     sharer: Sharer? = nil,
     navigator: AppNavigator? = nil,
-    lovedDrinks: LovedDrinks? = nil
+    lovedDrinks: LovedDrinks? = nil,
+    onboardingGate: OnboardingGate? = nil
   ) {
     self.library = library
     self.services = services
@@ -58,6 +62,13 @@ struct HomeView: View {
     LaunchTrace.mark("bar matched")
     _myBar = State(initialValue: model)
     _selection = State(initialValue: selection)
+    // Shown to anyone who hasn't seen it, existing users included, over their own bar. Routes
+    // (no services) never read the device's flag.
+    let gate = onboardingGate ?? (services == nil ? nil : OnboardingGate(defaults: .standard))
+    self.onboardingGate = gate
+    _onboarding = State(
+      initialValue: gate?.isNeeded == true
+        ? OnboardingModel(bar: model, loved: self.lovedDrinks) : nil)
     _sharer = State(initialValue: sharer ?? Sharer())
     if selection == .recipes {
       Artwork.prefetch(
@@ -92,6 +103,7 @@ struct HomeView: View {
       }
     }
     .tabViewSearchActivation(.searchTabSelection)
+    .accessibilityHidden(onboarding != nil)
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
     .environment(shoppingList)
@@ -114,7 +126,11 @@ struct HomeView: View {
     .onChange(of: library.remoteChanges) { reloadFromStore() }
     .onChange(of: navigator.pending, initial: true) { _, pending in open(pending) }
     .onOpenURL { url in
-      if let id = ShareLinks.shareID(in: url) { importRequest = ShareImportRequest(id: id) }
+      if let id = ShareLinks.shareID(in: url) {
+        // A share link wins; the onboarding comes back next launch.
+        onboarding = nil
+        importRequest = ShareImportRequest(id: id)
+      }
     }
     .sheet(item: $importRequest) { request in
       ShareImportView(
@@ -137,9 +153,28 @@ struct HomeView: View {
       )
       .lowLightTheme()
     }
+    .overlay {
+      if let onboarding {
+        OnboardingView(model: onboarding, finish: finishOnboarding)
+          // VoiceOver stays in the onboarding, not the tabs under it.
+          .accessibilityAddTraits(.isModal)
+          .transition(.opacity)
+      }
+    }
+  }
+
+  /// Finished or skipped: never again on this device, and Recipes shows what the bar makes.
+  private func finishOnboarding() {
+    onboardingGate?.complete()
+    withAnimation(Theme.Motion.standard) {
+      selection = .recipes
+      onboarding = nil
+    }
   }
 
   private func open(_ destination: AppNavigator.Destination?) {
+    // Siri or Shortcuts asked for a screen: show it; the onboarding comes back next launch.
+    if destination != nil { onboarding = nil }
     switch destination {
     case nil: return
     case .recipe:
