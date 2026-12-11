@@ -37,3 +37,30 @@ import Testing
     print("\(style) card 1170 warm: draw \(ms(t / 10)) ms, build scene \(ms(tb / 10)) ms")
   }
 }
+
+/// With `PLATE_PROFILE` set, prints how long a 768 px clear-ground plate (the app's riso glass
+/// slots) takes through `PlateCache`, everything included. Release:
+/// `swift test -c release -Xswiftc -enable-testing --filter clearPlateTiming`.
+@Test func clearPlateTiming() throws {
+  guard ProcessInfo.processInfo.environment["PLATE_PROFILE"] != nil else { return }
+  let specs = try Seeds.all().prefix(40).enumerated().map {
+    PlateSpec(recipe: $1.recipe, number: $0 + 1)
+  }
+  let layout = PlateLayout.glass(PlateFraming(aspect: 0.6, padding: 0.06, bowlZoom: 1.6))
+  func requests(_ ground: PlateGround) -> [PlateRequest] {
+    specs.map {
+      PlateRequest(spec: $0, style: .riso, layout: layout, ground: ground, pixelWidth: 768)
+    }
+  }
+  let clock = ContinuousClock()
+  for (name, ground) in [
+    ("opaque", PlateGround.black.untextured), ("clear", PlateGround.black.untextured.clear),
+  ] {
+    _ = PlateCache(directory: nil).imageNow(requests(ground)[0])
+    let cache = PlateCache(directory: nil)
+    let t = clock.measure { for r in requests(ground) { _ = cache.imageNow(r) } }
+    let ms = Double(t.components.attoseconds) / 1e15 + Double(t.components.seconds) * 1000
+    print(
+      "riso glass 768 \(name): \(String(format: "%.1f", ms / Double(specs.count))) ms per plate")
+  }
+}
