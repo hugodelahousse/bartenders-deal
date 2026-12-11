@@ -157,8 +157,6 @@ struct RecipesView: View {
     let all = model.results.canMake
     let matches = filtered(model.ranked(all, signals: signals))
     return Section {
-      SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
-        .pageListHeader()
       if all.isEmpty || matches.isEmpty {
         Text(
           all.isEmpty
@@ -171,6 +169,9 @@ struct RecipesView: View {
         .pageListChrome()
       }
       ForEach(matches) { match in row(match) }
+    } header: {
+      SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
+        .pageListSectionHeader()
     }
   }
 
@@ -179,8 +180,9 @@ struct RecipesView: View {
     let matches = filtered(model.results.withSubstitutes)
     if !matches.isEmpty {
       Section {
-        SectionHeader("With substitutes", detail: "\(matches.count)").pageListHeader()
         ForEach(matches) { match in row(match) }
+      } header: {
+        SectionHeader("With substitutes", detail: "\(matches.count)").pageListSectionHeader()
       }
     }
   }
@@ -191,13 +193,14 @@ struct RecipesView: View {
     let groups = Self.groups(filtered(model.results.missingOne))
     if !groups.isEmpty {
       Section {
-        SectionHeader("One ingredient away").pageListHeader()
         ForEach(groups, id: \.requirement) { group in
           unlockRow(group.requirement, group.matches)
           if expanded.contains(group.requirement.purchaseKey) {
             ForEach(group.matches) { match in row(match, showsMissing: false) }
           }
         }
+      } header: {
+        SectionHeader("One ingredient away").pageListSectionHeader()
       }
     }
   }

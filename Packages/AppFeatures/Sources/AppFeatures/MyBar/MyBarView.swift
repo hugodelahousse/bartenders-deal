@@ -100,7 +100,6 @@ struct IngredientsView: View {
   /// the bar.
   private func shopping(_ list: ShoppingList) -> some View {
     Section {
-      shelfHeader("Shopping list", detail: "\(list.items.count)")
       ForEach(list.items.map { ShelfRow(shelf: "shopping", key: $0) }) { item in
         let key = item.key
         row(key, title: model.name(key), toggle: "Got it") {
@@ -119,12 +118,13 @@ struct IngredientsView: View {
         }
         .accessibilityIdentifier("ingredients.shopping.\(key.rawValue)")
       }
+    } header: {
+      shelfHeader("Shopping list", detail: "\(list.items.count)")
     }
   }
 
   private func buyNext(_ unlocks: [(requirement: BarRequirement, count: Int)]) -> some View {
     Section {
-      shelfHeader("One ingredient away", detail: nil)
       ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
         row(
           unlock.requirement.keys[0], title: unlock.requirement.name,
@@ -134,12 +134,13 @@ struct IngredientsView: View {
           model.add(unlock.requirement)
         }
       }
+    } header: {
+      shelfHeader("One ingredient away", detail: nil)
     }
   }
 
   private func shelf(_ title: String, detail: String?, keys: [IngredientKey]) -> some View {
     Section {
-      shelfHeader(title, detail: detail)
       // Ids unique to the shelf: "Most used" repeats keys from the other shelves, and a list
       // with the same id twice draws one of them blank (a tap there opened the next row).
       ForEach(keys.map { ShelfRow(shelf: title, key: $0) }) { item in
@@ -147,11 +148,13 @@ struct IngredientsView: View {
           model.toggle(item.key)
         }
       }
+    } header: {
+      shelfHeader(title, detail: detail)
     }
   }
 
   private func shelfHeader(_ title: String, detail: String?) -> some View {
-    SectionHeader(title, detail: detail).pageListHeader()
+    SectionHeader(title, detail: detail).pageListSectionHeader()
   }
 
   /// One ingredient: a tap opens its page, the mark on the right adds or removes it (or, for
