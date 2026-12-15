@@ -31,5 +31,49 @@
   "cat.juice.lemon": {
     "size": "1536x1024",
     "prompt": "A flat, front-on rectangular kraft-paper hang tag label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective. Warm kraft brown paper with a thin dark-brown inset border, a small punched string hole on the left edge, the word \"LEMON\" in large dark-brown wood-type capitals in the center, \"freshly squeezed\" in small italic serif below, and two small hand-drawn yellow lemons with green leaves above the word. Spell exactly: \"LEMON\", \"freshly squeezed\". Letterpress print texture."
+  },
+  "cat.vodka.citrus": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Ketel One Citroen vodka bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: crisp off-white paper with a thin dark-gray and gold double border, a small black engraving of a Dutch distillery crest at the top, bold black-and-gold serif lettering \"Ketel One\" in the center with \"CITROEN\" below it, a bright lemon-yellow diagonal sash crossing the lower-right corner, small black fine print \"IMPORTED\" and \"DISTILLED FROM 100% NON-GMO GRAIN\" at the bottom. Spell exactly: \"Ketel One\", \"CITROEN\", \"IMPORTED\". Crisp letterpress print on cotton paper."
+  },
+  "cat.vodka.vanilla": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front typography of the Absolut Vanilia vodka bottle as a flat matte print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The artwork fills the entire canvas edge to edge. Warm frosted pale-cream/sand matte background matching the frosted bottle, printed in muted antique metallic gold and warm umber: large bold condensed sans-serif \"ABSOLUT\" at the top, script \"Country of Sweden\" below it, large bold \"VANILIA\" in warm gold capitals, dense centered italic serif lines of Swedish heritage text below, and \"IMPORTED\" near the bottom. Spell exactly: \"ABSOLUT\", \"Country of Sweden\", \"VANILIA\", \"IMPORTED\". Subtle matte screenprint texture."
+  },
+  "cat.gin.old-tom": {
+    "size": "1536x1024",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Hayman's Old Tom Gin bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: rich emerald-teal green paper with thin dark-green and gold ornamental borders, \"HAYMAN'S\" in bold dark-navy serif capitals across the upper center, \"LONDON\" in smaller capitals below, then \"OLD TOM\" and \"GIN\" in crisp serif capitals with fine gold accent rules, \"ESTABLISHED 1863\" and small fine print at the bottom. Spell exactly: \"HAYMAN'S\", \"LONDON\", \"OLD TOM\", \"GIN\". Crisp letterpress print on textured paper."
+  },
+  "cat.rum.white": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Havana Club Añejo 3 Años white rum bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: warm golden-yellow paper with a thin red and black ornate border, a small gold medallion of La Giraldilla at the top, a bold crimson-red oval centerpiece with white serif script \"Havana Club\", below it \"ORIGINAL\" in dark serif capitals and \"AÑEJO 3 AÑOS\" in red and black capitals, with \"EL RON DE CUBA\" in small type near the bottom. Spell exactly: \"Havana Club\", \"ORIGINAL\", \"AÑEJO 3 AÑOS\", \"EL RON DE CUBA\". Crisp vintage Cuban print texture."
+  },
+  "cat.rum.gold": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Appleton Estate Signature Jamaica Rum bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: warm cream textured cotton paper with a thin gold inset border, arched deep burgundy-red serif capitals \"APPLETON ESTATE\" across the top, a small green-and-gold botanical emblem in the center, \"SIGNATURE\" in spaced dark-brown capitals below it, \"BLENDED JAMAICA RUM\" in small burgundy capitals, a few lines of fine print and \"750 ml\" / \"40% ALC/VOL\" at the bottom corners. Spell exactly: \"APPLETON ESTATE\", \"SIGNATURE\", \"BLENDED JAMAICA RUM\". Crisp letterpress print."
+  },
+  "cat.rum.aged": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the El Dorado 12 Year Old Finest Demerara Rum bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: aged warm cream-parchment paper with a thin red-brown and gold border, \"EL DORADO\" in bold dark-brown serif capitals across the top, a classic golden-sepia engraving of a tall sailing ship on waves in the middle, \"FINEST DEMERARA RUM\" in dark serif capitals below, and \"12 YEARS OLD\" with a warm red accent near the bottom. Spell exactly: \"EL DORADO\", \"FINEST DEMERARA RUM\", \"12 YEARS OLD\". Antique letterpress print."
+  },
+  "cat.rum.dark": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Gosling's Black Seal Bermuda Black Rum bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: deep charcoal-black background with gold ornamental rules, a black-and-gold header banner reading \"Goslings\" in gold serif lettering, a central cream-and-sepia illustration of a black sea lion balancing a wooden oak barrel on its nose, a crimson-red ribbon banner reading \"BLACK SEAL\", and below it \"BERMUDA BLACK RUM\" in crisp gold capitals. Spell exactly: \"Goslings\", \"BLACK SEAL\", \"BERMUDA BLACK RUM\". Vintage letterpress print."
+  },
+  "cat.rum.overproof": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the J. Wray & Nephew White Overproof Rum bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: vibrant Jamaican yellow paper with a deep forest-green top band reading \"WRAY & NEPHEW\" in white serif capitals, three small gold-and-green heritage medals below, a flowing script \"White\" over a deep navy-blue arched banner reading \"OVERPROOF RUM\" in white capitals, \"JAMAICA\" and \"63% ALC./VOL.\" near the bottom with a green bottom trim. Spell exactly: \"WRAY & NEPHEW\", \"White\", \"OVERPROOF RUM\", \"63% ALC./VOL.\". Crisp vintage print on paper."
+  },
+  "cat.rhum-agricole": {
+    "size": "1536x1024",
+    "prompt": "Using the attached product photo only as reference, recreate the front paper label of the Rhum J.M Martinique Rhum Agricole bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The label fills the entire canvas edge to edge. Match the real label closely: warm pale cream-yellow paper with olive-green and gold borders, bold crimson-red slab-serif lettering \"Rhum J.M\" in the upper center, a fine dark-green vintage engraving of a Martinique plantation distillery and sugar-cane fields below it, \"RHUM AGRICOLE\" and \"MARTINIQUE\" in small dark-green capitals, and \"50°\" near the bottom. Spell exactly: \"Rhum J.M\", \"RHUM AGRICOLE\", \"MARTINIQUE\", \"50°\". Crisp letterpress print."
+  },
+  "cat.cachaca": {
+    "size": "1024x1536",
+    "prompt": "Using the attached product photo only as reference, recreate the front wrap label of the Leblon Cachaça bottle as flat print artwork: front-on, unwrapped, no perspective, no bottle, no glass, no background, no shadows. The artwork fills the entire canvas edge to edge. Match the real label closely: vibrant tropical emerald and lime-green illustrated Brazilian hillside and sugar-cane leaves background, with large bold vertical dark forest-green sans-serif capitals \"LEBLON\" running down the center and \"CACHAÇA\" in clean dark-green capitals near the bottom, subtle gold accents. Spell exactly: \"LEBLON\", \"CACHAÇA\". Crisp modern print on paper."
+  },
+  "cat.aguardiente": {
+    "size": "1024x1536",
+    "prompt": "A flat, front-on rectangular vintage Cuban spirit paper label artwork that fills the entire canvas edge to edge, no background, no shadows, no perspective, no bottle. Aged warm cream parchment paper with a thin sepia and muted-green ornamental border, an engraved vintage botanical illustration of crossed sugar-cane stalks at the top center, \"AGUARDIENTE\" in large bold dark-sepia serif capitals in the middle, \"DE CAÑA\" in spaced serif capitals below it, small italic \"Destilado de Caña de Azúcar\", and \"CUBA\" with \"40% ALC. VOL.\" near the bottom. Spell exactly: \"AGUARDIENTE\", \"DE CAÑA\", \"CUBA\", \"40% ALC. VOL.\". Subtle antique letterpress texture."
   }
 }
