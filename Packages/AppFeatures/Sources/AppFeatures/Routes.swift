@@ -98,6 +98,9 @@ public enum Routes {
       ) { _ in }
     },
     Route("ingredients/riso", style: .riso) { navigationFixture(selection: .ingredients) },
+    Route("ingredients/aperitifs", style: .riso) {
+      navigationFixture(selection: .ingredients, ingredientSearch: "aperitif")
+    },
     Route("ingredients/painted", style: .painted) { navigationFixture(selection: .ingredients) },
     Route("ingredients/picker/riso", style: .riso) {
       IngredientPicker(

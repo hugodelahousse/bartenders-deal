@@ -17,6 +17,7 @@ final class MyBarModel {
   let matcher: BarMatcher
   /// Every ingredient the recipes use, by group, sorted by name.
   private(set) var shelves: [Shelf] = []
+  private var risoShelves: [Shelf] = []
   /// The ingredients the most recipes need, for one-tap stocking.
   private(set) var mostUsed: [IngredientKey] = []
 
@@ -158,6 +159,15 @@ final class MyBarModel {
       grouped[group].map { Shelf(group: group, keys: $0.sorted(by: byName)) }
     }
 
+    // A renamed bottle still belongs in alphabetical order under its printed name.
+    risoShelves = shelves.map { shelf in
+      let keys = shelf.keys.sorted {
+        shelfName($0, style: .riso).localizedStandardCompare(shelfName($1, style: .riso))
+          == .orderedAscending
+      }
+      return Shelf(group: shelf.group, keys: keys)
+    }
+
     var usage: [IngredientKey: Int] = [:]
     for recipe in recipes {
       let required = recipe.ingredients.filter { !$0.isGarnish && !$0.isOptional }
@@ -210,14 +220,41 @@ final class MyBarModel {
   /// Adds what you'd buy for a missing requirement ("Add soda water", limes for lime juice).
   func add(_ requirement: BarRequirement) { bar.insert(requirement.purchaseKey) }
 
-  /// Shelves narrowed to ingredients whose name contains every search word.
-  var visibleShelves: [Shelf] {
-    let words = BrowseItem.fold(search).split(whereSeparator: \.isWhitespace)
+  /// The shelf describes the bottle. Recipes, stored bar keys and scan results
+  /// retain the specific product so changing styles never changes a match.
+  private static let genericNames: [IngredientKey: String] = [
+    "campari": "Red bitter aperitif", "aperol": "Orange aperitif",
+    "cynar": "Artichoke amaro", "fernet-branca": "Fernet",
+    "amaro-nonino": "Grappa amaro", "averna": "Sicilian amaro",
+    "green-chartreuse": "Green herbal liqueur", "yellow-chartreuse": "Yellow herbal liqueur",
+    "benedictine": "Herbal honey liqueur", "drambuie": "Honey whisky liqueur",
+    "frangelico": "Hazelnut liqueur", "galliano": "Vanilla & anise liqueur",
+    "pimms": "Gin fruit cup", "suze": "Gentian aperitif",
+    "lillet-blanc": "White aperitif wine", "angostura": "Aromatic bitters",
+    "peychauds": "Creole bitters", "donns-mix": "Grapefruit & cinnamon mix",
+  ]
+
+  func shelfName(_ key: IngredientKey, style: ArtStyle) -> String {
+    if style == .riso, let generic = Self.genericNames[key] { return generic }
+    return name(key)
+  }
+
+  func visibleShelves(style: ArtStyle) -> [Shelf] {
+    let shelves = style == .riso ? risoShelves : self.shelves
+    func folded(_ text: String) -> String {
+      BrowseItem.fold(text).filter { $0 != "’" && $0 != "'" }
+    }
+    let words = folded(search).split(whereSeparator: \.isWhitespace)
     guard !words.isEmpty else { return shelves }
     return shelves.compactMap { shelf in
       let keys = shelf.keys.filter { key in
-        let name = BrowseItem.fold(name(key))
-        return words.allSatisfy(name.contains)
+        var terms = [name(key)]
+        if style == .riso {
+          if let generic = Self.genericNames[key] { terms.append(generic) }
+          if let info = matcher.graph.vocabulary.info(key) { terms += info.names }
+        }
+        let searchable = folded(terms.joined(separator: " "))
+        return words.allSatisfy(searchable.contains)
       }
       return keys.isEmpty ? nil : Shelf(group: shelf.group, keys: keys)
     }
