@@ -89,9 +89,6 @@ public enum Routes {
       ShoppingListRoute(items: Fixtures.shoppingItems, basket: ["soda-water", "lager"])
     },
     Route("shopping/empty") { ShoppingListRoute(items: []) },
-    Route("recipes/shopping") {
-      navigationFixture(shopping: .preview(Fixtures.shoppingItems))
-    },
     Route("ingredients/search") {
       navigationFixture(selection: .ingredients, ingredientSearch: "rum")
     },
