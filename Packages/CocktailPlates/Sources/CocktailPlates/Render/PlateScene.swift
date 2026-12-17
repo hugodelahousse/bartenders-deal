@@ -24,7 +24,8 @@ struct PathData {
   /// `D(pts, close)` in the JS: a polyline, optionally closed. Nothing for no points.
   mutating func add(_ pts: [P2], closed: Bool = false) {
     guard let first = pts.first else { return }
-    commands.reserveCapacity(commands.count + pts.count + 1)
+    // On long compound paths (crushed ice), let subsequent appends grow geometrically.
+    if commands.isEmpty { commands.reserveCapacity(pts.count + 1) }
     commands.append(.move(first))
     for p in pts.dropFirst() { commands.append(.line(p)) }
     if closed { commands.append(.close) }
@@ -93,9 +94,14 @@ enum ClipShape {
   case circle(P2, Double)
 }
 
-enum PlateFilter {
+enum PlateFilter: Hashable {
   /// Riso halftone grain: keeps the source where the noise is dense.
-  case grain
+  case ink(scale: Double, bias: Double)
+  static let grain = PlateFilter.ink(scale: 3.2, bias: -0.5)
+
+  /// Lower the contrast of the ink gaps while retaining the same average coverage.
+  static let drinkGrain = PlateFilter.ink(scale: 0.91, bias: 0.44)
+
   /// Riso paper tooth: a warm speckle multiplied over the whole sheet.
   case paper
 }

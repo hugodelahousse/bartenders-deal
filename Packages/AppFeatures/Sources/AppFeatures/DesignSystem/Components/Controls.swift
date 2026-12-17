@@ -74,7 +74,7 @@ private struct ChipLabel: View {
     .padding(.horizontal, 15)
     .frame(minHeight: Theme.Size.control)
     .background {
-      if isSelected { Capsule().fill(Color.selection).printGrain() }
+      if isSelected { Capsule().fill(Color.selection) }
     }
     .glassControl()
     .contentShape(Capsule())
@@ -210,7 +210,6 @@ public struct SegmentedToggle<Value: Hashable>: View {
             .background {
               if isOn {
                 Capsule().fill(Color.selection.opacity(0.92))
-                  .printGrain()
                   .matchedGeometryEffect(id: "selection", in: namespace)
               }
             }

@@ -17,8 +17,10 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   func lightA(_ a: Double?, _ onDark: Double) -> Double? { dark ? onDark : a }
   let g = m.glass, spec = m.spec
   let card = layout == .card
+  let native = m.isNative, packed = native && m.crushed != nil
   var rand = SeededRandom(seed: plateHash(spec.seedName + "e"))
-  let v = PlateView(m, x: 34, y: 50, w: 232, h: 236)
+  let inset = card && native ? 40.0 : 50.0
+  let v = PlateView(m, x: 34, y: inset, w: 232, h: 286 - inset)
   let s = Painter(.engraved, id: id, ink: ink, paper: paper, look: m.garnishLook, dark: dark)
   let sil = silhouette(v, g), rs = g.rAt(m.fillY)
   let layers: [(Double, Double, PlateColor)] =
@@ -46,13 +48,15 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   if card {
     o.append(.rect(CGRect(x: 10.5, y: 10.5, width: w - 21, height: h - 21), inkLine(0.5, 0.7)))
     o.append(.rect(CGRect(x: 13.5, y: 13.5, width: w - 27, height: h - 27), inkLine(0.3, 0.5)))
-    o.append(
-      .group(
-        [
-          .text("Nº " + spec.number, P2(26, 34), PlateStyle()),
-          .text(g.label.uppercased(), P2(w - 26, 34), PlateStyle(anchor: .end)),
-        ],
-        PlateStyle(fill: .color(ink), face: .mono, fontSize: 6.6, letterSpacing: 1.4)))
+    if !native {
+      o.append(
+        .group(
+          [
+            .text("Nº " + spec.number, P2(26, 34), PlateStyle()),
+            .text(g.label.uppercased(), P2(w - 26, 34), PlateStyle(anchor: .end)),
+          ],
+          PlateStyle(fill: .color(ink), face: .mono, fontSize: 6.6, letterSpacing: 1.4)))
+    }
   }
   let base = v.p(V3(0, 0, g.r0))
   for i in 0..<7 {
@@ -64,6 +68,19 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     )
   }
   path(sil, closed: true, paint(fill: .color(PlateColor("#fbf8f2")), fillOpacity: lightA(0.7, 0.1)))
+  if !g.handle.isEmpty {
+    let loop = g.handle.map { v.p(V3($0.x, $0.y, 0)) }
+    path(
+      loop, closed: true,
+      paint(
+        fill: .color(paper), fillOpacity: lightA(0.77, 0.11),
+        stroke: ink, width: 0.93, roundJoin: true))
+    let half = loop.count / 2
+    for t in [0.19, 0.74, 0.87] {
+      let edge = (1..<(half - 1)).map { i in loop[i] * (1 - t) + loop[loop.count - i - 1] * t }
+      path(edge, inkLine(0.34, 0.62))
+    }
+  }
   if g.stemmed {
     let foot = PlateColor("#f8f5ee")
     path(
@@ -73,7 +90,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       path(v.ring(g.r0 * k, 0.012, 0.15, .pi - 0.15), inkLine(0.35, 0.5))
     }
     path(
-      stemPoly(v, g), closed: true,
+      stemPoly(v, g, stopAtBowl: native), closed: true,
       paint(fill: .color(foot), fillOpacity: lightA(nil, 0.16), stroke: ink, width: 0.8))
     path(meridian(v, g.side.filter { $0.y > 0.04 && $0.y < g.def.stemTop }, 0.4), inkLine(0.3, 0.6))
     if let k = g.def.knop {
@@ -95,14 +112,22 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   // Liquid
   for (li, layer) in layers.enumerated() {
     let (y0, y1, col) = layer
-    let poly = liquidPoly(v, g, y0, y1), lp = g.innerBetween(y0, y1, inset: 0)
-    let ld = m.colorAt((y0 + y1) / 2).mix(ink, 0.5)
+    let poly = liquidPoly(v, g, y0, y1)
+    let lp = native ? liquidWall(g, y0, y1) : g.innerBetween(y0, y1, inset: 0)
+    let gradient = m.gradient != nil && (!native || li == 0)
+    let density = native && li > 0 && m.opaqueFloatY != nil ? 1 : m.opacity
+    let coverage = lerp(native && gradient ? 0.81 : 0.5, 1, density)
     defs.append(.clip(id: id + "l" + String(li), .path(PathData(poly, closed: true))))
     path(
       poly, closed: true,
       paint(
-        fill: m.gradient != nil ? .ref(id + "lg") : .color(col.mix(paper, 0.06)),
-        fillOpacity: lightA(nil, lerp(0.5, 1, m.opacity))))
+        fill: gradient ? .ref(id + "lg") : .color(col.mix(paper, 0.06)),
+        fillOpacity: lightA(nil, coverage)))
+    if native {
+      o.append(engravedShading(v, g, lp, ink: ink, clip: id + "l" + String(li), dark: dark))
+      continue
+    }
+    let ld = m.colorAt((y0 + y1) / 2).mix(ink, 0.5)
     let phases = [
       0.035, 0.08, 0.13, 0.19, 0.26, 0.34, 0.43, 0.54, 0.68, .pi - 0.04, .pi - 0.1, .pi - 0.18,
     ]
@@ -119,11 +144,13 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   }
   let rgbSum = Int(m.color.r) + Int(m.color.g) + Int(m.color.b)
   let bubbleEdge = rgbSum < 200 ? paper.mix(m.color, 0.25) : m.color.mix(ink, 0.55)
-  for b in m.bubbles {
+  for b in m.bubbles where !native || b.c.y < (m.opaqueFloatY ?? m.fillY) {
     o.append(
       .circle(
-        v.p(b.c), b.r * v.s,
-        paint(fill: .color(paper), fillOpacity: 0.45, stroke: bubbleEdge, width: 0.4)))
+        v.p(b.c), b.r * v.s * (native ? 0.46 + b.r * 18 : 1),
+        paint(
+          fill: .color(paper), fillOpacity: native ? 0.26 : 0.45, stroke: bubbleEdge,
+          width: native ? 0.32 : 0.4)))
   }
   var surfY = m.fillY
   if let foam = m.foam {
@@ -156,17 +183,24 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       .path(
         bb,
         paint(fill: .color(paper), fillOpacity: 0.6, stroke: ink, width: 0.3, strokeOpacity: 0.7)))
-  } else {
-    let ll = topCol.mix(paper, 0.45), ld = topCol.mix(ink, 0.5)
+  } else if !packed {
+    let sheen = native ? lerp(0.2, 0.38, m.opaqueFloatY == nil ? m.opacity : 1) : 0.45
+    let ll = topCol.mix(paper, sheen), ld = topCol.mix(ink, 0.5)
     path(
-      v.ring(rs, m.fillY, 0, tau), closed: true, paint(fill: .color(ll), stroke: ink, width: 0.55))
+      v.ring(rs, m.fillY, 0, tau), closed: true,
+      paint(
+        fill: .color(ll),
+        fillOpacity: native && dark && m.opaqueFloatY == nil ? lerp(0.55, 1, m.opacity) : nil,
+        stroke: ink, width: 0.55))
     for k in [0.55, 0.7, 0.85] {
       path(
         v.ring(rs * k, m.fillY, -0.35, -.pi + 0.35, 40),
         paint(fill: .empty, stroke: ld, width: 0.35, strokeOpacity: 0.6))
     }
   }
-  if m.crushed != nil {
+  if packed {
+    o += packedIce(m, v, key: ink, paper: paper, dark: dark, engraved: true)
+  } else if m.crushed != nil {
     o += crushedFrost(m, v, &rand, paper: PlateColor("#f7f7f3"), dots: ink, alpha: dark ? 0.4 : 1)
   }
   func shardE(_ piece: IcePiece, dome: Bool) -> [PlateNode] {
@@ -192,6 +226,11 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   func iceE(_ piece: IcePiece) -> [PlateNode] {
     guard case .cube(let center, let size, let rot) = piece else {
       return shardE(piece, dome: false)
+    }
+    if native {
+      return iceCube(
+        m, v, center: center, size: size, rotation: rot, key: ink, paper: paper, dark: dark,
+        engraved: true)
     }
     var out: [PlateNode] = []
     for f in boxFaces(c: center, size: size, rot: rot) {
@@ -250,6 +289,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     return out
   }
   func sphE(_ sp: (c: V3, r: Double), _ i: Int) -> [PlateNode] {
+    if native { return iceSphere(m, v, center: sp.c, radius: sp.r, key: ink, paper: paper) }
     let c = v.p(sp.c), r = sp.r * v.s, cid = id + "sp" + String(i), wy = v.p(V3(0, m.fillY, 0)).y
     defs.append(.clip(id: cid, .circle(c, r)))
     var out: [PlateNode] = [
@@ -280,14 +320,22 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     return out
   }
   o += paintInside(m, s, v, ice: iceE, sphere: sphE)
-  path(v.ring(g.rAt(surfY), surfY, 0.02, .pi - 0.02), inkLine(0.6))
+  if !packed { path(v.ring(g.rAt(surfY), surfY, 0.02, .pi - 0.02), inkLine(0.6)) }
 
   // Glass
   let glassStart = o.count
+  if m.isCutTumbler {
+    let cuts = tumblerCuts(v, g, key: ink, paper: paper, dark: dark, engraved: true)
+    o.append(cuts.shadow)
+    o += cuts.reflections
+  }
   let orn = glassOrnament(v, g)
   o.append(.path(multiPath(orn.lines), inkLine(0.5, 0.8)))
   o.append(.path(multiPath(orn.light), inkLine(0.32, 0.55)))
-  let wallR = g.inner.filter { $0.x > (g.stemmed ? 0 : g.inner[1].x + 0.005) }
+  let wallR =
+    native && !g.stemmed
+    ? liquidWall(g, g.floorY, g.rimY)
+    : g.inner.filter { $0.x > (g.stemmed ? 0 : g.inner[1].x + 0.005) }
   path(
     wallR.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
       + (g.stemmed ? [] : v.ring(g.inner[1].x, g.floorY, .pi, 0, 40))
@@ -301,13 +349,23 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       },
       PlateStyle(
         fill: .empty, stroke: .color(ink), strokeWidth: 0.35, strokeOpacity: 0.5, clip: id + "s")))
-  let hl = g.side.filter {
-    $0.y > (g.stemmed ? g.def.stemTop + 0.03 : 0.04) && $0.y < g.rimY - 0.04
+  if native {
+    // Fine reflected lines follow the wall, leaving the centre open.
+    let wall = g.side.filter { $0.y > (g.stemmed ? g.floorY : 0.04) && $0.y < g.rimY - 0.012 }
+    for (angle, width) in [(2.66, 0.58), (2.72, 0.36), (0.33, 0.34)] {
+      path(meridian(v, wall, angle), inkLine(width, dark ? 0.48 : 0.34))
+    }
+  } else {
+    let hl = g.side.filter {
+      $0.y > (g.stemmed ? g.def.stemTop + 0.03 : 0.04) && $0.y < g.rimY - 0.04
+    }
+    let shine = PlateColor("#fffdf8")
+    path(bandOf(v, hl, 2.28, 2.4), closed: true, paint(fill: .color(shine), fillOpacity: 0.8))
+    path(bandOf(v, hl, 2.5, 2.53), closed: true, paint(fill: .color(shine), fillOpacity: 0.7))
   }
-  let shine = PlateColor("#fffdf8")
-  path(bandOf(v, hl, 2.28, 2.4), closed: true, paint(fill: .color(shine), fillOpacity: 0.8))
-  path(bandOf(v, hl, 2.5, 2.53), closed: true, paint(fill: .color(shine), fillOpacity: 0.7))
-  path(sil, closed: true, paint(fill: .empty, stroke: ink, width: 1.05, roundJoin: true))
+  path(
+    packed ? silhouette(v, g, backRim: false) : sil, closed: !packed,
+    paint(fill: .empty, stroke: ink, width: 1.05, roundJoin: true))
   func rimArcs(_ a0: Double, _ a1: Double) {
     path(v.ring(g.rimR + g.t, g.rimY, a0, a1), inkLine(0.8))
     path(v.ring(g.rimR, g.rimY, a0, a1), inkLine(0.5))
@@ -327,8 +385,8 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       v.ring(ro, g.rimY - 0.005, 1.75, 2.75, 30),
       paint(fill: .empty, stroke: PlateColor("#f6e7b4"), width: 0.7, roundCap: true))
   }
-  rimArcs(0, tau)
-  if m.crushed != nil {
+  rimArcs(0, packed ? .pi : tau)
+  if m.crushed != nil && !packed {
     o += crushedDome(
       m, v, &rand, fill: PlateColor("#f8f8f4"), ink: ink, fillOpacity: lightA(nil, 0.35)
     ) {
@@ -368,26 +426,85 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   }
   if card {
     o.append(.line(P2(26, 312.5), P2(w - 26, 312.5), paint(stroke: ink, width: 0.4)))
-    o.append(
-      .text(
-        spec.name, P2(w / 2, 343),
-        PlateStyle(fill: .color(ink), face: .serifItalic, fontSize: 27, anchor: .middle)))
-    o.append(
-      .text(
-        spec.notes.uppercased(), P2(w / 2, 362),
-        PlateStyle(
-          fill: .color(ink), fillOpacity: 0.8, face: .mono, fontSize: 6, letterSpacing: 1.3,
-          anchor: .middle)))
-    o.append(
-      .circle(P2(w / 2 - 30, 377), 3.2, paint(fill: .color(m.color), stroke: ink, width: 0.4)))
-    o.append(
-      .text(
-        m.color.hex.uppercased(), P2(w / 2 - 23, 379.2),
-        PlateStyle(fill: .color(ink), fillOpacity: 0.7, face: .mono, fontSize: 6, letterSpacing: 1))
-    )
+    // Keep long recipe names and ingredient lists within the rule on both SVG and bitmap cards.
+    func label(
+      _ text: String, y: Double, face: TextFace, size: Double, spacing: Double = 0,
+      opacity: Double? = nil
+    ) {
+      let width = native ? PlateFonts.width(text, face: face, size: size, spacing: spacing) : 0
+      let scale = min(1, (w - 52) / max(1, width))
+      o.append(
+        .text(
+          text, P2(w / 2, y),
+          PlateStyle(
+            fill: .color(ink), fillOpacity: opacity, face: face, fontSize: size * scale,
+            letterSpacing: spacing > 0 ? spacing * scale : nil, anchor: .middle)))
+    }
+    label(spec.name, y: 343, face: .serifItalic, size: 27)
+    label(spec.notes.uppercased(), y: 362, face: .mono, size: 6, spacing: 1.3, opacity: 0.8)
+    if !native {
+      // Preserve the colour legend only in the original JS reference layout.
+      o.append(
+        .circle(P2(w / 2 - 30, 377), 3.2, paint(fill: .color(m.color), stroke: ink, width: 0.4)))
+      o.append(
+        .text(
+          m.color.hex.uppercased(), P2(w / 2 - 23, 379.2),
+          PlateStyle(
+            fill: .color(ink), fillOpacity: 0.7, face: .mono, fontSize: 6, letterSpacing: 1))
+      )
+    }
   }
   return PlateScene(
     viewBox: viewBox, defs: defs + s.defs, nodes: o, isClear: ground.isClear,
     glassStart: glassStart, overlayStart: o.count,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
+}
+
+/// Parallel cuts wrap around the bowl. The lower edge and the right shoulder
+/// carry the deepest tone. The clip keeps the strokes out of the glass wall.
+private func engravedShading(
+  _ v: PlateView, _ g: GlassGeometry, _ wall: [P2], ink: PlateColor, clip: String, dark: Bool
+) -> PlateNode {
+  var vertical = PathData(), cross = PathData()
+  for angle in [0.12, 0.20, 0.275, 0.345, 0.413, 0.48, 0.545, 0.61, 2.85, 2.94, 3.03] {
+    vertical.add(meridian(v, wall, angle))
+  }
+  if let floor = wall.first?.y, let top = wall.last?.y {
+    let spacing = 1.95 / v.s
+    var y = floor + spacing
+    while y < top {
+      let depth = (y - floor) / (top - floor)
+      let sweep = 0.48 + 0.85 * pow(1 - depth, 3) + 0.21 * pow(depth, 6)
+      let r = g.rAt(y)
+      let end = min(top, y + r * 0.39 * sweep)
+      let points = (0...10).map { i -> P2 in
+        let t = Double(i) / 10, a = t * sweep, h = lerp(y, end, t)
+        let radius = lerp(r, g.rAt(end), t)
+        return v.p(V3(radius * cos(a), h, radius * sin(a)))
+      }
+      cross.add(points)
+      y += spacing
+    }
+  }
+  // Wrap the lower hatch around the curvature of the foot of the drink.
+  // The spacing tightens at the floor, where the glass refracts most strongly.
+  if let low = wall.first?.y, let high = wall.last?.y {
+    let reach = min((high - low) * 0.38, 0.105)
+    let n = max(1, Int(reach * v.s / 1.75))
+    for i in 0..<n {
+      let u = Double(i + 1) / Double(n + 1)
+      let y = low + reach * pow(u, 1.4)
+      cross.add(v.ring(g.rAt(y), y, 0.04, .pi - 0.18 - 2.3 * sqrt(u), 36))
+    }
+  }
+  return .group(
+    [
+      .path(
+        vertical, paint(fill: .empty, stroke: ink, width: 0.39, strokeOpacity: dark ? 0.56 : 0.45)),
+      .path(
+        cross,
+        paint(
+          fill: .empty, stroke: ink, width: 0.43, strokeOpacity: dark ? 0.58 : 0.46, roundCap: true)
+      ),
+    ], PlateStyle(clip: clip))
 }

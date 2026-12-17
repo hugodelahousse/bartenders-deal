@@ -5,7 +5,7 @@ import Testing
 
 /// The GPU noise matches the CPU reference (single vs double precision: a level or two of 255).
 @Suite struct GPUNoiseTests {
-  @Test(arguments: [PlateFilter.grain, .paper])
+  @Test(arguments: [PlateFilter.grain, .drinkGrain, .paper])
   func matchesCPU(filter: PlateFilter) throws {
     let gpu = try #require(GPUNoise.shared, "no Metal device")
     let box = CGRect(x: 12.5, y: 30, width: 180, height: 240)

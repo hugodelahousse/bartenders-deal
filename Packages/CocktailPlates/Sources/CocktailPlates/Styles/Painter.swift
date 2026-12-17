@@ -8,8 +8,9 @@ struct PlateView {
 
   init(_ m: DrinkModel, x: Double, y: Double, w: Double, h: Double) {
     let bottom = -m.glass.r0 * tilt
-    s = min(w / (2 * m.extentR), h / (m.top * cosTilt - bottom))
-    cx = x + w / 2
+    let right = m.rightExtent
+    s = min(w / (m.extentR + right), h / (m.top * cosTilt - bottom))
+    cx = x + w / 2 - (right - m.extentR) * s / 2
     by = y + h + bottom * s
   }
 
@@ -54,10 +55,13 @@ final class Painter {
     self.paper = paper
     self.look = look
     self.dark = dark
+    if look == .spot {
+      palette = Self.spots.mapValues { $0.mix(ink, 0.09) }
+      return
+    }
     if look == .refined {
-      palette = Self.botanical.mapValues {
-        kind == .riso ? $0.mix(ink, 0.15) : $0
-      }
+      // Keep botanical midtones, with stronger pigments at thumbnail sizes.
+      palette = Self.botanical.merging(Self.spots) { base, pigment in base.mix(pigment, 0.68) }
       return
     }
     switch kind {
@@ -159,7 +163,7 @@ final class Painter {
 
   /// A stick: an inked line with a coloured core (engraved), or a single ink line (riso).
   func rod(_ a: P2, _ b: P2, _ w: Double, _ k: String, into out: inout [PlateNode]) {
-    if look == .refined {
+    if look != .classic {
       out.append(etch(PathData([a, b]), k, tone: 0.25, width: w))
       return
     }
@@ -216,6 +220,17 @@ final class Painter {
     "bean": "#694c39", "anise": "#805d45", "seed": "#a78355", "rosemary": "#66795e", "wood": "#927652",
     "celery": "#82916b", "celery-pale": "#aab08c", "celery-shade": "#6c7956", "celery-leaf": "#7a865e",
     "celery-leaf-shade": "#596745", "leaf-shade": "#445b42",
+  ].mapValues { PlateColor($0) }
+
+  // Saturated spot colours for a small print, with warm unbleached pith.
+  // swift-format-ignore
+  private static let spots = [
+    "rind-orange": "#be4926", "flesh-orange": "#ed8d41", "rind-lemon": "#ca8a21", "flesh-lemon": "#efd16c",
+    "rind-lime": "#387344", "flesh-lime": "#a8be6a", "rind-grapefruit": "#d16e3b", "flesh-grapefruit": "#e58076",
+    "pith": "#ead9b1", "leaf": "#418043", "leaf-under": "#86a853", "leaf-shade": "#195039", "stem": "#629055",
+    "cherry": "#961528", "olive": "#919440", "pimento": "#bb472e", "berry": "#49304a",
+    "brass": "#b59b68", "bean": "#492c25", "anise": "#85452d", "seed": "#b58846", "rosemary": "#527258",
+    "wood": "#986038", "celery": "#9eb361", "celery-pale": "#d6d68c",
   ].mapValues { PlateColor($0) }
 
   // Garnish colours: natural (engraved, softened toward the paper) and riso spot inks.

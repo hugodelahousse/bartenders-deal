@@ -142,6 +142,9 @@ private func sampleImage(_ request: PlateRequest) -> CGImage? {
       spec, style: style, layout: .card, ground: .black,
       garnishLook: .classic)
     #expect(svg != SVGWriter.svg(classic))
+    var bare = spec
+    bare.garnish = []
+    #expect(svg != PlateRenderer.svg(bare, style: style, ground: .black))
   }
 }
 

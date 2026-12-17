@@ -121,7 +121,7 @@ public struct PlateRequest: Hashable, Codable, Sendable {
 /// memory and disk caching and background rendering.
 public enum PlateRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
-  public static let version = 10
+  public static let version = 20
 
   /// The plate as an image, `request.pixelWidth` wide. Opaque (the paper fills it), or on a
   /// clear ground (`PlateGround.isClear`) transparent around the drink and see-through in it.
@@ -230,7 +230,7 @@ public enum PlateRenderer {
     _ spec: PlateSpec, style: PlateArtStyle, layout: PlateLayout, ground: PlateGround = .paper,
     id: String = "cp", garnishLook: GarnishLook = .refined
   ) -> PlateScene {
-    let model = DrinkModel(spec, garnishLook: garnishLook)
+    let model = DrinkModel(spec, style: style, garnishLook: garnishLook)
     return switch style {
     case .engraved: engravedScene(model, id: id, layout: layout, ground: ground)
     case .riso: risoScene(model, id: id, layout: layout, ground: ground)

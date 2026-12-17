@@ -82,12 +82,18 @@ struct Turbulence {
 }
 
 extension PlateFilter {
-  var seed: Int { self == .grain ? 4 : 9 }
-  var frequency: Double { self == .grain ? 1.25 : 0.7 }
-  var octaves: Int { self == .grain ? 2 : 3 }
+  var seed: Int { self != .paper ? 4 : 9 }
+  var frequency: Double { self != .paper ? 1.25 : 0.7 }
+  var octaves: Int { self != .paper ? 2 : 3 }
   /// The filter's colour matrix on the noise's alpha: `scale * a + bias`.
-  var alphaScale: Double { self == .grain ? 3.2 : 2.2 }
-  var alphaBias: Double { self == .grain ? -0.5 : -1.05 }
+  var alphaScale: Double {
+    if case .ink(let scale, _) = self { return scale }
+    return 2.2
+  }
+  var alphaBias: Double {
+    if case .ink(_, let bias) = self { return bias }
+    return -1.05
+  }
   @inline(__always) private func alpha(_ a: Double) -> Double { alphaScale * a + alphaBias }
 
   /// The filter's turbulence tables (seeded once each).
@@ -104,7 +110,7 @@ extension PlateFilter {
   private static let masks = Mutex<(images: [MaskKey: CGImage], order: [MaskKey])>(([:], []))
 
   private struct MaskKey: Hashable {
-    var filter: Int
+    var filter: PlateFilter
     var box: [Double]
     var width: Int
     var height: Int
@@ -115,7 +121,7 @@ extension PlateFilter {
   /// a mask is computed once per size and reused.
   func mask(box: CGRect, width: Int, height: Int) -> CGImage {
     let key = MaskKey(
-      filter: seed, box: [box.minX, box.minY, box.width, box.height], width: width, height: height)
+      filter: self, box: [box.minX, box.minY, box.width, box.height], width: width, height: height)
     if let hit = Self.masks.withLock({ $0.images[key] }) { return hit }
     let bytes = maskBytes(box: box, width: width, height: height)
     let image = Self.grayImage(bytes, width: width, height: height)

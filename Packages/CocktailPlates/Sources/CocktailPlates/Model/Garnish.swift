@@ -3,7 +3,7 @@ import Foundation
 // Garnish library: 3D parts that paint through a style's `Painter`, and the builders that place
 // each garnish on a drink. Each part paints fill → shading (hatch / stipple) → contour → highlight.
 
-enum GarnishLook { case classic, refined }
+enum GarnishLook { case classic, refined, spot }
 
 func ellipsePoints(_ c: P2, _ rx: Double, _ ry: Double, _ ang: Double, _ n: Int = 40) -> [P2] {
   let ca = cos(ang), sa = sin(ang)
@@ -71,6 +71,10 @@ func primBall(_ o: BallOptions) -> GarnishPrim {
         return P2(c.x + rx * cos(f) * dn, c.y - ry * sin(f) * dn * fl)
       }
       : ellipsePoints(c, rx, ry, ang)
+    if s.look == .spot {
+      s.spotFruit(o, body: body, c: c, rx: rx, ry: ry, angle: ang, into: &out)
+      return
+    }
     if s.look == .refined {
       paintFruit(o, body: body, c: c, rx: rx, ry: ry, angle: ang, view: v, painter: s, into: &out)
       return
@@ -263,7 +267,7 @@ func primLeaf(_ o: LeafOptions) -> GarnishPrim {
   func nrm(_ s: Double) -> V3 { norm(n0 * cos(f) + o.v * (-s * sin(f))) }
   let m5 = mid(0.5), needle = o.shape == .needle
   return GarnishPrim(c: m5, depth: dot(m5, viewDir) + o.bias) { v, s, out in
-    let refined = s.look == .refined
+    let refined = s.look != .classic
     let n = needle ? 20 : refined ? 60 : 72
     let m = (0...n).map { mid(Double($0) / Double(n)) }
     let mp = m.map(v.p)
@@ -300,6 +304,18 @@ func primLeaf(_ o: LeafOptions) -> GarnishPrim {
     }
     for h in halves {
       let col = !h.facing ? (o.under ?? o.col) : (h.lit < 0.35 && o.shade != nil ? o.shade! : o.col)
+      if s.look == .spot {
+        let panel = mp + h.e.map(v.p).reversed()
+        let relief = (h.lit - 0.54) * 0.55
+        out.append(s.wash(panel, col, tone: relief, join: true))
+        if !needle && h.lit < 0.56 && s.tint == nil { out.append(s.halftone(panel)) }
+        if o.shape == .mint {
+          var ribs = PathData()
+          for t in [0.12, 0.29, 0.46, 0.63] { ribs.add(vein(h, t, 0.81)) }
+          out.append(s.etch(ribs, col, tone: 0.28, width: 0.31))
+        }
+        continue
+      }
       if refined {
         let rim = h.e.map(v.p)
         let tone = (0.45 - h.lit) * -0.34
@@ -338,7 +354,9 @@ func primLeaf(_ o: LeafOptions) -> GarnishPrim {
       out.append(s.contour(h.e.map(v.p), needle ? 0.6 : q ? 0.55 : 0.8))
     }
     let midrib = Array(mp[0..<(n - 2)])
-    if refined {
+    if s.look == .spot {
+      if !needle { out.append(s.etch(PathData(midrib), o.col, tone: 0.56, width: 0.48)) }
+    } else if refined {
       out.append(s.etch(PathData(midrib), o.col, tone: 0.53, width: needle ? 0.22 : 0.35))
     } else {
       out.append(s.contour(midrib, needle ? 0.35 : q ? 0.4 : 0.6))
@@ -363,16 +381,17 @@ struct PeelOptions {
 }
 
 func primPeel(_ o: PeelOptions, look: GarnishLook) -> [GarnishPrim] {
-  let refined = look == .refined
+  let refined = look != .classic
   let n = o.helix != nil ? 90 : o.strip ? 36 : 22
   let face0 = norm(cross(o.side, o.up))
   func rot(_ v: V3, _ ax: V3, _ a: Double) -> V3 {
     (v * cos(a) + cross(ax, v) * sin(a)) + ax * (dot(ax, v) * (1 - cos(a)))
   }
+  let bendDirection = look == .spot ? o.side : face0
   var pts: [V3] = []
   for i in 0...n {
     let u = Double(i) / Double(n), th = o.helix.map { $0.turns * tau * u } ?? 0
-    var p = (o.b + o.up * (o.length * u)) + face0 * (-o.bend * o.length * sin(.pi * u))
+    var p = (o.b + o.up * (o.length * u)) + bendDirection * (-o.bend * o.length * sin(.pi * u))
     if let hx = o.helix { p = p + (o.side * (hx.r * cos(th)) + face0 * (hx.r * sin(th))) }
     pts.append(p)
   }
@@ -400,7 +419,7 @@ func primPeel(_ o: PeelOptions, look: GarnishLook) -> [GarnishPrim] {
     (f.p + f.sd * (f.hw * v)) + f.n * (-o.curl * f.hw * v * v)
   }
   func t(_ f: Frame, _ v: Double) -> V3 { e(f, v) - f.n * o.thick }
-  let rind = "rind-" + o.citrus, step = o.helix != nil ? 5 : o.strip ? 6 : 4
+  let rind = "rind-" + o.citrus, step = look == .spot ? 3 : o.helix != nil ? 5 : o.strip ? 6 : 4
   var out: [GarnishPrim] = []
   for i0 in stride(from: 0, to: n, by: step) {
     let i1 = min(n, i0 + step), middle = frames[(i0 + i1) >> 1], mid = middle.p
@@ -413,6 +432,20 @@ func primPeel(_ o: PeelOptions, look: GarnishLook) -> [GarnishPrim] {
           let turn = (lit - 0.4) * 0.19
           let slice = frames[i0...i1]
           func face(_ f: Frame, _ u: Double) -> V3 { skinFacing ? e(f, u) : t(f, u) }
+
+          if s.look == .spot {
+            func band(_ a: Double, _ b: Double) -> [P2] {
+              slice.map { v.p(face($0, a)) } + slice.reversed().map { v.p(face($0, b)) }
+            }
+            out.append(
+              s.wash(band(-1, 1), pig, tone: turn + (skinFacing ? 0.08 : -0.08), join: true))
+            out.append(s.halftone(band(lit < 0.4 ? -1 : 0.25, 1)))
+            out.append(
+              s.etch(
+                PathData(slice.map { v.p(face($0, -1)) }), skinFacing ? "pith" : rind, tone: 0,
+                width: 0.61))
+            return
+          }
 
           // Lay down the cut edges first, then the visible side of the strip.
           for u in [-1.0, 1.0] {
@@ -520,6 +553,12 @@ func primStalk(_ frames: [RibbonFrame]) -> [GarnishPrim] {
         [p(a, u0), p(b, u0), p(b, u1), p(a, u1)].map(v.p)
       }
       func ln(_ u: Double) -> [P2] { [v.p(p(a, u)), v.p(p(b, u))] }
+      if s.look == .spot {
+        out.append(s.wash(q(-1, 1), a.pale ? "celery-pale" : "celery", join: true))
+        out.append(s.halftone(q(0.1, 1)))
+        out.append(s.hi(q(-0.65, -0.51)))
+        return
+      }
       if s.look == .refined {
         let pigment = a.pale ? "celery-pale" : "celery"
         out.append(s.wash(q(1, -1), pigment, join: true))
@@ -824,14 +863,21 @@ private struct Pose {
 
 // swift-format-ignore: long but mirrors the JS builder one branch per garnish
 func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
-  let g = m.glass, refined = m.garnishLook == .refined
+  let g = m.glass, refined = m.garnishLook != .classic
+  if refined, let parts = servingGarnish(m, name) { return parts }
   var prims: [GarnishPrim] = []
 
   func pickWith(_ fruits: [(t: Double, ball: BallOptions)]) {
-    let p = V3(-(g.rimR + g.t * 0.5), g.rimY + 0.006, 0.02)
-    let by = refined ? m.fillY + 0.025 : g.floorY + (m.fillY - g.floorY) * 0.24
-    let b = V3(g.rAt(by) * 0.3, by, refined ? 0.095 : 0.03)
-    let d = norm(b - p), a = p - d * (refined ? 0.044 : 0.075)
+    let p =
+      refined
+      ? V3(-g.rimR * 0.91, g.rimY + 0.006, g.rimR * 0.42)
+      : V3(-(g.rimR + g.t * 0.5), g.rimY + 0.006, 0.02)
+    let by =
+      refined
+      ? max(g.floorY + 0.035, m.fillY - 0.14)
+      : g.floorY + (m.fillY - g.floorY) * 0.24
+    let b = V3(g.rAt(by) * (refined ? 0.38 : 0.3), by, refined ? 0.022 : 0.03)
+    let d = norm(b - p), a = p - d * (refined ? 0.09 : 0.075)
     func seg(_ t: Double) -> V3 { lerp3(a, b, t) }
     for i in 0..<20 {
       prims.append(primStick(seg(Double(i) / 20), seg(Double(i + 1) / 20), 0.0042, "brass", -0.02))
@@ -950,41 +996,51 @@ func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
       pickWith([(0.7, BallOptions(c: .zero, b: 0.04, col: "cherry", dimple: true))])
     }
   case .olives:
+    let positions = refined ? [0.47, 0.63, 0.79] : [0.46, 0.63, 0.8]
     pickWith(
-      [0.46, 0.63, 0.8].map {
+      positions.enumerated().map { index, position in
         (
-          $0,
+          position,
           BallOptions(
-            c: .zero, a: refined ? 0.042 : 0.05, b: refined ? 0.030 : 0.038,
-            col: "olive", pimento: true)
+            c: .zero, a: refined ? 0.042 : 0.05, b: refined ? 0.032 : 0.038,
+            col: "olive", pimento: !refined || index == 0)
         )
       })
   case .berry:
     let rest = max(m.fillY, m.iceTop ?? 0)
-    let c = V3(-g.rAt(m.fillY) * 0.25, min(rest, g.rimY + 0.02) + 0.03, g.rAt(m.fillY) * 0.25),
-      n = 34
+    // On foam the fruit rests above the liquid. Among chips it settles into the ice.
+    let height = m.foam.map { $0.y1 + 0.039 } ?? (rest - 0.008)
+    let c =
+      refined
+      ? V3(-g.rimR * 0.29, height, g.rimR * (m.foam == nil ? 0.34 : -0.12))
+      : V3(-g.rAt(m.fillY) * 0.25, min(rest, g.rimY + 0.02) + 0.03, g.rAt(m.fillY) * 0.25)
+    let n = 34
     for i in 0..<n {
       let yy = 1 - 2 * (Double(i) + 0.5) / Double(n), rr = (1 - yy * yy).squareRoot(),
         a = Double(i) * 2.39996
       prims.append(
         primBall(
           BallOptions(
-            c: c + V3(0.03 * rr * cos(a), 0.037 * yy, 0.03 * rr * sin(a)), b: 0.0135, col: "berry",
+            c: c + V3(0.03 * rr * cos(a), 0.037 * yy, 0.03 * rr * sin(a)) * (refined ? 1.31 : 1),
+            b: refined ? 0.017 : 0.0135, col: "berry",
             w: 0.7)))
     }
-    m.grow(c.y + 0.06)
-  case .mint:  // three short tops bunched together, stems down in the drink
+    m.grow(c.y + (refined ? 0.075 : 0.06))
+  case .mint:  // Short tops bunched together, stems down in the drink
     let hb = herbBase(m, 0.075), face = norm(V3(0, 0.5, 0.87)),
       ctr = V3(
-        -hb.r * (refined ? 0.32 : 0.22), refined ? max(hb.y, g.rimY - 0.132) : hb.y,
+        -hb.r * (refined ? 0.32 : 0.22),
+        hb.y,
         refined ? -hb.r * 0.20 : -hb.r * 0.3)
     let sprays =
       refined
-      ? [(0.5, 0.145, 0.0), (2.7, 0.122, 1), (4.3, 0.091, 2)]
+      ? [(0.58, 0.241, 0.0), (2.38, 0.286, 1), (4.2, 0.202, 2), (3.5, 0.167, 3)]
       : [(0.6, 0.12, 0.0), (2.5, 0.1, 1), (4.4, 0.105, 2)]
     for (ak, len, k) in sprays {
-      let up = norm(V3(0.32 * cos(ak), 1, 0.32 * sin(ak))),
-        base = ctr + V3(0.012 * cos(ak), 0, 0.012 * sin(ak))
+      let up = norm(
+        refined
+          ? V3(0.42 * cos(ak) - 0.11, 1, 0.36 * sin(ak)) : V3(0.32 * cos(ak), 1, 0.32 * sin(ak)))
+      let base = ctr + V3(0.012 * cos(ak), 0, 0.012 * sin(ak))
       func s0(_ s: Double) -> V3 { base + up * s }
       let start = refined ? min(0, (hb.y - base.y) / up.y) : 0
       let ss = stemSamples(len - start, 8, (m.fillY - base.y) / up.y - start)
@@ -1005,18 +1061,25 @@ func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
         prims.append(
           primLeaf(
             LeafOptions(
-              b: pet, u: u, v: cross(nt, u), length: l, w: l * (refined ? 0.34 : 0.54),
+              b: pet, u: u, v: cross(nt, u), length: l,
+              w: l * (refined ? 0.29 : 0.54),
               shape: .mint, col: "leaf",
               shade: "leaf-shade", under: "leaf-under", curl: curl, bend: bend, fold: fold,
               teeth: refined ? (8, 0.24) : (9, 0.12), quiet: true)))
       }
       let p0 = ak + 0.4 + k * 0.7
       if refined {
-        leafAt(len - 0.055, p0, 0.30, len * 0.76, 0.28, -0.15)
-        leafAt(len - 0.052, p0 + .pi, 0.06, len * 0.64, 0.44, -0.22)
-        leafAt(len - 0.023, p0 + 1.6, 0.72, len * 0.58, 0.29, -0.12)
-        leafAt(len - 0.024, p0 + 1.6 + .pi, 0.48, len * 0.53, 0.48, -0.18)
-        leafAt(len, p0 + 0.52, 1.1, len * 0.30, 0.54, 0.03)
+        // A lower pair of broad leaves conceals the cut stems at the ice.
+        if k == 0 || k == 2 {
+          leafAt(0.081, p0 - 0.42, 0.27, 0.181, 0.37, -0.16)
+          leafAt(0.086, p0 + 2.96, 0.48, 0.156, 0.19, -0.24)
+        }
+        leafAt(len - 0.11, p0, 0.47, len * 0.68, 0.33, -0.11)
+        leafAt(len - 0.10, p0 + .pi, 0.36, len * 0.78, 0.45, -0.13)
+        leafAt(len - 0.056, p0 + 1.6, 0.77, len * 0.65, 0.33, -0.15)
+        leafAt(len - 0.041, p0 - 1.6, 0.62, len * 0.57, 0.33, -0.19)
+        leafAt(len - 0.02, p0, 0.97, len * 0.47, 0.29, -0.06)
+        leafAt(len, p0 + .pi, 0.80, len * 0.37, 0.35, 0.03)
       } else {
         leafAt(len - 0.05, p0, 0.2, 0.092, 0.32, -0.28)
         leafAt(len - 0.05, p0 + .pi, 0.2, 0.086, 0.32, -0.28)
@@ -1026,7 +1089,7 @@ func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
         leafAt(len, p0 + .pi, 1.3, 0.027, 0.85, 0)
       }
     }
-    m.grow(ctr.y + 0.2, hb.r + 0.1)
+    m.grow(ctr.y + (refined ? 0.403 : 0.2), hb.r + 0.1)
   case .rosemary:  // two short tips, mostly in the drink
     let hb = herbBase(m, 0.07), ctr = V3(-hb.r * 0.2, hb.y, -hb.r * 0.32)
     for (ak, len) in [(0.3, 0.17), (2.6, 0.15)] {
@@ -1099,7 +1162,8 @@ func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
     let r2 = g.rAt(g.floorY + 0.02)
     let base = V3(r2 * 0.1, g.floorY + 0.018, r2 * -0.15),
       rest = V3(rc * cos(th), g.rimY, rc * sin(th))
-    let up = norm(rest - base), len = hypot3(rest - base) + 0.1, face = V3(0, 0.3, 0.95)
+    let up = norm(rest - base), len = hypot3(rest - base) + (refined ? 0.19 : 0.1),
+      face = V3(0, 0.3, 0.95)
     let side0 = norm(cross(up, face))
     func at(_ s: Double) -> V3 {
       let k = max(0, (s - len + 0.1) / 0.1)
@@ -1119,10 +1183,27 @@ func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
       prims.append(primMeniscus(f.p, hz(f.w), hz(f.n), f.hw * 1.12, f.hw * 0.55))
     }
     let tip = pts[pts.count - 1]
-    m.grow(tip.y + 0.04, abs(tip.x) + 0.06)
+    if refined {
+      // A few lobed leaves on the celery heart.
+      for (lean, length) in [(-0.46, 0.105), (0.25, 0.13), (0.89, 0.092)] {
+        let u = norm(up + side0 * lean)
+        let start = tip - up * (length * 0.55)
+        prims.append(
+          primLeaf(
+            LeafOptions(
+              b: start, u: u, v: norm(cross(face, u)), length: length,
+              w: 0.022, shape: .celery, col: "celery", shade: "stem", under: "leaf-under",
+              curl: -0.24, fold: 0.41, teeth: (5, 0.26))))
+      }
+    }
+    m.grow(tip.y + (refined ? 0.088 : 0.04), abs(tip.x) + 0.06)
   case .beans:
     let y = (m.foam?.y1 ?? m.fillY) + 0.008
-    for (x, z, a) in [(-0.075, 0.03, 0.3), (0, 0.07, -0.25), (0.075, 0.03, 0.9)] {
+    let beans =
+      refined
+      ? [(-0.031, 0.01, 0.6), (0.009, 0.135, -0.35), (0.041, -0.043, -0.7)]
+      : [(-0.075, 0.03, 0.3), (0, 0.07, -0.25), (0.075, 0.03, 0.9)]
+    for (x, z, a) in beans {
       prims.append(
         primBall(
           BallOptions(

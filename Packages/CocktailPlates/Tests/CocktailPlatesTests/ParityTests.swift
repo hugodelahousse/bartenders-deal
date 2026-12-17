@@ -12,7 +12,10 @@ import Testing
     var failures: [String] = []
     for (i, seed) in try Seeds.all().enumerated() {
       let expected = normalize(translate(js.spec(seed.json, index: i)))
-      let data = try JSONEncoder().encode(PlateSpec(recipe: seed.recipe, number: i + 1))
+      var spec = PlateSpec(recipe: seed.recipe, number: i + 1)
+      // The original JS spec predates the native serving details.
+      spec.appearance = nil
+      let data = try JSONEncoder().encode(spec)
       let actual = normalize(try JSONSerialization.jsonObject(with: data))
       if let d = jsonDiff(expected, actual, path: seed.recipe.id) { failures.append(d) }
     }

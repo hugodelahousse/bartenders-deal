@@ -34,8 +34,7 @@ enum RecipePlates {
   }
 
   /// The app's page colour (`Palette.black`).
-  /// Black, without the riso paper tooth: the riso skin lays one over the whole app
-  /// (`printPaper()`), so plates don't end in an edge.
+  /// Grain belongs to the Riso ink. Keep the surrounding page bare.
   static let ground = PlateGround.black.untextured
 
   /// The ground of a drink-only slot: left out, so the drink sits on whatever is behind it (a

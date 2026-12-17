@@ -47,12 +47,12 @@ enum SVGWriter {
       o +=
         " patternTransform=\"rotate(\(num(rotation)))\"><circle cx=\"\(num(size / 2))\" cy=\"\(num(size / 2))\""
       o += " r=\"\(num(radius))\" fill=\"\(color.hex)\"/></pattern>"
-    case .filter(let id, .grain):
+    case .filter(let id, .ink(let scale, let bias)):
       o += "<filter id=\"\(id)\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">"
       o +=
         "<feTurbulence type=\"fractalNoise\" baseFrequency=\"1.25\" numOctaves=\"2\" seed=\"4\" result=\"n\"/>"
       o +=
-        "<feColorMatrix in=\"n\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -0.5\" result=\"a\"/>"
+        "<feColorMatrix in=\"n\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 \(num(scale)) 0 0 0 \(num(bias))\" result=\"a\"/>"
       o += "<feComposite in=\"SourceGraphic\" in2=\"a\" operator=\"in\"/></filter>"
     case .filter(let id, .paper):
       o += "<filter id=\"\(id)\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\">"

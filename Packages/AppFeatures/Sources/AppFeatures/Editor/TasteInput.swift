@@ -77,7 +77,7 @@ private struct TasteLevelChip: View {
       .padding(.horizontal, 14)
       .frame(minHeight: Theme.Size.control)
       .background {
-        if isOn { Capsule().fill(Color.selection).printGrain() }
+        if isOn { Capsule().fill(Color.selection) }
       }
       .glassControl()
       .contentShape(Capsule())

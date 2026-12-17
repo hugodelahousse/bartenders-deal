@@ -87,7 +87,7 @@ final class SceneRenderer {
       case .paper:
         // The filter's output ignores the element: a speckle over the sheet.
         drawPaper(blend: st.multiply, opacity: st.opacity ?? 1, ctx)
-      case .grain:
+      case .ink:
         isolated(blend: st.multiply, opacity: st.opacity, mask: filter, ctx) { off in
           self.drawContent(node, rs, off)
         }
@@ -222,13 +222,7 @@ final class SceneRenderer {
 
   private func text(_ s: String, at p: P2, _ rs: ResolvedStyle, _ ctx: CGContext) {
     guard case .color(let c) = rs.fill else { return }
-    let font = PlateFonts.font(rs.face, size: rs.fontSize)
-    var attrs: [CFString: Any] = [
-      kCTFontAttributeName: font, kCTForegroundColorFromContextAttributeName: true,
-    ]
-    if rs.letterSpacing != 0 { attrs[kCTKernAttributeName] = rs.letterSpacing }
-    let line = CTLineCreateWithAttributedString(
-      CFAttributedStringCreate(nil, s as CFString, attrs as CFDictionary))
+    let line = PlateFonts.line(s, face: rs.face, size: rs.fontSize, spacing: rs.letterSpacing)
     let w = CTLineGetTypographicBounds(line, nil, nil, nil)
     let x =
       switch rs.anchor {

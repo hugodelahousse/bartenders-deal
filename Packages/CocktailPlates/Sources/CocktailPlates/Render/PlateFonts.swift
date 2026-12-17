@@ -31,6 +31,20 @@ enum PlateFonts {
   private static let serif = load("CormorantGaramond-500italic", weight: 500)
   private static let condensed = load("BigShouldersDisplay-800", weight: 800)
 
+  static func line(_ s: String, face: TextFace, size: Double, spacing: Double) -> CTLine {
+    var attrs: [CFString: Any] = [
+      kCTFontAttributeName: font(face, size: size),
+      kCTForegroundColorFromContextAttributeName: true,
+    ]
+    if spacing != 0 { attrs[kCTKernAttributeName] = spacing }
+    return CTLineCreateWithAttributedString(
+      CFAttributedStringCreate(nil, s as CFString, attrs as CFDictionary))
+  }
+
+  static func width(_ text: String, face: TextFace, size: Double, spacing: Double) -> Double {
+    CTLineGetTypographicBounds(line(text, face: face, size: size, spacing: spacing), nil, nil, nil)
+  }
+
   static func font(_ face: TextFace, size: Double) -> CTFont {
     let d: Descriptor? =
       switch face {

@@ -264,12 +264,8 @@ type carried into the interface.
 
 - **Misregistration.** Big titles print a second ink (`Colors.misregister`, pink at 85%) a hair
   down and right: a hard, unblurred copy, 3.5% / 2.5% of the size.
-- **Grain.** Filled controls (selected chip and segment) use `.printGrain()`:
-  the plates' own grain, with 75% of the ink left in its gaps so labels stay crisp.
-- **Paper.** One sheet for the whole app: `printPaper()` (on `AppRoot`) lays the plates' paper
-  tooth over every screen, sheet and menu from a window above the app's that never takes
-  touches. Plates are drawn without their own (`PlateGround.untextured`), so the texture never
-  stops at a plate's edge. Plain alpha, no blend mode: it costs one static layer.
+- **Grain.** The drink illustration carries the print texture. The page, selected segments
+  and chips have smooth fills. Plates use `PlateGround.untextured` for the surrounding paper.
 - **Primary action.** The same glass capsule as everywhere, with a condensed-caps label. A
   printed block (paper ink on an offset second ink) was tried and clashed with the glass
   controls around it.

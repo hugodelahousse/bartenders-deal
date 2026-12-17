@@ -19,15 +19,26 @@ struct GarnishPrim {
   var paint: (PlateView, Painter, inout [PlateNode]) -> Void
 }
 
+extension PlateSpec {
+  var hasMuddledMint: Bool {
+    appearance?.muddled != false && glass == .highball && ice != .none && garnish.contains(.mint)
+      && (garnish.contains(.wheelLime) || garnish.contains(.wedgeLime))
+  }
+}
+
 /// The drink placed in 3D: liquid, ice, bubbles and garnish (`buildModel` in the JS). Every
 /// style draws from the same model.
 final class DrinkModel {
   let spec: PlateSpec
   let garnishLook: GarnishLook
   let glass: GlassGeometry
+  /// Both native styles use the same serving. Classic preserves the reference artwork.
+  let isNative: Bool
+  let isCutTumbler: Bool
   let fillY: Double
   var top: Double
   var extentR: Double
+  var rightExtent: Double { max(extentR, glass.rightRadius + 0.03) }
   var rand: SeededRandom
   var layer: (y: Double, color: PlateColor)?
   var foam: (y0: Double, y1: Double, bitters: Bool)?
@@ -36,6 +47,8 @@ final class DrinkModel {
   let gradient: [PlateSpec.Stop]?
   let opacity: Double
   let opaque: Bool
+  /// An opaque float hides the part of a cube in that layer only.
+  var opaqueFloatY: Double? { isNative && spec.appearance?.opaqueFloat == true ? layer?.y : nil }
   var ice: [IcePiece] = []
   var spheres: [(c: V3, r: Double)] = []
   var crushed: (top: Double, h: Double, rt: Double)?
@@ -45,18 +58,41 @@ final class DrinkModel {
 
   var color: PlateColor { spec.color }
 
-  init(_ spec: PlateSpec, garnishLook: GarnishLook = .refined) {
-    self.garnishLook = garnishLook
-    let g = GlassGeometry.of(spec.glass)
+  init(_ source: PlateSpec, style: PlateArtStyle, garnishLook: GarnishLook = .refined) {
+    isNative = garnishLook != .classic
+    self.garnishLook = isNative && style == .riso ? .spot : garnishLook
+    var spec = source
+    let finish = isNative ? source.appearance : nil
+    if let finish {
+      spec.color = finish.color
+      spec.opacity = finish.opacity
+      spec.layer = finish.layer
+      spec.gradient = finish.gradient
+      if finish.packedIce && spec.ice == .cubes { spec.ice = .crushed }
+    }
+    let g: GlassGeometry =
+      isNative ? .serving(spec.glass, vessel: finish?.vessel) : .of(spec.glass)
+    isCutTumbler = isNative && g.kind == .fluted
     self.spec = spec
     self.glass = g
     rand = SeededRandom(seed: plateHash(spec.seedName))
-    let fill = spec.fill ?? g.def.fill
+    let defaultFill: Double
+    if isNative && spec.ice == .crushed {
+      defaultFill = 0.98
+    } else if isNative && spec.hasMuddledMint {
+      defaultFill = 0.925
+    } else {
+      defaultFill = g.def.fill
+    }
+    let fill = spec.fill ?? defaultFill
     fillY = g.floorY + (g.rimY - g.floorY) * fill
     top = g.rimY + 0.03
     extentR = g.maxR + 0.03
     if let l = spec.layer { layer = (g.floorY + (fillY - g.floorY) * l.at, l.color) }
-    if spec.foam { foam = (fillY, min(fillY + 0.045, g.rimY - 0.006), spec.bitters) }
+    if spec.foam {
+      let depth = finish?.crema == true ? 0.023 : 0.045
+      foam = (fillY, min(fillY + depth, g.rimY - 0.006), spec.bitters)
+    }
     salt = spec.salt
     gilded = spec.gilded || g.def.gilded
     gradient = spec.gradient
@@ -64,7 +100,8 @@ final class DrinkModel {
     opaque = opacity >= 0.9
 
     buildIce()
-    if spec.sparkling && !spec.opaque { buildBubbles() }
+    if spec.sparkling && !opaque { buildBubbles() }
+    if finish?.straw == true { prims.append(drinkingStraw(self)) }
     for name in spec.garnish { prims += buildGarnish(self, name) }
   }
 
@@ -104,7 +141,10 @@ final class DrinkModel {
       while s > 0.05 {
         let y0 = max(g.floorY + 0.004, fillY + 0.1 * s - s)
         if minR(y0, min(y0 + s, g.rimY)) >= s * 0.64 {
-          ice.append(.cube(c: V3(0, y0 + s / 2, 0), size: V3(s, s, s), rot: V3(0, 0.74, 0.02)))
+          ice.append(
+            .cube(
+              c: V3(0, y0 + s / 2, 0), size: V3(s, s, s),
+              rot: isNative ? V3(0.105, 0.54, -0.045) : V3(0, 0.74, 0.02)))
           iceTop = y0 + s
           break
         }
@@ -132,34 +172,52 @@ final class DrinkModel {
         r *= 0.96
       }
     case .cubes:
-      let s = min(clamp(g.rAt(fillY) * 0.6, 0.1, 0.165), g.rAt(fillY) * 0.95)
+      let s = min(
+        clamp(g.rAt(fillY) * (isNative ? 0.70 : 0.6), 0.1, isNative ? 0.187 : 0.165),
+        g.rAt(fillY) * 0.95)
       var y = fillY + s * 0.12 - s * 0.5
       iceTop = y + s * 0.5
+      var level = 0
       while y - s * 0.5 > g.floorY - 0.002 {
         let rl = minR(y - s * 0.5, min(y + s * 0.5, g.rimY))
         if rl < s * 0.72 { break }
         let rho = max(0, rl - s * 0.74)
-        let n = rho < s * 0.5 ? 1 : Int(clamp((tau * rho / (s * 1.45)).rounded(.down), 1, 3))
+        let capacity = rho < s * 0.5 ? 1 : Int(clamp((tau * rho / (s * 1.45)).rounded(.down), 1, 3))
+        // Stagger pairs and singles so the highball doesn’t have two straight stacks.
+        let single = isNative && capacity == 2 && level % 2 == 1
+        let n = single ? 1 : capacity
         let off = rand.next() * tau
+        level += 1
         for k in 0..<n {
-          let a = off + tau * Double(k) / Double(n), rr = n == 1 ? 0 : rho
-          let cy = y + (rand.next() - 0.5) * s * 0.06
+          let a = off + tau * Double(k) / Double(n), rr = !isNative && n == 1 ? 0 : rho
+          let cy = y + (rand.next() - 0.5) * s * (isNative ? 0.29 : 0.06)
           let sx = s * (0.92 + rand.next() * 0.1)
           let sy = s * (0.9 + rand.next() * 0.1)
           let sz = s * (0.92 + rand.next() * 0.1)
-          let rx = (rand.next() - 0.5) * 0.45
+          let tiltRange = isNative ? 1.07 : 0.45
+          let rx = (rand.next() - 0.5) * tiltRange
           let ry = rand.next() * tau
-          let rz = (rand.next() - 0.5) * 0.45
+          let rz = (rand.next() - 0.5) * tiltRange
           ice.append(
             .cube(c: V3(rr * cos(a), cy, rr * sin(a)), size: V3(sx, sy, sz), rot: V3(rx, ry, rz)))
         }
-        y -= s
+        y -= s * (isNative ? 1.04 : 1)
       }
       if ice.isEmpty { iceTop = nil }
     case .crushed:
-      let top = g.rimY - 0.006, rt = g.rAt(top), h = min(0.055, rt * 0.22)
+      let top = g.rimY - 0.006, rt = g.rAt(top)
+      let h: Double
+      if isNative && spec.appearance?.packedIce == true {
+        h = min(0.135, rt * 0.4)
+      } else {
+        h = isNative ? min(0.064, rt * 0.26) : min(0.055, rt * 0.22)
+      }
       crushed = (top, h, rt)
       iceTop = top + h
+      if isNative {
+        grow(top + h + 0.03)
+        break
+      }
       func shard(_ c: V3, _ n: V3, _ sz: Double) {
         let e1 = norm(cross(abs(n.y) > 0.9 ? V3(1, 0, 0) : V3(0, 1, 0), n)), e2 = cross(n, e1)
         let k = 4 + Int((rand.next() * 2).rounded(.down)), a0 = rand.next() * tau

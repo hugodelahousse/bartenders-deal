@@ -103,6 +103,9 @@ public struct PlateSpec: Codable, Hashable, Sendable {
     self.ink = ink
   }
 
+  /// Serving details shared by both print styles. Legacy specs still decode without it.
+  var appearance: DrinkAppearance?
+
   /// Opaque drinks hide what's under the surface and never sparkle.
   var opaque: Bool { opacity >= 0.9 }
 
