@@ -16,6 +16,9 @@ struct HomeView: View {
   private let shoppingList: ShoppingList
   private let lovedDrinks: LovedDrinks
   @State private var myBar: MyBarModel
+  /// Undo for list and bar edits (a toast, and shake to undo).
+  @State private var edits: Edits
+  @Environment(\.undoManager) private var undoManager
   @State private var selection: Destination
   @State private var sharer: Sharer
   /// A share link the app was opened with.
@@ -42,6 +45,7 @@ struct HomeView: View {
     sharer: Sharer? = nil,
     navigator: AppNavigator? = nil,
     lovedDrinks: LovedDrinks? = nil,
+    shoppingList: ShoppingList? = nil,
     onboardingGate: OnboardingGate? = nil
   ) {
     self.library = library
@@ -53,7 +57,7 @@ struct HomeView: View {
     self.interpreter = interpreter ?? OnDeviceSearchInterpreter()
     self.book = book ?? library.book
     madeDrinks = services == nil ? nil : .shared
-    shoppingList = services == nil ? .preview() : .shared
+    self.shoppingList = shoppingList ?? (services == nil ? .preview() : .shared)
     self.lovedDrinks = lovedDrinks ?? (services == nil ? .preview() : .shared)
     let model =
       myBar
@@ -61,6 +65,7 @@ struct HomeView: View {
         recipes: library.recipes, bars: services?.bars ?? BarStore())
     LaunchTrace.mark("bar matched")
     _myBar = State(initialValue: model)
+    _edits = State(initialValue: Edits(list: self.shoppingList, bars: model.bars))
     _selection = State(initialValue: selection)
     // Shown to anyone who hasn't seen it, existing users included, over their own bar. Routes
     // (no services) never read the device's flag.
@@ -107,6 +112,9 @@ struct HomeView: View {
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
     .environment(shoppingList)
+    .environment(\.edits, edits)
+    .overlay(alignment: .bottom) { UndoToastView(edits: edits) }
+    .onChange(of: undoManager, initial: true) { _, manager in edits.undoManager = manager }
     .environment(lovedDrinks)
     .environment(library)
     .environment(navigator)
@@ -118,6 +126,7 @@ struct HomeView: View {
       services?.entitiesDidChange()
     }
     .onChange(of: myBar.bars.bars) { services?.entitiesDidChange() }
+    .onChange(of: myBar.bars.current) { old, new in shoppingList.barChanged(from: old, to: new) }
     .task {
       await FirstFrame.presented()
       startSync()
@@ -212,6 +221,7 @@ struct HomeView: View {
   private func reloadFromStore() {
     myBar.bars.apply(BarStorage.load(from: library.container.mainContext, defaults: .standard))
     sharer.reloadDisplayName()
+    shoppingList.reload()
   }
 }
 
