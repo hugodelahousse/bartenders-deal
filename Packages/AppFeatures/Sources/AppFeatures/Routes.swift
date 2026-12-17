@@ -492,7 +492,7 @@ extension UserDefaults {
   }
 }
 
-/// The shopping list on the home bar, as Ingredients opens it.
+/// The shopping list on the home bar, as Ingredients pushes it.
 struct ShoppingListRoute: View {
   @State private var model = MyBarModel(
     recipes: Fixtures.library.recipes, bars: BarStore(home: .homeBar))
@@ -503,9 +503,12 @@ struct ShoppingListRoute: View {
   }
 
   var body: some View {
-    ShoppingListView(model: model, list: list)
-      .environment(\.bars, model.bars)
-      .environment(list)
-      .defaultAppStorage(DetailRoute.defaults(unit: .ml))
+    NavigationStack {
+      ShoppingListView(model: model, list: list)
+        .catalogRecipeDestinations(recipes: model.recipes)
+    }
+    .environment(\.bars, model.bars)
+    .environment(list)
+    .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
 }
