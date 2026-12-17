@@ -119,6 +119,8 @@ final class AppNavigator {
     case editor(RecipeDraft)
     /// The Search tab with this text: "like a Negroni but lighter" from a recipe (journey 6).
     case search(String)
+    /// The Ingredients tab: "Pick bottles one by one" on an empty bar's Recipes.
+    case ingredients
   }
 
   var pending: Destination?
