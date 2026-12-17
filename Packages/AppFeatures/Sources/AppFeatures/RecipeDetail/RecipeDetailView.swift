@@ -7,7 +7,8 @@ extension EnvironmentValues {
   @Entry var recipeBook: RecipeBook? = nil
 }
 
-/// Recipe detail: hero art, ingredients with a servings scaler and ml/oz toggle, garnish, method.
+/// Recipe detail: hero art, the bars that make it, ingredients with a servings scaler, garnish,
+/// method. ml/oz is in the "…" menu.
 ///
 /// Push it from anywhere inside a `NavigationStack`:
 ///
@@ -71,18 +72,15 @@ public struct RecipeDetailView: View {
     let isInBook = book?.contains(recipe.id) ?? false
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
-        RecipeHeader(
-          recipe.name, artwork: .recipeHero(recipe), eyebrow: RecipeDetailText.eyebrow(recipe),
-          description: recipe.summary)
+        RecipeHeader(recipe.name, artwork: .recipeHero(recipe), description: recipe.summary)
         if let name = recipe.importedFrom?.sharedBy {
           SharedByLine(name: name)
         }
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
-        status
+        availability
         ingredients.id(Section.ingredients)
-        makeableAt
         if !recipe.garnishes.isEmpty { garnish }
         if !recipe.steps.isEmpty { method.id(Section.method) }
         likeThisBut
@@ -116,7 +114,7 @@ public struct RecipeDetailView: View {
     .background(Color.dsBackground)
     .onScrollGeometryChange(for: Bool.self) { geometry in
       // Show the name in the bar once the big title has scrolled under it.
-      geometry.contentOffset.y > Theme.Size.detailHeroHeight - 40
+      geometry.contentOffset.y > RecipeHeader.textTop - 40
     } action: { _, isPastTitle in
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
@@ -163,19 +161,24 @@ public struct RecipeDetailView: View {
         .accessibilityLabel("Share recipe")
         .accessibilityIdentifier("detail.share")
       }
-      if library != nil {
-        ToolbarItem(placement: .topBarTrailing) { moreActions }
-      }
+      ToolbarItem(placement: .topBarTrailing) { moreActions }
     }
   }
 
   // MARK: Remix, edit, delete
 
-  /// "…": Remix for every recipe; user recipes also get Edit and Delete.
+  /// "…": ml/oz (a setting you rarely change, so it doesn't take a row of the page), Remix for
+  /// every recipe; user recipes also get Edit and Delete. Without a library, only ml/oz.
   private var moreActions: some View {
     Menu {
-      Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
-      if recipe.isUserRecipe {
+      let otherUnit: VolumeUnit = volumeUnit == .ml ? .oz : .ml
+      Button("Show in \(otherUnit.rawValue)", systemImage: "ruler") { volumeUnit = otherUnit }
+        .accessibilityIdentifier("detail.units")
+      if library != nil {
+        Divider()
+        Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
+      }
+      if library != nil, recipe.isUserRecipe {
         Button("Edit", systemImage: "pencil") { editorDraft = .edit(recipe) }
         Divider()
         Button("Delete Recipe", systemImage: "trash", role: .destructive) {
@@ -217,19 +220,13 @@ public struct RecipeDetailView: View {
 
   private var ingredients: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack {
-        Spacer(minLength: Theme.Space.s)
-        SegmentedToggle(VolumeUnit.allCases.map { ($0, $0.rawValue) }, selection: $volumeUnit)
-          .accessibilityLabel("Units")
-      }
-      .padding(.top, Theme.Space.xl)
-      .padding(.bottom, Theme.Space.xs)
       let coverage = coverage
       ForEach(Array(recipe.mixIngredients.enumerated()), id: \.offset) { index, ingredient in
         row(ingredient, isLast: index == recipe.mixIngredients.count - 1, coverage: coverage)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
+    .padding(.top, Theme.Space.s)
   }
 
   // MARK: Can I make it?
@@ -240,28 +237,27 @@ public struct RecipeDetailView: View {
     return BarMatcher().match(recipe, bar: bar)
   }
 
-  /// One line under the title answers "can I make it?" (journey 2). When something's missing,
-  /// one tap puts it on the shopping list.
-  @ViewBuilder private var status: some View {
-    if let match = barMatch, let bars {
-      let status = CoverageText.status(for: match, barName: bars.current.name)
-      let toBuy = match.missing.map(\.purchaseKey)
-      let listed = !toBuy.isEmpty && toBuy.allSatisfy { shoppingList?.contains($0) ?? false }
+  /// One line under the description answers "can I make it?" (journey 2): "Can make it at Home
+  /// and Steven's", the current bar first, substitutes included; nothing when no bar makes it. What's missing and what
+  /// stands in is on each ingredient line; when something's missing, one tap puts it on the
+  /// shopping list.
+  @ViewBuilder private var availability: some View {
+    // A substitute counts: its ingredient line says what stands in ("⇆ Bourbon").
+    let matcher = BarMatcher()
+    let able =
+      bars?.bars.filter { matcher.match(recipe, bar: $0.ingredients).canMakeWithSubstitutes } ?? []
+    let current = bars?.current.id
+    let names = able.sorted { first, _ in first.id == current }.map(\.name)
+    let toBuy = barMatch?.missing.map(\.purchaseKey) ?? []
+    let canShop = shoppingList != nil && !toBuy.isEmpty
+    if !names.isEmpty || canShop {
+      let listed = canShop && toBuy.allSatisfy { shoppingList?.contains($0) ?? false }
       HStack(alignment: .center, spacing: Theme.Space.m) {
-        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
-          Image(systemName: match.tier.canMake ? "checkmark" : "circle.dashed")
-            .imageScale(.small)
-            .foregroundStyle(match.tier.canMake ? Color.accent : Color.textSecondary)
-            .accessibilityHidden(true)
-          status.text
-            .foregroundStyle(match.tier.canMake ? Color.textPrimary : Color.textSecondary)
+        if !names.isEmpty {
+          CanMakeAtLine(names: names, includesCurrent: able.contains { $0.id == current })
         }
-        .textStyle(.meta)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.spoken)
-        .accessibilityIdentifier("detail.status")
         Spacer(minLength: Theme.Space.s)
-        if let shoppingList, !toBuy.isEmpty {
+        if let shoppingList, canShop {
           Button {
             withAnimation(Theme.Motion.snappy) {
               for key in toBuy {
@@ -329,17 +325,6 @@ public struct RecipeDetailView: View {
     }
   }
 
-  /// "You can make this at Home, Steven's": the bars that have every required ingredient. Only
-  /// when it adds to the status line: another bar than the current one makes it.
-  @ViewBuilder private var makeableAt: some View {
-    let names = bars?.bars(thatCanMake: recipe).map(\.title) ?? []
-    if !names.isEmpty, names != [bars?.current.title ?? ""] {
-      MakeableAtHint(names: names)
-        .padding(.horizontal, Theme.Space.textInset)
-        .padding(.top, Theme.Space.l)
-    }
-  }
-
   private var garnish: some View {
     VStack(alignment: .leading, spacing: 0) {
       SectionHeader("Garnish")
@@ -394,7 +379,8 @@ public struct RecipeDetailView: View {
   }
 
   private func ingredientLink(_ row: IngredientRow, symbol: String = "chevron.right") -> some View {
-    HStack(spacing: Theme.Space.s) {
+    // On the name's line, not centred on the row: a caption under the name mustn't pull it down.
+    HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
       row
       Image(systemName: symbol)
         .font(.footnote)

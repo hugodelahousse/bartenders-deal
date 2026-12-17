@@ -223,7 +223,7 @@ struct TypePage: View {
 
   private func sample(_ name: String) -> String {
     switch name {
-    case "displayLarge": "Negroni"
+    case "displayLarge", "recipeTitle": "Negroni"
     case "display": "Good evening"
     case "title", "title2", "cardTitle": "Last Word"
     case "lede": "Bitter, sweet, a little dangerous."

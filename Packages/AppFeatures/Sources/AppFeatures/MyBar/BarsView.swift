@@ -245,20 +245,27 @@ struct BarLine: View {
   }
 }
 
-/// "You can make this at Home, Steven's" under a recipe's ingredients.
-struct MakeableAtHint: View {
+/// "✓ Can make it at Home and Steven's" on a recipe (journey 2). The check is tungsten when the
+/// current bar is one of them.
+struct CanMakeAtLine: View {
   let names: [String]
+  let includesCurrent: Bool
 
   var body: some View {
+    let list = ListFormatter.localizedString(byJoining: names)
     HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
-      Image(systemName: "wineglass").foregroundStyle(.accent)
-      let list = Text(ListFormatter.localizedString(byJoining: names))
-        .foregroundStyle(Color.textPrimary)
-      Text("You can make this at \(list)").foregroundStyle(.textSecondary)
+      Image(systemName: "checkmark")
+        .imageScale(.small)
+        .foregroundStyle(includesCurrent ? Color.accent : Color.textSecondary)
+        .accessibilityHidden(true)
+      Text("Can make it at \(Text(list).foregroundStyle(Color.textPrimary))")
+        .foregroundStyle(.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
     .textStyle(.meta)
-    .accessibilityElement(children: .combine)
-    .accessibilityIdentifier("detail.makeable-at")
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Can make it at \(list)")
+    .accessibilityIdentifier("detail.status")
   }
 }
 
