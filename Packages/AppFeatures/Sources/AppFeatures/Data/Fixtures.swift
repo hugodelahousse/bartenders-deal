@@ -14,12 +14,15 @@ public enum Fixtures {
   public static let library = RecipeLibrary.inMemory()
   static let catalog = try? Catalog.bundled()
 
-  public static func makeBook() -> RecipeBook {
+  /// Favorites in memory: by default a few drinks, some the home bar makes, some it doesn't.
+  public static func makeBook(
+    _ ids: [RecipeID] = [
+      "iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie", "iba.fernandito",
+    ]
+  ) -> RecipeBook {
     let book = makeEmptyBook()
     let date = Date(timeIntervalSince1970: 1_700_000_000)
-    for id in ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie", "iba.fernandito"] {
-      book.add(id, at: date)
-    }
+    for id in ids { book.add(id, at: date) }
     return book
   }
 
@@ -179,7 +182,7 @@ extension Fixtures {
     .recipe(friendsRecipe(revision: revision), sharedBy: friendsName, sharedAt: day(6))
   }
 
-  /// A friend's book ("Sam's Cocktail Book"): their remix plus four classics.
+  /// A friend's book ("Sam's Favorites"): their remix plus four classics.
   static var friendsBookPayload: SharePayload {
     let classics = ["iba.negroni", "iba.mojito", "iba.mai-tai", "iba.zombie"].map(recipe)
     return .book(

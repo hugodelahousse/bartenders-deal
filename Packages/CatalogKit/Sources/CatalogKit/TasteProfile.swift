@@ -3,8 +3,8 @@ import Foundation
 /// Someone's palate, learned from what they do (journey 6, `docs/user-journeys.md`). Never a
 /// questionnaire: every signal is something they already did or tapped once.
 ///
-/// - Day one: the drinks their bar can make and the drinks they saved say something before they've
-///   made anything; one tap on a drink they already love says more.
+/// - Day one: the drinks their bar can make say something before they've made anything; one tap
+///   on a drink they already love (a favorite) says more.
 /// - Then: drinks made, and the one-tap feedback after making one ("Again", "Fine", "Not for me").
 ///
 /// Ranking compares a drink with every drink they reacted to, near ones counting most, so liking
@@ -13,10 +13,8 @@ import Foundation
 public struct TasteProfile: Sendable {
   /// One thing someone did with a drink.
   public enum Signal: Hashable, Sendable {
-    /// Tapped in "Tap drinks you already love".
+    /// One of their favorites (♥): from onboarding, Explore's starter row, a recipe, or "Again".
     case loved
-    /// Saved to their book.
-    case saved
     /// Made, `count` times, without saying how it was.
     case made(count: Int)
     /// The feedback after making it.
@@ -31,7 +29,6 @@ public struct TasteProfile: Sendable {
       case .again: 3
       case .fine: 1
       case .notForMe: -3
-      case .saved: 1.5
       case .made(let count): min(Double(count), 3)
       case .canMake: 0.25
       }
@@ -46,7 +43,7 @@ public struct TasteProfile: Sendable {
   }
 
   public let points: [Point]
-  /// How much of it comes from what they chose (loved, saved, made, feedback), rather than from
+  /// How much of it comes from what they chose (favorites, made, feedback), rather than from
   /// their bar alone. Below `confidentWeight`, Explore offers "Tap drinks you already love".
   public let chosenWeight: Double
 
