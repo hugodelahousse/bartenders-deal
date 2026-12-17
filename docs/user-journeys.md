@@ -63,6 +63,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     Undo", for four seconds; shake to undo works too, with redo. Undo puts back the list and the
     bar together. Taste words name every clear profile, strongest first, two
     at most: "Bitter · Sweet" for a Gin & Tonic. Sodas count as only mildly sweet.
+  - An empty bar (a skipped onboarding, a new bar) has nothing to rank, so Recipes shows **Start
+    your bar** instead of the moods and sections: the two starter kits that stand on their own
+    (Starting out, Home bar), each with its bottle count and what it makes ("9 bottles · Makes
+    Daiquiri, Gin & Tonic and 7 more", "+9"), added in one tap with the undo toast; "Pick bottles
+    one by one" opens Ingredients. Then **Popular drinks**: the twelve well-known drinks, each
+    with what it needs ("Needs: Gin, Campari, Sweet vermouth").
 
 ### 2. "I want a Negroni"
 

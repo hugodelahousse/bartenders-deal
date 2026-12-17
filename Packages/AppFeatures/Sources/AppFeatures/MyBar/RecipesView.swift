@@ -11,6 +11,8 @@ import SwiftUI
 /// - Moods narrow all three. Drinks further away belong to browsing (Search), not here, except
 ///   under Favorites: there every favorite shows, the far ones in "Missing more".
 /// - A favorite's row has a small heart after its name; swiping a row right hearts it.
+/// - An empty bar has nothing to rank: "Start your bar" offers two starter kits, each
+///   saying what it makes, added in one tap (undoable), then well-known drinks with what they need.
 struct RecipesView: View {
   let recipes: [Recipe]
   let model: MyBarModel
@@ -47,11 +49,16 @@ struct RecipesView: View {
   var body: some View {
     NavigationStack(path: $path) {
       List {
-        moods.pageListChrome(gutter: false)
-        makeable
-        substitutes
-        oneAway
-        missingMore
+        if model.bar.isEmpty {
+          startYourBar
+          popularDrinks
+        } else {
+          moods.pageListChrome(gutter: false)
+          makeable
+          substitutes
+          oneAway
+          missingMore
+        }
       }
       .pageList()
       .navigationTitle("Recipes")
@@ -331,11 +338,116 @@ struct RecipesView: View {
     .sensoryFeedback(.selection, trigger: onList)
   }
 
+  // MARK: Empty bar
+
+  /// The two starter kits that stand on their own (the others build on a bar), smallest first.
+  /// A tap adds the kit to the bar.
+  private var startYourBar: some View {
+    Section {
+      Text("Pick a set to start with. Fine-tune it in Ingredients any time.")
+        .textStyle(.body)
+        .foregroundStyle(.textSecondary)
+        .padding(.horizontal, Theme.Space.xs)
+        .pageListChrome()
+      ForEach(Self.kits(model)) { kit in kitRow(kit) }
+      if let navigator {
+        Button("Pick bottles one by one") { navigator.open(.ingredients) }
+          .buttonStyle(.textAction)
+          .padding(.horizontal, Theme.Space.xs)
+          .pageListChrome()
+          .accessibilityIdentifier("recipes.pick-bottles")
+      }
+    } header: {
+      SectionHeader("Start your bar").pageListSectionHeader()
+    }
+  }
+
+  /// A kit and the drinks it makes on its own, best known first.
+  struct KitOffer: Identifiable {
+    let kit: StarterKit
+    let drinks: [Recipe]
+    var id: String { kit.id }
+  }
+
+  static func kits(_ model: MyBarModel) -> [KitOffer] {
+    let known = Dictionary(
+      Explore.starterIDs.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+    return [StarterKit.startingOut, .homeBar].map { kit in
+      let drinks = model.index.results(for: kit.keys).canMake.map(\.recipe).sorted { a, b in
+        let (ka, kb) = (known[a.id] ?? .max, known[b.id] ?? .max)
+        return ka != kb ? ka < kb : a.name < b.name
+      }
+      return KitOffer(kit: kit, drinks: drinks)
+    }
+  }
+
+  private func kitRow(_ offer: KitOffer) -> some View {
+    let names = offer.drinks.map(\.name)
+    let bottles = offer.kit.keys.map(model.name).sorted()
+    return Button {
+      withAnimation(motion) {
+        edits.perform("Added \(offer.kit.name) to \(model.bars.current.name)") {
+          model.bar.formUnion(offer.kit.keys)
+        }
+      }
+    } label: {
+      HStack(spacing: Theme.Space.m) {
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(offer.kit.name).textStyle(.ingredient).foregroundStyle(.textPrimary)
+          Text("\(bottles.count) bottles · \(Self.makes(names))")
+            .textStyle(.meta)
+            .foregroundStyle(.textSecondary)
+            .lineLimit(2)
+        }
+        Spacer(minLength: Theme.Space.s)
+        Text("+\(names.count)")
+          .textStyle(.quantity)
+          .foregroundStyle(.accent)
+          .monospacedDigit()
+        Image(systemName: "plus.circle.fill")
+          .font(.title2)
+          .foregroundStyle(.accent)
+          .accessibilityHidden(true)
+      }
+      .padding(.horizontal, Theme.Space.xs)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel("\(offer.kit.name): makes \(names.count) drinks, \(Self.makes(names))")
+    .accessibilityHint("Adds \(bottles.joined(separator: ", ")) to your bar")
+    .accessibilityIdentifier("recipes.kit.\(offer.kit.id)")
+    .pageListRow()
+  }
+
+  /// "Makes Daiquiri, Gin Rickey and 8 more".
+  static func makes(_ names: [String]) -> String {
+    switch names.count {
+    case 0: return ""
+    case 1, 2: return "Makes " + ListFormatter.localizedString(byJoining: names)
+    default: return "Makes \(names[0]), \(names[1]) and \(names.count - 2) more"
+    }
+  }
+
+  /// Well-known drinks, each saying what it needs: something to aim for.
+  @ViewBuilder private var popularDrinks: some View {
+    let matches = Explore.starterIDs.compactMap(model.match(for:))
+    if !matches.isEmpty {
+      Section {
+        ForEach(matches) { match in row(match, needs: true) }
+      } header: {
+        SectionHeader("Popular drinks").pageListSectionHeader()
+      }
+    }
+  }
+
   // MARK: Rows
 
   /// A drink: name, one line (how it's made, how long, what it tastes of; or its stand-ins), and
   /// its strength.
-  private func row(_ match: BarMatch, showsMissing: Bool = true) -> some View {
+  private func row(_ match: BarMatch, showsMissing: Bool = true, needs: Bool = false)
+    -> some View
+  {
     let isFavorite = book?.contains(match.id) ?? false
     return CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
       HStack(spacing: Theme.Space.m) {
@@ -353,7 +465,7 @@ struct RecipesView: View {
               .foregroundStyle(.textPrimary)
             if isFavorite { FavoriteGlyph() }
           }
-          let line = line(match, showsMissing: showsMissing)
+          let line = needs ? Self.needs(match) : line(match, showsMissing: showsMissing)
           line.text
             .textStyle(.meta)
             .foregroundStyle(.textSecondary)
@@ -383,6 +495,13 @@ struct RecipesView: View {
       }
     }
     .sensoryFeedback(.selection, trigger: isFavorite)
+  }
+
+  /// "Needs: Gin, Campari, Sweet vermouth": what a drink takes, for an empty bar (worded like
+  /// "Missing:").
+  static func needs(_ match: BarMatch) -> (text: Text, spoken: String) {
+    let text = "Needs: " + match.missing.map(\.name).joined(separator: ", ")
+    return (Text(text), text)
   }
 
   /// "Stirred · 3 min · Bitter · Boozy", the stand-ins ("⇆ Bourbon for rye whiskey"), or what's
