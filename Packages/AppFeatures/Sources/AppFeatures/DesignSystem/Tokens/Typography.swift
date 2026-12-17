@@ -25,7 +25,7 @@ public struct TextStyle: Sendable {
 
   /// What a style is for, so a skin can swap it for its own version.
   public enum Role: Sendable {
-    case displayLarge, display, title, title2, cardTitle, lede, quantity, stepNumber
+    case displayLarge, display, recipeTitle, title, title2, cardTitle, lede, quantity, stepNumber
     case step, ingredient, body, button, label, meta, unit, eyebrow, caption
     case custom
   }
@@ -81,9 +81,12 @@ public struct TextStyle: Sendable {
 extension TextStyle {
   // MARK: New York
 
-  /// Recipe name on the detail screen. NY 50.
+  /// Onboarding's big headline. NY 50.
   public static let displayLarge = TextStyle(
     .newYork, 50, relativeTo: .largeTitle, tracking: -0.01, lineHeight: 1.0, role: .displayLarge)
+  /// Recipe name over its art on the detail screen. NY 40.
+  public static let recipeTitle = TextStyle(
+    .newYork, 40, relativeTo: .largeTitle, tracking: -0.01, lineHeight: 1.0, role: .recipeTitle)
   /// Screen title ("Good evening"). NY 40.
   public static let display = TextStyle(
     .newYork, 40, relativeTo: .largeTitle, tracking: -0.01, lineHeight: 1.0, role: .display)
@@ -147,6 +150,10 @@ extension TextStyle {
       TextStyle(
         .condensed, 60, relativeTo: .largeTitle, uppercase: true, lineHeight: 0.9, role: role,
         misregister: true)
+    case .recipeTitle:
+      TextStyle(
+        .condensed, 48, relativeTo: .largeTitle, uppercase: true, lineHeight: 0.9, role: role,
+        misregister: true)
     case .display:
       TextStyle(
         .condensed, 50, relativeTo: .largeTitle, uppercase: true, lineHeight: 0.9, role: role,
@@ -183,7 +190,8 @@ extension TextStyle {
 
   /// Every style, for the gallery and tests.
   public static let all: [(name: String, style: TextStyle)] = [
-    ("displayLarge", .displayLarge), ("display", .display), ("title", .title),
+    ("displayLarge", .displayLarge), ("display", .display), ("recipeTitle", .recipeTitle),
+    ("title", .title),
     ("title2", .title2), ("cardTitle", .cardTitle), ("lede", .lede), ("quantity", .quantity),
     ("stepNumber", .stepNumber), ("ingredient", .ingredient), ("step", .step), ("body", .body),
     ("button", .button), ("label", .label),
