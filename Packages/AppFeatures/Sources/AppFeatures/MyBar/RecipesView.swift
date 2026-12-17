@@ -347,7 +347,7 @@ struct RecipesView: View {
           }
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-          HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xs) {
+          HStack(alignment: .center, spacing: Theme.Space.xs) {
             Text(match.recipe.name)
               .textStyle(.cardTitle)
               .foregroundStyle(.textPrimary)
