@@ -69,7 +69,7 @@ struct IngredientsView: View {
   }
 
   @ViewBuilder private var picker: some View {
-    let shelves = model.visibleShelves
+    let shelves = model.visibleShelves(style: Appearance.shared.current)
     let showsAll = model.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     if showsAll {
       if let shoppingList, !shoppingList.items.isEmpty { shopping(shoppingList) }
@@ -107,7 +107,7 @@ struct IngredientsView: View {
   /// The shopping list, folded into one row at the top: what's on it, a tap pushes it (ticking,
   /// "Add to bar" and the rest live there).
   private func shopping(_ list: ShoppingList) -> some View {
-    let names = list.toBuy.map(model.name)
+    let names = list.toBuy.map { model.shelfName($0, style: Appearance.shared.current) }
     let ticked = list.basket.count
     return Section {
       NavigationLink(value: ShoppingListPage()) {
@@ -147,12 +147,16 @@ struct IngredientsView: View {
   private func buyNext(_ unlocks: [(requirement: BarRequirement, count: Int)]) -> some View {
     Section {
       ForEach(unlocks.prefix(8), id: \.requirement) { unlock in
+        let title =
+          unlock.requirement.keys.count == 1
+          ? model.shelfName(unlock.requirement.purchaseKey, style: Appearance.shared.current)
+          : unlock.requirement.name
         row(
-          unlock.requirement.keys[0], title: unlock.requirement.name,
+          unlock.requirement.keys[0], title: title,
           subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")",
           toggle: "Add to bar"
         ) {
-          edits.perform("Added \(unlock.requirement.name) to \(model.bars.current.title)") {
+          edits.perform("Added \(title) to \(model.bars.current.title)") {
             model.add(unlock.requirement)
           }
         }
@@ -167,8 +171,8 @@ struct IngredientsView: View {
       // Ids unique to the shelf: "Most used" repeats keys from the other shelves, and a list
       // with the same id twice draws one of them blank (a tap there opened the next row).
       ForEach(keys.map { ShelfRow(shelf: title, key: $0) }) { item in
-        row(item.key, title: model.name(item.key), isOwned: model.contains(item.key)) {
-          let name = model.name(item.key)
+        let name = model.shelfName(item.key, style: Appearance.shared.current)
+        row(item.key, title: name, isOwned: model.contains(item.key)) {
           let bar = model.bars.current.title
           edits.perform(
             model.contains(item.key) ? "Took \(name) out of \(bar)" : "Added \(name) to \(bar)"

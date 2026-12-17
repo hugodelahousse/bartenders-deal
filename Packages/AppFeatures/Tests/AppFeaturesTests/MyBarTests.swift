@@ -242,14 +242,34 @@ struct MyBarModelTests {
     #expect(model.shelves.first?.group == .spirits)
   }
 
+  @Test func risoShelfKeepsOriginalNamesSearchable() {
+    let model = MyBarModel(recipes: Fixtures.library.recipes)
+    #expect(model.shelfName("campari", style: .riso) == "Red bitter aperitif")
+    #expect(model.shelfName("campari", style: .engraved) == "Campari")
+    #expect(model.shelfName("angostura", style: .riso) == "Aromatic bitters")
+    for (query, key) in [
+      ("campari", "campari"), ("red bitter", "campari"),
+      ("angostura", "angostura"), ("aromatic", "angostura"),
+      ("peychauds", "peychauds"), ("creole", "peychauds"),
+    ] {
+      model.search = query
+      #expect(model.visibleShelves(style: .riso).flatMap(\.keys).contains(IngredientKey(key)))
+    }
+    model.search = ""
+    for shelf in model.visibleShelves(style: .riso) {
+      let titles = shelf.keys.map { model.shelfName($0, style: .riso) }
+      #expect(titles == titles.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
+    }
+  }
+
   @Test func searchNarrowsShelves() {
     let model = MyBarModel(recipes: Fixtures.library.recipes)
     model.search = "creme"
-    let names = model.visibleShelves.flatMap(\.keys).map(model.name)
+    let names = model.visibleShelves(style: .riso).flatMap(\.keys).map(model.name)
     #expect(names.contains("Crème de cassis"))
     #expect(!names.contains("Gin"))
     model.search = "unicorn"
-    #expect(model.visibleShelves.isEmpty)
+    #expect(model.visibleShelves(style: .riso).isEmpty)
   }
 }
 

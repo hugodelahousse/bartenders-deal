@@ -23,6 +23,12 @@ public struct CatalogArtRequest: Hashable, Codable, Sendable {
     max(1, Int((Double(pixelHeight) * CatalogArtRenderer.aspect).rounded()))
   }
 
+  // Dense dry ingredients need their actual coverage. Inferring alpha from the
+  // brightest ink channel would let the row show through their darker grains.
+  fileprivate var preservesCoverage: Bool {
+    style == .riso && (spec.contents == .spices || spec.contents == .cubes)
+  }
+
   /// Heights in steps, so nearby sizes share a cached image.
   public static func bucketedHeight(_ pixels: Double) -> Int {
     let step = 48.0
@@ -35,14 +41,18 @@ public struct CatalogArtRequest: Hashable, Codable, Sendable {
 /// into ink over a clear ground for any dark surface.
 public enum CatalogArtRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
-  public static let version = 1
+  public static let version = 4
   /// Width over height.
   public static let aspect = CatalogArtBuilder.width / CatalogArtBuilder.height
 
   public static func image(_ request: CatalogArtRequest) -> CGImage? {
+    render(request, clearGround: false)
+  }
+
+  fileprivate static func render(_ request: CatalogArtRequest, clearGround: Bool) -> CGImage? {
     let scene = CatalogArtBuilder(
       request.spec, style: request.style.kind, pixelHeight: request.pixelHeight
-    ).scene()
+    ).scene(clearGround: clearGround)
     return SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight).render()
   }
 
@@ -81,7 +91,7 @@ public enum CatalogArtRenderer {
 }
 
 /// Catalog art, drawn at most once per size: memory over disk over render, like `PlateCache`.
-/// Images come back transparent (`CatalogArtRenderer.transparent`); disk holds the opaque render.
+/// Images come back on a clear ground. The disk cache retains alpha for solid fills.
 public final class CatalogArtCache: Sendable {
   /// Caches in the app's Caches folder.
   public static let shared = CatalogArtCache(
@@ -92,12 +102,14 @@ public final class CatalogArtCache: Sendable {
 
   public init(
     directory: URL?, memoryLimit: Int = 48 << 20, diskLimit: Int = 60 << 20,
-    render: @escaping @Sendable (CatalogArtRequest) -> CGImage? = CatalogArtRenderer.image
+    render: (@Sendable (CatalogArtRequest) -> CGImage?)? = nil
   ) {
     store = RenderCache(
       directory: directory, version: CatalogArtRenderer.version, memoryLimit: memoryLimit,
-      diskLimit: diskLimit, diskKey: RenderCache.jsonKey, render: render,
-      finish: { CatalogArtRenderer.transparent($1) })
+      diskLimit: diskLimit, diskKey: RenderCache.jsonKey,
+      render: render ?? { CatalogArtRenderer.render($0, clearGround: $0.preservesCoverage) },
+      finish: { $0.preservesCoverage ? $1 : CatalogArtRenderer.transparent($1) },
+      keepsAlpha: { $0.preservesCoverage })
   }
 
   public func cachedImage(_ request: CatalogArtRequest) -> CGImage? { store.cachedImage(request) }

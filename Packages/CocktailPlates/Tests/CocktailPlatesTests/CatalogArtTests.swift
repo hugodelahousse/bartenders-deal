@@ -49,6 +49,28 @@ import UniformTypeIdentifiers
     #expect(px[0..<3].allSatisfy { $0 < 8 })
   }
 
+  @Test func allRisoThumbnailsFitTheIngredientRow() throws {
+    // 58 points at the catalog's 3× render scale. Check the visible pixels,
+    // including projected caps, highlights, leaves and label flourishes.
+    for item in Self.catalog.items {
+      let request = CatalogArtRequest(item: item, style: .riso, pixelHeight: 174)
+      let image = try #require(CatalogArtRenderer.image(request))
+      let px = try #require(Self.bytes(image))
+      var left = image.width, right = 0, top = image.height, bottom = 0
+      for i in stride(from: 0, to: px.count, by: 4) where max(px[i], px[i + 1], px[i + 2]) >= 12 {
+        let x = (i / 4) % image.width, y = (i / 4) / image.width
+        left = min(x, left)
+        right = max(x, right)
+        top = min(y, top)
+        bottom = max(y, bottom)
+      }
+      #expect(left > 0 && right < image.width - 1, "\(item.id)")
+      #expect(top > 0 && bottom < image.height - 1, "\(item.id)")
+      #expect(right - left >= 30 && bottom - top >= 40, "\(item.id)")
+      #expect(abs(top + bottom - image.height) < 19, "\(item.id)")
+    }
+  }
+
   @Test func stylesDrawDifferently() throws {
     let spec = CatalogArtSpec(item: Self.catalog.item("cat.campari")!)
     let riso = try #require(
@@ -91,6 +113,20 @@ import UniformTypeIdentifiers
     #expect(px[3] == 0)
     let mid = ((image.height / 2) * image.width + image.width / 2) * 4
     #expect(px[mid + 3] > 0)
+  }
+
+  @Test(arguments: ["cat.sugar", "cat.spices"])
+  func dryIngredientsStayOpaque(_ id: String) throws {
+    let item = try #require(Self.catalog.item(id))
+    let request = CatalogArtRequest(item: item, style: .riso, pixelHeight: 300)
+    let image = try #require(CatalogArtCache(directory: nil).imageNow(request))
+    let px = try #require(Self.bytes(image, alpha: true))
+    #expect(px[3] == 0)
+    // Above the jar label or across the mound, including the bowl's back lip.
+    let y = id == "cat.sugar" ? 130 : 142
+    for x in 55...145 {
+      #expect(px[(y * image.width + x) * 4 + 3] == 255)
+    }
   }
 
   @Test func cachesOnceAndOnDisk() async throws {
