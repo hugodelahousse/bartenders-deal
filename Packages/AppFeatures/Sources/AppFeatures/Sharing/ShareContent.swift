@@ -26,7 +26,7 @@ struct ShareContent {
       plainText: RecipeDetailText.shareText(recipe, servings: 1, volumeUnit: volumeUnit))
   }
 
-  /// A book titled after the sender ("Hugo's Cocktail Book").
+  /// Favorites, titled after the sender ("Hugo's Favorites").
   static func book(
     _ recipes: [Recipe], sharedBy: String? = nil, volumeUnit: VolumeUnit, now: Date = .now
   ) -> ShareContent {
@@ -100,10 +100,10 @@ struct SharePreviewText: Codable, Hashable {
 
 /// Words for sharing.
 enum ShareText {
-  /// "Hugo's Cocktail Book", or "Cocktail Book" without a name.
+  /// "Hugo's Favorites", or "Favorite Cocktails" without a name.
   static func bookTitle(by name: String?) -> String {
-    guard let name = SharePayload.displayName(name) else { return "Cocktail Book" }
-    return "\(name)’s Cocktail Book"
+    guard let name = SharePayload.displayName(name) else { return "Favorite Cocktails" }
+    return "\(name)’s Favorites"
   }
 
   /// "Shared by Hugo", or "Shared with you".

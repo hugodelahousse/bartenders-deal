@@ -16,7 +16,7 @@ import Testing
     let model = model
     let canMake = model.results.canMake
     let base = TasteSignals.gather(
-      made: nil, saved: [], loved: [], canMake: canMake.map(\.id))
+      made: nil, favorites: [], canMake: canMake.map(\.id))
     var loved = base
     loved["iba.negroni", default: []].append(.again)
     let before = model.ranked(canMake, signals: base).map(\.id)
@@ -33,7 +33,7 @@ import Testing
     let ranked = model.ranked(
       canMake,
       signals: TasteSignals.gather(
-        made: nil, saved: [], loved: [], canMake: canMake.map(\.id)))
+        made: nil, favorites: [], canMake: canMake.map(\.id)))
     // The home bar makes mostly sours; the first few still aren't all sours.
     let headlines = ranked.prefix(4).compactMap { model.tastes[$0.id]?.headline().first }
     #expect(Set(headlines).count > 1, "\(ranked.prefix(4).map(\.id))")
@@ -59,6 +59,10 @@ import Testing
     let daiquiri = Fixtures.recipe("iba.daiquiri")
     #expect(RecipesView.Mood.sour.admits(daiquiri, taste: model.tastes[daiquiri.id]))
     #expect(RecipesView.Mood.any.admits(daiquiri, taste: nil))
+    // Favorites is a mood too: only the drinks you hearted, whatever they taste of.
+    let favorites: Set<RecipeID> = ["iba.negroni"]
+    #expect(RecipesView.Mood.favorites.admits(negroni, taste: nil, favorites: favorites))
+    #expect(!RecipesView.Mood.favorites.admits(daiquiri, taste: nil, favorites: favorites))
   }
 
   @Test func effortIsMinutes() {

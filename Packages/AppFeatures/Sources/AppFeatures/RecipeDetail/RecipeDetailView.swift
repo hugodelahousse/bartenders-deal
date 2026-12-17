@@ -70,7 +70,7 @@ public struct RecipeDetailView: View {
   }
 
   @ViewBuilder private var page: some View {
-    let isInBook = book?.contains(recipe.id) ?? false
+    let isFavorite = book?.contains(recipe.id) ?? false
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(recipe.name, artwork: .recipeHero(recipe), description: recipe.summary)
@@ -133,25 +133,21 @@ public struct RecipeDetailView: View {
           .opacity(showsTitle ? 1 : 0)
           .accessibilityHidden(!showsTitle)
       }
-      // Plain toolbar buttons: the bar sets them in Liquid Glass itself. Saving stands alone;
-      // sharing and the recipe's other actions ("…") share a group.
+      // Plain toolbar buttons: the bar sets them in Liquid Glass itself. The heart (Favorites)
+      // stands alone; sharing and the recipe's other actions ("…") share a group.
       if let book {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
-            if book.contains(recipe.id) {
-              book.remove(recipe.id)
-            } else {
-              book.add(recipe.id)
-            }
+            book.toggle(recipe.id)
           } label: {
-            Image(systemName: isInBook ? "bookmark.fill" : "bookmark")
-              .foregroundStyle(isInBook ? Color.action : Color.textPrimary)
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+              .foregroundStyle(isFavorite ? Color.action : Color.textPrimary)
               .contentTransition(.symbolEffect(.replace))
           }
-          .accessibilityLabel(isInBook ? "Remove from my book" : "Add to my book")
-          .accessibilityAddTraits(isInBook ? .isSelected : [])
-          .accessibilityIdentifier("detail.book-toggle")
-          .sensoryFeedback(.selection, trigger: isInBook)
+          .accessibilityLabel(Favorites.title(isFavorite: isFavorite))
+          .accessibilityAddTraits(isFavorite ? .isSelected : [])
+          .accessibilityIdentifier("detail.favorite")
+          .sensoryFeedback(.selection, trigger: isFavorite)
         }
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
       }
