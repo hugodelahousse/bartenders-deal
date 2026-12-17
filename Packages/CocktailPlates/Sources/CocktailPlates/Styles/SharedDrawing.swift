@@ -29,9 +29,9 @@ func bandOf(_ v: PlateView, _ prof: [P2], _ a: Double, _ b: Double, _ glass: Gla
   meridian(v, prof, a, glass) + meridian(v, prof, b, glass).reversed()
 }
 
-func silhouette(_ v: PlateView, _ g: GlassGeometry) -> [P2] {
+func silhouette(_ v: PlateView, _ g: GlassGeometry, backRim: Bool = true) -> [P2] {
   g.side.reversed().map { v.p(V3(-$0.x, $0.y, 0)) } + v.ring(g.r0, 0, .pi, 0)
-    + g.side.map { v.p(V3($0.x, $0.y, 0)) } + v.ring(g.rimR + g.t, g.rimY, 0, -.pi)
+    + g.side.map { v.p(V3($0.x, $0.y, 0)) } + (backRim ? v.ring(g.rimR + g.t, g.rimY, 0, -.pi) : [])
 }
 
 /// A plate's first node: the ground, or on a clear ground (`PlateGround.isClear`) the glass's
@@ -70,7 +70,7 @@ let backWall = 0.45
 /// How much more a tumbler's or highball's thick base hides, over the back wall.
 let heavyBase = 0.4
 
-func liquidPoly(_ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
+func liquidWall(_ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
   var pr = g.innerBetween(y0, y1, inset: 0).filter { $0.x > 0 }
   // A flat floor is a run of points at one height. Start from its outer edge, so the bottom is
   // the floor's front arc rather than a straight line across the glass. (The JS original used
@@ -78,14 +78,19 @@ func liquidPoly(_ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double) 
   if let edge = pr.lastIndex(where: { $0.y <= pr[0].y + 1e-9 }), edge > 0 {
     pr.removeFirst(edge)
   }
+  return pr
+}
+
+func liquidPoly(_ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
+  let pr = liquidWall(g, y0, y1)
   let right = pr.map { v.p(V3($0.x, $0.y, 0)) }
   let left = pr.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
   let r0 = pr[0].x, yb = pr[0].y, r1 = g.rAt(y1)
   return left + v.ring(r0, yb, .pi, 0, 48) + right + v.ring(r1, y1, 0, -.pi)
 }
 
-func stemPoly(_ v: PlateView, _ g: GlassGeometry) -> [P2] {
-  let pts = g.side.filter { $0.y > 0.015 && $0.x < 0.06 }
+func stemPoly(_ v: PlateView, _ g: GlassGeometry, stopAtBowl: Bool = false) -> [P2] {
+  let pts = g.side.filter { $0.y > 0.015 && $0.x < 0.06 && (!stopAtBowl || $0.y < g.floorY) }
   return pts.map { v.p(V3($0.x, $0.y, 0)) } + pts.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
 }
 
@@ -179,7 +184,12 @@ func paintPrim(_ m: DrinkModel, _ s: Painter, _ v: PlateView, _ p: GarnishPrim, 
   -> [PlateNode]
 {
   s.tint = cls == .sub ? m.colorAt(p.c.y) : nil
-  s.tintAmount = lerp(0.4, 0.92, m.opacity)
+  s.tintAmount = lerp(m.isNative ? 0.16 : 0.4, 0.92, m.opacity)
+  if m.isNative && cls == .sub && m.spec.hasMuddledMint {
+    // The near leaves press against the glass, the far ones recede into the drink.
+    let depth = clamp(p.c.z / m.glass.rAt(p.c.y), -1, 1)
+    s.tintAmount = clamp(s.tintAmount - 0.32 * depth, 0.1, 0.95)
+  }
   var out: [PlateNode] = []
   p.paint(v, s, &out)
   s.tint = nil
@@ -299,7 +309,7 @@ func crushedDome(
 /// The rectangle a glass-only plate shows: the drink and its garnish, padded, at `framing`'s
 /// aspect ratio.
 func glassFrame(_ m: DrinkModel, _ v: PlateView, shadow: Double, framing: PlateFraming) -> CGRect {
-  let x0 = v.cx - m.extentR * v.s, x1 = v.cx + m.extentR * v.s
+  let x0 = v.cx - m.extentR * v.s, x1 = v.cx + m.rightExtent * v.s
   let y0 = v.by - m.top * cosTilt * v.s, y1 = v.by + m.glass.r0 * tilt * v.s + shadow
   // The drink fills the middle of the frame, minus the insets kept clear for the app's text.
   let usable = max(0.2, 1 - framing.topInset - framing.bottomInset)
@@ -319,7 +329,7 @@ func glassFrame(_ m: DrinkModel, _ v: PlateView, shadow: Double, framing: PlateF
     let refW = 2 * (ref.maxR + 0.03), refH = ref.rimY * cosTilt + ref.r0 * tilt + shadow / v.s
     let pad = 1 + 2 * framing.padding
     let tumblerFill = refW / max(refW * pad, refH * pad / usable * framing.aspect)
-    let asWideAsTumbler = 2 * (g.maxR + 0.03) * v.s / tumblerFill
+    let asWideAsTumbler = (g.maxR + g.rightRadius + 0.06) * v.s / tumblerFill
     let tight = 0.02
     let bowl = v.by - (g.def.stemTop - 0.03) * cosTilt * v.s
     let width = max(fit(bowl, padding: tight), asWideAsTumbler, w / framing.bowlZoom)
@@ -365,4 +375,74 @@ func stemFade(
   let bowl = v.by - (m.glass.def.stemTop - 0.03) * cosTilt * v.s
   let from = max(bowl, to - frame.height * 0.14)
   return PlateScene.Fade(from: from, to: max(to, from + frame.height * 0.08), color: color)
+}
+
+/// Long, pointed cuts in the front wall. Each has a bright bevel and a darker return,
+/// widening into a rounded facet in the heel. Angular spacing compresses at the sides.
+func tumblerCuts(
+  _ v: PlateView, _ g: GlassGeometry, key: PlateColor, paper: PlateColor, dark: Bool,
+  engraved: Bool = false
+) -> (shadow: PlateNode, reflections: [PlateNode]) {
+  var cuts = PathData(), shade = PathData(), light = PathData(), toes = PathData()
+  let count = 14, pitch = Double.pi / Double(count)
+  for i in 0..<count {
+    let a = (Double(i) + 0.65) * pitch
+    func point(_ u: Double, _ y: Double) -> P2 {
+      let angle = a + pitch * u, r = g.rOut(y)
+      return v.p(V3(r * cos(angle), y, r * sin(angle)))
+    }
+    let tip = point(0, 0.76 * g.rimY), floor = g.floorY
+    let spine = [tip, point(0.045, floor + 0.06), point(-0.035, floor), point(0, 0.009)]
+    let left = [
+      point(0.16, 0.014), point(0.27, 0.033), point(0.26, floor - 0.014),
+      point(0.18, floor + 0.04), point(0.08, floor + 0.25),
+    ]
+    let right = [
+      point(-0.16, 0.014), point(-0.25, 0.033), point(-0.23, floor - 0.014),
+      point(-0.17, floor + 0.058), point(-0.07, floor + 0.31),
+    ]
+    if engraved {
+      cuts.add(spine)
+      cuts.add([spine.last!] + left + [tip])
+    }
+    shade.add(spine + left, closed: true)
+    light.add(spine + right, closed: true)
+    toes.add(
+      [
+        point(-0.23, floor - 0.012), point(-0.1, floor + 0.024),
+        point(0.08, floor - 0.001), point(0.2, floor - 0.054), point(0.025, floor - 0.008),
+      ], closed: true)
+    toes.add([point(-0.2, 0.023), point(-0.17, 0.104), point(-0.08, 0.029)], closed: true)
+    light.add(
+      [
+        point(0.30, floor - 0.022), point(0.4, floor - 0.004),
+        point(0.68, floor - 0.002), point(0.64, floor - 0.01),
+      ], closed: true)
+  }
+  let shadow = PlateNode.path(
+    shade,
+    paint(fill: .color(PlateColor("#1b1821")), fillOpacity: dark ? 0.32 : 0.2))
+  if engraved {
+    return (
+      shadow,
+      [
+        .path(light, paint(fill: .color(paper), fillOpacity: dark ? 0.24 : 0.6)),
+        .path(
+          cuts, paint(fill: .empty, stroke: key, width: 0.43, strokeOpacity: 0.59, roundJoin: true)),
+        .path(toes, paint(fill: .color(key), fillOpacity: 0.6)),
+      ]
+    )
+  }
+  return (
+    shadow,
+    [
+      .path(
+        light,
+        paint(fill: .color(dark ? paper : key), fillOpacity: dark ? 0.47 : 0.17)),
+      .path(toes, paint(fill: .color(key), fillOpacity: 0.64, offset: P2(0.64, -0.35))),
+      .path(
+        PathData(v.ring(g.rOut(g.floorY), g.floorY, 0, .pi)),
+        paint(fill: .empty, stroke: key, width: 0.74, strokeOpacity: 0.66)),
+    ]
+  )
 }

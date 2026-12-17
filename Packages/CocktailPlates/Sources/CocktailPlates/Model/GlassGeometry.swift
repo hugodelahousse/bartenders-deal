@@ -39,6 +39,8 @@ struct GlassDefinition {
   var flutes: Flutes? = nil
   var kiriko: Kiriko? = nil
   var gilded = false
+  /// Optional heel joining a straight base to a shaped interior wall.
+  var heel: [P2] = []
 }
 
 /// A glass, resampled into radius functions and cached dimensions (`buildGlass` in the JS).
@@ -55,6 +57,9 @@ struct GlassGeometry {
   let floorY: Double
   let r0: Double
   let maxR: Double
+  /// Side-on outline of a loop handle, outside the rotationally symmetric bowl.
+  private(set) var handle: [P2] = []
+  var rightRadius: Double { max(maxR, handle.map(\.x).max() ?? 0) }
 
   // swift-format-ignore
   static func definition(_ kind: PlateGlass) -> GlassDefinition {
@@ -102,15 +107,101 @@ struct GlassGeometry {
   /// Geometry is pure and the same for every drink in a glass, so it's built once.
   static func of(_ kind: PlateGlass) -> GlassGeometry { cache[kind]! }
 
-  private init(build kind: PlateGlass) {
-    let g = Self.definition(kind)
+  /// Both prints keep the original coupe, Martini and flute. The other silhouettes
+  /// are built once here so the bowl, liquid, ice and garnish share one profile.
+  static func serving(_ kind: PlateGlass, vessel: DrinkAppearance.Vessel?) -> GlassGeometry {
+    switch kind {
+    case .fluted, .kiriko, .heavy: .cutTumbler
+    case .nick: .nickGlass
+    case .goblet: vessel == .irishCoffee ? .coffeeGlass : .wineGlass
+    case .highball: vessel == .hurricane ? .hurricaneGlass : .collinsGlass
+    case .coupe, .martini, .flute: .of(kind)
+    }
+  }
+
+  // swift-format-ignore
+  private static let nickGlass = GlassGeometry(
+    build: .nick,
+    definition: GlassDefinition(
+      label: "Nick & Nora", stemmed: true, t: 0.010, smooth: true, fill: 0.8,
+      inner: [P2(0, 0.539), P2(0.081, 0.553), P2(0.166, 0.610), P2(0.222, 0.713),
+        P2(0.239, 0.837), P2(0.229, 0.971)],
+      foot: 0.219, stemR: 0.012, stemTop: 0.515, gilded: true))
+
+  // swift-format-ignore
+  private static let wineGlass = GlassGeometry(
+    build: .goblet,
+    definition: GlassDefinition(
+      label: "Wine goblet", stemmed: true, t: 0.010, smooth: true, fill: 0.6,
+      inner: [P2(0, 0.518), P2(0.091, 0.533), P2(0.198, 0.588), P2(0.271, 0.681),
+        P2(0.290, 0.809), P2(0.258, 1.030), P2(0.218, 1.122)],
+      foot: 0.232, stemR: 0.012, stemTop: 0.494))
+
+  private static let collinsGlass = GlassGeometry(
+    build: .highball,
+    definition: GlassDefinition(
+      label: "Collins", stemmed: false, t: 0.017, smooth: false, fill: 0.8,
+      inner: [P2(0, 0.073), P2(0.211, 0.073), P2(0.212, 0.092), P2(0.213, 1.165)],
+      heel: [P2(0.216, 0), P2(0.225, 0.006), P2(0.228, 0.017), P2(0.228, 0.064)]))
+
+  // swift-format-ignore
+  private static let hurricaneGlass = GlassGeometry(
+    build: .highball,
+    definition: GlassDefinition(
+      label: "Hurricane", stemmed: true, t: 0.010, smooth: true, fill: 0.8,
+      inner: [P2(0, 0.179), P2(0.106, 0.196), P2(0.195, 0.248), P2(0.256, 0.354),
+        P2(0.267, 0.472), P2(0.235, 0.644), P2(0.200, 0.836), P2(0.211, 0.980),
+        P2(0.264, 1.125)],
+      foot: 0.229, stemR: 0.022, stemTop: 0.155))
+
+  private static let coffeeGlass: GlassGeometry = {
+    var glass = GlassGeometry(
+      build: .goblet,
+      definition: GlassDefinition(
+        label: "Irish coffee", stemmed: true, t: 0.010, smooth: true, fill: 0.76,
+        inner: [
+          P2(0, 0.242), P2(0.115, 0.255), P2(0.197, 0.304), P2(0.224, 0.406),
+          P2(0.214, 0.559), P2(0.224, 0.706), P2(0.251, 0.792),
+        ],
+        foot: 0.218, stemR: 0.024, stemTop: 0.218,
+        knop: .init(y: 0.148, h: 0.052, r: 0.048, facets: 10)))
+    // Both ends meet the wall of the tulip. Trace back along the inside
+    // so the opening between the bowl and the handle stays clear.
+    let top = glass.rimY - 0.106, bottom = glass.floorY + 0.126
+    let a = glass.rOut(top) - 0.004, b = glass.rOut(bottom) - 0.004
+    let h = top - bottom
+    func edge(span: Double, inset: Double) -> [P2] {
+      catmull(
+        [
+          P2(a, top - inset), P2(a + span * 0.55, top - inset + 0.012),
+          P2(a + span * 0.93, top - inset - 0.026), P2(a + span, top - h * 0.34),
+          P2(b + span * 0.71, bottom + h * 0.26 + inset * 0.43),
+          P2(b + span * 0.32, bottom + inset + 0.018), P2(b, bottom + inset),
+        ], 10)
+    }
+    glass.handle = edge(span: 0.179, inset: 0) + edge(span: 0.137, inset: 0.044).reversed()
+    return glass
+  }()
+
+  /// The lowball has a shallow, solid heel and a very slight taper. Its cuts
+  /// are printed on the surface, so the outer profile stays smooth.
+  static let cutTumbler = GlassGeometry(
+    build: .fluted,
+    definition: GlassDefinition(
+      label: "Fluted tumbler", stemmed: false, t: 0.018, smooth: false, fill: 0.70,
+      inner: [P2(0, 0.135), P2(0.312, 0.135), P2(0.327, 0.14), P2(0.333, 0.156), P2(0.355, 0.75)]))
+
+  private init(build kind: PlateGlass, definition: GlassDefinition? = nil) {
+    let g = definition ?? Self.definition(kind)
     self.kind = kind
     self.def = g
     let inner = g.smooth ? Self.catmull(g.inner, 14) : Self.linear(g.inner, 0.02)
     let n = inner.count
     let rimR = inner[n - 1].x, rimY = inner[n - 1].y, floorY = inner[0].y, t = g.t
     var side: [P2] = []
-    if !g.stemmed {
+    if !g.heel.isEmpty {
+      side = g.heel + inner.filter { $0.y > floorY && $0.y < rimY }.map { P2($0.x + t, $0.y) }
+    } else if !g.stemmed {
       let a = g.inner[g.inner.count - 2], b = g.inner[g.inner.count - 1]
       let wall = { (y: Double) in a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y) }
       let rb = wall(0) + t

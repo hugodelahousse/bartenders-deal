@@ -51,7 +51,7 @@ public enum Skin: Sendable {
   /// Direction C: New York and SF on true black, tungsten and ember. Painted and engraved art.
   case lowLight
   /// Low Light, printed: condensed caps and mono labels like the riso plates, spot-ink accents,
-  /// grain on filled controls, an offset second ink under big titles, squarer corners.
+  /// an offset second ink under big titles, squarer corners.
   case riso
 }
 

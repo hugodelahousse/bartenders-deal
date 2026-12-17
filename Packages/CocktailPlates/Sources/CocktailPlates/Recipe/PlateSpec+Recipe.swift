@@ -7,7 +7,7 @@ import Synchronization
 
 /// A compiled regular expression, cached by source: recipes are mapped often (every list row
 /// builds a spec), and compiling is the slow part.
-private struct Pattern: @unchecked Sendable {
+struct Pattern: @unchecked Sendable {
   let re: NSRegularExpression
   private static let cache = Mutex<[String: NSRegularExpression]>([:])
 
@@ -81,7 +81,7 @@ private let colourTable: [(String, String?, Double, Double)] = [
   (".", "#f1eee4", 0.12, 0),
 ]
 
-private let ingredientColours = colourTable.map {
+let ingredientColours = colourTable.map {
   (Pattern($0.0), $0.1.map { PlateColor($0) }, $0.2, $0.3)
 }
 
@@ -180,6 +180,8 @@ extension PlateSpec {
         Stop(0, b), Stop(0.3, b.mix(base.color, 0.5)), Stop(0.6, base.color), Stop(1, base.color),
       ]
     }
+
+    appearance = DrinkAppearance(r, spec: self)
   }
 
   /// Rough volume in ml, for colour weighting only.

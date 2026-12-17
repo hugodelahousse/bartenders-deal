@@ -29,7 +29,6 @@ public struct AppRoot: View {
       }
     }
     .lowLightTheme()
-    .printPaper()
     .automationHarness(options)
   }
 }
