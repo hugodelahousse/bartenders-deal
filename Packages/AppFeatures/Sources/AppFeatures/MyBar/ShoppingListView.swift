@@ -7,50 +7,44 @@ import SwiftUI
 /// to bar" moves the ticked bottles into the current bar and off the list. Below, a few bottles
 /// worth adding ("Buy next", the bar's best one-ingredient-away unlocks).
 ///
-/// Opened from the list's row at the top of Ingredients.
+/// Pushed from the list's row at the top of Ingredients, in Ingredients' own navigation stack
+/// (not a sheet: a bottle's page zooms out of its row, and the zoom doesn't work in a sheet).
 struct ShoppingListView: View {
   let model: MyBarModel
   let list: ShoppingList
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var cardNamespace
   @State private var confirmingClear = false
 
   var body: some View {
-    NavigationStack {
-      List {
-        if list.isEmpty {
-          EmptyState(
-            "Nothing to buy", systemImage: "cart",
-            message: "Tap the cart on a drink that's missing something, and the bottle lands here."
-          )
-          .padding(.vertical, Theme.Space.l)
-          .pageListChrome()
-          .accessibilityIdentifier("shopping.empty")
-        } else {
-          summary
-          section("To buy", list.toBuy)
-          section("In the basket", list.inBasket)
-        }
-        suggestions
+    List {
+      if list.isEmpty {
+        EmptyState(
+          "Nothing to buy", systemImage: "cart",
+          message: "Tap the cart on a drink that's missing something, and the bottle lands here."
+        )
+        .padding(.vertical, Theme.Space.l)
+        .pageListChrome()
+        .accessibilityIdentifier("shopping.empty")
+      } else {
+        summary
+        section("To buy", list.toBuy)
+        section("In the basket", list.inBasket)
       }
-      .pageList()
-      .navigationTitle("Shopping list")
-      .toolbarTitleDisplayMode(.inlineLarge)
-      .toolbar { toolbar }
-      .safeAreaInset(edge: .bottom) { checkOutBar }
-      .catalogRecipeDestinations(recipes: model.recipes)
-      .confirmationDialog(
-        "Clear the shopping list?", isPresented: $confirmingClear, titleVisibility: .visible
-      ) {
-        Button("Clear \(itemCount(list.items.count))", role: .destructive) {
-          withAnimation(motion) { list.clear() }
-        }
+      suggestions
+    }
+    .pageList()
+    .navigationTitle("Shopping list")
+    .toolbarTitleDisplayMode(.inlineLarge)
+    .toolbar { toolbar }
+    .safeAreaInset(edge: .bottom) { checkOutBar }
+    .confirmationDialog(
+      "Clear the shopping list?", isPresented: $confirmingClear, titleVisibility: .visible
+    ) {
+      Button("Clear \(itemCount(list.items.count))", role: .destructive) {
+        withAnimation(motion) { list.clear() }
       }
     }
-    // Pages pushed from here (an ingredient's) see the same bar and list.
-    .environment(\.bars, model.bars)
-    .environment(list)
     .sensoryFeedback(.selection, trigger: list.basket)
     .sensoryFeedback(.success, trigger: list.items.count) { old, new in new < old && old > 0 }
   }
@@ -59,8 +53,7 @@ struct ShoppingListView: View {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
   }
 
-  /// The title and its controls in the title's area, as on Recipes and Ingredients: share, more,
-  /// close.
+  /// The title and its controls in the title's area, as on Recipes and Ingredients: share, more.
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
     ToolbarItem(placement: .largeTitle) {
       HStack(spacing: Theme.Space.s) {
@@ -94,8 +87,6 @@ struct ShoppingListView: View {
           .accessibilityLabel("More")
           .accessibilityIdentifier("shopping.more")
         }
-        GlassIconButton("Done", systemImage: "xmark") { dismiss() }
-          .accessibilityIdentifier("shopping.done")
       }
       .padding(.leading, Theme.Space.xs)
     }
@@ -366,3 +357,6 @@ extension CatalogItem {
     return brands.isEmpty ? nil : "e.g. " + brands.joined(separator: ", ")
   }
 }
+
+/// The shopping list as a navigation value, for the stack that pushes it.
+struct ShoppingListPage: Hashable {}

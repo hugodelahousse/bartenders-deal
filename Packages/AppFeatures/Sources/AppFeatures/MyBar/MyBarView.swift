@@ -8,7 +8,6 @@ struct IngredientsView: View {
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isScanning = false
-  @State private var isShopping = false
   /// A row's bottle zooms into its page.
   @Namespace private var cardNamespace
 
@@ -25,6 +24,9 @@ struct IngredientsView: View {
       .toolbarTitleDisplayMode(.inlineLarge)
       .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: model.recipes)
+      .navigationDestination(for: ShoppingListPage.self) { _ in
+        if let shoppingList { ShoppingListView(model: model, list: shoppingList) }
+      }
       .task(id: Appearance.shared.current) {
         let style = Appearance.shared.current
         CatalogArt.prefetch(
@@ -36,11 +38,6 @@ struct IngredientsView: View {
       if let matcher = BarScanMatcher.bundled {
         BarScanView(model: BarScanModel(bars: model.bars, matcher: matcher))
           .lowLightTheme()
-      }
-    }
-    .sheet(isPresented: $isShopping) {
-      if let shoppingList {
-        ShoppingListView(model: model, list: shoppingList).lowLightTheme()
       }
     }
   }
@@ -104,15 +101,13 @@ struct IngredientsView: View {
     }
   }
 
-  /// The shopping list, folded into one row at the top: what's on it, a tap opens it (ticking,
+  /// The shopping list, folded into one row at the top: what's on it, a tap pushes it (ticking,
   /// "Add to bar" and the rest live there).
   private func shopping(_ list: ShoppingList) -> some View {
     let names = list.toBuy.map(model.name)
     let ticked = list.basket.count
     return Section {
-      Button {
-        isShopping = true
-      } label: {
+      NavigationLink(value: ShoppingListPage()) {
         HStack(spacing: Theme.Space.m) {
           Image(systemName: "cart")
             .font(.title3)
@@ -140,6 +135,7 @@ struct IngredientsView: View {
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
+      .navigationLinkIndicatorVisibility(.hidden)
       .accessibilityHint("Opens the shopping list")
       .accessibilityIdentifier("ingredients.shopping")
       .padding(.leading, Theme.Space.xs)
