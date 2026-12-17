@@ -14,7 +14,6 @@ struct HomeView: View {
   /// The device's history and list in the app; throwaway ones for routes (no device state).
   private let madeDrinks: MadeDrinks?
   private let shoppingList: ShoppingList
-  private let lovedDrinks: LovedDrinks
   @State private var myBar: MyBarModel
   /// Undo for list and bar edits (a toast, and shake to undo).
   @State private var edits: Edits
@@ -44,7 +43,6 @@ struct HomeView: View {
     interpreter: (any SearchInterpreter)? = nil, book: RecipeBook? = nil,
     sharer: Sharer? = nil,
     navigator: AppNavigator? = nil,
-    lovedDrinks: LovedDrinks? = nil,
     shoppingList: ShoppingList? = nil,
     onboardingGate: OnboardingGate? = nil
   ) {
@@ -55,10 +53,12 @@ struct HomeView: View {
     // Made here, not in `body`: getting the system language model isn't free, and the Search
     // tab keeps the first one it's given.
     self.interpreter = interpreter ?? OnDeviceSearchInterpreter()
-    self.book = book ?? library.book
+    let book = book ?? library.book
+    self.book = book
+    // Hearts from before Favorites, kept on the device, join the synced favorites once.
+    if services != nil { LovedDrinksMigration.run(defaults: .standard, into: book) }
     madeDrinks = services == nil ? nil : .shared
     self.shoppingList = shoppingList ?? (services == nil ? .preview() : .shared)
-    self.lovedDrinks = lovedDrinks ?? (services == nil ? .preview() : .shared)
     let model =
       myBar
       ?? MyBarModel(
@@ -73,7 +73,7 @@ struct HomeView: View {
     self.onboardingGate = gate
     _onboarding = State(
       initialValue: gate?.isNeeded == true
-        ? OnboardingModel(bar: model, loved: self.lovedDrinks) : nil)
+        ? OnboardingModel(bar: model, favorites: book) : nil)
     _sharer = State(initialValue: sharer ?? Sharer())
     if selection == .recipes {
       Artwork.prefetch(
@@ -115,7 +115,6 @@ struct HomeView: View {
     .environment(\.edits, edits)
     .overlay(alignment: .bottom) { UndoToastView(edits: edits) }
     .onChange(of: undoManager, initial: true) { _, manager in edits.undoManager = manager }
-    .environment(lovedDrinks)
     .environment(library)
     .environment(navigator)
     .environment(\.sharer, sharer)

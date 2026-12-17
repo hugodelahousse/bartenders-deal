@@ -3,8 +3,8 @@ import RecipeKit
 import SwiftUI
 
 /// Explore (journey 6): what the Search tab shows before you type. Your taste, drinks you'd like,
-/// and the bottles that unlock the most of them, all from what you did: drinks loved, saved, made
-/// and rated, and weakly what your bar can make. Good on day one: the bar alone gives a first
+/// and the bottles that unlock the most of them, all from what you did: your favorites, drinks
+/// made and rated, and weakly what your bar can make. Good on day one: the bar alone gives a first
 /// guess, and a row of well-known drinks to tap sharpens it. Never a questionnaire.
 @MainActor
 struct Explore {
@@ -29,9 +29,9 @@ struct Explore {
   var taste: Taste? { guide.taste }
 
   /// "Tap drinks you already love" stays until the profile is confident, and while you're
-  /// tapping through it (some but not many of its drinks loved), so it never vanishes mid-tap.
-  func showsStarters(loved: Set<RecipeID>) -> Bool {
-    let lovedStarters = starters.filter { loved.contains($0.id) }.count
+  /// tapping through it (some but not many of its drinks hearted), so it never vanishes mid-tap.
+  func showsStarters(favorites: Set<RecipeID>) -> Bool {
+    let lovedStarters = starters.filter { favorites.contains($0.id) }.count
     return !profile.isConfident || (1..<5).contains(lovedStarters)
   }
 
@@ -52,7 +52,7 @@ struct Explore {
     starters = Self.starterIDs.compactMap { byID[$0] }
 
     // Bottles by the drinks you'd like they unlock (one ingredient away), not raw counts. Once
-    // you've chosen drinks (loved, made, saved), only those choices count: what the bar can
+    // you've chosen drinks (favorites, made), only those choices count: what the bar can
     // already make is a broad hint, and buying is about where your taste goes. With nothing
     // learned at all, every drink counts the same.
     let chosen = TasteProfile(
@@ -89,17 +89,17 @@ struct Explore {
 }
 
 /// What Explore is computed from: the bar (its drinks, tastes and near misses) and what was made.
-/// Loved and saved drinks come from the page, so tapping one updates it at once.
+/// Favorites come from the page, so tapping a heart updates it at once.
 struct ExploreSource {
   let model: MyBarModel
   let madeDrinks: MadeDrinks?
 
   @MainActor
-  func explore(saved: Set<RecipeID>, loved: Set<RecipeID>) -> Explore {
+  func explore(favorites: Set<RecipeID>) -> Explore {
     Explore(
       model: model,
       signals: TasteSignals.gather(
-        made: madeDrinks, saved: saved.sorted(), loved: loved,
+        made: madeDrinks, favorites: favorites,
         canMake: model.results.canMake.map(\.id)))
   }
 }
@@ -107,7 +107,8 @@ struct ExploreSource {
 /// Explore's sections, above the drink grid in the Search tab.
 struct ExploreSections: View {
   let explore: Explore
-  @Environment(LovedDrinks.self) private var loved: LovedDrinks?
+  /// Favorites: the starter row's hearts add to them.
+  let favorites: RecipeBook?
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.edits) private var edits
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -117,7 +118,7 @@ struct ExploreSections: View {
   var body: some View {
     VStack(alignment: .leading, spacing: Theme.Space.section) {
       yourTaste
-      if let loved, explore.showsStarters(loved: loved.ids) { starters }
+      if let favorites, explore.showsStarters(favorites: favorites.ids) { starters }
       if !explore.youdLike.isEmpty { youdLike }
       if !explore.buyNext.isEmpty { buyNext }
     }
@@ -164,9 +165,9 @@ struct ExploreSections: View {
   }
 
   private func starter(_ recipe: Recipe) -> some View {
-    let isLoved = loved?.contains(recipe.id) == true
+    let isLoved = favorites?.contains(recipe.id) == true
     return Button {
-      withAnimation(motion) { loved?.toggle(recipe.id) }
+      withAnimation(motion) { favorites?.toggle(recipe.id) }
     } label: {
       VStack(spacing: Theme.Space.xs) {
         ArtworkView(.recipeCentered(recipe))
@@ -188,9 +189,9 @@ struct ExploreSections: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(recipe.name)
-    .accessibilityValue(isLoved ? "Loved" : "")
+    .accessibilityValue(isLoved ? "Favorite" : "")
     .accessibilityAddTraits(isLoved ? .isSelected : [])
-    .accessibilityHint("Tap if you love this drink")
+    .accessibilityHint("Adds it to your favorites")
     .accessibilityIdentifier("explore.love.\(recipe.id)")
   }
 

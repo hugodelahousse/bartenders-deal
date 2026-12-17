@@ -9,7 +9,7 @@ import RecipeKit
 ///   matches come before ingredient-only matches; each group keeps the library order.
 /// - Within a facet, selected values are OR-ed (Gin or Rum); across facets they're AND-ed
 ///   (Gin or Rum, and Strong).
-/// - `savedOnly` keeps only recipes in the user's book (`RecipeBook`); it's AND-ed with the rest.
+/// - `favoritesOnly` keeps only the user's favorites (`RecipeBook`); it's AND-ed with the rest.
 /// - When `interpretation` is set (the text was a sentence the model turned into filters), the
 ///   text isn't keyword-matched; the interpretation's filters apply on top of the facets instead,
 ///   and better fits come first.
@@ -21,8 +21,8 @@ public struct BrowseQuery: Hashable, Sendable {
   public var categories: Set<IBACategory>
   public var flavors: Set<FlavorProfile>
   public var strengths: Set<Strength>
-  /// Only recipes in "My book".
-  public var savedOnly = false
+  /// Only the user's favorites.
+  public var favoritesOnly = false
   /// Only the user's own recipes (written or remixed).
   public var onlyMine: Bool
   var interpretation: SearchInterpretation?
@@ -31,7 +31,7 @@ public struct BrowseQuery: Hashable, Sendable {
     text: String = "", spirits: Set<BaseSpirit> = [], sources: Set<RecipeSource> = [],
     categories: Set<IBACategory> = [],
     flavors: Set<FlavorProfile> = [], strengths: Set<Strength> = [], onlyMine: Bool = false,
-    savedOnly: Bool = false
+    favoritesOnly: Bool = false
   ) {
     self.text = text
     self.spirits = spirits
@@ -40,7 +40,7 @@ public struct BrowseQuery: Hashable, Sendable {
     self.flavors = flavors
     self.strengths = strengths
     self.onlyMine = onlyMine
-    self.savedOnly = savedOnly
+    self.favoritesOnly = favoritesOnly
   }
 
   init(text: String, interpretation: SearchInterpretation) {
@@ -49,17 +49,17 @@ public struct BrowseQuery: Hashable, Sendable {
   }
 
   public var hasFilters: Bool {
-    savedOnly || onlyMine || !spirits.isEmpty || !sources.isEmpty || !categories.isEmpty
+    favoritesOnly || onlyMine || !spirits.isEmpty || !sources.isEmpty || !categories.isEmpty
       || !flavors.isEmpty
       || !strengths.isEmpty
   }
 
-  /// Saved is the only thing narrowing the list (Mine counts as another filter), so an empty
-  /// result means the book itself is empty.
-  var isOnlySaved: Bool {
+  /// Favorites is the only thing narrowing the list (Mine counts as another filter), so an empty
+  /// result means there are no favorites yet.
+  var isOnlyFavorites: Bool {
     var rest = self
-    rest.savedOnly = false
-    return savedOnly && rest.isEmpty
+    rest.favoritesOnly = false
+    return favoritesOnly && rest.isEmpty
   }
 
   public var isEmpty: Bool {
@@ -71,11 +71,11 @@ public struct BrowseQuery: Hashable, Sendable {
     return BrowseItem.fold(text).split(whereSeparator: \.isWhitespace).map(String.init)
   }
 
-  /// The items that match, name matches first. `saved` is the book's recipe IDs, for `savedOnly`.
-  func apply(to items: [BrowseItem], saved: Set<RecipeID> = []) -> [BrowseItem] {
+  /// The items that match, name matches first. `favorites` is the favorites' IDs, for `favoritesOnly`.
+  func apply(to items: [BrowseItem], favorites: Set<RecipeID> = []) -> [BrowseItem] {
     if let interpretation {
       let matched = items.filter {
-        matchesFilters($0.recipe, saved: saved) && interpretation.matches($0)
+        matchesFilters($0.recipe, favorites: favorites) && interpretation.matches($0)
       }
       let scored = matched.enumerated().map {
         (score: interpretation.score($1), index: $0, item: $1)
@@ -87,7 +87,7 @@ public struct BrowseQuery: Hashable, Sendable {
     let terms = searchTerms
     var nameMatches: [BrowseItem] = []
     var ingredientMatches: [BrowseItem] = []
-    for item in items where matchesFilters(item.recipe, saved: saved) {
+    for item in items where matchesFilters(item.recipe, favorites: favorites) {
       switch item.match(terms) {
       case .name: nameMatches.append(item)
       case .ingredient: ingredientMatches.append(item)
@@ -97,8 +97,8 @@ public struct BrowseQuery: Hashable, Sendable {
     return nameMatches + ingredientMatches
   }
 
-  private func matchesFilters(_ recipe: Recipe, saved: Set<RecipeID>) -> Bool {
-    (!savedOnly || saved.contains(recipe.id))
+  private func matchesFilters(_ recipe: Recipe, favorites: Set<RecipeID>) -> Bool {
+    (!favoritesOnly || favorites.contains(recipe.id))
       && (!onlyMine || recipe.isUserRecipe)
       && (spirits.isEmpty || !spirits.isDisjoint(with: recipe.tags.baseSpirits))
       && (sources.isEmpty || sources.contains(recipe.source))
@@ -245,7 +245,7 @@ extension BrowseQuery {
   }
 
   mutating func clearFilters() {
-    savedOnly = false
+    favoritesOnly = false
     BrowseFacet.allCases.forEach { clear($0) }
     onlyMine = false
   }

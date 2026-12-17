@@ -8,7 +8,9 @@ import SwiftUI
 ///   saved and your bar), then the quicker drink.
 /// - With substitutes: the drinks a stand-in makes possible, the swap in words.
 /// - One ingredient away, grouped by what you'd buy, adding to the shopping list.
-/// - Moods narrow all three. Drinks further away belong to browsing (Search), not here.
+/// - Moods narrow all three. Drinks further away belong to browsing (Search), not here, except
+///   under Favorites: there every favorite shows, the far ones in "Missing more".
+/// - A favorite's row has a small heart after its name; swiping a row right hearts it.
 /// - An empty bar has nothing to rank: "Start your bar" offers two starter kits, each
 ///   saying what it makes, added in one tap (undoable), then well-known drinks with what they need.
 struct RecipesView: View {
@@ -18,12 +20,23 @@ struct RecipesView: View {
   /// What you made and how it went, for the ranking; `nil` in routes and previews.
   var madeDrinks: MadeDrinks?
 
+  init(
+    recipes: [Recipe], model: MyBarModel, isSelected: Bool = true, madeDrinks: MadeDrinks? = nil,
+    mood: Mood = .any
+  ) {
+    self.recipes = recipes
+    self.model = model
+    self.isSelected = isSelected
+    self.madeDrinks = madeDrinks
+    _mood = State(initialValue: mood)
+  }
+
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.edits) private var edits
-  @Environment(LovedDrinks.self) private var loved: LovedDrinks?
+  /// Favorites: the Favorites chip, the hearts on rows, the ranking.
   @Environment(\.recipeBook) private var book
-  @State private var mood: Mood = .any
+  @State private var mood: Mood
   @State private var expanded: Set<IngredientKey> = []
   @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -44,6 +57,7 @@ struct RecipesView: View {
           makeable
           substitutes
           oneAway
+          missingMore
         }
       }
       .pageList()
@@ -105,8 +119,10 @@ struct RecipesView: View {
   // MARK: Moods
 
   /// One tap narrows every section to a mood. Words people use, read from the taste model.
+  /// Favorites sits with them: "what can I make tonight, of the drinks I love?".
   enum Mood: String, CaseIterable, Identifiable {
     case any = "Any"
+    case favorites = "Favorites"
     case bitter = "Bitter"
     case sour = "Sour"
     case fruity = "Fruity"
@@ -116,9 +132,10 @@ struct RecipesView: View {
 
     var id: Self { self }
 
-    func admits(_ recipe: Recipe, taste: Taste?) -> Bool {
+    func admits(_ recipe: Recipe, taste: Taste?, favorites: Set<RecipeID> = []) -> Bool {
       switch self {
       case .any: true
+      case .favorites: favorites.contains(recipe.id)
       case .bitter: (taste?[.bitter] ?? 0) >= Self.threshold
       case .sour: (taste?[.sour] ?? 0) >= Self.threshold
       case .fruity: (taste?[.fruity] ?? 0) >= Self.threshold
@@ -135,10 +152,22 @@ struct RecipesView: View {
     ScrollView(.horizontal) {
       HStack(spacing: Theme.Space.s) {
         ForEach(Mood.allCases) { mood in
-          TagChip(mood.rawValue, isSelected: self.mood == mood) {
-            withAnimation(motion) { self.mood = self.mood == mood ? .any : mood }
+          if mood == .favorites {
+            if book != nil {
+              TagChip(
+                mood.rawValue, systemImage: self.mood == mood ? "heart.fill" : "heart",
+                isSelected: self.mood == mood
+              ) {
+                withAnimation(motion) { self.mood = self.mood == mood ? .any : mood }
+              }
+              .accessibilityIdentifier("recipes.mood.favorites")
+            }
+          } else {
+            TagChip(mood.rawValue, isSelected: self.mood == mood) {
+              withAnimation(motion) { self.mood = self.mood == mood ? .any : mood }
+            }
+            .accessibilityIdentifier("recipes.mood.\(mood.rawValue.lowercased())")
           }
-          .accessibilityIdentifier("recipes.mood.\(mood.rawValue.lowercased())")
         }
       }
       .padding(.horizontal, Theme.Space.gutter)
@@ -149,16 +178,18 @@ struct RecipesView: View {
   private func filtered(_ matches: [BarMatch]) -> [BarMatch] {
     guard mood != .any else { return matches }
     let tastes = model.tastes
-    return matches.filter { mood.admits($0.recipe, taste: tastes[$0.id]) }
+    let favorites = favoriteIDs
+    return matches.filter { mood.admits($0.recipe, taste: tastes[$0.id], favorites: favorites) }
   }
+
+  private var favoriteIDs: Set<RecipeID> { book?.ids ?? [] }
 
   // MARK: Sections
 
-  /// Signals the ranking learns from: what was made and how it went, the book, the bar.
+  /// Signals the ranking learns from: what was made and how it went, favorites, the bar.
   private var signals: [String: [TasteProfile.Signal]] {
     TasteSignals.gather(
-      made: madeDrinks, saved: book?.entries.map(\.recipeID) ?? [], loved: loved?.ids ?? [],
-      canMake: model.results.canMake.map(\.id))
+      made: madeDrinks, favorites: favoriteIDs, canMake: model.results.canMake.map(\.id))
   }
 
   private var makeable: some View {
@@ -166,20 +197,43 @@ struct RecipesView: View {
     let matches = filtered(model.ranked(all, signals: signals))
     return Section {
       if all.isEmpty || matches.isEmpty {
-        Text(
-          all.isEmpty
-            ? "Nothing yet. Add what you own in Ingredients."
-            : "Nothing \(mood.rawValue.lowercased()) on hand."
-        )
-        .textStyle(.body)
-        .foregroundStyle(.textSecondary)
-        .padding(.horizontal, Theme.Space.xs)
-        .pageListChrome()
+        Text(emptyMakeable(barIsEmpty: all.isEmpty))
+          .textStyle(.body)
+          .foregroundStyle(.textSecondary)
+          .padding(.horizontal, Theme.Space.xs)
+          .pageListChrome()
       }
       ForEach(matches) { match in row(match) }
     } header: {
       SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
         .pageListSectionHeader()
+    }
+  }
+
+  /// Why "Can make" is empty: no bar yet, no favorites yet, or nothing of this mood on hand.
+  private func emptyMakeable(barIsEmpty: Bool) -> String {
+    if mood == .favorites {
+      if favoriteIDs.isEmpty {
+        return "No favorites yet. Swipe right on a drink, or tap ♥ on its page."
+      }
+      if barIsEmpty { return "Add what you own in Ingredients to see which you can make." }
+      return "None of your favorites on hand. Here's what they need."
+    }
+    if barIsEmpty { return "Nothing yet. Add what you own in Ingredients." }
+    return "Nothing \(mood.rawValue.lowercased()) on hand."
+  }
+
+  /// Under Favorites only: favorites two or more bottles away, so every favorite has a place.
+  @ViewBuilder private var missingMore: some View {
+    if mood == .favorites {
+      let matches = filtered(model.results.missingTwo + model.results.missingThreeOrMore)
+      if !matches.isEmpty {
+        Section {
+          ForEach(matches) { match in row(match) }
+        } header: {
+          SectionHeader("Missing more", detail: "\(matches.count)").pageListSectionHeader()
+        }
+      }
     }
   }
 
@@ -394,7 +448,8 @@ struct RecipesView: View {
   private func row(_ match: BarMatch, showsMissing: Bool = true, needs: Bool = false)
     -> some View
   {
-    CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
+    let isFavorite = book?.contains(match.id) ?? false
+    return CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
       HStack(spacing: Theme.Space.m) {
         ArtworkView(.recipeCentered(match.recipe))
           .frame(width: 48, height: 56)
@@ -404,9 +459,12 @@ struct RecipesView: View {
           }
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-          Text(match.recipe.name)
-            .textStyle(.cardTitle)
-            .foregroundStyle(.textPrimary)
+          HStack(alignment: .center, spacing: Theme.Space.xs) {
+            Text(match.recipe.name)
+              .textStyle(.cardTitle)
+              .foregroundStyle(.textPrimary)
+            if isFavorite { FavoriteGlyph() }
+          }
           let line = needs ? Self.needs(match) : line(match, showsMissing: showsMissing)
           line.text
             .textStyle(.meta)
@@ -425,6 +483,18 @@ struct RecipesView: View {
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("recipes.row.\(match.id)")
     .pageListRow()
+    .swipeActions(edge: .leading) {
+      if let book {
+        Button(
+          isFavorite ? "Unfavorite" : "Favorite",
+          systemImage: isFavorite ? "heart.slash" : "heart"
+        ) {
+          withAnimation(motion) { book.toggle(match.id) }
+        }
+        .tint(.accent)
+      }
+    }
+    .sensoryFeedback(.selection, trigger: isFavorite)
   }
 
   /// "Needs: Gin, Campari, Sweet vermouth": what a drink takes, for an empty bar (worded like

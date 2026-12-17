@@ -68,6 +68,24 @@ public enum Routes {
         .environment(Fixtures.library)
         .environment(ShoppingList.preview(["lager"]))
     },
+    // Favorites on Recipes: the chip narrows every section to them, the far ones in "Missing more".
+    Route("recipes/favorites") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(
+        recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar), mood: .favorites
+      )
+      .environment(Fixtures.library)
+      .environment(ShoppingList.preview())
+      .environment(\.recipeBook, Fixtures.makeBook())
+    },
+    Route("recipes/favorites/empty") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(
+        recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar), mood: .favorites
+      )
+      .environment(Fixtures.library)
+      .environment(\.recipeBook, Fixtures.makeEmptyBook())
+    },
     // Three bars: `scripts/shot recipes/bars --do tap:bar.menu` opens the bar switcher.
     Route("recipes/bars") {
       let recipes = Fixtures.library.recipes
@@ -116,7 +134,7 @@ public enum Routes {
     Route("search/explore/learned") {
       navigationFixture(
         selection: .search,
-        loved: .preview(["iba.negroni", "iba.paper-plane", "common.old-pal", "iba.americano"]))
+        favorites: ["iba.negroni", "iba.paper-plane", "common.old-pal", "iba.americano"])
     },
     Route("search/taste") {
       navigationFixture(selection: .search, query: .init(text: "like a negroni but lighter"))
@@ -134,13 +152,14 @@ public enum Routes {
     Route("browse/empty") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "unicorn"))
     },
-    Route("browse/saved") {
+    Route("browse/favorites") {
       BrowseView(
-        recipes: Fixtures.library.recipes, query: .init(savedOnly: true), book: Fixtures.makeBook())
+        recipes: Fixtures.library.recipes, query: .init(favoritesOnly: true),
+        book: Fixtures.makeBook())
     },
-    Route("browse/saved/empty") {
+    Route("browse/favorites/empty") {
       BrowseView(
-        recipes: Fixtures.library.recipes, query: .init(savedOnly: true),
+        recipes: Fixtures.library.recipes, query: .init(favoritesOnly: true),
         book: Fixtures.makeEmptyBook())
     },
     Route("browse/mine") {
@@ -202,10 +221,10 @@ public enum Routes {
     Route("detail/common.gin-and-tonic/method") {
       DetailRoute("common.gin-and-tonic", startingAt: .method)
     },
-    Route("detail/iba.negroni/in-book") {
+    Route("detail/iba.negroni/favorite") {
       DetailRoute("iba.negroni", book: Fixtures.makeBook())
     },
-    Route("detail/iba.negroni/not-in-book") { DetailRoute("iba.negroni") },
+
     Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
     Route("detail/iba.whiskey-sour/coverage") {
       DetailRoute(
@@ -420,7 +439,7 @@ public enum Routes {
     Route("onboarding/taste") {
       OnboardingRoute(
         step: .taste, bar: OnboardingRoute.partWay,
-        loved: ["iba.negroni", "iba.old-fashioned", "iba.whiskey-sour"])
+        favorites: ["iba.negroni", "iba.old-fashioned", "iba.whiskey-sour"])
     },
     Route("onboarding/taste/empty") { OnboardingRoute(step: .taste) },
     // Where it ends: Recipes after "Starting out".
@@ -449,7 +468,7 @@ public enum Routes {
   private static func navigationFixture(
     selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
     ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar),
-    navigator: AppNavigator? = nil, loved: LovedDrinks = .preview(),
+    navigator: AppNavigator? = nil, favorites: [String] = [],
     shopping: ShoppingList = .preview(), onboarding: OnboardingGate? = nil
   ) -> some View {
     let library = Fixtures.library
@@ -461,9 +480,9 @@ public enum Routes {
     return HomeView(
       library: library, myBar: myBar,
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
-      book: Fixtures.makeEmptyBook(),
+      book: Fixtures.makeBook(favorites),
       sharer: Sharer(client: OfflineShareClient(), defaults: defaults),
-      navigator: navigator, lovedDrinks: loved, shoppingList: shopping,
+      navigator: navigator, shoppingList: shopping,
       onboardingGate: onboarding
     )
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
