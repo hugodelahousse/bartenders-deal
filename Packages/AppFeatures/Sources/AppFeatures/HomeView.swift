@@ -199,6 +199,10 @@ struct HomeView: View {
       importRequest = nil
       selection = .search
       return
+    case .ingredients:
+      making = nil
+      reviewing = nil
+      selection = .ingredients
     case .makeIt(let id):
       reviewing = nil
       making = library.recipe(id: id)
