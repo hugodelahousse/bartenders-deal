@@ -2,7 +2,8 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The ordered recipe IDs in a user's book. Membership is independent of seed revisions.
+/// The user's favorites (♥): the ordered recipe IDs they love. Membership is independent of seed
+/// revisions. Called the book in code and in the share format, Favorites in the app.
 ///
 /// Stored as `BookEntryRecord`s in the user store (synced with iCloud), or kept in memory when
 /// there's no context (routes, previews). Every change re-reads the store first, so an entry that
@@ -50,6 +51,9 @@ public final class RecipeBook {
     if fresh != storedEntries { storedEntries = fresh }
   }
 
+  /// The visible favorites' IDs.
+  public var ids: Set<RecipeID> { Set(entries.map(\.recipeID)) }
+
   public func contains(_ id: RecipeID) -> Bool {
     knownRecipeIDs.contains(id) && storedEntries.contains { $0.recipeID == id }
   }
@@ -71,6 +75,11 @@ public final class RecipeBook {
     guard let context else { return }
     try? context.delete(model: BookEntryRecord.self, where: #Predicate { $0.recipeID == id })
     BookEntries.save(context)
+  }
+
+  /// Adds the recipe, or removes it.
+  public func toggle(_ id: RecipeID) {
+    if contains(id) { remove(id) } else { add(id) }
   }
 
   /// Moves a recipe to its final index among visible entries.

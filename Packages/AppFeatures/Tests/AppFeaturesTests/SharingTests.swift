@@ -59,7 +59,7 @@ struct SharingTests {
 
   @Test func bookPreviewListsItsDrinks() {
     let payload = Fixtures.friendsBookPayload
-    let preview = SharePreviewText.book(title: "Cocktail Book", recipes: payload.recipes)
+    let preview = SharePreviewText.book(title: "Favorite Cocktails", recipes: payload.recipes)
     #expect(preview.subtitle == "5 cocktails")
     #expect(preview.description == "Rosemary Negroni, Negroni, Mojito, Mai Tai, and Zombie")
     #expect(ShareText.nameList(["A", "B", "C", "D", "E", "F", "G"]) == "A, B, C, D, E and 2 more")
@@ -172,10 +172,10 @@ struct SharingTests {
   @Test func sharedBooksAreTitledAfterTheSender() {
     let recipes = [Fixtures.recipe("iba.negroni")]
     let named = ShareContent.book(recipes, sharedBy: "Hugo", volumeUnit: .ml)
-    #expect(named.title == "Hugo’s Cocktail Book")
-    #expect(named.payload.book?.title == "Hugo’s Cocktail Book")
+    #expect(named.title == "Hugo’s Favorites")
+    #expect(named.payload.book?.title == "Hugo’s Favorites")
     #expect(named.payload.sharedBy == "Hugo")
-    #expect(ShareContent.book(recipes, volumeUnit: .ml).title == "Cocktail Book")
+    #expect(ShareContent.book(recipes, volumeUnit: .ml).title == "Favorite Cocktails")
     #expect(ShareText.sharedBy("Hugo") == "Shared by Hugo")
     #expect(ShareText.sharedBy(" ") == "Shared with you")
   }

@@ -12,7 +12,7 @@ import Testing
   var model: MyBarModel { MyBarModel(recipes: recipes, bar: Fixtures.homeBar) }
 
   func explore(_ model: MyBarModel, loved: Set<RecipeID> = []) -> Explore {
-    ExploreSource(model: model, madeDrinks: nil).explore(saved: [], loved: loved)
+    ExploreSource(model: model, madeDrinks: nil).explore(favorites: loved)
   }
 
   @Test func dayOneWorksFromTheBarAlone() {
@@ -48,13 +48,13 @@ import Testing
 
   @Test func theStarterRowStaysWhileYouTap() {
     let model = model
-    #expect(explore(model).showsStarters(loved: []))
+    #expect(explore(model).showsStarters(favorites: []))
     let two: Set<RecipeID> = ["iba.negroni", "iba.daiquiri"]
     let afterTwo = explore(model, loved: two)
     #expect(afterTwo.profile.isConfident)
-    #expect(afterTwo.showsStarters(loved: two))
+    #expect(afterTwo.showsStarters(favorites: two))
     let five: Set<RecipeID> = Set(Explore.starterIDs.prefix(5))
-    #expect(!explore(model, loved: five).showsStarters(loved: five))
+    #expect(!explore(model, loved: five).showsStarters(favorites: five))
   }
 
   /// Once you've chosen drinks, "Your taste" is about them, not everything the bar makes.
@@ -148,11 +148,26 @@ import Testing
     }
   }
 
-  @Test func lovedDrinksToggle() {
-    let loved = LovedDrinks.preview(["iba.negroni"])
-    #expect(loved.contains("iba.negroni"))
-    loved.toggle("iba.negroni")
-    loved.toggle("iba.daiquiri")
-    #expect(loved.ids == ["iba.daiquiri"])
+  @Test func favoritesToggle() {
+    let favorites = Fixtures.makeBook(["iba.negroni"])
+    #expect(favorites.contains("iba.negroni"))
+    favorites.toggle("iba.negroni")
+    favorites.toggle("iba.daiquiri")
+    #expect(favorites.ids == ["iba.daiquiri"])
+  }
+
+  /// Hearts from before Favorites (on the device only) join the synced favorites, once.
+  @Test func oldHeartsMoveIntoFavorites() {
+    let name = "tests.lovedDrinks.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: name)!
+    defaults.removePersistentDomain(forName: name)
+    defaults.set(["iba.negroni", "iba.daiquiri"], forKey: LovedDrinksMigration.storageKey)
+    let favorites = Fixtures.makeBook(["iba.negroni"])
+    LovedDrinksMigration.run(defaults: defaults, into: favorites)
+    #expect(favorites.ids == ["iba.negroni", "iba.daiquiri"])
+    #expect(defaults.object(forKey: LovedDrinksMigration.storageKey) == nil)
+    favorites.remove("iba.daiquiri")
+    LovedDrinksMigration.run(defaults: defaults, into: favorites)
+    #expect(!favorites.contains("iba.daiquiri"))
   }
 }

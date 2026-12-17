@@ -29,10 +29,11 @@ final class BrowseModel {
   }
   /// Position of each result, built on first use after `results` changes (for art prefetch).
   @ObservationIgnored private var resultIndex: [RecipeID: Int]?
-  /// "My book", shared with Recipe detail's bookmark. `nil` hides the Saved chip and markers.
+  /// Favorites, shared with every other heart in the app. `nil` hides the Favorites chip and
+  /// markers.
   let book: RecipeBook?
-  /// The book's recipe IDs, mirrored so the filter and card markers don't scan entries per row.
-  private(set) var savedIDs: Set<RecipeID>
+  /// The favorites' IDs, mirrored so the filter and card markers don't scan entries per row.
+  private(set) var favoriteIDs: Set<RecipeID>
   /// The model is reading the current text; results are the previous ones until it answers.
   private(set) var isInterpreting = false
   /// The text read as a taste search ("like a Negroni but lighter", "bitter and boozy",
@@ -65,15 +66,15 @@ final class BrowseModel {
     facetOptions = Self.facetOptions(recipes)
     hasMine = recipes.contains(where: \.isUserRecipe)
     self.book = book
-    let savedIDs = Self.ids(in: book)
-    self.savedIDs = savedIDs
+    let favoriteIDs = Self.ids(in: book)
+    self.favoriteIDs = favoriteIDs
     vocabulary = IngredientVocabulary(recipes: recipes)
     self.interpreter = interpreter
     self.query = query
-    results = query.apply(to: items, saved: savedIDs)
+    results = query.apply(to: items, favorites: favoriteIDs)
   }
 
-  func isSaved(_ id: RecipeID) -> Bool { savedIDs.contains(id) }
+  func isFavorite(_ id: RecipeID) -> Bool { favoriteIDs.contains(id) }
 
   /// A card appeared: prepare the art of the next few results in the background, so scrolling
   /// to them doesn't wait for it.
@@ -87,24 +88,21 @@ final class BrowseModel {
     Artwork.prefetch(upcoming.lazy.map(\.recipe))
   }
 
-  /// Adds the recipe to the book, or removes it.
-  func toggleSaved(_ id: RecipeID) {
-    guard let book else { return }
-    if book.contains(id) { book.remove(id) } else { book.add(id) }
+  /// Adds the recipe to the favorites, or removes it.
+  func toggleFavorite(_ id: RecipeID) {
+    book?.toggle(id)
     bookDidChange()
   }
 
-  /// Re-reads the book after it changed elsewhere (the bookmark on Recipe detail).
+  /// Re-reads the favorites after they changed elsewhere (a heart on a recipe, in Explore).
   func bookDidChange() {
     let ids = Self.ids(in: book)
-    guard ids != savedIDs else { return }
-    savedIDs = ids
-    if query.savedOnly && !isInterpreting { results = currentResults() }
+    guard ids != favoriteIDs else { return }
+    favoriteIDs = ids
+    if query.favoritesOnly && !isInterpreting { results = currentResults() }
   }
 
-  private static func ids(in book: RecipeBook?) -> Set<RecipeID> {
-    Set(book?.entries.map(\.recipeID) ?? [])
-  }
+  private static func ids(in book: RecipeBook?) -> Set<RecipeID> { book?.ids ?? [] }
 
   /// Swaps in the library's current recipes (after the user adds, edits or deletes one).
   func update(recipes: [Recipe]) {
@@ -114,7 +112,7 @@ final class BrowseModel {
     hasMine = recipes.contains(where: \.isUserRecipe)
     if !hasMine { query.onlyMine = false }
     vocabulary = IngredientVocabulary(recipes: recipes)
-    savedIDs = Self.ids(in: book)
+    favoriteIDs = Self.ids(in: book)
     if !isInterpreting { results = currentResults() }
   }
 
@@ -180,7 +178,7 @@ final class BrowseModel {
 
   /// The results for the current query: ranked by taste for a taste search, else matched.
   private func currentResults() -> [BrowseItem] {
-    guard let tasteQuery else { return query.apply(to: items, saved: savedIDs) }
+    guard let tasteQuery else { return query.apply(to: items, favorites: favoriteIDs) }
     let byID = Dictionary(items.map { ($0.id, $0) }) { first, _ in first }
     var kinships: [RecipeID: Double] = [:]
     if let anchor = tasteQuery.anchor {
@@ -192,7 +190,7 @@ final class BrowseModel {
     var filters = query
     filters.text = ""
     filters.interpretation = nil
-    let results = filters.apply(to: ranked, saved: savedIDs)
+    let results = filters.apply(to: ranked, favorites: favoriteIDs)
     let anchor = tasteQuery.anchor.flatMap { tastes[$0] }
     tasteNotes = Dictionary(
       uniqueKeysWithValues: results.compactMap { item -> (RecipeID, String)? in
@@ -308,7 +306,7 @@ struct BrowseView: View {
     }
   }
 
-  /// The Library's share menu: share My book, and the name shares are sent with. `nil` (no
+  /// The Library's share menu: share your favorites, and the name shares are sent with. `nil` (no
   /// menu) without a sharer (routes).
   private var shareMenu: ShareMenu? {
     guard let sharer else { return nil }
@@ -347,7 +345,6 @@ private struct BrowseContent: View {
   var availability: ((RecipeID) -> String?)?
   var explore: ExploreSource?
   @Namespace private var cardNamespace
-  @Environment(LovedDrinks.self) private var loved: LovedDrinks?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private let columns = Array(
@@ -357,8 +354,10 @@ private struct BrowseContent: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         if let explore, model.query.isEmpty {
-          ExploreSections(explore: explore.explore(saved: model.savedIDs, loved: loved?.ids ?? []))
-            .padding(.top, Theme.Space.m)
+          ExploreSections(
+            explore: explore.explore(favorites: model.favoriteIDs), favorites: model.book
+          )
+          .padding(.top, Theme.Space.m)
           SectionHeader("All drinks")
             .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
             .padding(.top, Theme.Space.section)
@@ -370,13 +369,13 @@ private struct BrowseContent: View {
           }
         }
         .padding(.horizontal, Theme.Space.gutter)
-        if model.results.isEmpty && !model.isInterpreting && model.query.isOnlySaved {
+        if model.results.isEmpty && !model.isInterpreting && model.query.isOnlyFavorites {
           EmptyState(
-            "Your book is empty", systemImage: "bookmark",
-            message: "Tap the bookmark on a recipe to save it here.",
+            "No favorites yet", systemImage: "heart",
+            message: "Tap the heart on a drink you love. Your favorites show here and in Recipes.",
             actionTitle: "Show all drinks"
           ) {
-            withAnimation(motion) { model.query.savedOnly = false }
+            withAnimation(motion) { model.query.favoritesOnly = false }
           }
           .padding(.top, Theme.Space.section)
         } else if model.results.isEmpty && !model.isInterpreting {
@@ -426,8 +425,8 @@ private struct BrowseContent: View {
       ToolbarItem(placement: .topBarTrailing) {
         Menu {
           Button(
-            shareMenu.bookCount == 0 ? "Share My Book (empty)" : "Share My Book",
-            systemImage: "bookmark", action: shareMenu.shareBook
+            shareMenu.bookCount == 0 ? "Share Favorites (none yet)" : "Share Favorites",
+            systemImage: "heart", action: shareMenu.shareBook
           )
           .disabled(shareMenu.bookCount == 0)
           Divider()
@@ -474,7 +473,7 @@ private struct BrowseContent: View {
   }
 
   private func card(_ item: BrowseItem) -> some View {
-    let isSaved = model.isSaved(item.id)
+    let isFavorite = model.isFavorite(item.id)
     return CardNavigationLink(value: item.recipe, namespace: cardNamespace) {
       RecipeCard(
         item.recipe.name, artwork: item.artwork,
@@ -486,8 +485,8 @@ private struct BrowseContent: View {
     }
     .buttonStyle(.plain)
     .overlay(alignment: .topTrailing) {
-      if isSaved {
-        Image(systemName: "bookmark.fill")
+      if isFavorite {
+        Image(systemName: "heart.fill")
           .font(.footnote.weight(.semibold))
           .foregroundStyle(.accent)
           .padding(Theme.Space.s)
@@ -497,10 +496,10 @@ private struct BrowseContent: View {
           .allowsHitTesting(false)
       }
     }
-    .accessibilityValue(isSaved ? "In my book" : "")
+    .accessibilityValue(isFavorite ? "Favorite" : "")
     .modifier(
-      SaveMenu(isEnabled: model.book != nil, isSaved: isSaved) {
-        withAnimation(motion) { model.toggleSaved(item.id) }
+      FavoriteMenu(isEnabled: model.book != nil, isFavorite: isFavorite) {
+        withAnimation(motion) { model.toggleFavorite(item.id) }
       }
     )
     .onAppear { model.prefetchArt(after: item.id) }
@@ -522,14 +521,15 @@ private struct BrowseContent: View {
       ChipRow {
         if model.book != nil {
           TagChip(
-            "Saved \(model.savedIDs.count)", systemImage: "bookmark",
-            isSelected: model.query.savedOnly
+            "Favorites \(model.favoriteIDs.count)",
+            systemImage: model.query.favoritesOnly ? "heart.fill" : "heart",
+            isSelected: model.query.favoritesOnly
           ) {
-            withAnimation(motion) { model.query.savedOnly.toggle() }
+            withAnimation(motion) { model.query.favoritesOnly.toggle() }
           }
-          .accessibilityLabel("Saved")
-          .accessibilityValue("\(model.savedIDs.count) in my book")
-          .accessibilityIdentifier("browse.saved")
+          .accessibilityLabel("Favorites")
+          .accessibilityValue("\(model.favoriteIDs.count)")
+          .accessibilityIdentifier("browse.favorites")
         }
         if model.hasMine {
           TagChip("Mine", systemImage: "person.fill", isSelected: model.query.onlyMine) {
@@ -600,19 +600,19 @@ private struct BrowseContent: View {
   }
 }
 
-/// Long-press "Save / Remove from my book" on a card. Skipped without a book (`browse/stress`), so
-/// cards there pay for no context-menu interaction.
-private struct SaveMenu: ViewModifier {
+/// Long-press "Add to / Remove from Favorites" on a card. Skipped without favorites
+/// (`browse/stress`), so cards there pay for no context-menu interaction.
+private struct FavoriteMenu: ViewModifier {
   let isEnabled: Bool
-  let isSaved: Bool
+  let isFavorite: Bool
   let toggle: () -> Void
 
   func body(content: Content) -> some View {
     if isEnabled {
       content.contextMenu {
         Button(
-          isSaved ? "Remove from my book" : "Save to my book",
-          systemImage: isSaved ? "bookmark.slash" : "bookmark", action: toggle)
+          Favorites.title(isFavorite: isFavorite),
+          systemImage: Favorites.systemImage(isFavorite: isFavorite), action: toggle)
       }
     } else {
       content

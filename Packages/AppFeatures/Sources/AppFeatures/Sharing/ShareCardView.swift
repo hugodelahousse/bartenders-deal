@@ -132,7 +132,7 @@ struct ShareCardView: View {
     case .book(_, let recipes):
       all = recipes.map { Line(lead: "", text: $0.name) }
     }
-    // A book's title ("Sam's Cocktail Book") often takes two lines: leave room for the footer.
+    // A book's title ("Sam's Favorites") often takes two lines: leave room for the footer.
     let limit = if case .book = subject { 4 } else { 5 }
     guard all.count > limit else { return all }
     return Array(all.prefix(limit - 1)) + [Line(lead: "", text: "+ \(all.count - limit + 1) more")]
