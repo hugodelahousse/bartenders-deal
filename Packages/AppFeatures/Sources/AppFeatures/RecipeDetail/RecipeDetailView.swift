@@ -260,11 +260,11 @@ public struct RecipeDetailView: View {
         Spacer(minLength: Theme.Space.s)
         if let shoppingList, canShop {
           Button {
-            let names = ListFormatter.localizedString(
-              byJoining: match.missing.map(\.name))
+            let missing = ListFormatter.localizedString(
+              byJoining: barMatch?.missing.map(\.name) ?? [])
             withAnimation(Theme.Motion.snappy) {
               edits.perform(
-                listed ? "Removed \(names) from your list" : "Added \(names) to your list"
+                listed ? "Removed \(missing) from your list" : "Added \(missing) to your list"
               ) {
                 for key in toBuy {
                   if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
