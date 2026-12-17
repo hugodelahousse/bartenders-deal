@@ -246,18 +246,34 @@ struct ShoppingListView: View {
     }
   }
 
+  /// A bottle worth adding: a tap opens its page (zooming from the bottle, as the list's rows
+  /// do), the cart puts it on the list. Never on the list already, so the zoom ids don't clash.
   private func suggestion(_ requirement: BarRequirement, count: Int) -> some View {
     let key = requirement.purchaseKey
     let name = model.name(key)
-    return HStack(spacing: Theme.Space.m) {
+    let item = model.item(for: key)
+    let label = HStack(spacing: Theme.Space.m) {
       IngredientCatalogThumbnail(
-        item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
+        item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key]
+      )
+      .matchedTransitionSource(id: item?.id ?? key.rawValue, in: cardNamespace)
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
         Text(name).textStyle(.ingredient).foregroundStyle(.textPrimary)
         Text("Unlocks \(drinkCount(count))").textStyle(.meta).foregroundStyle(.textSecondary)
       }
       .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
       Spacer(minLength: Theme.Space.xs)
+    }
+    .contentShape(.rect)
+    return HStack(spacing: 0) {
+      if let item {
+        CardNavigationLink(value: item, namespace: cardNamespace) { label }
+          .accessibilityElement(children: .combine)
+          .accessibilityHint("Opens its page")
+          .accessibilityIdentifier("shopping.suggestion.\(key.rawValue)")
+      } else {
+        label.accessibilityElement(children: .combine)
+      }
       Button {
         withAnimation(motion) { list.add(key) }
       } label: {
@@ -269,6 +285,7 @@ struct ShoppingListView: View {
           .frame(maxHeight: .infinity)
           .contentShape(.rect)
       }
+      // A styled button in a list row takes only its own taps; the rest of the row is the link.
       .buttonStyle(.plain)
       .accessibilityLabel("Add \(name) to the shopping list")
       .accessibilityIdentifier("shopping.add.\(key.rawValue)")
