@@ -29,6 +29,7 @@ struct RecipesView: View {
   @State private var creatingRecipe = false
   @State private var titleTaps = SecretTaps()
   @State private var pickingArtStyle = false
+  @State private var isShopping = false
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -56,6 +57,11 @@ struct RecipesView: View {
         .lowLightTheme()
     }
     .sheet(isPresented: $pickingArtStyle) { ArtStyleSheet() }
+    .sheet(isPresented: $isShopping) {
+      if let shoppingList {
+        ShoppingListView(model: model, list: shoppingList).lowLightTheme()
+      }
+    }
     .sensoryFeedback(.impact(weight: .light), trigger: pickingArtStyle) { _, open in open }
   }
 
@@ -79,6 +85,11 @@ struct RecipesView: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityAction { tapTitle() }
             .accessibilityIdentifier("recipes.title")
+          // The cart only once something's on the list: journey 1's header stays quiet.
+          if let shoppingList, !shoppingList.isEmpty {
+            ShoppingCartButton(list: shoppingList) { isShopping = true }
+              .transition(.scale.combined(with: .opacity))
+          }
           if library != nil {
             GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
               .accessibilityIdentifier("recipes.new")

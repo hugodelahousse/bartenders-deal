@@ -8,6 +8,7 @@ struct IngredientsView: View {
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isScanning = false
+  @State private var isShopping = false
   /// A row's bottle zooms into its page.
   @Namespace private var cardNamespace
 
@@ -37,6 +38,11 @@ struct IngredientsView: View {
           .lowLightTheme()
       }
     }
+    .sheet(isPresented: $isShopping) {
+      if let shoppingList {
+        ShoppingListView(model: model, list: shoppingList).lowLightTheme()
+      }
+    }
   }
 
   /// "Ingredients" and the scanner in the navigation bar, as on Recipes, so both tabs start at
@@ -51,8 +57,13 @@ struct IngredientsView: View {
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.s)
-          GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
-            .accessibilityIdentifier("bar.scan")
+          HStack(spacing: Theme.Space.s) {
+            if let shoppingList {
+              ShoppingCartButton(list: shoppingList) { isShopping = true }
+            }
+            GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+              .accessibilityIdentifier("bar.scan")
+          }
         }
         BarLine(model: model)
       }
@@ -98,28 +109,46 @@ struct IngredientsView: View {
     }
   }
 
-  /// Bottles to buy, from Recipes and recipe pages. Tapping one means you've got it: it moves into
-  /// the bar.
+  /// The shopping list, folded into one row at the top: what's on it, a tap opens it (ticking,
+  /// "Add to bar" and the rest live there).
   private func shopping(_ list: ShoppingList) -> some View {
-    Section {
-      ForEach(list.items.map { ShelfRow(shelf: "shopping", key: $0) }) { item in
-        let key = item.key
-        row(key, title: model.name(key), toggle: "Got it") {
-          model.bar.insert(key)
-          list.remove(key)
-        }
-        .swipeActions {
-          Button("Remove", systemImage: "cart.badge.minus", role: .destructive) {
-            withAnimation(motion) { list.remove(key) }
+    let names = list.toBuy.map(model.name)
+    let ticked = list.basket.count
+    return Section {
+      Button {
+        isShopping = true
+      } label: {
+        HStack(spacing: Theme.Space.m) {
+          Image(systemName: "cart")
+            .font(.title3)
+            .foregroundStyle(Color.accent)
+            .frame(width: 52)
+          VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+            Text(names.isEmpty ? "All in the basket" : ShoppingListView.shortList(names))
+              .textStyle(.ingredient)
+              .foregroundStyle(.textPrimary)
+              .lineLimit(2)
+            if ticked > 0 {
+              Text("\(ticked) in the basket, ready to add to \(model.bars.current.title)")
+                .textStyle(.meta)
+                .foregroundStyle(.textSecondary)
+            }
           }
+          .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+          Spacer(minLength: Theme.Space.xs)
+          Image(systemName: "chevron.right")
+            .imageScale(.small)
+            .foregroundStyle(.textTertiary)
+            .padding(.trailing, Theme.Space.s)
         }
-        .contextMenu {
-          Button("Remove from list", systemImage: "cart.badge.minus", role: .destructive) {
-            withAnimation(motion) { list.remove(key) }
-          }
-        }
-        .accessibilityIdentifier("ingredients.shopping.\(key.rawValue)")
+        .padding(.vertical, Theme.Space.s)
+        .contentShape(.rect)
       }
+      .buttonStyle(.plain)
+      .accessibilityHint("Opens the shopping list")
+      .accessibilityIdentifier("ingredients.shopping")
+      .padding(.leading, Theme.Space.xs)
+      .pageListRow()
     } header: {
       shelfHeader("Shopping list", detail: "\(list.items.count)")
     }

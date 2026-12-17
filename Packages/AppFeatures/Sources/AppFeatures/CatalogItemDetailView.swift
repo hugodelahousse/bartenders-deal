@@ -55,6 +55,7 @@ struct CatalogItemDetailView: View {
   private let keys: [IngredientKey]
   private let index: BarIndex
   @Environment(\.bars) private var bars
+  @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// Cards zoom into the drink, as in Recipes and Search.
   @Namespace private var cardNamespace
@@ -110,16 +111,7 @@ struct CatalogItemDetailView: View {
     }
   }
 
-  /// Common bottlings, when the choice matters: none for limes or sugar, and none for an item
-  /// that is itself the brand (Campari's only reference is "Campari").
-  var brands: [String] {
-    let name = BrowseItem.fold(item.name)
-    if item.references.count == 1, let only = item.references.first {
-      let reference = BrowseItem.fold(only)
-      if reference.contains(name) || name.contains(reference) { return [] }
-    }
-    return item.references
-  }
+  var brands: [String] { item.commonBrands }
 
   private var brandsSection: some View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
@@ -192,6 +184,7 @@ struct CatalogItemDetailView: View {
       VStack(alignment: .leading, spacing: Theme.Space.s) {
         SectionHeader("At \(bar.title)")
         ownedToggle(owned, bars: bars)
+        if !owned, madeFrom == nil, let shoppingList { shoppingToggle(shoppingList) }
         Text(summary)
           .textStyle(.body)
           .foregroundStyle(Color.textSecondary)
@@ -274,6 +267,44 @@ struct CatalogItemDetailView: View {
     .accessibilityIdentifier("catalog.owned")
   }
 
+  /// What you'd buy for this item (limes for lime juice), for the shopping list.
+  private var purchaseKeys: [IngredientKey] {
+    let catalog = index.matcher.catalog
+    var seen: Set<IngredientKey> = []
+    return keys.map(catalog.purchaseKey).filter { seen.insert($0).inserted }
+  }
+
+  /// "Add to shopping list" under the bar toggle, for an item the bar doesn't have.
+  private func shoppingToggle(_ list: ShoppingList) -> some View {
+    let keys = purchaseKeys
+    let listed = !keys.isEmpty && keys.allSatisfy(list.contains)
+    return Button {
+      withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
+        if listed { list.remove(keys) } else { keys.forEach(list.add) }
+      }
+    } label: {
+      HStack(spacing: Theme.Space.m) {
+        Text(listed ? "On your shopping list" : "Add to shopping list")
+          .textStyle(.label)
+          .foregroundStyle(Color.textPrimary)
+        Spacer(minLength: Theme.Space.xs)
+        Image(systemName: listed ? "cart.fill" : "cart.badge.plus")
+          .font(.title3)
+          .foregroundStyle(listed ? Color.accent : Color.textSecondary)
+          .contentTransition(.symbolEffect(.replace))
+          .accessibilityHidden(true)
+      }
+      .frame(minHeight: Theme.Size.iconButton)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .sensoryFeedback(.selection, trigger: listed)
+    .accessibilityLabel("On your shopping list")
+    .accessibilityValue(listed ? "Yes" : "No")
+    .accessibilityAddTraits(.isToggle)
+    .accessibilityIdentifier("catalog.shop")
+  }
+
   /// "Adding it lets you make 9 more drinks (3 with substitutes) and means 2 drinks no longer need
   /// a substitute. 12 more get closer." New drinks weren't makeable before.
   static func unlockSummary(_ improvements: [BarIndex.Improvement], closer: Int) -> String {
@@ -337,6 +368,7 @@ struct CatalogItemRoute: View {
     }
     .environment(\.recipeBook, Fixtures.makeEmptyBook())
     .environment(\.bars, bars)
+    .environment(ShoppingList.preview())
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
 }

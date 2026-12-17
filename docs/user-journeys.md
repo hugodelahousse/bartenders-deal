@@ -49,8 +49,15 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     (switch bar, Manage Bars… to add, rename or delete). It's one current bar, so switching in
     either screen switches both and re-ranks the list. No round bar button in headers. Mood chips (Bitter, Sour, Fruity, Light,
     Strong, Quick) narrow every section. Can make is ranked by the taste model, with some range
-    at the top. The shopping list shows at the top of Ingredients, where "tap when you've got it"
-    moves an item into the bar. Taste words name every clear profile, strongest first, two
+    at the top. The shopping list is its own sheet, opened from a cart (with
+    a count) in the Ingredients header, in the Recipes header once something's on it, and from a
+    one-line summary at the top of Ingredients. Each bottle says what it's for at the current bar
+    ("For Campari Soda, Gin Rickey and 6 more", "No substitute needed in Manhattan") and what to
+    look for on the shelf. At the shop you tick bottles into the basket; "Add 2 bottles to Home"
+    moves them into the bar and off the list. Below the list, "Buy next" suggests the bar's best
+    one-away bottles. The list shares as plain text, follows the user through iCloud with the
+    other preferences, and drops a bottle that reached the bar another way (a scan, its page).
+    An ingredient's page has "Add to shopping list" under "Not in your bar". Taste words name every clear profile, strongest first, two
     at most: "Bitter · Sweet" for a Gin & Tonic. Sodas count as only mildly sweet.
 
 ### 2. "I want a Negroni"

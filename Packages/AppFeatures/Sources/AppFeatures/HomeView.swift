@@ -42,6 +42,7 @@ struct HomeView: View {
     sharer: Sharer? = nil,
     navigator: AppNavigator? = nil,
     lovedDrinks: LovedDrinks? = nil,
+    shoppingList: ShoppingList? = nil,
     onboardingGate: OnboardingGate? = nil
   ) {
     self.library = library
@@ -53,7 +54,7 @@ struct HomeView: View {
     self.interpreter = interpreter ?? OnDeviceSearchInterpreter()
     self.book = book ?? library.book
     madeDrinks = services == nil ? nil : .shared
-    shoppingList = services == nil ? .preview() : .shared
+    self.shoppingList = shoppingList ?? (services == nil ? .preview() : .shared)
     self.lovedDrinks = lovedDrinks ?? (services == nil ? .preview() : .shared)
     let model =
       myBar
@@ -118,6 +119,7 @@ struct HomeView: View {
       services?.entitiesDidChange()
     }
     .onChange(of: myBar.bars.bars) { services?.entitiesDidChange() }
+    .onChange(of: myBar.bars.current) { old, new in shoppingList.barChanged(from: old, to: new) }
     .task {
       await FirstFrame.presented()
       startSync()
@@ -212,6 +214,7 @@ struct HomeView: View {
   private func reloadFromStore() {
     myBar.bars.apply(BarStorage.load(from: library.container.mainContext, defaults: .standard))
     sharer.reloadDisplayName()
+    shoppingList.reload()
   }
 }
 
