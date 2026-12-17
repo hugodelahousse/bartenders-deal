@@ -18,6 +18,7 @@ struct RecipesView: View {
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.edits) private var edits
   @Environment(LovedDrinks.self) private var loved: LovedDrinks?
   @Environment(\.recipeBook) private var book
   @State private var mood: Mood = .any
@@ -261,7 +262,12 @@ struct RecipesView: View {
           onList ? "Remove \(name) from the shopping list" : "Add \(name) to the shopping list",
           systemImage: onList ? "cart.fill" : "cart.badge.plus", size: 36
         ) {
-          withAnimation(motion) { shoppingList.toggle(key) }
+          withAnimation(motion) {
+            edits.perform(onList ? "Removed \(name) from your list" : "Added \(name) to your list")
+            {
+              shoppingList.toggle(key)
+            }
+          }
         }
         .accessibilityIdentifier("recipes.shop.\(key.rawValue)")
       }

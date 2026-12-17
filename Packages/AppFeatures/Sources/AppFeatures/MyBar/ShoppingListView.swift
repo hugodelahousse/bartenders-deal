@@ -13,6 +13,7 @@ struct ShoppingListView: View {
   let model: MyBarModel
   let list: ShoppingList
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.edits) private var edits
   @Namespace private var cardNamespace
   @State private var confirmingClear = false
 
@@ -35,14 +36,14 @@ struct ShoppingListView: View {
     }
     .pageList()
     .navigationTitle("Shopping list")
-    .toolbarTitleDisplayMode(.inlineLarge)
+    .navigationBarTitleDisplayMode(.inline)
     .toolbar { toolbar }
     .safeAreaInset(edge: .bottom) { checkOutBar }
     .confirmationDialog(
       "Clear the shopping list?", isPresented: $confirmingClear, titleVisibility: .visible
     ) {
       Button("Clear \(itemCount(list.items.count))", role: .destructive) {
-        withAnimation(motion) { list.clear() }
+        withAnimation(motion) { edits.perform("Cleared your list") { list.clear() } }
       }
     }
     .sensoryFeedback(.selection, trigger: list.basket)
@@ -53,42 +54,30 @@ struct ShoppingListView: View {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
   }
 
-  /// The title and its controls in the title's area, as on Recipes and Ingredients: share, more.
+  /// Share and more, in the bar beside the back button and the title.
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-    ToolbarItem(placement: .largeTitle) {
-      HStack(spacing: Theme.Space.s) {
-        Text("Shopping list")
-          .textStyle(.display)
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-          .accessibilityAddTraits(.isHeader)
-        Spacer(minLength: Theme.Space.s)
-        if !list.toBuy.isEmpty {
-          ShareLink(item: shareText, subject: Text("Shopping list")) {
-            GlassIconLabel(systemImage: "square.and.arrow.up")
-          }
-          .buttonStyle(.plain)
-          .accessibilityLabel("Share list")
-          .accessibilityIdentifier("shopping.share")
+    if !list.toBuy.isEmpty {
+      ToolbarItem(placement: .primaryAction) {
+        ShareLink(item: shareText, subject: Text("Shopping list")) {
+          Label("Share list", systemImage: "square.and.arrow.up")
         }
-        if !list.isEmpty {
-          Menu {
-            if !list.basket.isEmpty {
-              Button("Untick all", systemImage: "circle") {
-                withAnimation(motion) { list.untickAll() }
-              }
-            }
-            Button("Clear list", systemImage: "trash", role: .destructive) {
-              confirmingClear = true
-            }
-          } label: {
-            GlassIconLabel(systemImage: "ellipsis")
-          }
-          .accessibilityLabel("More")
-          .accessibilityIdentifier("shopping.more")
-        }
+        .accessibilityIdentifier("shopping.share")
       }
-      .padding(.leading, Theme.Space.xs)
+    }
+    if !list.isEmpty {
+      ToolbarItem(placement: .primaryAction) {
+        Menu("More", systemImage: "ellipsis") {
+          if !list.basket.isEmpty {
+            Button("Untick all", systemImage: "circle") {
+              withAnimation(motion) { edits.perform("Unticked everything") { list.untickAll() } }
+            }
+          }
+          Button("Clear list", systemImage: "trash", role: .destructive) {
+            confirmingClear = true
+          }
+        }
+        .accessibilityIdentifier("shopping.more")
+      }
     }
   }
 
@@ -196,18 +185,24 @@ struct ShoppingListView: View {
     }
     .swipeActions(edge: .trailing) {
       Button("Remove", systemImage: "cart.badge.minus", role: .destructive) {
-        withAnimation(motion) { list.remove(key) }
+        withAnimation(motion) {
+          edits.perform("Removed \(name) from your list") { list.remove(key) }
+        }
       }
     }
     .contextMenu {
       Button("Add to \(model.bars.current.title) now", systemImage: "plus.circle") {
         withAnimation(motion) {
-          model.bar.insert(key)
-          list.remove(key)
+          edits.perform("Added \(name) to \(model.bars.current.title)") {
+            model.bar.insert(key)
+            list.remove(key)
+          }
         }
       }
       Button("Remove from list", systemImage: "cart.badge.minus", role: .destructive) {
-        withAnimation(motion) { list.remove(key) }
+        withAnimation(motion) {
+          edits.perform("Removed \(name) from your list") { list.remove(key) }
+        }
       }
     }
   }
@@ -275,7 +270,9 @@ struct ShoppingListView: View {
         label.accessibilityElement(children: .combine)
       }
       Button {
-        withAnimation(motion) { list.add(key) }
+        withAnimation(motion) {
+          edits.perform("Added \(name) to your list") { list.add(key) }
+        }
       } label: {
         Image(systemName: "cart.badge.plus")
           .font(.body.weight(.semibold))
@@ -303,7 +300,11 @@ struct ShoppingListView: View {
     if !ticked.isEmpty {
       Button {
         withAnimation(motion) {
-          model.bar.formUnion(list.checkOut())
+          let title =
+            ticked.count == 1 ? model.name(ticked[0]) : "\(ticked.count) bottles"
+          edits.perform("Added \(title) to \(model.bars.current.title)") {
+            model.bar.formUnion(list.checkOut())
+          }
         }
       } label: {
         Label(

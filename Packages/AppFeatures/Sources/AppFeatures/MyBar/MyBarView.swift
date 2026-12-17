@@ -6,6 +6,7 @@ import SwiftUI
 struct IngredientsView: View {
   @Bindable var model: MyBarModel
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.edits) private var edits
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isScanning = false
   /// A row's bottle zooms into its page.
@@ -92,7 +93,9 @@ struct IngredientsView: View {
       if !unlocks.isEmpty { buyNext(unlocks) }
       if !model.bar.isEmpty {
         Button("Empty the bar") {
-          withAnimation(motion) { model.bar = [] }
+          withAnimation(motion) {
+            edits.perform("Emptied \(model.bars.current.title)") { model.bar = [] }
+          }
         }
         .buttonStyle(.textAction)
         .padding(Theme.Space.xs)
@@ -109,10 +112,6 @@ struct IngredientsView: View {
     return Section {
       NavigationLink(value: ShoppingListPage()) {
         HStack(spacing: Theme.Space.m) {
-          Image(systemName: "cart")
-            .font(.title3)
-            .foregroundStyle(Color.accent)
-            .frame(width: 52)
           VStack(alignment: .leading, spacing: Theme.Space.xxs) {
             Text(names.isEmpty ? "All in the basket" : ShoppingListView.shortList(names))
               .textStyle(.ingredient)
@@ -153,7 +152,9 @@ struct IngredientsView: View {
           subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")",
           toggle: "Add to bar"
         ) {
-          model.add(unlock.requirement)
+          edits.perform("Added \(unlock.requirement.name) to \(model.bars.current.title)") {
+            model.add(unlock.requirement)
+          }
         }
       }
     } header: {
@@ -167,7 +168,13 @@ struct IngredientsView: View {
       // with the same id twice draws one of them blank (a tap there opened the next row).
       ForEach(keys.map { ShelfRow(shelf: title, key: $0) }) { item in
         row(item.key, title: model.name(item.key), isOwned: model.contains(item.key)) {
-          model.toggle(item.key)
+          let name = model.name(item.key)
+          let bar = model.bars.current.title
+          edits.perform(
+            model.contains(item.key) ? "Took \(name) out of \(bar)" : "Added \(name) to \(bar)"
+          ) {
+            model.toggle(item.key)
+          }
         }
       }
     } header: {

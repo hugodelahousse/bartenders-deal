@@ -56,6 +56,7 @@ struct CatalogItemDetailView: View {
   private let index: BarIndex
   @Environment(\.bars) private var bars
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.edits) private var edits
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// Cards zoom into the drink, as in Recipes and Search.
   @Namespace private var cardNamespace
@@ -242,10 +243,16 @@ struct CatalogItemDetailView: View {
   private func ownedToggle(_ owned: Bool, bars: BarStore) -> some View {
     Button {
       withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
-        if owned {
-          bars.currentIngredients.subtract(keys)
-        } else {
-          bars.currentIngredients.formUnion(keys)
+        edits.perform(
+          owned
+            ? "Took \(item.name) out of \(bars.current.title)"
+            : "Added \(item.name) to \(bars.current.title)"
+        ) {
+          if owned {
+            bars.currentIngredients.subtract(keys)
+          } else {
+            bars.currentIngredients.formUnion(keys)
+          }
         }
       }
     } label: {
@@ -280,7 +287,11 @@ struct CatalogItemDetailView: View {
     let listed = !keys.isEmpty && keys.allSatisfy(list.contains)
     return Button {
       withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
-        if listed { list.remove(keys) } else { keys.forEach(list.add) }
+        edits.perform(
+          listed ? "Removed \(item.name) from your list" : "Added \(item.name) to your list"
+        ) {
+          if listed { list.remove(keys) } else { keys.forEach(list.add) }
+        }
       }
     } label: {
       HStack(spacing: Theme.Space.m) {

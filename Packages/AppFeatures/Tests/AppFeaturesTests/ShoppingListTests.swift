@@ -129,3 +129,66 @@ import Testing
     #expect(campari.commonBrands.isEmpty)
   }
 }
+
+/// Undo for list and bar edits: the toast and the undo manager.
+@MainActor
+@Suite struct EditsTests {
+  let list = ShoppingList.preview(["aperol"])
+  let bars = BarStore(home: ["gin"])
+
+  @Test func undoAndRedoAListEdit() {
+    let edits = Edits(list: list, bars: bars)
+    let undo = UndoManager()
+    edits.undoManager = undo
+    edits.perform("Added Lager to your list") { list.add("lager") }
+    #expect(edits.toast?.title == "Added Lager to your list")
+    #expect(undo.undoActionName == "Added Lager to your list")
+
+    edits.undoLast()
+    #expect(list.items == ["aperol"])
+    #expect(edits.toast == nil)
+
+    undo.redo()
+    #expect(list.items == ["aperol", "lager"])
+    undo.undo()
+    #expect(list.items == ["aperol"])
+  }
+
+  @Test func undoPutsBackTheBarAndTheList() {
+    let edits = Edits(list: list, bars: bars)
+    edits.undoManager = UndoManager()
+    // Checking out: off the list, into the bar.
+    list.setInBasket("aperol", true)
+    edits.perform("Added Aperol to Home") { bars.currentIngredients.formUnion(list.checkOut()) }
+    #expect(bars.currentIngredients == ["gin", "aperol"])
+    #expect(list.isEmpty)
+
+    edits.undoLast()
+    #expect(bars.currentIngredients == ["gin"])
+    #expect(list.items == ["aperol"])
+    #expect(list.basket == ["aperol"])
+  }
+
+  @Test func emptyingTheBarIsUndoable() {
+    let edits = Edits(list: list, bars: bars)
+    edits.undoManager = UndoManager()
+    edits.perform("Emptied Home") { bars.currentIngredients = [] }
+    edits.undoLast()
+    #expect(bars.currentIngredients == ["gin"])
+  }
+
+  @Test func aChangeThatChangesNothingRecordsNothing() {
+    let edits = Edits(list: list, bars: bars)
+    let undo = UndoManager()
+    edits.undoManager = undo
+    edits.perform("Added Aperol to your list") { list.add("aperol") }
+    #expect(!undo.canUndo)
+    #expect(edits.toast == nil)
+  }
+
+  @Test func withoutEditsTheChangeStillHappens() {
+    let none: Edits? = nil
+    none.perform("Added Lager to your list") { list.add("lager") }
+    #expect(list.items == ["aperol", "lager"])
+  }
+}
