@@ -57,13 +57,8 @@ struct IngredientsView: View {
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.s)
-          HStack(spacing: Theme.Space.s) {
-            if let shoppingList {
-              ShoppingCartButton(list: shoppingList) { isShopping = true }
-            }
-            GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
-              .accessibilityIdentifier("bar.scan")
-          }
+          GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+            .accessibilityIdentifier("bar.scan")
         }
         BarLine(model: model)
       }

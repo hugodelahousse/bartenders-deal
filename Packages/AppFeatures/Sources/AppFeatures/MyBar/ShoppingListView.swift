@@ -7,8 +7,7 @@ import SwiftUI
 /// to bar" moves the ticked bottles into the current bar and off the list. Below, a few bottles
 /// worth adding ("Buy next", the bar's best one-ingredient-away unlocks).
 ///
-/// Opened from the cart in Recipes' and Ingredients' headers, and from the list's row on
-/// Ingredients.
+/// Opened from the list's row at the top of Ingredients.
 struct ShoppingListView: View {
   let model: MyBarModel
   let list: ShoppingList
@@ -146,10 +145,12 @@ struct ShoppingListView: View {
     let reason = reason(for: key)
     let hint = item.flatMap(\.shoppingHint)
     let label = HStack(spacing: Theme.Space.m) {
+      // The page zooms out of the bottle, as from Ingredients' rows.
       IngredientCatalogThumbnail(
         item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key]
       )
       .opacity(inBasket ? 0.5 : 1)
+      .matchedTransitionSource(id: item?.id ?? key.rawValue, in: cardNamespace)
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
         Text(name)
           .textStyle(.ingredient)
@@ -363,36 +364,5 @@ extension CatalogItem {
     if let lookFor { return lookFor }
     let brands = commonBrands.prefix(2)
     return brands.isEmpty ? nil : "e.g. " + brands.joined(separator: ", ")
-  }
-}
-
-/// The cart in a screen's header: opens the shopping list, with how many bottles are on it.
-struct ShoppingCartButton: View {
-  let list: ShoppingList
-  let action: () -> Void
-
-  var body: some View {
-    let count = list.toBuy.count
-    GlassIconButton(
-      count == 0 ? "Shopping list" : "Shopping list, \(count) to buy", systemImage: "cart",
-      action: action
-    )
-    .overlay(alignment: .topTrailing) {
-      if count > 0 {
-        Text("\(count)")
-          .font(.caption2.weight(.bold))
-          .monospacedDigit()
-          .foregroundStyle(.white)
-          .padding(.horizontal, 5)
-          .frame(minWidth: 18, minHeight: 18)
-          .background(Capsule().fill(Color.accent))
-          .offset(x: 4, y: -4)
-          .contentTransition(.numericText())
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-    }
-    .animation(Theme.Motion.snappy, value: count)
-    .accessibilityIdentifier("shopping.open")
   }
 }

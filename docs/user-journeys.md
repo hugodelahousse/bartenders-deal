@@ -49,9 +49,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     (switch bar, Manage Bars… to add, rename or delete). It's one current bar, so switching in
     either screen switches both and re-ranks the list. No round bar button in headers. Mood chips (Bitter, Sour, Fruity, Light,
     Strong, Quick) narrow every section. Can make is ranked by the taste model, with some range
-    at the top. The shopping list is its own sheet, opened from a cart (with
-    a count) in the Ingredients header, in the Recipes header once something's on it, and from a
-    one-line summary at the top of Ingredients. Each bottle says what it's for at the current bar
+    at the top. The shopping list is its own sheet, opened from a one-line
+    summary at the top of Ingredients (no cart in the headers, Hugo on #179). Each bottle says what it's for at the current bar
     ("For Campari Soda, Gin Rickey and 6 more", "No substitute needed in Manhattan") and what to
     look for on the shelf. At the shop you tick bottles into the basket; "Add 2 bottles to Home"
     moves them into the bar and off the list. Below the list, "Buy next" suggests the bar's best
