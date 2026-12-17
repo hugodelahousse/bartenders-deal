@@ -127,18 +127,30 @@ struct UndoToastView: View {
 
   var body: some View {
     if let toast = edits.toast {
+      // Sized to what it says, centred: a pill, not a banner.
       HStack(spacing: Theme.Space.m) {
         Text(toast.title)
           .textStyle(.label)
           .foregroundStyle(.textPrimary)
           .lineLimit(2)
-        Spacer(minLength: Theme.Space.xs)
-        Button("Undo") { edits.undoLast() }
-          .buttonStyle(.textAction)
-          .accessibilityIdentifier("undo.toast.undo")
+          .fixedSize(horizontal: false, vertical: true)
+        Button {
+          edits.undoLast()
+        } label: {
+          Label("Undo", systemImage: "arrow.uturn.backward")
+            .textStyle(.label)
+            .fontWeight(.semibold)
+            .foregroundStyle(.accent)
+            .padding(.horizontal, Theme.Space.m)
+            .frame(minHeight: Theme.Size.control)
+            .background(Capsule().fill(Color.accent.opacity(0.16)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("undo.toast.undo")
       }
       .padding(.leading, Theme.Space.l)
-      .padding(.trailing, Theme.Space.m)
+      .padding(.trailing, Theme.Space.xs)
       .padding(.vertical, Theme.Space.xs)
       .glassControl(in: Capsule())
       .padding(.horizontal, Theme.Space.gutter)
