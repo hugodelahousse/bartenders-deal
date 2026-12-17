@@ -65,6 +65,17 @@ import Testing
     #expect(!RecipesView.Mood.favorites.admits(daiquiri, taste: nil, favorites: favorites))
   }
 
+  /// An empty bar offers the two kits that stand on their own, each making something, smallest
+  /// first, with well-known drinks named first.
+  @Test func emptyBarOffersKitsThatMakeDrinks() {
+    let offers = RecipesView.kits(MyBarModel(recipes: recipes))
+    #expect(offers.map(\.kit) == [.startingOut, .homeBar])
+    #expect(offers.allSatisfy { !$0.drinks.isEmpty })
+    #expect(offers[0].drinks.count < offers[1].drinks.count)
+    #expect(offers[0].drinks.first?.id == "iba.daiquiri")
+    #expect(RecipesView.makes(["A", "B", "C", "D"]) == "Makes A, B and 2 more")
+  }
+
   @Test func effortIsMinutes() {
     #expect(Effort.minutes(Fixtures.recipe("common.gin-and-tonic")) == 1)
     #expect(Effort.minutes(Fixtures.recipe("iba.negroni")) >= 1)
