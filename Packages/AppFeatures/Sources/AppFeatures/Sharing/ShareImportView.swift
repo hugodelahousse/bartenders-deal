@@ -115,7 +115,7 @@ struct ShareImportView: View {
   }
 
   private func bookSummary(_ plan: ShareImportPlan) -> String {
-    if isImported { return "\(ShareText.count(plan.items.count)) · Added to My Book" }
+    if isImported { return "\(ShareText.count(plan.items.count)) · Added to Favorites" }
     let parts = [
       ShareText.count(plan.items.count),
       plan.newCount > 0 ? "\(plan.newCount) new to you" : nil,
@@ -212,7 +212,7 @@ struct ShareImportView: View {
       case (.book, .imported):
         Button("Done") { dismiss() }.buttonStyle(.primaryAction)
       case (.book, _):
-        let alreadyInBook =
+        let alreadyFavorites =
           plan.isAlreadyImported
           && plan.items.allSatisfy {
             if case .inLibrary(let id) = $0.status {
@@ -221,9 +221,9 @@ struct ShareImportView: View {
               false
             }
           }
-        Button(alreadyInBook ? "Already in My Book" : "Add to My Book") { importNow() }
+        Button(alreadyFavorites ? "Already in Favorites" : "Add to Favorites") { importNow() }
           .buttonStyle(.primaryAction)
-          .disabled(alreadyInBook)
+          .disabled(alreadyFavorites)
           .accessibilityIdentifier("import.add")
       }
     }

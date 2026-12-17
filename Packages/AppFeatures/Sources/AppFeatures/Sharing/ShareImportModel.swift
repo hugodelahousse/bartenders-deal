@@ -60,7 +60,7 @@ final class ShareImportModel {
   }
 
   /// Saves new recipes (and updates, unless `includingUpdates` is false); a book's recipes are
-  /// also added to My book, in the sender's order.
+  /// also added to Favorites, in the sender's order.
   func importShare(includingUpdates: Bool = true, now: Date = .now) {
     guard case .ready(let plan) = phase else { return }
     do {

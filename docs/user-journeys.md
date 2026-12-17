@@ -144,7 +144,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
      "more bitter").
   3. Bottles ranked by how many drinks *you'd like* they unlock, not raw counts.
 - **Day one:** it must be good with no history.
-  - Seed the profile from the bar's bottles and saved drinks.
+  - Seed the profile from the bar's bottles and your favorites.
   - Offer one row of well-known drinks to tap ("Tap drinks you already love").
   - Never a questionnaire, never a gate before the page works.
 - **Leave out:** star ratings, social signals, scores, a fourth tab.
@@ -195,7 +195,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     technique. It stays internal: the app never presents it as fact.
   - In a row, a drink's taste words are its clear profiles, strongest first, two at most
     ("Bitter · Sweet"). "Boozy" only when it's clearly strong; the strength meter covers the rest.
-  - The profile learns from what you did: drinks loved, saved, made, the after-making feedback,
+  - The profile learns from what you did: your favorites, drinks made, the after-making feedback,
     and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
   - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".
   - Taste is never shown as a number: bars, and words ("Bitter · Boozy", "lighter").
@@ -218,7 +218,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Context:** just installed it (or updated it and never saw this). Curious, not committed:
   anything that feels like a form loses me.
 - **Entry points:** the first launch without the onboarding flag. That includes existing users
-  who never saw it (Hugo, on #157); it works over their bar and loved drinks, so nothing is lost.
+  who never saw it (Hugo, on #157); it works over their bar and favorites, so nothing is lost.
   Finishing or skipping sets the flag on that device and it never comes back. A share link or a
   Siri request at launch wins; the onboarding then waits for the next launch.
 - **Information, in order:**
@@ -227,7 +227,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
      margaritas, Tiki), then big bottle tiles by shelf (the common ones; More bottles shows every
      shelf). "N drinks you can make" rises with every tap.
   3. Drinks you love: twelve well-known drinks to heart, the same row Explore starts from
-     (journey 6), with "Your taste: Bitter · Sweet" in words as you tap.
+     (journey 6), with "Your taste: Bitter · Sweet" in words as you tap. The hearts are your
+     first favorites (see Favorites below).
   4. Recipes, already showing what the bar makes.
 - **Leave out:** accounts, permission prompts, questionnaires, percentages, tips. No Siri or
   sharing pitch: they haven't earned a screen.
@@ -237,6 +238,34 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   another chosen kit holds. "Starting out" is kept small (gin, vodka, rum, limes, lemons, sugar,
   soda, tonic, ginger beer: about ten drinks), since "the basics" of a stocked bar oversells a
   casual drinker; "Home bar" is the bigger set.
+
+### Favorites: the drinks I love
+
+- **Goal:** keep my go-to drinks one tap away, and have the app learn from them.
+- **Context:** I already know a few drinks I love (onboarding asks), I find more by making them
+  ("Again") and browsing, and I come back to them on a normal evening: "which of my favorites can
+  I make tonight?", or "what do I buy to make my favorites?".
+- **One concept, one symbol:** a favorite is a heart (♥), everywhere. No separate bookmarks,
+  "saved" lists or likes. Favorites sync with iCloud (they're `RecipeBook` in code and in the share
+  format). Hearts from before (onboarding and Explore, kept on the device) moved into them once.
+- **Where you add one:** onboarding's "Drinks you love"; Explore's "Tap drinks you already love";
+  the heart in a recipe's top bar; swiping a Recipes row right; long-pressing a Search card;
+  "Again" after making a drink (the finish screen then says "♥ In your favorites"; taking "Again"
+  back takes it back). A shared book of drinks imports into Favorites.
+- **Where you find them:**
+  - Recipes (J1): a **♥ Favorites** chip in the mood row (after Any) narrows every section to
+    favorites: Can make, With substitutes, One ingredient away (so the shopping list follows what
+    you love) and, only here, **Missing more** for favorites two or more bottles away, so every
+    favorite has a place. A favorite's row carries a glyph-sized heart after its name, in every
+    mood.
+  - Search: a **♥ Favorites N** chip, and a heart on each favorite's card.
+  - Share: "Share Favorites" in Search's share menu sends "Hugo's Favorites".
+- **Taste:** a favorite is the strongest signal "Your taste" and the Can make ranking learn from,
+  as strong as "Again".
+- **Leave out:** a Favorites tab (a fourth tab), counts on the Recipes chip, ratings or stars,
+  manual ordering.
+- **Target:** heart a drink in **1 tap** from its page or a row; favorites I can make tonight in
+  **1 tap** from launch.
 
 ## UI principles
 

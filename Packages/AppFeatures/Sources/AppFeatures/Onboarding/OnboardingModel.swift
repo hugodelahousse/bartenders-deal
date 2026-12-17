@@ -49,21 +49,22 @@ struct StarterKit: Identifiable, Hashable, Sendable {
   static let all: [StarterKit] = [startingOut, homeBar, bitter, sours, tiki]
 }
 
-/// The onboarding over the user's live bar and loved drinks: every tap is saved as it happens,
+/// The onboarding over the user's live bar and favorites: every tap is saved as it happens,
 /// like the Ingredients tab, so skipping or leaving midway keeps what was set.
 @MainActor
 @Observable
 final class OnboardingModel {
   let bar: MyBarModel
-  let loved: LovedDrinks
+  /// The hearts on "Drinks you love" are the user's favorites, the same everywhere.
+  let favorites: RecipeBook
   /// What the bar held when onboarding opened: taking a kit back out never removes these.
   private let startingBar: Set<IngredientKey>
   /// "More bottles": every shelf, not just the common bottles.
   var showsAllBottles = false
 
-  init(bar: MyBarModel, loved: LovedDrinks) {
+  init(bar: MyBarModel, favorites: RecipeBook) {
     self.bar = bar
-    self.loved = loved
+    self.favorites = favorites
     startingBar = bar.bar
   }
 
@@ -136,9 +137,10 @@ final class OnboardingModel {
 
   /// What the hearted drinks say, in words ("Bitter · Sweet"); nil until one is hearted.
   var taste: String? {
-    guard !loved.ids.isEmpty else { return nil }
+    let ids = favorites.ids
+    guard !ids.isEmpty else { return nil }
     let signals = Dictionary(
-      uniqueKeysWithValues: loved.ids.map { ($0, [TasteProfile.Signal.loved]) })
+      uniqueKeysWithValues: ids.map { ($0, [TasteProfile.Signal.loved]) })
     let words = TasteProfile(signals: signals, tastes: bar.tastes).taste?.headline() ?? []
     return words.isEmpty ? nil : words.map(\.title).joined(separator: " · ")
   }
