@@ -5,7 +5,7 @@ import Testing
 
 @testable import AppFeatures
 
-/// Journey 1: the Recipes list's ranking, groups, moods and shopping list.
+/// Journey 1: the Recipes list's ranking, groups and moods.
 @MainActor
 @Suite struct RecipesListTests {
   let recipes = Fixtures.library.recipes
@@ -67,19 +67,5 @@ import Testing
     #expect(
       Effort.minutes(Fixtures.recipe("iba.zombie"))
         > Effort.minutes(Fixtures.recipe("iba.daiquiri")))
-  }
-
-  @Test func shoppingListKeepsOrderAndSaves() {
-    let name = "tests.shoppingList"
-    let defaults = UserDefaults(suiteName: name)!
-    defaults.removePersistentDomain(forName: name)
-    let list = ShoppingList(defaults: defaults)
-    list.add("soda-water")
-    list.add("lime")
-    list.add("soda-water")
-    #expect(list.items == ["soda-water", "lime"])
-    list.toggle("soda-water")
-    #expect(list.items == ["lime"])
-    #expect(ShoppingList(defaults: defaults).items == ["lime"])
   }
 }

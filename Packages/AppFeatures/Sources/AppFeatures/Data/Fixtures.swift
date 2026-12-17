@@ -121,6 +121,11 @@ public enum Fixtures {
   }
 
   /// No rye, no Campari, no limes: bourbon, Aperol and lemons stand in. Sugar makes the syrup.
+  /// A shopping list for the home bar: bottles that each unlock something, newest last.
+  static let shoppingItems: [IngredientKey] = [
+    "soda-water", "aperol", "rye", "ginger-beer", "lager",
+  ]
+
   static let substitutesDemoBar: Set<IngredientKey> = [
     "bourbon", "aperol", "sweet-vermouth", "gin", "lemon", "sugar", "white-rum", "tequila",
     "orange-liqueur", "vodka", "ginger-ale", "angostura",

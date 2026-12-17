@@ -6,6 +6,7 @@ import SwiftUI
 struct IngredientsView: View {
   @Bindable var model: MyBarModel
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.edits) private var edits
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isScanning = false
   /// A row's bottle zooms into its page.
@@ -24,6 +25,9 @@ struct IngredientsView: View {
       .toolbarTitleDisplayMode(.inlineLarge)
       .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: model.recipes)
+      .navigationDestination(for: ShoppingListPage.self) { _ in
+        if let shoppingList { ShoppingListView(model: model, list: shoppingList) }
+      }
       .task(id: Appearance.shared.current) {
         let style = Appearance.shared.current
         CatalogArt.prefetch(
@@ -89,7 +93,9 @@ struct IngredientsView: View {
       if !unlocks.isEmpty { buyNext(unlocks) }
       if !model.bar.isEmpty {
         Button("Empty the bar") {
-          withAnimation(motion) { model.bar = [] }
+          withAnimation(motion) {
+            edits.perform("Emptied \(model.bars.current.title)") { model.bar = [] }
+          }
         }
         .buttonStyle(.textAction)
         .padding(Theme.Space.xs)
@@ -98,28 +104,41 @@ struct IngredientsView: View {
     }
   }
 
-  /// Bottles to buy, from Recipes and recipe pages. Tapping one means you've got it: it moves into
-  /// the bar.
+  /// The shopping list, folded into one row at the top: what's on it, a tap pushes it (ticking,
+  /// "Add to bar" and the rest live there).
   private func shopping(_ list: ShoppingList) -> some View {
-    Section {
-      ForEach(list.items.map { ShelfRow(shelf: "shopping", key: $0) }) { item in
-        let key = item.key
-        row(key, title: model.name(key), toggle: "Got it") {
-          model.bar.insert(key)
-          list.remove(key)
-        }
-        .swipeActions {
-          Button("Remove", systemImage: "cart.badge.minus", role: .destructive) {
-            withAnimation(motion) { list.remove(key) }
+    let names = list.toBuy.map(model.name)
+    let ticked = list.basket.count
+    return Section {
+      NavigationLink(value: ShoppingListPage()) {
+        HStack(spacing: Theme.Space.m) {
+          VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+            Text(names.isEmpty ? "All in the basket" : ShoppingListView.shortList(names))
+              .textStyle(.ingredient)
+              .foregroundStyle(.textPrimary)
+              .lineLimit(2)
+            if ticked > 0 {
+              Text("\(ticked) in the basket, ready to add to \(model.bars.current.title)")
+                .textStyle(.meta)
+                .foregroundStyle(.textSecondary)
+            }
           }
+          .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+          Spacer(minLength: Theme.Space.xs)
+          Image(systemName: "chevron.right")
+            .imageScale(.small)
+            .foregroundStyle(.textTertiary)
+            .padding(.trailing, Theme.Space.s)
         }
-        .contextMenu {
-          Button("Remove from list", systemImage: "cart.badge.minus", role: .destructive) {
-            withAnimation(motion) { list.remove(key) }
-          }
-        }
-        .accessibilityIdentifier("ingredients.shopping.\(key.rawValue)")
+        .padding(.vertical, Theme.Space.s)
+        .contentShape(.rect)
       }
+      .buttonStyle(.plain)
+      .navigationLinkIndicatorVisibility(.hidden)
+      .accessibilityHint("Opens the shopping list")
+      .accessibilityIdentifier("ingredients.shopping")
+      .padding(.leading, Theme.Space.xs)
+      .pageListRow()
     } header: {
       shelfHeader("Shopping list", detail: "\(list.items.count)")
     }
@@ -133,7 +152,9 @@ struct IngredientsView: View {
           subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")",
           toggle: "Add to bar"
         ) {
-          model.add(unlock.requirement)
+          edits.perform("Added \(unlock.requirement.name) to \(model.bars.current.title)") {
+            model.add(unlock.requirement)
+          }
         }
       }
     } header: {
@@ -147,7 +168,13 @@ struct IngredientsView: View {
       // with the same id twice draws one of them blank (a tap there opened the next row).
       ForEach(keys.map { ShelfRow(shelf: title, key: $0) }) { item in
         row(item.key, title: model.name(item.key), isOwned: model.contains(item.key)) {
-          model.toggle(item.key)
+          let name = model.name(item.key)
+          let bar = model.bars.current.title
+          edits.perform(
+            model.contains(item.key) ? "Took \(name) out of \(bar)" : "Added \(name) to \(bar)"
+          ) {
+            model.toggle(item.key)
+          }
         }
       }
     } header: {
