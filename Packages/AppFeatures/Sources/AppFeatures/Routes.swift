@@ -1,3 +1,4 @@
+import CatalogKit
 import SwiftUI
 
 /// A screen that `scripts/shot <id>` can open directly and that `RouteSnapshotTests` snapshots
@@ -79,6 +80,18 @@ public enum Routes {
       RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
     },
     Route("ingredients") { navigationFixture(selection: .ingredients) },
+    Route("ingredients/shopping") {
+      navigationFixture(selection: .ingredients, shopping: .preview(Fixtures.shoppingItems))
+    },
+    // The list itself; `--do tap:shopping.tick.aperol` ticks one into the basket.
+    Route("shopping") { ShoppingListRoute(items: Fixtures.shoppingItems) },
+    Route("shopping/basket") {
+      ShoppingListRoute(items: Fixtures.shoppingItems, basket: ["soda-water", "lager"])
+    },
+    Route("shopping/empty") { ShoppingListRoute(items: []) },
+    Route("recipes/shopping") {
+      navigationFixture(shopping: .preview(Fixtures.shoppingItems))
+    },
     Route("ingredients/search") {
       navigationFixture(selection: .ingredients, ingredientSearch: "rum")
     },
@@ -436,7 +449,7 @@ public enum Routes {
     selection: HomeView.Destination = .recipes, query: BrowseQuery = .init(),
     ingredientSearch: String = "", bars: BarStore = BarStore(home: .homeBar),
     navigator: AppNavigator? = nil, loved: LovedDrinks = .preview(),
-    onboarding: OnboardingGate? = nil
+    shopping: ShoppingList = .preview(), onboarding: OnboardingGate? = nil
   ) -> some View {
     let library = Fixtures.library
     let myBar = MyBarModel(recipes: library.recipes, bars: bars)
@@ -449,7 +462,8 @@ public enum Routes {
       selection: selection, searchQuery: query, interpreter: NoSearchInterpreter(),
       book: Fixtures.makeEmptyBook(),
       sharer: Sharer(client: OfflineShareClient(), defaults: defaults),
-      navigator: navigator, lovedDrinks: loved, onboardingGate: onboarding
+      navigator: navigator, lovedDrinks: loved, shoppingList: shopping,
+      onboardingGate: onboarding
     )
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
@@ -478,5 +492,23 @@ extension UserDefaults {
     let defaults = UserDefaults(suiteName: name)!
     defaults.removePersistentDomain(forName: name)
     return defaults
+  }
+}
+
+/// The shopping list on the home bar, as Ingredients opens it.
+struct ShoppingListRoute: View {
+  @State private var model = MyBarModel(
+    recipes: Fixtures.library.recipes, bars: BarStore(home: .homeBar))
+  @State private var list: ShoppingList
+
+  init(items: [IngredientKey], basket: Set<IngredientKey> = []) {
+    _list = State(initialValue: .preview(items, basket: basket))
+  }
+
+  var body: some View {
+    ShoppingListView(model: model, list: list)
+      .environment(\.bars, model.bars)
+      .environment(list)
+      .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
 }

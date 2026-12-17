@@ -13,7 +13,7 @@ protocol SyncedKeyValueStore: AnyObject {
 extension NSUbiquitousKeyValueStore: SyncedKeyValueStore {}
 
 /// Mirrors a few small preferences between `UserDefaults` and iCloud's key-value store, so the
-/// unit (oz/ml), the sharing name and the current bar follow the user across devices. Views keep
+/// unit (oz/ml), the sharing name, the current bar and the shopping list follow the user across devices. Views keep
 /// reading `UserDefaults` (`@AppStorage`); this only copies values both ways, last writer wins.
 ///
 /// First run on a device: values already in iCloud win (another device chose them), and local
@@ -21,7 +21,9 @@ extension NSUbiquitousKeyValueStore: SyncedKeyValueStore {}
 /// a new device's defaults don't overwrite the user's choices.
 @MainActor
 final class PreferenceSync {
-  static let keys = [VolumeUnit.storageKey, Sharer.nameKey, BarStorage.currentKey]
+  static let keys = [
+    VolumeUnit.storageKey, Sharer.nameKey, BarStorage.currentKey, ShoppingList.storageKey,
+  ]
 
   private let defaults: UserDefaults
   private let cloud: any SyncedKeyValueStore
