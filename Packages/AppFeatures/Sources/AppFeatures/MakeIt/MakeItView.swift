@@ -13,7 +13,8 @@ import SwiftUI
 /// - Next (or a tap on the step) moves on; back is small and to the side. Servings and ml/oz can
 ///   change mid-way from the top bar.
 /// - Finish: the drink, one tap of feedback (`MadeDrinks`), and an optional note on the recipe
-///   ("a bit more lime"), saved with Done. Neither is ever required.
+///   ("a bit more lime"), saved with Done. Neither is ever required. "Again" also adds the drink
+///   to Favorites, and says so; taking "Again" back takes that back too.
 ///
 /// Step progress lives in `MakeItCenter`, shared with the Live Activity, so checking a step off on
 /// the Lock Screen moves this screen along and vice versa. "⌄" leaves the screen but keeps the
@@ -33,6 +34,9 @@ struct MakeItView: View {
   @FocusState private var isNoteFocused: Bool
   /// Notes need the library; without one (previews) the finish screen offers none.
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
+  @Environment(\.recipeBook) private var favorites
+  /// "Again" added the drink to Favorites here (it wasn't one), so taking it back removes it.
+  @State private var againAddedFavorite = false
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -231,11 +235,19 @@ struct MakeItView: View {
         HStack(spacing: Theme.Space.s) {
           ForEach(MadeDrinks.Feedback.allCases, id: \.self) { option in
             TagChip(option.title, systemImage: option.systemImage, isSelected: feedback == option) {
-              feedback = feedback == option ? nil : option
-              madeDrinks.setFeedback(feedback, for: recipe.id)
+              choose(feedback == option ? nil : option)
             }
             .accessibilityIdentifier("makeit.feedback.\(option.rawValue)")
           }
+        }
+        if feedback == .again, favorites?.contains(recipe.id) == true {
+          HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xs) {
+            FavoriteGlyph().accessibilityHidden(true)
+            Text("In your favorites").textStyle(.meta).foregroundStyle(.textSecondary)
+          }
+          .accessibilityElement(children: .combine)
+          .transition(.opacity)
+          .accessibilityIdentifier("makeit.favorite")
         }
       }
       .padding(.top, Theme.Space.l)
@@ -246,6 +258,22 @@ struct MakeItView: View {
     .padding(.horizontal, Theme.Space.gutter)
     .sensoryFeedback(.selection, trigger: feedback)
     .transition(.opacity)
+  }
+
+  /// Records the feedback; "Again" makes the drink a favorite.
+  private func choose(_ option: MadeDrinks.Feedback?) {
+    withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
+      feedback = option
+    }
+    madeDrinks.setFeedback(option, for: recipe.id)
+    guard let favorites else { return }
+    if option == .again, !favorites.contains(recipe.id) {
+      favorites.add(recipe.id)
+      againAddedFavorite = true
+    } else if option != .again, againAddedFavorite {
+      favorites.remove(recipe.id)
+      againAddedFavorite = false
+    }
   }
 
   private var noteField: some View {
@@ -469,6 +497,8 @@ struct MakeItRoute: View {
   let gathering: Bool
   let servings: Int
   let unit: VolumeUnit
+  /// Kept with the route, not made in `body`, so a heart survives the view updating.
+  @State private var favorites = Fixtures.makeEmptyBook()
 
   init(
     _ id: RecipeID, completedSteps: Int = 0, gathering: Bool = false, servings: Int = 1,
@@ -487,6 +517,8 @@ struct MakeItRoute: View {
       madeDrinks: MadeDrinks(defaults: Self.defaults)
     )
     .environment(Fixtures.myLibrary)
+    // "Again" adds to Favorites: `scripts/shot makeit/iba.negroni/cheers --do tap:makeit.feedback.again`.
+    .environment(\.recipeBook, favorites)
   }
 
   /// A throwaway store, so routes never read or write the device's history.

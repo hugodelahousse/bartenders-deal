@@ -286,17 +286,17 @@ struct OnboardingTaste: View {
       }
       .accessibilityElement(children: .combine)
     } else {
-      Text("Tap a few. We'll learn your taste.")
+      Text("Heart a few. They start your favorites.")
         .textStyle(.body)
         .foregroundStyle(.textSecondary)
     }
   }
 
   private func drink(_ recipe: Recipe) -> some View {
-    let on = model.loved.contains(recipe.id)
+    let on = model.favorites.contains(recipe.id)
     return Button {
       withAnimation(Theme.Motion.resolve(Theme.Motion.snappy, reduceMotion: reduceMotion)) {
-        model.loved.toggle(recipe.id)
+        model.favorites.toggle(recipe.id)
       }
     } label: {
       VStack(spacing: Theme.Space.xs) {
@@ -324,7 +324,7 @@ struct OnboardingTaste: View {
     .accessibilityLabel(recipe.name)
     .accessibilityValue(model.words(recipe.id))
     .accessibilityAddTraits(on ? .isSelected : [])
-    .accessibilityHint("Tap if you love this drink")
+    .accessibilityHint("Adds it to your favorites")
     .accessibilityIdentifier("onboarding.love.\(recipe.id)")
   }
 }
@@ -421,7 +421,7 @@ private struct OnboardingFooter: View {
   }
 }
 
-/// An onboarding step over fixture data, for routes: a bar and loved drinks that save nowhere.
+/// An onboarding step over fixture data, for routes: a bar and favorites that save nowhere.
 struct OnboardingRoute: View {
   /// A new user who tapped "Starting out" and a couple of bottles.
   static let partWay = StarterKit.startingOut.keys.union(["campari", "sweet-vermouth"])
@@ -430,11 +430,12 @@ struct OnboardingRoute: View {
   private let step: OnboardingView.Step?
 
   init(
-    step: OnboardingView.Step? = nil, bar: Set<IngredientKey> = [], loved: Set<RecipeID> = [],
+    step: OnboardingView.Step? = nil, bar: Set<IngredientKey> = [], favorites: [RecipeID] = [],
     showsAll: Bool = false
   ) {
     let model = OnboardingModel(
-      bar: MyBarModel(recipes: Fixtures.library.recipes, bar: bar), loved: .preview(loved))
+      bar: MyBarModel(recipes: Fixtures.library.recipes, bar: bar),
+      favorites: Fixtures.makeBook(favorites))
     model.showsAllBottles = showsAll
     _model = State(initialValue: model)
     self.step = step

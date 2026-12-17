@@ -12,7 +12,8 @@ import Testing
   let recipes = Fixtures.library.recipes
 
   func model(bar: Set<IngredientKey> = [], loved: Set<RecipeID> = []) -> OnboardingModel {
-    OnboardingModel(bar: MyBarModel(recipes: recipes, bar: bar), loved: .preview(loved))
+    OnboardingModel(
+      bar: MyBarModel(recipes: recipes, bar: bar), favorites: Fixtures.makeBook(Array(loved)))
   }
 
   func defaults() -> UserDefaults {
@@ -35,7 +36,7 @@ import Testing
     let model = model(bar: .homeBar, loved: ["iba.negroni"])
     #expect(model.bar.bar == .homeBar)
     #expect(model.canMake > 0)
-    #expect(model.loved.contains("iba.negroni"))
+    #expect(model.favorites.contains("iba.negroni"))
   }
 
   @Test func startingOutFillsRecipes() {
@@ -85,8 +86,8 @@ import Testing
   @Test func tasteIsWordsOnceSomethingIsLoved() {
     let model = model()
     #expect(model.taste == nil)
-    model.loved.toggle("iba.negroni")
-    model.loved.toggle("iba.old-fashioned")
+    model.favorites.toggle("iba.negroni")
+    model.favorites.toggle("iba.old-fashioned")
     let taste = model.taste ?? ""
     #expect(!taste.isEmpty)
     #expect(!taste.contains("%"))

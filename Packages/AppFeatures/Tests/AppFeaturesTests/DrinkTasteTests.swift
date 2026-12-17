@@ -93,10 +93,9 @@ import Testing
     made.setFeedback(.again, for: "iba.negroni")
     made.recordMade("iba.mojito")
     let signals = TasteSignals.gather(
-      made: made, saved: ["iba.daiquiri"], loved: ["iba.sidecar"], canMake: ["iba.negroni"])
+      made: made, favorites: ["iba.sidecar"], canMake: ["iba.negroni"])
     #expect(signals["iba.negroni"] == [.canMake, .made(count: 1), .again])
     #expect(signals["iba.mojito"] == [.made(count: 1)])
-    #expect(signals["iba.daiquiri"] == [.saved])
     #expect(signals["iba.sidecar"] == [.loved])
   }
 
