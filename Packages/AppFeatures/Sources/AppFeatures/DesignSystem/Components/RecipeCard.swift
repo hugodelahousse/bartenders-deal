@@ -85,7 +85,7 @@ extension RecipeCard where Accessory == EmptyView {
 }
 
 /// Top of the recipe detail: full-bleed artwork that fades into the page, with eyebrow, name
-/// and description set over its lower edge. Put it at the top of a `ScrollView` that
+/// and description set over its lower edge (a plate's drink: over its foot). Put it at the top of a `ScrollView` that
 /// `.ignoresSafeArea(edges: .top)`.
 public struct RecipeHeader: View {
   let artwork: Artwork
@@ -94,10 +94,17 @@ public struct RecipeHeader: View {
   var description: String?
 
   /// How far the text block rides up onto the artwork: a painting runs to its bottom edge; a
-  /// plate's drink stands in the top of its hero (`PlateSlot.hero`), and the title sits right
-  /// under it, as on its Library card.
+  /// plate's drink stands in the top of its hero (`PlateSlot.hero`), and the name is set over
+  /// the foot of the glass, so the ingredients start higher on the page.
   static let overlap: CGFloat = 90
-  static let plateOverlap: CGFloat = 145
+  static let plateOverlap: CGFloat = 250
+
+  /// Where the text block starts, from the top of the header: the page shows the name in the
+  /// navigation bar once it has scrolled under it.
+  @MainActor static var textTop: CGFloat {
+    Theme.Size.detailHeroHeight
+      - (Appearance.shared.current.plateStyle == nil ? overlap : plateOverlap)
+  }
 
   public init(_ title: String, artwork: Artwork, eyebrow: String? = nil, description: String? = nil)
   {
@@ -152,12 +159,16 @@ public struct RecipeHeader: View {
         .clipped()
         .contentShape(.rect)
         .contextMenu { ArtStylePicker() }
+        // Lay out only down to where the text starts; the art keeps drawing under it. (A negative
+        // top padding on the text can't shrink its block below zero, which left a gap under a
+        // short description.)
+        .frame(height: Self.textTop, alignment: .top)
       VStack(alignment: .leading, spacing: Theme.Space.s) {
         if let eyebrow {
           Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
         }
         Text(title)
-          .textStyle(.displayLarge)
+          .textStyle(.recipeTitle)
           .foregroundStyle(.textPrimary)
           .accessibilityAddTraits(.isHeader)
         if let description {
@@ -172,8 +183,6 @@ public struct RecipeHeader: View {
       .padding(.horizontal, Theme.Space.textInset)
       .padding(.top, Theme.Space.m)
       .legibilityScrim(fade: 60, bleed: .init(top: 0, leading: 40, bottom: 0, trailing: 40))
-      .padding(
-        .top, Appearance.shared.current.plateStyle == nil ? -Self.overlap : -Self.plateOverlap)
     }
   }
 }
