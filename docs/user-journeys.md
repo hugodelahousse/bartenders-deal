@@ -76,6 +76,15 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     whiskey" or "Missing: Soda water" with "Add to list" (the shopping list from J1). "You can make
     this at …" only shows when another bar makes it. Servings moved from the ingredients header
     to the Make it bar.
+  - The recipe page's top (on Hugo's review of the hero, December 2026): the drink's art with
+    the name set over the foot of the glass (a size smaller than before) and no eyebrow line
+    (method · glass · ice); the picture shows the glass. Under the description, one quiet line
+    names every bar that makes it, substitutes included, the current bar first: "✓ Can make it
+    at Home and Steven's" (tungsten check when the current bar is one of them). It replaces both
+    the status line and the "You can make this at …" line under the ingredients, and is absent
+    when no bar makes it. What's missing is on its ingredient line ("Not in your bar"), with "Add
+    to list" at the end of the bars line. ml/oz moved to the "…" menu ("Show in oz"): you set it
+    once, so it no longer takes a row; make mode keeps its own servings · units menu.
 
 ### 3. Making it
 
