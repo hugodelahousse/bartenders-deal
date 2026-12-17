@@ -57,7 +57,11 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     moves them into the bar and off the list. Below the list, "Buy next" suggests the bar's best
     one-away bottles. The list shares as plain text, follows the user through iCloud with the
     other preferences, and drops a bottle that reached the bar another way (a scan, its page).
-    An ingredient's page has "Add to shopping list" under "Not in your bar". Taste words name every clear profile, strongest first, two
+    An ingredient's page has "Add to shopping list" under "Not in your bar".
+    Every one-tap list or bar edit (a cart, a bar mark, "Add to bar", "Empty the bar", the list's
+    remove, clear and check-out) shows a toast above the tab bar, "Added Aperol to your list ·
+    Undo", for four seconds; shake to undo works too, with redo. Undo puts back the list and the
+    bar together. Taste words name every clear profile, strongest first, two
     at most: "Bitter · Sweet" for a Gin & Tonic. Sodas count as only mildly sweet.
 
 ### 2. "I want a Negroni"

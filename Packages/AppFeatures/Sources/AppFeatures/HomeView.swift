@@ -16,6 +16,9 @@ struct HomeView: View {
   private let shoppingList: ShoppingList
   private let lovedDrinks: LovedDrinks
   @State private var myBar: MyBarModel
+  /// Undo for list and bar edits (a toast, and shake to undo).
+  @State private var edits: Edits
+  @Environment(\.undoManager) private var undoManager
   @State private var selection: Destination
   @State private var sharer: Sharer
   /// A share link the app was opened with.
@@ -62,6 +65,7 @@ struct HomeView: View {
         recipes: library.recipes, bars: services?.bars ?? BarStore())
     LaunchTrace.mark("bar matched")
     _myBar = State(initialValue: model)
+    _edits = State(initialValue: Edits(list: self.shoppingList, bars: model.bars))
     _selection = State(initialValue: selection)
     // Shown to anyone who hasn't seen it, existing users included, over their own bar. Routes
     // (no services) never read the device's flag.
@@ -108,6 +112,9 @@ struct HomeView: View {
     .environment(\.bars, myBar.bars)
     .environment(\.recipeBook, book)
     .environment(shoppingList)
+    .environment(\.edits, edits)
+    .overlay(alignment: .bottom) { UndoToastView(edits: edits) }
+    .onChange(of: undoManager, initial: true) { _, manager in edits.undoManager = manager }
     .environment(lovedDrinks)
     .environment(library)
     .environment(navigator)

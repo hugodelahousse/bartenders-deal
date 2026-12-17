@@ -120,6 +120,21 @@ final class ShoppingList {
     remove(new.ingredients.subtracting(old.ingredients))
   }
 
+  /// The list and basket as they are, for undo.
+  struct Snapshot: Equatable, Sendable {
+    var items: [IngredientKey]
+    var basket: Set<IngredientKey>
+  }
+
+  var snapshot: Snapshot { Snapshot(items: items, basket: basket) }
+
+  func restore(_ snapshot: Snapshot) {
+    guard snapshot != self.snapshot else { return }
+    items = snapshot.items
+    basket = snapshot.basket.intersection(snapshot.items)
+    save()
+  }
+
   /// Rereads `defaults`, after iCloud brought another device's list.
   func reload() {
     let (items, basket) = Self.read(defaults)

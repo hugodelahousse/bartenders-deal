@@ -23,6 +23,7 @@ public struct RecipeDetailView: View {
   @Environment(\.recipeBook) private var book
   @Environment(\.bars) private var bars
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.edits) private var edits
   @Environment(\.catalogRecipeContext) private var catalogContext
   @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
@@ -263,9 +264,15 @@ public struct RecipeDetailView: View {
         Spacer(minLength: Theme.Space.s)
         if let shoppingList, !toBuy.isEmpty {
           Button {
+            let names = ListFormatter.localizedString(
+              byJoining: match.missing.map(\.name))
             withAnimation(Theme.Motion.snappy) {
-              for key in toBuy {
-                if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
+              edits.perform(
+                listed ? "Removed \(names) from your list" : "Added \(names) to your list"
+              ) {
+                for key in toBuy {
+                  if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
+                }
               }
             }
           } label: {

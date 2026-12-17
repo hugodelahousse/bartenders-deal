@@ -109,6 +109,7 @@ struct ExploreSections: View {
   let explore: Explore
   @Environment(LovedDrinks.self) private var loved: LovedDrinks?
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
+  @Environment(\.edits) private var edits
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// "You'd like" cards zoom into the drink, as Search's do.
   @Namespace private var cardNamespace
@@ -245,7 +246,14 @@ struct ExploreSections: View {
       Spacer(minLength: Theme.Space.s)
       if let shoppingList {
         Button {
-          withAnimation(motion) { shoppingList.toggle(key) }
+          let name = bottle.requirement.name
+          withAnimation(motion) {
+            edits.perform(
+              isListed ? "Removed \(name) from your list" : "Added \(name) to your list"
+            ) {
+              shoppingList.toggle(key)
+            }
+          }
         } label: {
           Image(systemName: isListed ? "cart.fill" : "cart.badge.plus")
             .font(.body.weight(.semibold))
