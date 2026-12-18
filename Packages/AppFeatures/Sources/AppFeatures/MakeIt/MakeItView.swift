@@ -1,3 +1,4 @@
+import CocktailPlates
 import MakeItKit
 import RecipeKit
 import SwiftUI
@@ -28,6 +29,13 @@ struct MakeItView: View {
   @State private var volumeUnit: VolumeUnit
   /// Before you start (a fresh start); `false` when resuming or for step routes.
   @State private var isGathering: Bool
+  @Environment(\.displayScale) private var displayScale
+  @Environment(\.plateRendersSynchronously) private var synchronous
+  @Namespace private var serving
+  @Environment(\.preparationPlanner) private var planner
+  @State private var plan: MakeItPlan?
+  @State private var nextPlan: (MakeItPlan, RisoPreparation)?
+  @State private var preparation: RisoPreparation?
   @State private var feedback: MadeDrinks.Feedback?
   /// The note being written on the finish screen; `nil` until "Add a note".
   @State private var note: String?
@@ -65,6 +73,12 @@ struct MakeItView: View {
 
   var body: some View {
     let session = session
+    let animate = Appearance.shared.current == .riso && !session.isFinished
+    let request =
+      animate
+      ? RecipePlates.request(
+        plan?.plate ?? RecipePlates.spec(recipe), slot: .centered, style: .riso,
+        size: MakeItScene.plateSize, scale: displayScale) : nil
     let steps = StepText.parts(recipe, servings: servings, volumeUnit: volumeUnit)
     VStack(spacing: 0) {
       if !session.isFinished { topBar(session) }
@@ -75,12 +89,14 @@ struct MakeItView: View {
           beforeYouStart
         } else if let step = session.currentStep {
           MakeItStep(
-            recipe: recipe, index: step, parts: steps[step],
+            recipe: recipe, index: step, parts: steps[step], plan: plan,
+            serving: serving,
+            preparation: synchronous ? request.flatMap(RisoPreparation.init) : preparation,
             next: steps.indices.contains(step + 1) ? StepText.plain(steps[step + 1]) : nil,
             servings: servings, volumeUnit: volumeUnit
           )
           .id(step)
-          .transition(.asymmetric(insertion: .opacity, removal: .opacity))
+          .transition(animate ? .identity : .opacity)
           .contentShape(.rect)
           .onTapGesture { advance(session) }
         }
@@ -89,6 +105,41 @@ struct MakeItView: View {
       bottomBar(session)
     }
     .background(Color.dsBackground)
+    // Prepare once while gathering. Back, replay and step changes reuse the same print.
+    .task(id: request) {
+      guard !synchronous, let request, preparation == nil else { return }
+      let art = await Task.detached { RisoPreparation(request) }.value
+      guard !Task.isCancelled, preparation == nil else { return }
+      preparation = art
+    }
+    .task(id: animate ? recipe : nil) {
+      guard animate, !synchronous, let planner, let resolved = await planner.plan(for: recipe),
+        !Task.isCancelled
+      else { return }
+      let request = RecipePlates.request(
+        resolved.plate, slot: .centered, style: .riso,
+        size: MakeItScene.plateSize, scale: displayScale)
+      guard let art = await Task.detached(operation: { RisoPreparation(request) }).value,
+        !Task.isCancelled
+      else { return }
+      // Never swap a running animation or change an active timer.
+      let playing =
+        self.session.currentStep.map {
+          DrinkStep(recipe, index: $0, preparation: plan?.method).hasAction
+        } ?? false
+      if isGathering || preparation == nil || !playing {
+        plan = resolved
+        preparation = art
+      } else {
+        nextPlan = (resolved, art)
+      }
+    }
+    .onChange(of: session.currentStep) { _, _ in
+      if let nextPlan {
+        (plan, preparation) = nextPlan
+        self.nextPlan = nil
+      }
+    }
     .onAppear {
       center.start(attributes)
       UIApplication.shared.isIdleTimerDisabled = true
@@ -178,14 +229,32 @@ struct MakeItView: View {
 
   // MARK: Before you start
 
+  @ViewBuilder private var drinkArtwork: some View {
+    if let plan, Appearance.shared.current == .riso {
+      PlateArtView(spec: plan.plate, slot: .centered, style: .riso)
+    } else {
+      ArtworkView(.recipeCentered(recipe))
+    }
+  }
+
   private var beforeYouStart: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-        HStack(alignment: .center, spacing: Theme.Space.l) {
-          ArtworkView(.recipeCentered(recipe))
-            .frame(width: 64, height: 76)
-            .clipShape(.rect(cornerRadius: Theme.Space.s))
+        if Appearance.shared.current == .riso {
+          drinkArtwork
+            .frame(width: 158, height: 156)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 48)
+            .background(alignment: .top) { MakeItShelf(recipe: recipe) }
             .accessibilityHidden(true)
+        }
+        HStack(alignment: .center, spacing: Theme.Space.l) {
+          if Appearance.shared.current != .riso {
+            ArtworkView(.recipeCentered(recipe))
+              .frame(width: 64, height: 76)
+              .clipShape(.rect(cornerRadius: Theme.Space.s))
+              .accessibilityHidden(true)
+          }
           VStack(alignment: .leading, spacing: Theme.Space.xxs) {
             Text(RecipeDetailText.glass(recipe.glass))
               .textStyle(.ingredient).foregroundStyle(.textPrimary)
@@ -221,8 +290,12 @@ struct MakeItView: View {
   private var finish: some View {
     VStack(spacing: Theme.Space.xl) {
       Spacer(minLength: Theme.Space.l)
-      ArtworkView(.recipeCentered(recipe))
-        .frame(width: note == nil ? 220 : 110, height: note == nil ? 256 : 128)
+      drinkArtwork
+        .frame(
+          width: note == nil ? MakeItScene.plateSize.width : 110,
+          height: note == nil ? MakeItScene.plateSize.height : 128
+        )
+        .matchedGeometryEffect(id: recipe.steps.count - 1, in: serving, properties: .position)
         .accessibilityHidden(true)
       VStack(spacing: Theme.Space.s) {
         Text(recipe.name).textStyle(.display).foregroundStyle(.textPrimary)
@@ -367,15 +440,42 @@ struct MakeItStep: View {
   let recipe: Recipe
   let index: Int
   let parts: [StepText.Part]
+  let plan: MakeItPlan?
+  let serving: Namespace.ID
+  let preparation: RisoPreparation?
   /// The next step in plain words, shown dimmed.
   let next: String?
   let servings: Int
   let volumeUnit: VolumeUnit
 
+  @State private var timerEnd: Date?
+
   var body: some View {
     ViewThatFits(in: .vertical) {
-      content.frame(maxHeight: .infinity)
-      ScrollView { content }.scrollIndicators(.hidden)
+      if Appearance.shared.current == .riso {
+        VStack(spacing: 0) {
+          // Give the instructions their full height. A long step can still fit a smaller
+          // demonstration before moving it beside the step number.
+          GeometryReader { space in
+            MakeItScene(
+              recipe: recipe, index: index, timerEnd: timerEnd, preparation: preparation, plan: plan
+            )
+            .scaleEffect(space.size.height / MakeItScene.plateSize.height, anchor: .top)
+          }
+          .frame(minHeight: 144, idealHeight: 144, maxHeight: MakeItScene.plateSize.height)
+          .layoutPriority(1)
+          .matchedGeometryEffect(id: index, in: serving, properties: .position)
+          .padding(.top, Theme.Space.m)
+          content()
+        }
+        // A long pour list can already need scrolling. Keep the demonstration
+        // beside the number so the first quantities stay above the fold.
+        content(compactScene: true).frame(maxHeight: .infinity)
+        ScrollView { content(compactScene: true) }.scrollIndicators(.hidden)
+      } else {
+        content().frame(maxHeight: .infinity)
+        ScrollView { content() }.scrollIndicators(.hidden)
+      }
     }
     .accessibilityElement(children: .contain)
   }
@@ -388,14 +488,26 @@ struct MakeItStep: View {
   /// More than three pours read better as a list than as one long sentence (Zombie, step 1).
   private var listsPours: Bool { pours.count > 3 }
 
-  private var content: some View {
+  private func content(compactScene: Bool = false) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      Spacer(minLength: Theme.Space.l)
-      Text("\(index + 1)")
-        .textStyle(.stepNumber)
-        .foregroundStyle(.accent)
-        .padding(.bottom, Theme.Space.s)
-        .accessibilityHidden(true)
+      Spacer(minLength: compactScene ? 0 : Theme.Space.l)
+      HStack(alignment: .bottom, spacing: 0) {
+        Text("\(index + 1)")
+          .textStyle(.stepNumber)
+          .foregroundStyle(.accent)
+          .padding(.bottom, Theme.Space.s)
+          .accessibilityHidden(true)
+        if compactScene {
+          Spacer()
+          MakeItScene(
+            recipe: recipe, index: index, timerEnd: timerEnd, preparation: preparation, plan: plan
+          )
+          .frame(width: 360)
+          .scaleEffect(0.5)
+          .frame(width: 180, height: 128)
+          Spacer()
+        }
+      }
       InlineStepText(
         parts: listsPours ? parts.withoutPours : parts,
         size: listsPours ? TextStyle.step.size : textSize
@@ -404,8 +516,8 @@ struct MakeItStep: View {
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityLabel("Step \(index + 1). \(StepText.plain(parts))")
       if listsPours { pourList.padding(.top, Theme.Space.l) }
-      if let seconds = StepTimer.seconds(recipe, step: index) {
-        StepTimer(seconds: seconds).padding(.top, Theme.Space.xl)
+      if let seconds = StepTimer.seconds(recipe, step: index, method: plan?.method) {
+        StepTimer(seconds: seconds, end: $timerEnd).padding(.top, Theme.Space.xl)
       }
       Spacer(minLength: Theme.Space.xxl)
       if let next {
@@ -452,19 +564,20 @@ extension [StepText.Part] {
 /// otherwise count in your head: stirring a stirred drink, shaking a shaken one.
 struct StepTimer: View {
   let seconds: Int
-  @State private var end: Date?
+  @Binding var end: Date?
 
   /// The step's own figure ("about 20–30 seconds" → 20), else 20 s for stirring, 12 for shaking.
-  static func seconds(_ recipe: Recipe, step: Int) -> Int? {
+  static func seconds(_ recipe: Recipe, step: Int, method: PreparationMethod? = nil) -> Int? {
     let text = recipe.plainTextSteps[step].lowercased()
-    let verb: String
-    switch recipe.technique {
-    case .stir: verb = "stir"
-    case .shake: verb = "shake"
-    default: return nil
-    }
-    guard text.contains(verb) else { return nil }
-    if let match = text.firstMatch(of: /(\d+)(?:[–-]\d+)? seconds/), let value = Int(match.1) {
+    let action = method?.steps[step] ?? PreparationInstruction(text)
+    guard (recipe.technique == .shake && action.shake) || (recipe.technique == .stir && action.stir)
+    else { return nil }
+    if text.contains("two minutes") { return 120 }
+    if text.contains("ten seconds") { return 10 }
+    if text.contains("another minute") { return 60 }
+    if let match = text.firstMatch(of: /(\d+)(?:\s*[–-]\s*\d+)?\s*(?:seconds?|secs?|s)\b/),
+      let value = Int(match.1)
+    {
       return value
     }
     return recipe.technique == .stir ? 20 : 12

@@ -24,6 +24,7 @@ public struct AppRoot: View {
         }
       } else {
         LiveHome()
+          .environment(\.preparationPlanner, .live)
           .environment(\.recipeBook, AppServices.shared.library.book)
           .appIconFollowsArtStyle()
       }

@@ -125,6 +125,11 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Design (picked in #123):** one step per screen.
   - Entry: a read-only "Before you start" screen, then Start.
   - Each step fills the screen, with the next step dimmed below it.
+  - In Riso, the drink takes shape in front of a quiet shelf of the recipe's ingredients.
+    Each action plays once. Tap the drink to replay it. Pours into a shaker go into the open
+    tin. A running timer keeps stirring or shaking in motion. Reduce Motion and recipe notes
+    show a still frame. The illustration shrinks to fit beside the step number on long steps,
+    leaving room for the quantities. Tapping the instruction or Next always advances.
   - A small back button, and a big Next.
   - "⌄" leaves make mode but keeps the session in the Live Activity.
   - The recipe page's method shows the same inline quantities.

@@ -284,7 +284,7 @@ final class CatalogArtBuilder {
     return o
   }
 
-  private func outline(_ body: Lathe, _ v: PlateView, open: Bool) -> PlateNode {
+  func outline(_ body: Lathe, _ v: PlateView, open: Bool) -> PlateNode {
     let sil = body.silhouette(v)
     let lip = body.top
     var nodes: [PlateNode] = [

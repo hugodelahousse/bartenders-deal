@@ -167,6 +167,48 @@ func iconLayersSplitThePlate(style: PlateArtStyle, ground: PlateGround) throws {
   #expect(inkedPixels(layers.glass) > 200)
 }
 
+/// A shaker must admit ice behind the rim, then cover the opening with either lid.
+@Test func printedToolsKeepTheirMovingPartsRegistered() throws {
+  func coversOpening(_ part: RisoBarTool) throws -> Bool {
+    let image = try #require(part.image)
+    #expect(cornerAlpha(image) == 0)
+    let center = CGPoint(x: 0, y: -29)
+    try #require(part.frame.contains(center))
+    let column = Int((center.x - part.frame.minX) * CGFloat(image.width) / part.frame.width)
+    let row = Int((center.y - part.frame.minY) * CGFloat(image.height) / part.frame.height)
+    return rgba(image)[4 * (row * image.width + column) + 3] > 0
+  }
+  #expect(try !coversOpening(.tin))
+  #expect(try coversOpening(.mouth))
+  #expect(try coversOpening(.lid))
+  #expect(try coversOpening(.strainer))
+  let jigger = try #require(RisoBarTool.jigger.image)
+  #expect(cornerAlpha(jigger) == 0)
+  #expect(inkedPixels(jigger) > jigger.width * jigger.height / 4)
+}
+
+/// Grain can vary the colour of the metal, but it must never reveal the
+/// ice behind it. Sample across the curved lip and down the path of the cubes.
+@Test func shakerFrontBlocksIceBelowTheRim() throws {
+  let tin = RisoBarTool.tin
+  let image = try #require(tin.image)
+  let pixels = rgba(image)
+  func alpha(_ x: Double, _ y: Double) -> UInt8 {
+    let col = Int((x - tin.frame.minX) * Double(image.width) / tin.frame.width)
+    let row = Int((y - tin.frame.minY) * Double(image.height) / tin.frame.height)
+    return pixels[4 * (row * image.width + col) + 3]
+  }
+  for x in [-34.0, -14, 0, 14, 34] {
+    let edge = -29 + 0.145 * sqrt(42 * 42 - x * x)
+    #expect(alpha(x, edge - 1.5) == 0)
+    #expect(alpha(x, edge + 1.5) == 255)
+  }
+  let wall = (-21...32).flatMap { y in
+    (-34...34).map { x in alpha(Double(x), Double(y)) }
+  }
+  #expect(wall.min() == 255)
+}
+
 /// Alpha of the top-left pixel.
 private func cornerAlpha(_ image: CGImage) -> UInt8 { rgba(image)[3] }
 

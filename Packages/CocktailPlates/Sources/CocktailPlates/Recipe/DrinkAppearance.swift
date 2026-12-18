@@ -5,6 +5,7 @@ import RecipeKit
 /// drink titles: the same measurements and method should work in a new recipe.
 struct DrinkAppearance: Codable, Hashable, Sendable {
   var color: PlateColor
+  var risoColor: PlateColor?
   var opacity: Double
   var layer: PlateSpec.Layer?
   var gradient: [PlateSpec.Stop]?
@@ -13,11 +14,13 @@ struct DrinkAppearance: Codable, Hashable, Sendable {
   enum Vessel: String, Codable, Sendable { case hurricane, irishCoffee }
   let vessel: Vessel?
   let packedIce: Bool
+  let halfRim: Bool?
+  let extraIce: Ice?
   let crema: Bool
   let straw: Bool
   let muddled: Bool
 
-  init(_ recipe: Recipe, spec: PlateSpec) {
+  init(_ recipe: Recipe, spec: PlateSpec, preparation: PreparationMethod) {
     switch recipe.glass {
     case .hurricane: vessel = .hurricane
     case .irishCoffee: vessel = .irishCoffee
@@ -25,12 +28,12 @@ struct DrinkAppearance: Codable, Hashable, Sendable {
     }
     // Keep the heaped, cracked ice when a julep is illustrated in a rocks glass.
     packedIce = recipe.glass == .julepCup && recipe.ice == .cracked
-    let strawPattern = Pattern(#"\bstraw\b"#, caseInsensitive: true)
-    straw = recipe.steps.contains(where: strawPattern.test)
-    let pressed = Pattern(#"\b(muddle|press|bruise)\b"#, caseInsensitive: true)
+    halfRim = spec.salt && preparation.steps.contains(where: \.halfRim) ? true : nil
+    extraIce = preparation.iceTopUp == nil ? nil : recipe.ice
+    straw = preparation.steps.contains(where: \.straws)
     muddled =
       recipe.technique == .muddle
-      || (recipe.technique == .build && recipe.steps.contains(where: pressed.test))
+      || (recipe.technique == .build && preparation.steps.contains(where: \.muddle))
     let parts = recipe.ingredients.enumerated().compactMap { Part($0.offset, $0.element) }
     let placement = Placement(recipe, parts)
     let base = parts.filter {
@@ -39,6 +42,16 @@ struct DrinkAppearance: Codable, Hashable, Sendable {
     let mix = Blend(base, shaken: recipe.technique == .shake)
     crema = spec.foam && mix.has(.espresso)
     color = mix.color
+    // The spot inks need more chroma than the engraving, especially for small
+    // amounts of violet or cassis. Bruised herbs release pigment without volume.
+    var print = mix.risoColor
+    let herbs = recipe.mixIngredients.map { $0.name.lowercased() }
+    if recipe.technique == .shake && herbs.contains(where: { $0.contains("basil") }) {
+      print = print.mix(PlateColor("#408329"), 0.82)
+    } else if recipe.technique == .blend && herbs.contains(where: { $0.contains("mint") }) {
+      print = print.mix(PlateColor("#589037"), 0.58)
+    }
+    if print != color { risoColor = print }
     opacity = mix.opacity
     if crema {
       // Espresso swallows the colour of clear spirits. The crema is drawn separately.
@@ -183,6 +196,7 @@ private struct Part {
 
 private struct Blend {
   let color: PlateColor
+  let risoColor: PlateColor
   let opacity: Double
   let volume: Double
   let parts: [Part]
@@ -195,11 +209,11 @@ private struct Blend {
   init(_ parts: [Part], shaken: Bool = false) {
     self.parts = parts
     var rgb = SIMD3<Double>.zero, pigment = 0.0, cloud = 0.0, total = 0.0
+    var printRGB = SIMD3<Double>.zero, printWeight = 0.0
     for p in parts {
       total += p.ml
-      guard let row = ingredientColours.first(where: { $0.0.test(p.name) }), var ink = row.1 else {
-        continue
-      }
+      guard let row = ingredientColours.first(where: { $0.0.test(p.name) }) else { continue }
+      var ink = row.1 ?? PlateColor("#f1eee4")
       var strength = row.2, density = row.3
       // Tint strength is independent of opacity. A clear amber spirit contributes
       // considerably less colour per ml than a red fortified wine or bitter.
@@ -218,9 +232,24 @@ private struct Blend {
       rgb += ink.vector * weight
       pigment += weight
       cloud += density * p.ml
+
+      // The same ink is used for the stream, the partial mixture and the final print.
+      switch p.name {
+      case let n where n.contains("white rum"): ink = PlateColor("#f1eee4"); strength = 0.12
+      case let n where n.contains("violette"): ink = PlateColor("#7153ae"); strength = 2.9
+      case let n where n.contains("cassis"): ink = PlateColor("#890936"); strength = 5.8
+      case "olive brine": ink = PlateColor("#c3bd73"); strength = 0.24
+      case "vanilla extract", "worcestershire sauce": ink = PlateColor("#522310"); strength = 1
+      case "hot sauce", "tabasco": ink = PlateColor("#b42d14"); strength = 1
+      case "orange bitters": ink = PlateColor("#d78832"); strength = 1.4
+      default: break
+      }
+      printRGB += ink.vector * (strength * p.ml)
+      printWeight += strength * p.ml
     }
     volume = total
     color = pigment > 0 ? PlateColor(rounding: rgb / pigment) : PlateColor("#f1eee4")
+    risoColor = printWeight > 0 ? PlateColor(rounding: printRGB / printWeight) : color
     let cloudy =
       shaken
       && parts.contains {
@@ -286,5 +315,21 @@ private struct Placement {
         }
       }
     }
+  }
+}
+
+/// A partial pour uses the serving print's pigments and volume rules, before the
+/// finished plate adds its foam, floats and gradients. No second palette for animation.
+public struct PreparationLiquid: Sendable {
+  public let color: PlateColor
+  public let opacity: Double
+  public let volume: Double
+
+  public init(_ ingredients: [RecipeIngredient]) {
+    let parts = ingredients.enumerated().compactMap { Part($0.offset, $0.element) }
+    let blend = Blend(parts)
+    color = blend.risoColor
+    opacity = blend.opacity
+    volume = blend.volume
   }
 }

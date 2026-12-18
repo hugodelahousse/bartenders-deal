@@ -20,6 +20,8 @@ struct GarnishPrim {
 }
 
 extension PlateSpec {
+  public var hasLooseCubes: Bool { ice == .cubes && appearance?.packedIce != true }
+
   var hasMuddledMint: Bool {
     appearance?.muddled != false && glass == .highball && ice != .none && garnish.contains(.mint)
       && (garnish.contains(.wheelLime) || garnish.contains(.wedgeLime))
@@ -207,7 +209,9 @@ final class DrinkModel {
     case .crushed:
       let top = g.rimY - 0.006, rt = g.rAt(top)
       let h: Double
-      if isNative && spec.appearance?.packedIce == true {
+      if isNative && spec.appearance?.extraIce != nil {
+        h = rt * 0.44
+      } else if isNative && spec.appearance?.packedIce == true {
         h = min(0.135, rt * 0.4)
       } else {
         h = isNative ? min(0.064, rt * 0.26) : min(0.055, rt * 0.22)

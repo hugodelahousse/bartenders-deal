@@ -10,6 +10,29 @@ import Foundation
 func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGround = .paper)
   -> PlateScene
 {
+  risoDrawing(m, id: id, layout: layout, ground: ground).scene
+}
+
+/// Keep the same camera and ink passes when lifting the moving parts off the print.
+/// A settled plate always uses the original depth ordering, including submerged fruit.
+struct RisoDrawing {
+  let scene: PlateScene
+  let view: PlateView
+  let liquidInk: PlateColor
+  let key: PlateColor
+  let liquidShift: P2
+  let foamDots: [CGRect]
+  let iceStart: Int
+  let cubes: [(IcePiece, [PlateNode])]
+  let garnishStart: Int
+  let capStart: Int
+  let marksStart: Int
+}
+
+func risoDrawing(
+  _ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGround,
+  separateGarnish: Bool = false, bareRim: Bool = false
+) -> RisoDrawing {
   let w = 300.0, h = 400.0
   let dark = ground.isDark
   let paper = PlateColor("#efe7d9"), printKey = m.spec.ink ?? PlateColor("#2b4c9b")
@@ -23,11 +46,19 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
   let s = Painter(.riso, id: id, ink: key, paper: paper, look: m.garnishLook, dark: dark)
   let sil = silhouette(v, g), rs = g.rAt(m.fillY)
   let grain = id + "g"
+  // A spot ink adjustment belongs to this pass, leaving the shared serving,
+  // the engraving, and the classic reference drawing alone.
+  let liquidInk = m.isNative && m.gradient == nil ? spec.appearance?.risoColor ?? m.color : m.color
+  func inkAt(_ y: Double) -> PlateColor {
+    if m.gradient != nil { return m.colorAt(y) }
+    if let layer = m.layer, y > layer.y { return layer.color }
+    return liquidInk
+  }
   let layers: [(Double, Double, PlateColor)] =
-    m.layer.map { [(g.floorY, $0.y, m.color), ($0.y, m.fillY, $0.color)] } ?? [
-      (g.floorY, m.fillY, m.color)
+    m.layer.map { [(g.floorY, $0.y, liquidInk), ($0.y, m.fillY, $0.color)] } ?? [
+      (g.floorY, m.fillY, liquidInk)
     ]
-  let topCol = m.colorAt(m.fillY)
+  let topCol = inkAt(m.fillY)
   let surfaceOpacity = m.opaqueFloatY == nil ? m.opacity : 1
   let viewBox: CGRect =
     switch layout {
@@ -89,7 +120,7 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
     let poly = liquidPoly(v, g, y0, y1)
     // A band follows the wall only. Extending to the centre draws a dash across the floor.
     let lp = m.isNative ? liquidWall(g, y0, y1) : g.innerBetween(y0, y1, inset: 0)
-    let dk = m.colorAt((y0 + y1) / 2).mix(PlateColor("#000000"), 0.35)
+    let dk = inkAt((y0 + y1) / 2).mix(PlateColor("#000000"), 0.35)
     let pid = id + "d3" + String(k)
     let gradient = k == 0 && m.gradient != nil
     let density = k == 0 ? m.opacity : surfaceOpacity
@@ -130,7 +161,7 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
   // Knockouts
   let packed = m.isNative && m.crushed != nil
   var surfY = m.fillY
-  if let foam = m.foam {
+  if let foam = m.foam, !(packed && foam.bitters) {
     surfY = foam.y1
     let fc = spec.foamColor ?? PlateColor("#f3ecd9")
     o.append(
@@ -162,8 +193,16 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
         c + shift, radius * v.s,
         paint(fill: .color(paper), fillOpacity: lightA(0.85, 0.5))))
   }
+  let iceStart = o.count
   if packed {
     o += packedIce(m, v, key: key, paper: paper, dark: dark)
+    if !separateGarnish {
+      let rim = v.p(V3(0, g.rimY, 0)), width = 2 * g.rimR * v.s
+      for chip in RisoIceChip.mound(m) {
+        let center = rim + P2(chip.center.x, chip.center.y) * width
+        o += chip.nodes(at: center, radius: chip.radius * width, angle: chip.angle)
+      }
+    }
   } else if m.crushed != nil {
     o += crushedFrost(m, v, &rand, paper: paper, dots: key, alpha: dark ? 0.4 : 1)
   }
@@ -186,13 +225,16 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
           multiply: true)))
     return out
   }
+  var cubes: [(IcePiece, [PlateNode])] = []
   func iceC(_ piece: IcePiece) -> [PlateNode] {
     guard case .cube(let center, let size, let rot) = piece else {
       return shardC(piece, dome: false)
     }
     if m.isNative {
-      return iceCube(
+      let nodes = iceCube(
         m, v, center: center, size: size, rotation: rot, key: key, paper: paper, dark: dark)
+      if separateGarnish && spec.ice == .cubes { cubes.append((piece, nodes)) }
+      return nodes
     }
     var out: [PlateNode] = []
     for f in boxFaces(c: center, size: size, rot: rot) {
@@ -239,7 +281,13 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
         PlateStyle(clip: cid)),
     ]
   }
-  o += paintInside(m, s, v, ice: iceC, sphere: sphC) { [garnishPass($0)] }
+  var submerged: [PlateNode] = []
+  o += paintInside(m, s, v, ice: iceC, sphere: sphC) { parts in
+    let pass = garnishPass(parts)
+    guard separateGarnish else { return [pass] }
+    submerged.append(pass)
+    return []
+  }
   // Only the original reference print has a rectangular reflection on the left.
   if s.look == .classic {
     let hl = g.side.filter {
@@ -311,10 +359,15 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
     .path(
       PathData(v.ring(g.rimR + g.t, g.rimY, 0, packed ? .pi : tau), closed: !packed),
       paint(fill: .empty, stroke: key, width: 1)))
-  if m.salt {
+  let halfRim = m.isNative && spec.appearance?.halfRim == true
+  let rimStart = halfRim ? Double.pi / 2 : 0
+  let rimSpan = halfRim ? Double.pi : tau
+  if m.salt && !bareRim {
     b.append(
       .path(
-        PathData(v.ring(g.rimR + g.t + 0.004, g.rimY - 0.02, 0, tau), closed: true),
+        PathData(
+          v.ring(g.rimR + g.t + 0.004, g.rimY - 0.02, rimStart, rimStart + rimSpan),
+          closed: !halfRim),
         paint(fill: .empty, stroke: key, width: 0.045 * v.s, strokeOpacity: 0.35)))
   }
   if m.isCutTumbler {
@@ -328,18 +381,19 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
       shardC($0, dome: true)
     }
   }
-  if m.salt {
+  if m.salt && !bareRim {
     var d = PathData()
     let ro = g.rimR + g.t + 0.004
-    for _ in 0..<300 {
-      let th = rand.next() * tau, y = g.rimY + 0.004 - pow(rand.next(), 1.4) * 0.045
+    for _ in 0..<(halfRim ? 150 : 300) {
+      let th = rimStart + rand.next() * rimSpan, y = g.rimY + 0.004 - pow(rand.next(), 1.4) * 0.045
       d.addDot(v.p(V3(ro * cos(th), y, ro * sin(th))))
     }
-    o.append(.path(d, paint(stroke: paper, width: 1.2, roundCap: true)))
+    o.append(.path(d, paint(stroke: paper, width: m.isNative ? 1.9 : 1.2, roundCap: true)))
     if let spice = spec.spice {
       var d3 = PathData()
       for _ in 0..<130 {
-        let th = rand.next() * tau, y = g.rimY + 0.004 - pow(rand.next(), 1.4) * 0.045
+        let th = rimStart + rand.next() * rimSpan,
+          y = g.rimY + 0.004 - pow(rand.next(), 1.4) * 0.045
         d3.addDot(v.p(V3(ro * cos(th), y, ro * sin(th))))
       }
       o.append(.path(d3, paint(stroke: spice, width: 1.4, roundCap: true, multiply: true)))
@@ -363,13 +417,45 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
   }
 
   // Garnish inks
+  let garnishStart = o.count
+  o += submerged
   o.append(garnishPass(paintPrims(m, s, v)))
+  // A spooned head sits on the mound, above the liquid and the ice.
+  let capStart = o.count
+  if packed, let bed = m.crushed, m.foam?.bitters == true {
+    surfY = bed.top + bed.h
+    let center = v.p(V3(0, surfY, 0))
+    let r = bed.rt * v.s * 0.89
+    let cream = spec.foamColor ?? PlateColor("#f9edd4")
+    for i in 0...10 {
+      let x = Double(i - 5) / 5
+      let c = center + P2(x, 0.11 + 0.10 * x * x) * (r * 0.82)
+      o.append(
+        .circle(c, r * (0.21 + 0.03 * cos(x * 21)), paint(fill: .color(cream.mix(key, 0.13)))))
+    }
+    o.append(.ellipse(center, rx: r, ry: 0.23 * r, rotation: nil, paint(fill: .color(cream))))
+    for i in 0..<36 {
+      let a = Double(i) * 2.4
+      let c = center + P2(cos(a), sin(a) * 0.22) * (r * sqrt(Double(i) / 38))
+      o.append(
+        .circle(
+          c, r * (i.isMultiple(of: 3) ? 0.032 : 0.016), paint(fill: .color(key), fillOpacity: 0.24))
+      )
+    }
+  }
+  let marksStart = o.count
+  var foamDots: [CGRect] = []
   if let foam = m.foam, foam.bitters {
     for (x, z) in [(-0.09, 0.02), (0, 0.05), (0.09, 0.02)] {
+      let center = v.p(V3(x, surfY, z))
+      let rx = (m.isNative ? 0.022 : 0.017) * v.s, ry = (m.isNative ? 0.009 : 0.006) * v.s
+      foamDots.append(CGRect(x: center.x - rx, y: center.y - ry, width: 2 * rx, height: 2 * ry))
       o.append(
         .ellipse(
-          v.p(V3(x, surfY, z)), rx: 0.017 * v.s, ry: 0.006 * v.s, rotation: nil,
-          paint(fill: .color(PlateColor("#f15060")), multiply: true)))
+          center, rx: rx, ry: ry, rotation: nil,
+          paint(
+            fill: .color(PlateColor(m.isNative ? "#9e3724" : "#f15060")),
+            multiply: !m.isNative || !dark)))
     }
   }
   if card {
@@ -389,8 +475,12 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
     o.append(
       .rect(sheet, PlateStyle(opacity: dark ? 0.25 : 0.55, multiply: true, filter: id + "p")))
   }
-  return PlateScene(
+  let scene = PlateScene(
     viewBox: viewBox, defs: defs + s.defs, nodes: o, screen: dark, isClear: ground.isClear,
     glassStart: glassStart, overlayStart: overlayStart,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
+  return RisoDrawing(
+    scene: scene, view: v, liquidInk: liquidInk, key: key, liquidShift: shift, foamDots: foamDots,
+    iceStart: iceStart, cubes: cubes,
+    garnishStart: garnishStart, capStart: capStart, marksStart: marksStart)
 }
