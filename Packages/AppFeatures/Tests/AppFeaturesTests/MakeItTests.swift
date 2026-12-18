@@ -1,6 +1,8 @@
+import CocktailPlates
 import Foundation
 import MakeItKit
 import RecipeKit
+import SwiftUI
 import Testing
 
 @testable import AppFeatures
@@ -361,5 +363,357 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(MakeItStyle.tungsten == Palette.tungsten.hex)
     #expect(MakeItStyle.ember == Palette.ember.hex)
     #expect(MakeItStyle.char == Palette.char.hex)
+  }
+}
+
+@MainActor
+@Suite struct MakeItSceneTests {
+  @Test func aHandwrittenHighballPlaysFromTheSavedRecipe() throws {
+    let library = RecipeLibrary.inMemory()
+    let saved = try library.save(Fixtures.wholeShebang)
+    let recipe = try #require(library.recipe(id: saved.id))
+    #expect(recipe.isUserRecipe && !recipe.steps.joined().contains("{"))
+    let steps = recipe.steps.indices.map { DrinkStep(recipe, index: $0) }
+    for (i, step) in steps.enumerated() {
+      #expect(step.hasAction, "\(recipe.steps[i])")
+    }
+    #expect(steps[0].warm && steps[1].stir && steps[2].blend)
+    #expect(steps[0].pours.isEmpty && steps[1].pours.map(\.name) == ["Black tea", "Honey"])
+    #expect(steps[3].mixingChip != nil && steps[5].mixingChip != nil && steps[10].mixingChip != nil)
+    #expect(!steps[8].sealShaker && !steps[9].sealShaker && steps[10].sealShaker)
+    #expect(steps[3].dropIce && steps[3].mixingGlass)
+    #expect(steps[4].loadShaker && !steps[4].transfer && steps[4].pours.first?.transfer == true)
+    #expect(steps[5].empty && !steps[5].ice)
+    #expect(steps[6].rim && !steps[6].ice && steps[6].pours.isEmpty)
+    #expect(steps[7].muddle && steps[7].loadShaker)
+    #expect(steps[8].pours.map(\.name) == ["Aged rum", "Fresh lime juice"])
+    #expect(steps[9].pours.first?.bittersDash == true && steps[9].pours.first?.dashes == 2)
+    #expect(steps[10].shake && steps[10].addMixingIce)
+    #expect(steps[11].transfer && steps[11].dropIce && !steps[11].pressedMint)
+    #expect(steps[12].pours.first?.bottle != nil && steps[12].stir)
+    #expect(steps[13].pours.first?.name == "Grenadine" && steps[13].endFill == 1)
+    #expect(steps[14].iceMound == .addingPebbles)
+    #expect(steps[15].spoonFoam && steps[16].foamBitters && steps[16].pours.isEmpty)
+    #expect(
+      steps[17].finishedDots && steps[17].garnish && steps[17].straws && steps[17].sidePour != nil)
+    let request = RecipePlates.request(
+      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: MakeItScene.plateSize,
+      scale: 1)
+    let art = try #require(RisoPreparation(request))
+    #expect(art.halfRim && art.foamCap != nil && art.garnish != nil)
+    #expect(art.foamDots.count == 3 && art.foamDots.allSatisfy { $0.midY < art.rim.y })
+  }
+
+  @Test func untaggedPiscoRemixKeepsTheDropper() throws {
+    let draft = RecipeDraft.remix(of: Fixtures.recipe("iba.pisco-sour"))
+    let recipe = draft.recipe()
+    let finish = DrinkStep(recipe, index: 3)
+    #expect(finish.foamBitters && finish.pours.isEmpty && !finish.garnish)
+  }
+
+  @Test func shakerClearsTheBackOfTheCoupeThroughoutTheStrain() throws {
+    let recipe = Fixtures.recipe("common.gimlet")
+    let step = DrinkStep(recipe, index: 2)
+    let pour = try #require(step.pours.first)
+    let size = MakeItScene.plateSize
+    let request = RecipePlates.request(
+      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
+    let art = try #require(RisoPreparation(request))
+    let frame = DrinkFrame(
+      step: step, art: art, time: 0, timing: false, size: size, scale: 0.76, offset: 27)
+    let back = frame.rect.minY + frame.rect.height * art.backRimY
+    for tick in 0...100 {
+      let motion = PourMotion(progress: Double(tick) / 100)
+      let pose = try #require(motion.vessel(pour, shaker: true, backRim: back))
+      let angle = CGAffineTransform(rotationAngle: pose.degrees * .pi / 180)
+      for part in [RisoBarTool.tin, .strainer] {
+        let bounds = part.frame.offsetBy(dx: -pose.pivot.x, dy: -pose.pivot.y).applying(angle)
+        #expect(pose.y + bounds.maxY * pose.scale <= back - 10)
+      }
+    }
+  }
+
+  @Test func mixersAndBittersUseTheirOwnBottles() throws {
+    let mojito = Fixtures.recipe("iba.mojito")
+    #expect(DrinkStep(mojito, index: 0).pressedMint)
+    #expect(DrinkStep(mojito, index: 1).iceAfterPour)
+    let splash = try #require(DrinkStep(mojito, index: 1).pours.first)
+    let topUp = DrinkStep(mojito, index: 2)
+    #expect(splash.bottle?.image != nil && splash.dashes == 0)
+    #expect(topUp.pours.first?.bottle == nil)
+    #expect(topUp.pours.last?.bottle?.image != nil)
+    for (id, index, count) in [
+      ("iba.old-fashioned", 0, 3), ("iba.manhattan", 0, 1), ("iba.sazerac", 1, 2),
+      ("iba.trinidad-sour", 0, 0),
+    ] {
+      let step = DrinkStep(Fixtures.recipe(id), index: index)
+      let bitters = try #require(step.pours.first { $0.name.lowercased().contains("bitters") })
+      #expect(bitters.bottle?.image != nil && bitters.dashes == count, "\(id)")
+      #expect(bitters.bittersDash == (count > 0), "\(id)")
+    }
+  }
+
+  @Test func foamGetsThreeDistinctMarksWithoutAnotherPour() throws {
+    let recipe = Fixtures.recipe("iba.pisco-sour")
+    let last = DrinkStep(recipe, index: 3)
+    #expect(last.hasAction && last.foamBitters && last.pours.isEmpty)
+    #expect(last.startFill == last.endFill && last.endFill == 1)
+    #expect(!DrinkStep(recipe, index: 2).foamBitters)
+    let size = MakeItScene.plateSize
+    let request = RecipePlates.request(
+      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
+    let art = try #require(RisoPreparation(request))
+    let surface = art.surface(at: 1, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    let marks = art.foamDots
+    try #require(marks.count == 3)
+    #expect(marks.allSatisfy { surface.contains($0) })
+    #expect(marks[0].maxX < marks[1].minX && marks[1].maxX < marks[2].minX)
+  }
+
+  @Test func rimStartsBareAndIceWaitsForTheGlassToTurnUpright() throws {
+    for id in [
+      "iba.margarita", "iba.grand-margarita", "common.michelada", "common.salty-dog",
+      "iba.brandy-crusta",
+    ] {
+      let recipe = Fixtures.recipe(id)
+      let step = DrinkStep(recipe, index: 0)
+      #expect(step.rim && step.sugarRim == (id == "iba.brandy-crusta"))
+      let request = RecipePlates.request(
+        RecipePlates.spec(recipe), slot: .centered, style: .riso, size: MakeItScene.plateSize,
+        scale: 1)
+      let art = try #require(RisoPreparation(request))
+      let bare = try #require(art.bareGlass)
+      #expect(UIImage(cgImage: bare).pngData() != UIImage(cgImage: art.glass).pngData())
+      #expect(art.halfRim == (id == "iba.margarita"))
+      if id == "iba.grand-margarita" {
+        #expect(step.dropIce && step.iceStart >= DrinkStep.rimDuration)
+        #expect(step.duration >= step.iceStart + 1)
+      }
+    }
+  }
+
+  @Test func toppingUpKeepsTheOriginalIceInPlace() throws {
+    for id in ["iba.chartreuse-swizzle", "iba.dons-special-daiquiri", "iba.three-dots-and-a-dash"] {
+      let recipe = Fixtures.recipe(id)
+      let top = DrinkStep(recipe, index: 2)
+      #expect(DrinkStep(recipe, index: 1).iceMound == .reserved)
+      #expect(top.ice && top.toppingIce && !top.dropIce && top.hasAction)
+      #expect(top.iceMound == (id == "iba.chartreuse-swizzle" ? .addingPebbles : .addingCrushed))
+      #expect(DrinkStep(recipe, index: 3).iceMound == .settled)
+      let request = RecipePlates.request(
+        RecipePlates.spec(recipe), slot: .centered, style: .riso, size: MakeItScene.plateSize,
+        scale: 1)
+      let art = try #require(RisoPreparation(request))
+      #expect(!art.iceChips.isEmpty)
+      for chip in art.iceChips {
+        #expect(chip.rounded == (recipe.ice == .pebble))
+        #expect(abs(chip.center.x) + chip.radius <= 0.5)
+      }
+    }
+  }
+
+  @Test func bittersStrikeAndReboundOncePerDash() throws {
+    let step = DrinkStep(Fixtures.recipe("iba.old-fashioned"), index: 0)
+    let bitters = try #require(step.pours.first)
+    #expect(bitters.bittersDash && bitters.dashes == 3)
+    #expect(step.pours.last?.bittersDash == false)
+    let start = PourMotion(progress: 0)
+    for i in 0..<bitters.dashes {
+      let beat = start.release(i, bitters)
+      if i > 0 {
+        let gap = (beat - start.release(i - 1, bitters)) * step.pourDuration
+        #expect((0.30...0.35).contains(gap))
+      }
+      let hit = PourMotion(progress: beat)
+      let pose = try #require(hit.vessel(bitters, shaker: false, backRim: 75))
+      #expect(pose.degrees == 170 && hit.lift == 0)
+      for time in [beat - 0.07, beat + 0.13] {
+        let up = PourMotion(progress: time)
+        let raised = try #require(up.vessel(bitters, shaker: false, backRim: 75))
+        #expect(raised.degrees == 160 && pose.y - raised.y >= 24)
+        #expect(raised.y + PourMotion.dasherHeadroom - 75 >= 114)
+      }
+      #expect(hit.landed(bitters) == Double(i) / 3)
+      let settled = PourMotion(progress: beat + hit.flight(bitters) + 0.04)
+      #expect(settled.landed(bitters) == Double(i + 1) / 3)
+    }
+  }
+
+  @Test func partialFillFollowsTheGlassProfileAndRimAngle() throws {
+    let size = MakeItScene.plateSize
+    for id in ["iba.mojito", "common.gimlet"] {
+      let recipe = Fixtures.recipe(id)
+      let request = RecipePlates.request(
+        RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
+      let art = try #require(RisoPreparation(request))
+      let rect = CGRect(origin: .zero, size: size)
+      let low = art.surface(at: 0.2, in: rect)
+      let high = art.surface(at: 0.8, in: rect)
+      #expect(low.midY > high.midY && low.midX == high.midX)
+      #expect(abs(low.height / low.width - 0.16) < 0.001)
+      #expect(abs(high.height / high.width - 0.16) < 0.001)
+      if id == "iba.mojito" {
+        #expect(low.width > 0.95 * high.width)
+      } else {
+        #expect(low.width < 0.8 * high.width)
+      }
+    }
+  }
+
+  @Test func jiggerPoursFromTheLowEdgeAndLiftsAwayEmpty() {
+    for tick in 0...100 {
+      let motion = PourMotion(progress: Double(tick) / 100)
+      let lip = motion.lowPoint
+      let rotation = CGAffineTransform(rotationAngle: motion.angle)
+      let rim = (0..<360).map { degree in
+        let angle = Double(degree) * .pi / 180
+        return CGPoint(x: 19 * cos(angle), y: 19 * 0.145 * sin(angle)).applying(rotation)
+      }
+      #expect(rim.allSatisfy { $0.y <= lip.y + 0.001 })
+      #expect(rim.contains { hypot($0.x - lip.x, $0.y - lip.y) < 0.2 })
+      if motion.flow > 0 {
+        #expect(motion.depth > 0 && motion.lift == 0 && motion.angle > 0)
+      }
+      if motion.tail > 0 { #expect(motion.depth == 0 && motion.flow == 0) }
+    }
+  }
+
+  @Test func streamEntersTheTinWithoutRipplesOnTheRim() throws {
+    let recipe = Fixtures.recipe("common.gimlet")
+    let step = DrinkStep(recipe, index: 0)
+    let size = MakeItScene.plateSize
+    let request = RecipePlates.request(
+      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
+    let art = try #require(RisoPreparation(request))
+    func frame(_ time: Double) throws -> CGImage {
+      let canvas = Canvas { context, bounds in
+        DrinkFrame(
+          step: step, art: art, time: time, timing: false, size: bounds, scale: 0.76, offset: 27
+        )
+        .paint(&context)
+      }.frame(width: size.width, height: size.height)
+      return try #require(ImageRenderer(content: canvas).cgImage)
+    }
+    let empty = try frame(0)
+    let pouring = try frame(step.pourDuration * 0.5)
+    func changed(_ rect: CGRect) throws -> Bool {
+      let before = try #require(empty.cropping(to: rect))
+      let after = try #require(pouring.cropping(to: rect))
+      return UIImage(cgImage: before).pngData() != UIImage(cgImage: after).pngData()
+    }
+    // The stream crosses the lower half of the opening. The mouth beside
+    // it and the metal below the front lip should look exactly as before.
+    let x = size.width / 2 - 5
+    #expect(try changed(CGRect(x: x - 1, y: 102, width: 2, height: 2)))
+    #expect(try !changed(CGRect(x: x + 4, y: 95, width: 22, height: 9)))
+    #expect(try !changed(CGRect(x: x - 4, y: 106, width: 8, height: 36)))
+  }
+
+  @Test func negroniBuildsInOrderAndCanResumeOnAnyStep() {
+    let recipe = Fixtures.recipe("iba.negroni")
+    let ice = DrinkStep(recipe, index: 0)
+    #expect(ice.dropIce && ice.endFill == 0)
+    let pour = DrinkStep(recipe, index: 1)
+    #expect(pour.ice && !pour.dropIce)
+    #expect(pour.pours.map(\.name) == ["Gin", "Campari", "Sweet vermouth"])
+    #expect(pour.startFill == 0 && pour.endFill == 1)
+    let stir = DrinkStep(recipe, index: 2)
+    #expect(stir.stir && stir.ice && stir.startFill == 1)
+    #expect(stir.pours.isEmpty && !stir.garnish)
+    let finish = DrinkStep(recipe, index: 3)
+    #expect(finish.garnish && !finish.stir && finish.ice && finish.endFill == 1)
+  }
+
+  @Test func gimletLoadsTheTinBeforeShakingAndStrainsOutTheIce() {
+    let recipe = Fixtures.recipe("common.gimlet")
+    let load = DrinkStep(recipe, index: 0)
+    #expect(load.loadShaker && !load.shake && load.addMixingIce)
+    #expect(load.pours.map(\.name) == ["Gin", "Fresh lime juice", "Simple syrup"])
+    #expect(load.duration > load.pourEnd + 1)
+    #expect(StepTimer.seconds(recipe, step: 0) == nil)
+
+    let shake = DrinkStep(recipe, index: 1)
+    #expect(shake.shake && !shake.loadShaker)
+    #expect(StepTimer.seconds(recipe, step: 1) == 10)
+
+    let strain = DrinkStep(recipe, index: 2)
+    #expect(strain.transfer && !strain.loadShaker && !strain.ice)
+    let lime = DrinkStep(recipe, index: 3)
+    #expect(lime.garnish && !lime.ice && lime.isLast)
+  }
+
+  @Test func shakingAndStrainingUseTheServingIce() {
+    let recipe = Fixtures.recipe("iba.daiquiri")
+    let mix = DrinkStep(recipe, index: 0)
+    #expect(mix.stir && !mix.shake)
+    #expect(DrinkStep(recipe, index: 1).shake)
+    let strain = DrinkStep(recipe, index: 2)
+    #expect(!strain.shake && !strain.ice && strain.transfer && strain.isLast)
+    #expect(strain.startFill == 0 && strain.endFill == 1)
+  }
+
+  @Test func everyCatalogActionHasADemonstration() {
+    // These are suggestions or alternative names in the method, with nothing to do.
+    let notes: Set<String> = [
+      "iba.bellini/3", "iba.caipirinha/2", "iba.john-collins/3", "iba.kir/2",
+      "iba.mimosa/2", "iba.pina-colada/2", "iba.spritz/3",
+    ]
+    for recipe in Fixtures.library.recipes {
+      for index in recipe.steps.indices {
+        let step = DrinkStep(recipe, index: index)
+        let key = "\(recipe.id)/\(index)"
+        #expect(step.hasAction == !notes.contains(key), "\(key) \(recipe.plainTextSteps[index])")
+        for pour in step.pours where !pour.transfer {
+          let name = pour.name.lowercased()
+          if [
+            "soda", "tonic water", "bitters", "ginger beer", "ginger ale", "prosecco", "champagne",
+          ].contains(where: { name.contains($0) }) {
+            #expect(pour.bottle?.image != nil, "\(key) \(name)")
+          }
+        }
+        let levels = [step.startFill] + step.pours.map(\.fill)
+        #expect(levels == levels.sorted() && levels.allSatisfy { (0...1).contains($0) }, "\(key)")
+        if step.isLast { #expect(abs(step.endFill - 1) < 0.001, "\(key)") }
+        if StepTimer.seconds(recipe, step: index) != nil {
+          #expect(step.shake || step.stir, "\(key)")
+        }
+      }
+    }
+  }
+
+  @Test func poursFollowTheMethodAndLeaveSpaceForFinishingIngredients() {
+    let negroni = DrinkStep(Fixtures.recipe("iba.negroni"), index: 1)
+    #expect(negroni.pours.map { $0.color.hex } == ["#f1eee4", "#c0141f", "#b40e17"])
+    #expect(negroni.pours.first?.mixture.color.hex == "#f1eee4")
+    #expect(negroni.pours.last?.mixture.color.hex == "#bc1b24")
+    let highball = Fixtures.recipe("common.whisky-highball")
+    #expect(DrinkStep(highball, index: 0).pours.isEmpty)
+    #expect(DrinkStep(highball, index: 2).pours.map(\.name) == ["Soda water"])
+    let sour = Fixtures.recipe("iba.new-york-sour")
+    let strain = DrinkStep(sour, index: 1)
+    let float = DrinkStep(sour, index: 2)
+    #expect(strain.endFill < 1 && strain.endFill == float.startFill)
+    #expect(float.pours.first?.name == "Red wine" && float.endFill == 1)
+    let mojito = Fixtures.recipe("iba.mojito")
+    #expect(DrinkStep(mojito, index: 2).pours.map(\.name) == ["White Cuban rum", "Soda water"])
+    for (id, index) in [("iba.tequila-sunrise", 1), ("iba.irish-coffee", 2)] {
+      let step = DrinkStep(Fixtures.recipe(id), index: index)
+      #expect(!step.stir && step.pours.count == 1)
+    }
+    let fizz = Fixtures.recipe("iba.ramos-fizz")
+    #expect(StepTimer.seconds(fizz, step: 0) == 120)
+    #expect(StepTimer.seconds(fizz, step: 2) == 60)
+    #expect(DrinkStep(fizz, index: 3).pours.map(\.name) == ["Ramos Fizz", "Soda water"])
+  }
+
+  @Test func backgroundIsBoundedAndSkipsDuplicatesAndUnknownIngredients() {
+    var recipe = Fixtures.recipe("iba.negroni")
+    recipe.ingredients.append(RecipeIngredient(name: "Gin"))
+    recipe.ingredients.append(RecipeIngredient(name: "House infusion"))
+    #expect(
+      MakeItShelf.items(for: recipe).map(\.id) == [
+        "cat.gin.london-dry", "cat.campari", "cat.vermouth.sweet", "cat.orange",
+      ])
+    #expect(MakeItShelf.items(for: Fixtures.recipe("iba.zombie")).count == 6)
   }
 }

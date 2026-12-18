@@ -108,6 +108,49 @@ import Testing
     }
   }
 
+  @Test func preparationKeepsTheServingCameraAndSeparatesTheOrangeFromTheIce() throws {
+    let recipe = try #require(Seeds.all().first { $0.recipe.id == "iba.negroni" }?.recipe)
+    let request = PlateRequest(
+      spec: PlateSpec(recipe: recipe), style: .riso,
+      layout: .glass(.init(aspect: 0.75, padding: 0.08)),
+      ground: .black.untextured.clear, pixelWidth: 384)
+    let prep = try #require(RisoPreparation(request))
+    let serving = try #require(PlateRenderer.image(request))
+    let ice = try #require(prep.ice)
+    let orange = try #require(prep.garnish)
+    for layer in [prep.glass, prep.liquid, ice, orange] {
+      #expect(layer.width == serving.width && layer.height == serving.height)
+      let bytes = try #require(layer.dataProvider?.data)
+      #expect((bytes as Data).contains { $0 != 0 })
+    }
+    #expect(prep.rim.x == 0.5)
+    #expect(prep.rim.y < prep.surfaceY && prep.surfaceY < prep.floorY)
+    #expect(prep.rimWidth > 0 && prep.rimWidth < 1)
+  }
+
+  @Test func risoPigmentsRespectTheIngredientAndPreparation() throws {
+    let seeds = try Seeds.all()
+    func color(_ id: String) throws -> PlateColor {
+      let recipe = try #require(seeds.first { $0.recipe.id == id }?.recipe)
+      let spec = PlateSpec(recipe: recipe)
+      #expect(DrinkModel(spec, style: .engraved).color == spec.appearance?.color)
+      let request = PlateRequest(
+        spec: spec, style: .riso, layout: .glass(.init(aspect: 0.75)),
+        ground: .black.untextured.clear, pixelWidth: 192)
+      return try #require(RisoPreparation(request)).color
+    }
+    let basil = try color("iba.gin-basil-smash")
+    #expect(basil.g > basil.r && basil.g > basil.b)
+    let violet = try color("iba.aviation")
+    #expect(violet.b > violet.r && violet.b > violet.g)
+    let cassis = try color("iba.kir")
+    #expect(cassis.r > cassis.g && cassis.b > cassis.g)
+    let white = RecipeIngredient(name: "Jamaican overproof white rum", amount: .ml(30))
+    #expect(PreparationLiquid([white]).color.hex == "#f1eee4")
+    let dash = RecipeIngredient(name: "Worcestershire sauce", amount: .ml(1))
+    #expect(PreparationLiquid([dash]).color.hex == "#522310")
+  }
+
   @Test func orangeJuiceHidesSubmergedIceButGarnishesDoNot() throws {
     let seeds = try Seeds.all()
     let drinks = seeds.filter { seed in

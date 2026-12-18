@@ -38,6 +38,11 @@ func iceFacets(center: V3, size: V3, rotation: V3, bevel: Double) -> [(
   return facets
 }
 
+/// Light from the same source hits the same bevels during a drop and at rest.
+func exposedIceOpacity(light: Double, edge: Bool, top: Bool) -> Double {
+  edge ? 0.15 + pow(light, 3) * 0.41 : top ? 0.29 : 0.15 + 0.17 * light
+}
+
 /// Separate the exposed crown from the part seen through the drink. Submerged
 /// ice gets a single translucent wash, so overlaps still show the liquid below.
 func iceCube(
@@ -114,7 +119,7 @@ func iceCube(
         }
       }
     }
-    let crown = edge ? 0.15 + glint * 0.41 : top ? 0.29 : 0.15 + 0.17 * lit
+    let crown = exposedIceOpacity(light: lit, edge: edge, top: top)
     facet(clipAbove(pts, m.fillY), ink: lit < 0.1 ? key : paper, opacity: crown)
   }
   if engraved {
@@ -179,7 +184,8 @@ func packedIce(
   guard let bed = m.crushed else { return [] }
   let g = m.glass
   var random = SeededRandom(seed: plateHash(m.spec.seedName + "crush"))
-  let step = min(0.035, bed.rt * 0.155)
+  let pebbles = !engraved && m.spec.appearance?.extraIce == .pebble
+  let step = pebbles ? bed.rt * 0.19 : min(0.035, bed.rt * 0.155)
   // Translucent drinks show the pack deep in the glass. In creamy drinks
   // the glints disappear as soon as the chips go under the surface.
   let reach =
@@ -219,7 +225,7 @@ func packedIce(
     var x = -r + step * random.next()
     while x < r {
       let u = x / r
-      let size = step * lerp(0.31, 1.02, pow(random.next(), 1.36))
+      let size = step * lerp(pebbles ? 0.62 : 0.31, 1.02, pow(random.next(), 1.36))
       let cy = y + step * (random.next() - 0.5)
       x += step * lerp(0.53, 1.22, random.next())
       guard abs(u) * r + size < r, cy < ridge(u) else { continue }
@@ -229,7 +235,7 @@ func packedIce(
       let z = r * sqrt(1 - u * u) * clamp((ridge(u) - cy) / bed.h, 0, 1)
       let c = v.p(V3(r * u, cy, z))
       let angle = random.next() * tau
-      let rx = v.s * size, ry = rx * lerp(0.47, 1.02, random.next())
+      let rx = v.s * size, ry = rx * lerp(pebbles ? 0.82 : 0.47, 1.02, random.next())
       let side = P2(cos(angle), sin(angle)) * rx, up = P2(-sin(angle), cos(angle)) * ry
       var stone: [P2] = []
       stone.reserveCapacity(7)
@@ -239,7 +245,11 @@ func packedIce(
       }
       let lit = random.next()
       let tone = lit < 0.21 ? 0 : 1 + Int(4.2 * wet * lit)
-      paths[tone].add(stone, closed: true)
+      if pebbles {
+        paths[tone].addEllipse(c, rx, ry)
+      } else {
+        paths[tone].add(stone, closed: true)
+      }
       if engraved && wet > 0.18 && lit > 0.24 {
         chips.add([stone[5], stone[6], stone[0]])
         if lit > 0.68 {

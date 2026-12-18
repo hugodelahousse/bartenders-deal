@@ -18,6 +18,7 @@ extension EnvironmentValues {
 /// servings reset to 1 each time the screen opens.
 public struct RecipeDetailView: View {
   private let initialRecipe: Recipe
+  @Environment(\.preparationPlanner) private var planner
   /// Notes, remixes and editing need the library; without one (previews) the screen is read-only.
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
@@ -98,6 +99,10 @@ public struct RecipeDetailView: View {
       .padding(.bottom, Theme.Space.xxl)
     }
     .scrollPosition($position)
+    .task(id: recipe) {
+      guard Appearance.shared.current == .riso, recipe.isUserRecipe else { return }
+      _ = await planner?.plan(for: recipe)
+    }
     .safeAreaInset(edge: .bottom, spacing: 0) { makeBar }
     .fullScreenCover(isPresented: $isMaking) {
       MakeItView(

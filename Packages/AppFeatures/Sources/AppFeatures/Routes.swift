@@ -257,6 +257,20 @@ public enum Routes {
     Route("detail/iba.negroni/method/riso", style: .riso) {
       DetailRoute("iba.negroni", startingAt: .method)
     },
+    Route("makeit/common.gimlet/oz/riso", style: .riso) {
+      MakeItRoute("common.gimlet", unit: .oz)
+    },
+    Route("makeit/iba.daiquiri/shake/riso", style: .riso) {
+      MakeItRoute("iba.daiquiri", completedSteps: 1)
+    },
+    Route("makeit/common.gimlet/strain/riso", style: .riso) {
+      MakeItRoute("common.gimlet", completedSteps: 2)
+    },
+    Route("makeit/iba.old-fashioned/riso", style: .riso) { MakeItRoute("iba.old-fashioned") },
+    Route("makeit/iba.mojito/riso", style: .riso) { MakeItRoute("iba.mojito") },
+    Route("makeit/iba.negroni/garnish/riso", style: .riso) {
+      MakeItRoute("iba.negroni", completedSteps: 3)
+    },
     Route("makeit/iba.negroni/riso", style: .riso) { MakeItRoute("iba.negroni") },
     Route("makeit/iba.negroni/step2/riso", style: .riso) {
       MakeItRoute("iba.negroni", completedSteps: 1)

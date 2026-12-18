@@ -102,7 +102,10 @@ let risoInks = [
 extension PlateSpec {
   /// A spec drawn from a recipe. `number` is the card's catalogue number ("012"); nil leaves it
   /// blank.
-  public init(recipe r: Recipe, number: Int? = nil) {
+  public init(
+    recipe r: Recipe, number: Int? = nil, preparation methodPlan: PreparationMethod? = nil
+  ) {
+    let preparation = methodPlan ?? PreparationMethod(r)
     let ings = r.ingredients
     let (fl, sk) = Self.layerHints(r.steps)
     let main = ings.enumerated().filter { !$0.element.isGarnish }
@@ -162,7 +165,8 @@ extension PlateSpec {
       number: number.map { String(format: "%03d", $0) } ?? "", name: r.name,
       glass: Self.glass(for: r),
       color: base.color, opacity: opacity, ice: ice, garnish: Array(garnish.prefix(3)),
-      sparkling: sparklingPattern.test(names), salt: gar.salt, method: method, notes: notes,
+      sparkling: sparklingPattern.test(names),
+      salt: gar.salt || preparation.steps.contains(where: \.rim), method: method, notes: notes,
       ink: ink)
     if Pattern("egg white").test(names) {
       foam = true
@@ -173,6 +177,10 @@ extension PlateSpec {
       foam = true
       foamColor = PlateColor("#c79a6c")
     }
+    if preparation.foamBitters != nil {
+      foam = true
+      bitters = true
+    }
     if !fl.isEmpty { layer = Layer(at: 0.8, color: mixOf { fl.contains($0.k) }.color) }
     if !sk.isEmpty {
       let b = mixOf { sk.contains($0.k) }.color
@@ -181,7 +189,7 @@ extension PlateSpec {
       ]
     }
 
-    appearance = DrinkAppearance(r, spec: self)
+    appearance = DrinkAppearance(r, spec: self, preparation: preparation)
   }
 
   /// Rough volume in ml, for colour weighting only.

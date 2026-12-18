@@ -15,6 +15,11 @@ public struct AppFeaturesIntents: AppIntentsPackage {
 /// name, longest first, skipping words another ingredient shares), and "Add everything…" means
 /// every mix ingredient. Garnishes and ingredients without an amount are left out.
 enum StepIngredients {
+  static func isCarbonated(_ ingredient: RecipeIngredient) -> Bool {
+    ingredient.name.lowercased().contains(
+      /\b(soda|tonic|sparkling|beer|ale|champagne|prosecco|seltzer|cola|fizzy|carbonated)\b/)
+  }
+
   static func indices(in step: String, of recipe: Recipe) -> [Int] {
     let measured = recipe.ingredients.indices.filter {
       !recipe.ingredients[$0].isGarnish && recipe.ingredients[$0].amount != nil
@@ -22,19 +27,54 @@ enum StepIngredients {
     let segments = recipe.stepSegments(step)
     let tagged = Set(
       segments.compactMap { if case .ingredient(let index, _) = $0 { index } else { nil } })
-    if !tagged.isEmpty { return measured.filter(tagged.contains) }
-
+    // A glass name or discarded meltwater isn't a pour.
     let text = normalized(segments.plainText)
-    if text.contains(" everything ") || text.contains(" all ingredients ")
-      || text.contains(" all the ingredients ")
-    {
-      return measured
+      .replacingOccurrences(of: " champagne glass ", with: " glass ")
+      .replacingOccurrences(of: " wine glass ", with: " glass ")
+    let instruction = PreparationInstruction(segments.plainText)
+    // The only named ingredient in “shake everything except the soda” is
+    // precisely the one we must leave out, even when it has an ingredient tag.
+    if instruction.collective {
+      let split = [" except ", " but ", " apart from ", " excluding ", " minus ", " without "]
+        .compactMap { text.range(of: $0) }.min { $0.lowerBound < $1.lowerBound }
+      if let split {
+        let excluded = named(" " + text[split.upperBound...], in: recipe, measured: measured)
+        return measured.filter { !excluded.contains($0) && !tagged.contains($0) }
+      }
+      if tagged.isEmpty { return measured }
     }
+    if !tagged.isEmpty { return measured.filter(tagged.contains) }
+    return named(text, in: recipe, measured: measured)
+  }
+
+  private static func named(_ text: String, in recipe: Recipe, measured: [Int]) -> [Int] {
     let names = measured.map { phrases(recipe.ingredients[$0].name) }
+    let vocabulary = BundledIngredientCatalog.shared.vocabulary
+    let aliases = measured.map { index -> [String] in
+      let name = recipe.ingredients[index].name
+      let keys = vocabulary.keys(forIngredient: name)
+      guard keys.count == 1, let key = keys.first, let info = vocabulary.info(key) else {
+        return []
+      }
+      var terms = info.names + [info.name]
+      switch key {
+      case "calvados": terms.append("apple brandy")
+      case "lemon-lime-soda": terms.append("lemonade")
+      case "soda-water": terms.append(contentsOf: ["club soda", "sparkling water", "seltzer"])
+      default: break
+      }
+      return terms.map { normalized($0).trimmingCharacters(in: .whitespaces) }
+    }
     return measured.indices.filter { i in
       // Phrases no other measured ingredient shares ("juice" in lime and lemon juice is ambiguous).
       let others = names.indices.filter { $0 != i }.flatMap { names[$0] }
-      return names[i].contains { !others.contains($0) && text.contains(" \($0) ") }
+      if names[i].contains(where: { !others.contains($0) && text.contains(" \($0) ") }) {
+        return true
+      }
+      let otherAliases = aliases.indices.filter { $0 != i }.flatMap { aliases[$0] }
+      return aliases[i].contains {
+        !others.contains($0) && !otherAliases.contains($0) && text.contains(" \($0) ")
+      }
     }.map { measured[$0] }
   }
 
@@ -50,7 +90,12 @@ enum StepIngredients {
     for length in stride(from: words.count, through: 1, by: -1) {
       for start in 0...(words.count - length) {
         let run = words[start..<(start + length)]
-        if length == 1, fillers.contains(run[start]) || run[start].count < 3 { continue }
+        if length == 1,
+          fillers.contains(run[start]) || run[start].count < 3
+            || (words.count > 1 && run[start] == "water")
+        {
+          continue
+        }
         result.append(run.joined(separator: " "))
       }
     }
@@ -61,7 +106,10 @@ enum StepIngredients {
   private static func normalized(_ text: String) -> String {
     let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     let words = folded.split { !$0.isLetter && !$0.isNumber }
-    return " " + words.joined(separator: " ") + " "
+    let aliases = [
+      "whisky": "whiskey", "rhum": "rum", "lemons": "lemon", "limes": "lime", "leaves": "leaf",
+    ]
+    return " " + words.map { aliases[String($0)] ?? String($0) }.joined(separator: " ") + " "
   }
 }
 
