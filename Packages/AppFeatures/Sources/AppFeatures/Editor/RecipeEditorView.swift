@@ -9,7 +9,8 @@ import SwiftUI
 /// Saves through the `RecipeLibrary` in the environment and hands the stored recipe to `onSave`.
 struct RecipeEditorView: View {
   @State private var draft: RecipeDraft
-  private let initial: RecipeDraft
+  @State private var initial: RecipeDraft
+  private let menuPhoto: UIImage?
   private let onSave: (Recipe) -> Void
   /// Sections a route can open scrolled to.
   enum StartSection: String { case ingredients, taste, method, preview }
@@ -20,6 +21,7 @@ struct RecipeEditorView: View {
 
   @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
   @Environment(\.dismiss) private var dismiss
+  @State private var menu: [MenuScanEntry]?
   @State private var describing: DescribeStart?
   @State private var editedServing: Set<RecipeDraft.UncertainField> = []
   @State private var picking: PickerTarget?
@@ -58,12 +60,14 @@ struct RecipeEditorView: View {
   ///   - describing: open with the "describe it" sheet showing (routes).
   init(
     draft: RecipeDraft, startsAt: StartSection? = nil, describeParser: RecipeDraftParser? = nil,
-    describing: DescribeStart? = nil, onSave: @escaping (Recipe) -> Void = { _ in }
+    describing: DescribeStart? = nil, menuPhoto: UIImage? = nil,
+    onSave: @escaping (Recipe) -> Void = { _ in }
   ) {
     self.startsAt = startsAt
+    self.menuPhoto = menuPhoto
     _draft = State(initialValue: draft)
     _describing = State(initialValue: describing)
-    initial = draft
+    _initial = State(initialValue: draft)
     self.describeParser = draft.mode == .new ? describeParser : nil
     self.onSave = onSave
   }
@@ -105,12 +109,18 @@ struct RecipeEditorView: View {
       .scrollContentBackground(.hidden)
       .background(Color.dsBackground)
       .scrollDismissesKeyboard(.interactively)
+      .navigationDestination(item: $menu) { entries in
+        MenuScanView(entries: entries) { saved in
+          dismiss()
+          onSave(saved)
+        }
+      }
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel") {
-            if draft != initial || draft.sourceText != nil {
+          Button("Cancel", systemImage: "xmark") {
+            if shouldConfirmDiscard {
               confirmsDiscard = true
             } else {
               dismiss()
@@ -118,7 +128,17 @@ struct RecipeEditorView: View {
           }
         }
         if describeParser != nil {
-          ToolbarItem(placement: .primaryAction) {
+          ToolbarItemGroup(placement: .primaryAction) {
+            if draft == initial, draft.sourceText == nil {
+              MenuScanButton { entries in
+                focus = nil
+                menu = entries
+              } label: {
+                Label("Scan Menu", systemImage: "text.viewfinder").labelStyle(.iconOnly)
+              }
+              .accessibilityIdentifier("editor.menu")
+              .accessibilityHint("Draft recipes from a photo of a cocktail menu")
+            }
             Button {
               focus = nil
               describing = DescribeStart()
@@ -130,7 +150,7 @@ struct RecipeEditorView: View {
           }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Save", action: save)
+          Button("Save", systemImage: "checkmark", action: save)
             .disabled(!draft.canSave || library == nil)
             .accessibilityIdentifier("editor.save")
         }
@@ -166,7 +186,7 @@ struct RecipeEditorView: View {
         }
       }
     }
-    .interactiveDismissDisabled(draft != initial || draft.sourceText != nil)
+    .interactiveDismissDisabled(shouldConfirmDiscard)
     .onChange(of: draft.name) { draft.uncertain.remove(.name) }
     .onChange(of: draft.technique) { draft.uncertain.remove(.technique) }
     .onChange(of: draft.glass) { draft.uncertain.remove(.glass) }
@@ -181,12 +201,24 @@ struct RecipeEditorView: View {
     }
   }
 
+  // A menu draft can be reopened from the list until the user edits it.
+  private var shouldConfirmDiscard: Bool {
+    draft != initial || (draft.sourceText != nil && menuPhoto == nil)
+  }
+
   // MARK: Free-text review
 
   /// Why the text wasn't filled in, or a reminder to check the highlighted guesses.
   @ViewBuilder private var reviewNotice: some View {
     if let notice = draft.notice {
       Section {
+        if let menuPhoto {
+          Image(uiImage: menuPhoto)
+            .resizable().scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: 160)
+            .listRowInsets(EdgeInsets())
+            .accessibilityLabel("Original menu entry")
+        }
         Label(notice, systemImage: "exclamationmark.bubble")
           .textStyle(.meta)
           .foregroundStyle(.textSecondary)

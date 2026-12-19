@@ -1,0 +1,220 @@
+import Foundation
+import RecipeKit
+
+/// One serving, inferred from ingredient roles. No model download, lookup by drink
+/// name or network request. All estimates stay in a draft until explicitly saved.
+enum MenuRecipe {
+  private enum Role {
+    case spirit, modifier, sweet, sour, juice, herb, seasoning, egg, creamy, sparkling, other
+  }
+
+  private struct Part {
+    var name: String
+    var role: Role
+    var amount: Amount?
+
+    init(_ name: String, _ role: Role, _ amount: Amount? = nil) {
+      self.name = name
+      self.role = role
+      self.amount = amount
+    }
+  }
+
+  static func isDrinkIngredient(_ text: String) -> Bool {
+    switch part(text).role {
+    case .spirit, .modifier, .sparkling: true
+    default:
+      !Set(IngredientMatcher.words(text)).isDisjoint(with: [
+        "juice", "syrup", "tea", "liqueur", "espresso",
+      ])
+    }
+  }
+
+  private static func part(_ text: String) -> Part {
+    guard text.contains(where: \.isNumber) else { return classify(text) }
+    let line = LineAmount(text)
+    if case .measured(let value, let high, let unit) = line.amount, !line.name.isEmpty {
+      var item = classify(line.name)
+      item.amount = .measured(Measure(value, upTo: high, unit))
+      return item
+    }
+    return classify(text)
+  }
+
+  private static func classify(_ text: String) -> Part {
+    switch text {
+    case "eggwhite", "egg white", "egg-white", "aquafaba":
+      return Part(text == "aquafaba" ? text : "pasteurized egg white", .egg, .ml(20))
+    case "mint", "basil", "cilantro":
+      return Part(text, .herb, .measured(Measure(6, .leaf)))
+    case "cucumber": return Part(text, .herb, .measured(Measure(3, .slice)))
+    case "salt", "cinnamon", "nutmeg", "pepper", "peppers":
+      return Part(
+        text == "peppers" ? "cracked pepper" : text, .seasoning, .measured(Measure(1, .pinch)))
+    case "vanilla", "vanilla extract":
+      return Part("vanilla extract", .seasoning, .measured(Measure(3, .drop)))
+    case "sugar": return Part(text, .sweet, .measured(Measure(1, .teaspoon)))
+    case "soda", "club soda": return Part("soda water", .sparkling)
+    case "tonic": return Part("tonic water", .sparkling)
+    case "cider": return Part("sparkling cider", .sparkling)
+    case "lemon", "lime", "citrus", "lemon juice", "lime juice":
+      return Part(text.contains("lime") ? "lime juice" : "lemon juice", .sour)
+    case "pineapple", "mandarin", "carrot", "orange", "grapefruit", "cranberry", "apple":
+      return Part(text + " juice", .juice)
+    case "coconut": return Part("cream of coconut", .creamy)
+    case "banana", "chocolate": return Part(text + " liqueur", .sweet)
+    case "ancho": return Part("ancho chile liqueur", .sweet)
+    case "honey", "ginger", "rhubarb", "berry", "chipotle", "agave", "simple":
+      return Part(text + " syrup", .sweet)
+    default: break
+    }
+
+    let words = Set(IngredientMatcher.words(text))
+    func includes(_ terms: String...) -> Bool { !words.isDisjoint(with: terms) }
+    if includes("bitters", "tincture") {
+      return Part(text, .seasoning, .measured(Measure(2, .dash)))
+    }
+    if includes("soda", "tonic", "cider", "beer", "prosecco", "champagne", "sparkling") {
+      return Part(text, .sparkling)
+    }
+    if includes(
+      "shrub", "syrup", "cordial", "liqueur", "orgeat", "grenadine", "cointreau", "curacao", "sec")
+    {
+      return Part(text, .sweet)
+    }
+    if includes(
+      "vermouth", "bitter", "aperol", "campari", "amaro", "sherry", "wine", "lillet", "fernet")
+    {
+      return Part(text, .modifier)
+    }
+    if includes(
+      "gin", "rum", "rhum", "vodka", "bourbon", "rye", "mezcal", "tequila", "brandy",
+      "whiskey", "whisky", "scotch", "cognac", "pisco", "cachaca", "calvados")
+    {
+      return Part(text, .spirit)
+    }
+    if includes("juice") && includes("lime", "lemon") { return Part(text, .sour) }
+    if includes("milk", "cream") { return Part(text, .creamy) }
+    if includes("coffee", "brew") {
+      return Part(includes("brew") ? "cold brew coffee" : text, .juice)
+    }
+    if includes("juice", "tea", "espresso", "puree", "nectar") { return Part(text, .juice) }
+    if text.contains("-") { return Part(text + " syrup", .sweet) }
+    return Part(text, .other)
+  }
+
+  static func recipe(for drink: MenuDrink) -> ParsedRecipe {
+    let agaveBase = drink.ingredients.contains { $0.contains("tequila") || $0.contains("mezcal") }
+    var parts = drink.ingredients.map { part($0 == "citrus" && agaveBase ? "lime" : $0) }
+    func count(_ role: Role) -> Int { parts.filter { $0.role == role }.count }
+    let fizzy = count(.sparkling) > 0
+    let egg = count(.egg) > 0
+    let creamy = count(.creamy) > 0
+    let sour = count(.sour) > 0
+    let shrub = parts.contains { $0.name.contains("shrub") }
+    let spirits = count(.spirit)
+    let juices = count(.juice)
+    let sweetJuice = parts.contains { $0.role == .juice && $0.name.contains("juice") }
+    let stirred = !sour && !egg && !creamy && juices == 0 && count(.herb) == 0
+    let milkPunch = creamy && !sour && juices == 0 && !egg && !fizzy && count(.herb) == 0
+    if milkPunch, parts.contains(where: { $0.name == "cream of coconut" }) {
+      parts.append(Part("coconut milk", .creamy, .ml(45)))
+    }
+    if sour && count(.sweet) == 0 && !creamy && count(.modifier) == 0 {
+      parts.append(Part("simple syrup", .sweet))
+    }
+    let sweets = count(.sweet)
+    let sours = count(.sour)
+    let toppers = count(.sparkling)
+    let modifiers = count(.modifier)
+    let firstSpirit = parts.firstIndex { $0.role == .spirit }
+    let ingredients = parts.enumerated().map { index, part -> ParsedIngredient in
+      let ml: Double
+      switch part.role {
+      case .spirit:
+        if spirits == 2 {
+          ml = index == firstSpirit ? 30 : 15
+        } else {
+          ml = spirits > 2 ? 15 : (stirred && modifiers >= 2 ? 30 : 45)
+        }
+      case .modifier: ml = stirred ? (modifiers > 1 && spirits > 1 ? 22.5 : 30) : 15
+      case .sour: ml = sours > 1 ? 10 : (shrub || juices > 1 ? 15 : 22.5)
+      case .juice: ml = juices > 1 || part.name.contains("tea") ? 30 : 45
+      case .sweet:
+        if part.name.contains("shrub") {
+          ml = 22.5
+        } else if sweets > 1 {
+          ml = 10
+        } else {
+          ml = sweetJuice || creamy || modifiers > 0 ? 15 : 20
+        }
+      case .creamy: ml = 22.5
+      case .sparkling: ml = toppers > 1 ? 45 : 75
+      default: ml = 15
+      }
+      return ParsedIngredient(
+        name: RecipeAssembler.capitalized(part.name), amount: part.amount ?? .ml(ml))
+    }
+
+    let technique: Technique = milkPunch ? .blend : stirred ? (fizzy ? .build : .stir) : .shake
+    let tropical = creamy && juices > 0
+    let glass: Glass = fizzy ? .highball : egg ? .cocktail : tropical ? .hurricane : .rocks
+    let ice: Ice = milkPunch || glass == .cocktail ? .none : tropical ? .crushed : .cubes
+    let steps = method(parts, technique: technique, glass: glass, ice: ice)
+    return ParsedRecipe(
+      name: drink.name, ingredients: ingredients, steps: steps, technique: technique, glass: glass,
+      ice: ice,
+      uncertain: Set(ingredients.indices.map(ParsedRecipe.Field.ingredient))
+        .union([.name, .steps, .technique, .glass, .ice]),
+      sourceText: drink.source)
+  }
+
+  /// Each ingredient appears by name so StepTagger can attach its scalable quantity.
+  private static func method(_ parts: [Part], technique: Technique, glass: Glass, ice: Ice)
+    -> [String]
+  {
+    let herbs = parts.filter { $0.role == .herb }
+    let mix = parts.filter { $0.role != .herb && $0.role != .sparkling }
+    let top = parts.filter { $0.role == .sparkling }
+    func list(_ group: [Part]) -> String {
+      group.map(\.name).formatted(.list(type: .and).locale(Locale(identifier: "en_US")))
+    }
+    var steps: [String] = []
+    if !herbs.isEmpty { steps.append("Gently press the \(list(herbs)) in a shaker.") }
+    switch technique {
+    case .blend:
+      steps.append("Blend the \(list(mix)) until smooth.")
+      steps.append("Chill thoroughly, then pour into a cold rocks glass.")
+    case .build:
+      steps.append("Fill a highball with ice cubes.")
+      if !mix.isEmpty { steps.append("Add the \(list(mix)).") }
+    case .stir:
+      steps.append("Add the \(list(mix)) to a mixing glass.")
+      steps.append("Stir with ice for 25 seconds.")
+      steps.append("Strain over a large cube in a rocks glass.")
+    default:
+      if !mix.isEmpty { steps.append("Add the \(list(mix)) to the shaker.") }
+      if parts.contains(where: { $0.role == .egg }) {
+        steps.append("Shake without ice for 15 seconds to build foam.")
+      }
+      steps.append("Add ice and shake hard for 12 seconds.")
+      if ice == .none {
+        steps.append("Fine-strain into a chilled coupe.")
+      } else if ice == .crushed {
+        steps.append("Strain into a hurricane glass filled with crushed ice.")
+      } else {
+        let vessel = glass == .highball ? "highball" : "rocks glass"
+        steps.append("Fine-strain into a \(vessel) over fresh ice.")
+      }
+    }
+    if !top.isEmpty { steps.append("Top with \(list(top)) and stir gently.") }
+    return steps
+  }
+}
+
+extension RecipeDraft {
+  init(menuDrink: MenuDrink, id: RecipeID = UserRecipes.newID()) {
+    self.init(parsed: MenuRecipe.recipe(for: menuDrink), id: id)
+    notice = "Estimated from the menu. Check the ingredients, amounts and method before saving."
+  }
+}

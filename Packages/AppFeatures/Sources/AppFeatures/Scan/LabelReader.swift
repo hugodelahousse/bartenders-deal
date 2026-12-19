@@ -9,10 +9,15 @@ enum LabelReader {
   /// text is large, and a 12 MP shelf photo would only make recognition slower.
   static func read(_ image: UIImage) async throws -> [ScanText] {
     guard let cgImage = upright(image, maxPixels: 2400) else { return [] }
+    return try await read(cgImage, vocabulary: [])
+  }
+
+  static func read(_ cgImage: CGImage, vocabulary: [String]) async throws -> [ScanText] {
     var request = RecognizeTextRequest()
     request.recognitionLevel = .accurate
     // Brand names aren't dictionary words; correction turns "Cointreau" into "Contreau".
-    request.usesLanguageCorrection = false
+    request.usesLanguageCorrection = !vocabulary.isEmpty
+    request.customWords = vocabulary
     request.minimumTextHeightFraction = 0.008
     let observations = try await request.perform(on: cgImage)
     return observations.compactMap { observation in

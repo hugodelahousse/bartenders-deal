@@ -450,35 +450,13 @@ struct RecipesView: View {
   {
     let isFavorite = book?.contains(match.id) ?? false
     return CardNavigationLink(value: match.recipe, namespace: cardNamespace) {
-      HStack(spacing: Theme.Space.m) {
-        ArtworkView(.recipeCentered(match.recipe))
-          .frame(width: 48, height: 56)
-          .clipShape(.rect(cornerRadius: Theme.Space.s))
-          .matchedTransitionSource(id: match.recipe.id, in: cardNamespace) {
-            $0.clipShape(.rect(cornerRadius: Theme.Space.s))
-          }
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-          HStack(alignment: .center, spacing: Theme.Space.xs) {
-            Text(match.recipe.name)
-              .textStyle(.cardTitle)
-              .foregroundStyle(.textPrimary)
-            if isFavorite { FavoriteGlyph() }
-          }
-          let line = needs ? Self.needs(match) : line(match, showsMissing: showsMissing)
-          line.text
-            .textStyle(.meta)
-            .foregroundStyle(.textSecondary)
-            .lineLimit(2)
-            .accessibilityLabel(line.spoken)
-        }
-        // The separator starts at the name, whatever the art draws.
-        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-        Spacer(minLength: Theme.Space.s)
+      RecipeListRow(
+        recipe: match.recipe,
+        line: needs ? Self.needs(match) : line(match, showsMissing: showsMissing),
+        isFavorite: isFavorite, namespace: cardNamespace
+      ) {
         StrengthMeter(strength: match.recipe.tags.strength)
       }
-      .padding(.horizontal, Theme.Space.xs)
-      .contentShape(.rect)
     }
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("recipes.row.\(match.id)")
