@@ -289,7 +289,7 @@ private struct ScanThumbnail: View {
 }
 
 /// The system camera, for one still photo.
-private struct CameraPicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
   let onFinish: (UIImage?) -> Void
 
   func makeUIViewController(context: Context) -> UIImagePickerController {

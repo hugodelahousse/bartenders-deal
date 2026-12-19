@@ -215,6 +215,13 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   and a line says which parts were kept. Siri's "Add a cocktail" lands in the same editor,
   already filled in. The method's step numbers match the recipe page's. The drink's art (current
   style) and name close the form, like make mode's finish screen.
+- **From a menu.** In a blank editor, Scan Menu sits beside Describe It in the top bar.
+  It offers Take Photo and Choose from Library directly. Without a camera it opens the photo
+  picker. The phone reads the menu locally and shows the same illustrated rows as Recipes,
+  with the ingredients under each name. Pick a drink to see its original menu entry alongside
+  an editable estimate for one serving. Check the spelling, pours and method. Save returns
+  to the same list, where a check marks each saved drink. Done opens the last one. The photo
+  stays out of the recipe and its share links.
 
 ### First launch: a stocked bar in a minute
 

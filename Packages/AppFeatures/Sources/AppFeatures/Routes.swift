@@ -330,6 +330,14 @@ public enum Routes {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
     },
     // "+" → the editor; its "describe it" sheet reads free text or dictation into the form.
+    Route("editor/menu/results") {
+      NavigationStack { MenuScanView(entries: MenuScanRoute.entries) }
+        .environment(Fixtures.myLibrary)
+    },
+    Route("editor/menu/draft") {
+      RecipeEditorView(draft: .init(menuDrink: MenuScanRoute.drinks[0], id: "user.menu"))
+        .environment(Fixtures.myLibrary)
+    },
     Route("editor/describe") { EditorRoute(.new(id: "user.new"), describing: .init()) },
     Route("editor/describe/typed") {
       EditorRoute(.new(id: "user.new"), describing: .init(text: FreeformRoute.sample))
