@@ -25,7 +25,7 @@ struct RecipeDetailTests {
     (7.5, "¼"), (15, "½"), (22.5, "¾"), (30, "1"), (45, "1½"), (50, "1¾"), (60, "2"),
     (20, "⅝"), (5, "⅛"), (1, "⅛"),
   ])
-  func ouncesReadLikeAJigger(ml: Double, expected: String) {
+  func isolatedQuantitiesUseFractionGlyphs(ml: Double, expected: String) {
     #expect(quantity(.ml(ml), unit: .oz) == .init(quantity: expected, unit: "oz"))
   }
 
@@ -57,28 +57,25 @@ struct RecipeDetailTests {
       quantity(tbsp, servings: 4, unit: .oz, name: "Absinthe") == .init(quantity: "2", unit: "oz"))
   }
 
-  /// Every teaspoon and tablespoon in the seeds: liquids convert, sugars stay in spoons.
+  /// Liquid spoons follow the chosen unit, with 5 and 10 ml shown in teaspoons in ounce mode.
   @Test(arguments: [
-    ("iba.bees-knees", "Honey syrup", "10 ml", "⅜ oz"),
-    ("common.hot-toddy", "Raw honey", "10 ml", "⅜ oz"),
+    ("iba.bees-knees", "Honey syrup", "10 ml", "2 tsp"),
+    ("common.hot-toddy", "Raw honey", "10 ml", "2 tsp"),
     ("iba.caipirinha", "White cane sugar", "4 tsp", "4 tsp"),
     ("iba.irish-coffee", "Sugar", "1 tsp", "1 tsp"),
     ("iba.mint-julep", "Powdered sugar", "1 tsp", "1 tsp"),
-    ("iba.mint-julep", "Water", "10 ml", "⅜ oz"),
+    ("iba.mint-julep", "Water", "10 ml", "2 tsp"),
     ("iba.mojito", "White cane sugar", "2 tsp", "2 tsp"),
     ("iba.monkey-gland", "Absinthe", "15 ml", "½ oz"),
     ("iba.monkey-gland", "Grenadine", "15 ml", "½ oz"),
     ("iba.sherry-cobbler", "Superfine sugar", "1 tsp", "1 tsp"),
-    ("iba.zombie", "Grenadine", "5 ml", "⅛ oz"),
+    ("iba.zombie", "Grenadine", "5 ml", "1 tsp"),
   ])
   func seedSpoons(recipe: String, ingredient: String, ml: String, oz: String) throws {
-    let item = try #require(Fixtures.recipe(recipe).ingredients.first { $0.name == ingredient })
-    func text(_ unit: VolumeUnit) -> String {
-      let q = IngredientQuantity(item, servings: 1, volumeUnit: unit)
-      return "\(q.quantity) \(q.unit ?? "")"
-    }
-    #expect(text(.ml) == ml)
-    #expect(text(.oz) == oz)
+    let drink = Fixtures.recipe(recipe)
+    let item = try #require(drink.ingredients.first { $0.name == ingredient })
+    #expect(RecipeQuantities(drink, volumeUnit: .ml)[item].text == ml)
+    #expect(RecipeQuantities(drink, volumeUnit: .oz)[item].text == oz)
   }
 
   @Test func seedSpoonsAreAllCovered() {

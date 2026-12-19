@@ -78,9 +78,10 @@ struct HowToSnippet: View {
           }
         }
         VStack(spacing: 0) {
+          let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
           let lines = recipe.mixIngredients
           ForEach(Array(lines.enumerated()), id: \.offset) { index, ingredient in
-            let q = IngredientQuantity(ingredient, servings: 1, volumeUnit: volumeUnit)
+            let q = quantities[ingredient]
             IngredientRow(
               ingredient.name, quantity: q.quantity, unit: q.unit,
               showsDivider: index < lines.count - 1)

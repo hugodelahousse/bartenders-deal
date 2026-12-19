@@ -79,21 +79,22 @@ struct MakeItView: View {
       ? RecipePlates.request(
         plan?.plate ?? RecipePlates.spec(recipe), slot: .centered, style: .riso,
         size: MakeItScene.plateSize, scale: displayScale) : nil
-    let steps = StepText.parts(recipe, servings: servings, volumeUnit: volumeUnit)
+    let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
+    let steps = StepText.parts(recipe, quantities: quantities)
     VStack(spacing: 0) {
       if !session.isFinished { topBar(session) }
       Group {
         if session.isFinished {
           finish
         } else if isGathering {
-          beforeYouStart
+          beforeYouStart(quantities)
         } else if let step = session.currentStep {
           MakeItStep(
             recipe: recipe, index: step, parts: steps[step], plan: plan,
             serving: serving,
             preparation: synchronous ? request.flatMap(RisoPreparation.init) : preparation,
             next: steps.indices.contains(step + 1) ? StepText.plain(steps[step + 1]) : nil,
-            servings: servings, volumeUnit: volumeUnit
+            quantities: quantities
           )
           .id(step)
           .transition(animate ? .identity : .opacity)
@@ -237,7 +238,7 @@ struct MakeItView: View {
     }
   }
 
-  private var beforeYouStart: some View {
+  private func beforeYouStart(_ quantities: RecipeQuantities) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Theme.Space.xxl) {
         if Appearance.shared.current == .riso {
@@ -262,8 +263,8 @@ struct MakeItView: View {
               .textStyle(.meta).foregroundStyle(.textSecondary)
           }
         }
-        group("Pour", recipe.mixIngredients)
-        if !recipe.garnishes.isEmpty { group("Garnish", recipe.garnishes) }
+        group("Pour", recipe.mixIngredients, quantities)
+        if !recipe.garnishes.isEmpty { group("Garnish", recipe.garnishes, quantities) }
       }
       .padding(.horizontal, Theme.Space.textInset)
       .padding(.vertical, Theme.Space.xl)
@@ -271,13 +272,15 @@ struct MakeItView: View {
     .scrollIndicators(.hidden)
   }
 
-  private func group(_ title: String, _ ingredients: [RecipeIngredient]) -> some View {
+  private func group(
+    _ title: String, _ ingredients: [RecipeIngredient], _ quantities: RecipeQuantities
+  ) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(title).textStyle(.eyebrow).foregroundStyle(.accent)
         .accessibilityAddTraits(.isHeader)
         .padding(.bottom, Theme.Space.xs)
       ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
-        let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+        let q = quantities[ingredient]
         IngredientRow(
           ingredient.name, quantity: q.quantity, unit: q.unit,
           note: RecipeDetailText.note(ingredient), showsDivider: index < ingredients.count - 1)
@@ -445,8 +448,7 @@ struct MakeItStep: View {
   let preparation: RisoPreparation?
   /// The next step in plain words, shown dimmed.
   let next: String?
-  let servings: Int
-  let volumeUnit: VolumeUnit
+  let quantities: RecipeQuantities
 
   @State private var timerEnd: Date?
 
@@ -537,7 +539,7 @@ struct MakeItStep: View {
     VStack(spacing: 0) {
       ForEach(Array(pours.enumerated()), id: \.offset) { n, i in
         let ingredient = recipe.ingredients[i]
-        let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+        let q = quantities[ingredient]
         IngredientRow(
           ingredient.name, quantity: q.quantity, unit: q.unit, showsDivider: n < pours.count - 1)
       }

@@ -126,8 +126,9 @@ struct ShareCardView: View {
     let all: [Line]
     switch subject {
     case .recipe(let recipe):
+      let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
       all = recipe.mixIngredients.map {
-        Line(lead: ShareText.quantity($0, volumeUnit: volumeUnit), text: $0.name)
+        Line(lead: quantities[$0].text, text: $0.name)
       }
     case .book(_, let recipes):
       all = recipes.map { Line(lead: "", text: $0.name) }
