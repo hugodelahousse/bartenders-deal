@@ -63,6 +63,7 @@ struct ShareImportView: View {
 
   private func recipe(_ item: ShareImportPlan.Item) -> some View {
     let recipe = item.recipe
+    let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
     return VStack(alignment: .leading, spacing: 0) {
       RecipeHeader(
         recipe.name, artwork: .recipe(recipe),
@@ -75,7 +76,7 @@ struct ShareImportView: View {
         SectionHeader("Ingredients", eyebrow: RecipeDetailText.eyebrow(recipe))
           .padding(.bottom, Theme.Space.xs)
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
-          let quantity = IngredientQuantity(ingredient, servings: 1, volumeUnit: volumeUnit)
+          let quantity = quantities[ingredient]
           IngredientRow(
             ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
             note: ingredient.isGarnish ? "Garnish" : RecipeDetailText.note(ingredient),

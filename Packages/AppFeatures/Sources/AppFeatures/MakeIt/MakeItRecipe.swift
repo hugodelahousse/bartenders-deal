@@ -117,12 +117,13 @@ extension MakeItActivityAttributes {
   /// The Live Activity for making `recipe`: its steps with their quantities inline at the chosen
   /// servings and unit, as in the app, and a glyph of its glass and color.
   init(recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit = .ml) {
-    let parts = StepText.parts(recipe, servings: servings, volumeUnit: volumeUnit)
+    let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
+    let parts = StepText.parts(recipe, quantities: quantities)
     self.init(
       recipeID: recipe.id, name: recipe.name,
       steps: zip(recipe.steps, parts).map { step, parts in
         MakeItActivityStep(
-          recipe: recipe, step: step, parts: parts, servings: servings, volumeUnit: volumeUnit)
+          recipe: recipe, step: step, parts: parts, quantities: quantities)
       },
       glyph: DrinkGlyph(recipe: recipe))
   }
@@ -135,7 +136,7 @@ extension MakeItActivityStep {
   /// - An untagged step that names measured ingredients (an older user recipe) gets them on a
   ///   line of their own: "30 ml Campari · 30 ml Sweet vermouth".
   init(
-    recipe: Recipe, step: String, parts: [StepText.Part], servings: Int, volumeUnit: VolumeUnit
+    recipe: Recipe, step: String, parts: [StepText.Part], quantities: RecipeQuantities
   ) {
     let pours = parts.compactMap { if case .ingredient(_, let pour?) = $0 { pour } else { nil } }
     let isTagged = parts.contains { if case .ingredient = $0 { true } else { false } }
@@ -156,7 +157,7 @@ extension MakeItActivityStep {
       let named = StepIngredients.indices(in: step, of: recipe)
       for (n, index) in named.enumerated() {
         let ingredient = recipe.ingredients[index]
-        let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+        let q = quantities[ingredient]
         runs.append(Run(n == 0 ? "\n" : " · "))
         runs.append(Run(ingredient.name, isIngredient: true, quantity: q.quantity, unit: q.unit))
         amounts.append((q.quantity, q.unit))

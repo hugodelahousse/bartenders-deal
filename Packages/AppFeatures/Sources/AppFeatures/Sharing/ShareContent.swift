@@ -49,7 +49,9 @@ struct ShareContent {
   var cacheKey: String {
     var stable = payload
     stable.sharedAt = .distantPast
-    let data = (try? stable.encoded()) ?? Data()
+    var data = (try? stable.encoded()) ?? Data()
+    // A cached link includes its formatted pours, even when the import payload is identical.
+    if case .recipe = subject { data.append(contentsOf: plainText.utf8) }
     return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
   }
 }
@@ -69,8 +71,9 @@ struct SharePreviewText: Codable, Hashable {
   var sections: [Section]
 
   static func recipe(_ recipe: Recipe, volumeUnit: VolumeUnit) -> SharePreviewText {
+    let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
     func line(_ ingredient: RecipeIngredient) -> String {
-      let quantity = ShareText.quantity(ingredient, volumeUnit: volumeUnit)
+      let quantity = quantities[ingredient].text
       let name = quantity.isEmpty ? ingredient.name : "\(quantity) \(ingredient.name)"
       return RecipeDetailText.note(ingredient).map { "\(name) (\($0))" } ?? name
     }
@@ -117,11 +120,5 @@ enum ShareText {
   static func nameList(_ names: [String], limit: Int = 5) -> String {
     guard names.count > limit else { return names.formatted(.list(type: .and)) }
     return names.prefix(limit).joined(separator: ", ") + " and \(names.count - limit) more"
-  }
-
-  /// "30 ml", "2 dashes", "" for a garnish without an amount.
-  static func quantity(_ ingredient: RecipeIngredient, volumeUnit: VolumeUnit) -> String {
-    let q = IngredientQuantity(ingredient, servings: 1, volumeUnit: volumeUnit)
-    return [q.quantity, q.unit].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
   }
 }

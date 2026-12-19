@@ -28,6 +28,11 @@ struct IngredientQuantity: Equatable {
   var quantity: String
   var unit: String?
 
+  var text: String {
+    [quantity, unit].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+  }
+
+  /// For a single line in isolation. Use RecipeQuantities for a whole recipe.
   /// - Parameters:
   ///   - servings: how many drinks to make; measured amounts are multiplied by it.
   ///   - volumeUnit: ml and oz amounts, and teaspoons/tablespoons of a liquid, are shown in this
@@ -38,7 +43,13 @@ struct IngredientQuantity: Equatable {
     case nil:
       self.init(quantity: "", unit: nil)
     case .measured(let measure)?:
-      self.init(measure, volumeUnit: volumeUnit, isLiquid: !Self.isDry(ingredient.name))
+      if measure.followsVolumeUnit(for: ingredient.name),
+        let converted = measure.converted(to: volumeUnit.measureUnit)
+      {
+        self.init(converted)
+      } else {
+        self.init(measure)
+      }
     case .approximate(.few, let unit)?:
       self.init(quantity: "A few", unit: unit.map { Self.unitName($0, plural: true) })
     case .approximate(.splash, _)?:
@@ -55,14 +66,7 @@ struct IngredientQuantity: Equatable {
     self.unit = unit
   }
 
-  init(_ measure: Measure, volumeUnit: VolumeUnit, isLiquid: Bool = true) {
-    var measure = measure
-    let isSpoonOfLiquid = isLiquid && (measure.unit == .teaspoon || measure.unit == .tablespoon)
-    if measure.unit == .ml || measure.unit == .oz || isSpoonOfLiquid,
-      let converted = measure.converted(to: volumeUnit.measureUnit)
-    {
-      measure = converted
-    }
+  init(_ measure: Measure) {
     let isMillilitres = measure.unit == .ml
     func format(_ value: Double) -> String {
       isMillilitres ? Self.millilitres(value) : Self.fraction(value)
@@ -155,10 +159,9 @@ enum RecipeDetailText {
 
   /// Plain text for the share sheet, at the quantities on screen.
   static func shareText(_ recipe: Recipe, servings: Int, volumeUnit: VolumeUnit) -> String {
+    let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     func line(_ ingredient: RecipeIngredient) -> String {
-      let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
-      let amount = [q.quantity, q.unit].compactMap { $0 }.filter { !$0.isEmpty }
-        .joined(separator: " ")
+      let amount = quantities[ingredient].text
       return "• " + (amount.isEmpty ? ingredient.name : "\(amount) \(ingredient.name)")
     }
     var lines = [recipe.name + (servings > 1 ? " (×\(servings))" : ""), ""]

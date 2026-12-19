@@ -30,6 +30,10 @@ enum StepText {
 
   /// Every step of `recipe`, split into parts.
   static func parts(_ recipe: Recipe, servings: Int, volumeUnit: VolumeUnit) -> [[Part]] {
+    parts(recipe, quantities: RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit))
+  }
+
+  static func parts(_ recipe: Recipe, quantities: RecipeQuantities) -> [[Part]] {
     var mentioned: Set<Int> = []
     return recipe.steps.map { step in
       recipe.stepSegments(step).map { segment in
@@ -41,7 +45,7 @@ enum StepText {
           let pour =
             isFirst
             ? self.pour(
-              index, of: recipe, label: label, servings: servings, volumeUnit: volumeUnit)
+              index, of: recipe, label: label, quantities: quantities)
             : nil
           return .ingredient(label, pour: pour)
         }
@@ -50,13 +54,13 @@ enum StepText {
   }
 
   static func pour(
-    _ index: Int, of recipe: Recipe, label: String, servings: Int, volumeUnit: VolumeUnit
+    _ index: Int, of recipe: Recipe, label: String, quantities: RecipeQuantities
   ) -> Pour? {
     let ingredient = recipe.ingredients[index]
     guard !ingredient.isGarnish, case .measured(let measure)? = ingredient.amount else {
       return nil
     }
-    let q = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+    let q = quantities[ingredient]
     guard let stem = countStem(measure.unit) else {
       return Pour(ingredient: index, quantity: q.quantity, unit: q.unit)
     }

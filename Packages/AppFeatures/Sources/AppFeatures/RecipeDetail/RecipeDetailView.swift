@@ -72,6 +72,7 @@ public struct RecipeDetailView: View {
 
   @ViewBuilder private var page: some View {
     let isFavorite = book?.contains(recipe.id) ?? false
+    let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         RecipeHeader(recipe.name, artwork: .recipeHero(recipe), description: recipe.summary)
@@ -82,9 +83,9 @@ public struct RecipeDetailView: View {
           RemixLineage(parent: parent)
         }
         availability
-        ingredients.id(Section.ingredients)
-        if !recipe.garnishes.isEmpty { garnish }
-        if !recipe.steps.isEmpty { method.id(Section.method) }
+        ingredients(quantities).id(Section.ingredients)
+        if !recipe.garnishes.isEmpty { garnish(quantities) }
+        if !recipe.steps.isEmpty { method(quantities).id(Section.method) }
         likeThisBut
         if let library, !library.remixes(of: recipe.id).isEmpty {
           RemixList(remixes: library.remixes(of: recipe.id))
@@ -220,11 +221,13 @@ public struct RecipeDetailView: View {
 
   // MARK: Ingredients
 
-  private var ingredients: some View {
+  private func ingredients(_ quantities: RecipeQuantities) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       let coverage = coverage
       ForEach(Array(recipe.mixIngredients.enumerated()), id: \.offset) { index, ingredient in
-        row(ingredient, isLast: index == recipe.mixIngredients.count - 1, coverage: coverage)
+        row(
+          ingredient, quantity: quantities[ingredient],
+          isLast: index == recipe.mixIngredients.count - 1, coverage: coverage)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
@@ -333,13 +336,15 @@ public struct RecipeDetailView: View {
     }
   }
 
-  private var garnish: some View {
+  private func garnish(_ quantities: RecipeQuantities) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       SectionHeader("Garnish")
         .padding(.bottom, Theme.Space.xs)
       let coverage = coverage
       ForEach(Array(recipe.garnishes.enumerated()), id: \.offset) { index, ingredient in
-        row(ingredient, isLast: index == recipe.garnishes.count - 1, coverage: coverage)
+        row(
+          ingredient, quantity: quantities[ingredient], isLast: index == recipe.garnishes.count - 1,
+          coverage: coverage)
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
@@ -355,9 +360,9 @@ public struct RecipeDetailView: View {
   }
 
   private func row(
-    _ ingredient: RecipeIngredient, isLast: Bool, coverage: [String: LineMatch]? = nil
+    _ ingredient: RecipeIngredient, quantity: IngredientQuantity, isLast: Bool,
+    coverage: [String: LineMatch]? = nil
   ) -> some View {
-    let quantity = IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
     let line = coverage?[ingredient.name]
     let row = IngredientRow(
       ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
@@ -403,8 +408,8 @@ public struct RecipeDetailView: View {
   /// Steps are read from a phone propped on the back bar: bigger than body copy, high contrast,
   /// each ingredient's quantity in the sentence at the servings and unit chosen above, so nobody
   /// scrolls back up mid-pour (journey 3).
-  private var method: some View {
-    let steps = StepText.parts(recipe, servings: servings, volumeUnit: volumeUnit)
+  private func method(_ quantities: RecipeQuantities) -> some View {
+    let steps = StepText.parts(recipe, quantities: quantities)
     return VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
         "Method",

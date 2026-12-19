@@ -123,7 +123,8 @@ extension SiriAnswers {
 extension SiriAnswers {
   /// "How do I make a Negroni?": ingredients in one breath, then how it's mixed and served.
   static func howTo(_ recipe: Recipe, volumeUnit: VolumeUnit = .ml) -> String {
-    let lines = recipe.mixIngredients.map { spokenLine($0, volumeUnit: volumeUnit) }
+    let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
+    let lines = recipe.mixIngredients.map { spokenLine($0, quantity: quantities[$0]) }
     var text = "For \(article(recipe.name)) \(recipe.name), you need \(list(lines))."
     let glass = RecipeFormatting.name(recipe.glass).lowercased()
     text +=
@@ -140,8 +141,7 @@ extension SiriAnswers {
   }
 
   /// "30 ml Gin", "2 dashes Angostura bitters", "Soda water, to top up".
-  static func spokenLine(_ ingredient: RecipeIngredient, volumeUnit: VolumeUnit) -> String {
-    let q = IngredientQuantity(ingredient, servings: 1, volumeUnit: volumeUnit)
+  static func spokenLine(_ ingredient: RecipeIngredient, quantity q: IngredientQuantity) -> String {
     switch ingredient.amount {
     case .approximate(.topUp, _)?: return "\(ingredient.name), to top up"
     case .approximate(.toTaste, _)?: return "\(ingredient.name), to taste"
