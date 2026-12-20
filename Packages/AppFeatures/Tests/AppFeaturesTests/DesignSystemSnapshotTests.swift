@@ -48,6 +48,10 @@ import Testing
       })
   }
 
+  @Test func trademarkNotice() {
+    snap(TrademarkNoticeView())
+  }
+
   @Test func tagChips() {
     snap(
       HStack(spacing: Theme.Space.s) {

@@ -14,7 +14,7 @@ struct MakeItShelf: View {
     var seen = Set<CatalogItemID>()
     return Array(
       recipe.ingredients.compactMap { ingredient -> CatalogItem? in
-        guard let item = IngredientArtworkIndex.drawn.item(named: ingredient.name),
+        guard let item = IngredientArtworkIndex.shared.item(named: ingredient.name),
           seen.insert(item.id).inserted
         else { return nil }
         return item

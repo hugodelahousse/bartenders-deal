@@ -6,33 +6,20 @@ import Testing
 
 @MainActor
 @Suite struct CatalogTests {
-  @Test func bundledArtDownsamplesAndMissingArtHasNoURL() async throws {
+  /// The painted bottles showed real labels (#182): no catalog paintings ship, and every style
+  /// draws the item, painted with the engraved drawing.
+  @Test func catalogArtIsAlwaysDrawnAndNoPaintingsShip() throws {
     let catalog = try #require(Fixtures.catalog)
     let campari = try #require(catalog.item("cat.campari"))
-    let url = try #require(CatalogThumbnails.url(for: campari))
-    let image = try #require(await CatalogThumbnails.load(url)?.cgImage)
-    #expect(image.height == 630)
-    #expect(image.width == 420)
+    #expect(CatalogArt(campari, height: 58, style: .painted).drawing.style == .engraved)
+    #expect(CatalogArt(campari, height: 58, style: .engraved).drawing.style == .engraved)
+    #expect(CatalogArt(campari, height: 58, style: .riso).drawing.style == .riso)
 
-    var missingArt = campari
-    missingArt.id = "cat.test-missing-art"
-    #expect(CatalogThumbnails.url(for: missingArt) == nil)
-  }
-
-  @Test func everyBundledCatalogJPEGResolvesForItsItem() throws {
-    let catalog = try #require(Fixtures.catalog)
     let resources = try #require(Bundle.module.resourceURL)
-    let directory = resources.appending(path: "Catalog", directoryHint: .isDirectory)
-    let images = try FileManager.default.contentsOfDirectory(
-      at: directory, includingPropertiesForKeys: nil
-    ).filter { $0.pathExtension.lowercased() == "jpg" }
-    try #require(!images.isEmpty)
-
-    for image in images {
-      let id = image.deletingPathExtension().lastPathComponent
-      let item = try #require(catalog.item(id), "No catalog item for \(image.lastPathComponent)")
-      #expect(CatalogThumbnails.url(for: item)?.standardizedFileURL == image.standardizedFileURL)
-    }
+    let bundled = FileManager.default.enumerator(at: resources, includingPropertiesForKeys: nil)?
+      .compactMap { $0 as? URL }
+      .filter { $0.lastPathComponent.hasPrefix("cat.") && $0.pathExtension.lowercased() == "jpg" }
+    #expect(bundled?.isEmpty ?? true)
   }
 
   @Test func recipesLinkBackToNormalizedIngredientsAndAllAlternatives() throws {
