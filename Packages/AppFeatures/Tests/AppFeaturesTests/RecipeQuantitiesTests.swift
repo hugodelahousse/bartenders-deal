@@ -71,7 +71,7 @@ struct RecipeQuantitiesTests {
     #expect(MakeItActivityAttributes(recipe: recipe, volumeUnit: .oz).steps.map(\.plain) == steps)
     let shared = ShareContent.recipe(recipe, volumeUnit: .oz)
     let expected = [
-      "2 oz Gin", "1 oz Fresh lemon juice", "½ oz Sugar syrup", "½ oz Crème de mûre",
+      "2 oz Gin", "1 oz Fresh lemon juice", "½ oz Simple syrup", "½ oz Crème de mûre",
     ]
     #expect(shared.preview.sections[0].lines == expected)
     #expect(shared.cacheKey != ShareContent.recipe(recipe, volumeUnit: .ml).cacheKey)

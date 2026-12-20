@@ -5,6 +5,7 @@ import SwiftUI
 /// several items match, the produce itself wins (the lime, not lime juice, for limes).
 @MainActor
 struct IngredientArtworkIndex {
+  static let width: CGFloat = 52
   static let height: CGFloat = 58
   static let shared = Self(catalog: CatalogData.bundled)
 
@@ -69,7 +70,7 @@ struct IngredientCatalogThumbnail: View {
           .foregroundStyle(Color.textSecondary)
       }
     }
-    .frame(width: 52, height: IngredientArtworkIndex.height)
+    .frame(width: IngredientArtworkIndex.width, height: IngredientArtworkIndex.height)
     .accessibilityHidden(true)
   }
 }

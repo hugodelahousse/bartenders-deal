@@ -441,6 +441,7 @@
       ],
       "lookFor": "Rich and molasses-heavy.",
       "ingredients": [
+        "Dark rum",
         "Gosling's Black Seal rum",
         "Jamaican dark rum",
         "Blackstrap rum",
@@ -1791,6 +1792,9 @@
       "subcategory": "citrus",
       "summary": "For zest, twists, wheels and wedges.",
       "ingredients": [
+        "Lemon",
+        "Lemon or orange twist",
+        "Orange or lemon twist",
         "Lemon zest",
         "Lemon peel",
         "Lemon slice",
@@ -1809,6 +1813,7 @@
       "subcategory": "citrus",
       "summary": "For wedges, wheels and peel.",
       "ingredients": [
+        "Lime twist",
         "Lime",
         "Lime slice",
         "Lime wedge",
@@ -1825,6 +1830,9 @@
       "subcategory": "citrus",
       "summary": "For zest, twists, wheels and slices.",
       "ingredients": [
+        "Orange",
+        "Lemon or orange twist",
+        "Orange or lemon twist",
         "Orange slice",
         "Orange zest",
         "Orange twist",
@@ -1871,6 +1879,8 @@
       "subcategory": "fruit",
       "summary": "Blackberries and raspberries.",
       "ingredients": [
+        "Berries",
+        "Raspberries",
         "Blackberries",
         "Fresh berries",
         "Fresh raspberries",
@@ -1929,6 +1939,7 @@
       "subcategory": "vegetable",
       "summary": "Fresh ginger root; candied for garnish.",
       "ingredients": [
+        "Ginger",
         "Fresh ginger",
         "Candied ginger"
       ]
