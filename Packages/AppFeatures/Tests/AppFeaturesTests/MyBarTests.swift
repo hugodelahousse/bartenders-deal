@@ -173,11 +173,10 @@ struct MyBarModelTests {
     #expect(artwork.item(named: "Fresh lime juice")?.id == "cat.juice.lime")
   }
 
-  /// Engraved and riso draw every item; only painted needs an item with a painting.
+  /// Engraved and riso draw every item, so the produce itself stands for it.
   @Test func artworkFollowsTheArtStyle() {
     #expect(IngredientArtworkIndex.forStyle(.engraved).items["lemon"]?.id == "cat.lemon")
     #expect(IngredientArtworkIndex.forStyle(.riso).items["lemon"]?.id == "cat.lemon")
-    #expect(IngredientArtworkIndex.forStyle(.painted).items["lemon"]?.id == "cat.juice.lemon")
   }
 
   @Test func togglingRecomputesAndSaves() {

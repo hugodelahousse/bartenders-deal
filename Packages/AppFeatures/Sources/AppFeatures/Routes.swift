@@ -122,7 +122,6 @@ public enum Routes {
     Route("ingredients/aperitifs", style: .riso) {
       navigationFixture(selection: .ingredients, ingredientSearch: "aperitif")
     },
-    Route("ingredients/painted", style: .painted) { navigationFixture(selection: .ingredients) },
     Route("ingredients/picker/riso", style: .riso) {
       IngredientPicker(
         initialText: "lemon", recipes: Fixtures.library.recipes, focusesSearch: false
@@ -179,17 +178,11 @@ public enum Routes {
     Route("browse/riso", style: .riso) {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
-    Route("browse/painted", style: .painted) {
-      BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
-    },
     Route("browse/engraved", style: .engraved) {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.campari/riso", style: .riso) { CatalogItemRoute(id: "cat.campari") },
-    Route("catalog/item/cat.campari/painted", style: .painted) {
-      CatalogItemRoute(id: "cat.campari")
-    },
     Route("catalog/item/cat.lime") { CatalogItemRoute(id: "cat.lime") },
     Route("catalog/item/cat.lime/riso", style: .riso) { CatalogItemRoute(id: "cat.lime") },
     Route("catalog/item/cat.juice.lime") { CatalogItemRoute(id: "cat.juice.lime") },
@@ -253,7 +246,6 @@ public enum Routes {
       DetailRoute("iba.negroni", startingAt: .method).environment(AppNavigator())
     },
     Route("detail/iba.negroni/riso", style: .riso) { DetailRoute("iba.negroni") },
-    Route("detail/iba.negroni/painted", style: .painted) { DetailRoute("iba.negroni") },
     Route("detail/iba.negroni/engraved", style: .engraved) { DetailRoute("iba.negroni") },
     Route("detail/iba.mojito/riso", style: .riso) { DetailRoute("iba.mojito") },
     Route("detail/iba.negroni/method/riso", style: .riso) {

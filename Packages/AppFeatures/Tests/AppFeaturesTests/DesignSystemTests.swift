@@ -50,9 +50,12 @@ struct DesignSystemTests {
     let appearance = Appearance(defaults: defaults)
     #expect(appearance.current == .default)
     appearance.artStyle = .riso
-    appearance.override = .painted
-    #expect(appearance.current == .painted)
+    appearance.override = .engraved
+    #expect(appearance.current == .engraved)
     #expect(Appearance(defaults: defaults).current == .riso)
+    // Painted was dropped in 1.0: anyone who had it opens in the default style.
+    defaults.set("painted", forKey: ArtStyle.storageKey)
+    #expect(Appearance(defaults: defaults).current == .default)
     #expect(ArtStyle.riso.skin == .riso && ArtStyle.engraved.skin == .lowLight)
   }
 
