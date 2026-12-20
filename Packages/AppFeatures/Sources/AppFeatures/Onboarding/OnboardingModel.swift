@@ -122,7 +122,7 @@ final class OnboardingModel {
   }
 
   func item(_ key: IngredientKey) -> CatalogItem? {
-    IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key]
+    IngredientArtworkIndex.shared.items[key]
   }
 
   func recipe(_ id: RecipeID) -> Recipe? { bar.recipes.first { $0.id == id } }
