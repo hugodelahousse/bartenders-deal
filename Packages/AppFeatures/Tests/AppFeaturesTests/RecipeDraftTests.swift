@@ -134,6 +134,7 @@ struct RecipeDraftTests {
     // A wording that matches finds its ingredient even when the name doesn't.
     #expect(rows("twist").contains { $0.name == "Lemons" && $0.forms == ["Lemon twist"] })
     #expect(rows("").allSatisfy { $0.forms.isEmpty })
+    #expect(rows("cherry").contains { $0.name == "Cocktail cherries" && $0.forms.isEmpty })
     let names = rows("").map(\.name)
     #expect(names.count == Set(names).count)
   }

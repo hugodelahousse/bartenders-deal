@@ -27,8 +27,9 @@ struct IngredientPicker: View {
   var body: some View {
     let shelves = Self.shelves(recipes: recipes, search: search)
     let typed = search.trimmingCharacters(in: .whitespacesAndNewlines)
+    // "lime" is already on the list as "Limes".
     let exact = shelves.flatMap(\.rows).flatMap { [$0.name] + $0.forms }.contains {
-      BrowseItem.fold($0) == BrowseItem.fold(typed)
+      Self.spellings(BrowseItem.fold(typed)).contains(BrowseItem.fold($0))
     }
     NavigationStack {
       List {
@@ -123,7 +124,11 @@ struct IngredientPicker: View {
     catalog: any IngredientCatalog = BundledIngredientCatalog.shared
   ) -> [Shelf] {
     let words = BrowseItem.fold(search).split(whereSeparator: \.isWhitespace)
-    func matches(_ text: String) -> Bool { words.allSatisfy(BrowseItem.fold(text).contains) }
+    // A word finds its plural too: "cherry" finds Cocktail cherries.
+    func matches(_ text: String) -> Bool {
+      let folded = BrowseItem.fold(text)
+      return words.allSatisfy { word in spellings(String(word)).contains(where: folded.contains) }
+    }
     let forms = words.isEmpty ? [:] : wordings(in: recipes, catalog: catalog)
     let grouped = Dictionary(grouping: catalog.keys(in: recipes), by: catalog.group(of:))
     return IngredientGroup.allCases.compactMap { group in
@@ -137,6 +142,13 @@ struct IngredientPicker: View {
       .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
       return rows.isEmpty ? nil : Shelf(title: group.title, rows: rows)
     }
+  }
+
+  /// A name and its plurals: "lime" → limes, "cherry" → cherries.
+  static func spellings(_ name: String) -> Set<String> {
+    var result: Set<String> = [name, name + "s"]
+    if name.hasSuffix("y") { result.insert(name.dropLast() + "ies") }
+    return result
   }
 
   /// How recipes write each ingredient, under the key the shelves show for it (`Fresh lime
@@ -153,7 +165,7 @@ struct IngredientPicker: View {
       let key = catalog.purchaseKey(for: keys[0])
       let spelling = CatalogKit.IngredientVocabulary.normalize(name)
       let shelfName = CatalogKit.IngredientVocabulary.normalize(catalog.displayName(of: key))
-      guard spelling != shelfName, spelling + "s" != shelfName,
+      guard !spellings(spelling).contains(shelfName),
         seen.insert("\(key.rawValue)|\(spelling)").inserted
       else { continue }
       result[key, default: []].append(name)
