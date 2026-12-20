@@ -1,0 +1,53 @@
+#!/bin/bash
+# Renders the App Store screenshot set: each frame in store/frames.json is shot on the 6.9"
+# iPhone 17 Pro Max (scripts/shot: seeded route, 9:41 status bar, en_US) and composed into a
+# captioned 1320×2868 PNG (no alpha) in artifacts/store/.
+#   scripts/store-shots                 shoot every frame, then compose
+#   scripts/store-shots --captions      compose again from the last shots (after editing captions)
+#   scripts/store-shots --only ID       shoot one frame (and its overlay), then compose all
+# Captions, routes and frame order live in store/frames.json.
+source "$(dirname "$0")/lib.sh"
+cd "$ROOT"
+
+DEVICE="iPhone 17 Pro Max"
+MANIFEST="$ROOT/store/frames.json"
+OUT="$ARTIFACTS/store"
+SHOTS="$OUT/shots"
+shoot=1; only=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --captions) shoot=""; shift ;;
+    --only) only="$2"; shift 2 ;;
+    *) die "usage: scripts/store-shots [--captions] [--only ID]" ;;
+  esac
+done
+mkdir -p "$SHOTS" "$ARTIFACTS/logs"
+
+# The compositor (Packages/CocktailPlates, target StoreFrame): it also reads the manifest for us.
+log="$ARTIFACTS/logs/store-frame.log"
+swift build -c release --package-path Packages/CocktailPlates --product store-frame >"$log" 2>&1 ||
+  { grep -E 'error' "$log" >&2 || tail -20 "$log" >&2; die "store-frame build failed"; }
+BIN="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/store-frame"
+lap compositor
+
+if [ -n "$shoot" ]; then
+  plan="$("$BIN" plan "$MANIFEST")" || die "can't read $MANIFEST"
+  build=""   # the first shot builds and installs the app; the rest reuse it
+  # One line per shot: name, route, then its --do actions, tab-separated.
+  while IFS=$'\t' read -r -a fields; do
+    name="${fields[0]}"; route="${fields[1]}"
+    if [ -n "$only" ] && [ "$name" != "$only" ] && [ "$name" != "$only-overlay" ]; then continue; fi
+    args=(); i=2
+    while [ $i -lt ${#fields[@]} ]; do args+=(--do "${fields[$i]}"); i=$((i + 1)); done
+    info "$name: $route"
+    scripts/shot "$route" --device "$DEVICE" --out "$SHOTS/$name.png" $build \
+      ${args[@]+"${args[@]}"} >"$ARTIFACTS/logs/store-shot.log" 2>&1 ||
+      { cat "$ARTIFACTS/logs/store-shot.log" >&2; die "shot $name failed"; }
+    build=--no-build
+    lap "$name"
+  done <<<"$plan"
+fi
+
+"$BIN" render "$MANIFEST" "$SHOTS" "$OUT"
+lap compose
+report
