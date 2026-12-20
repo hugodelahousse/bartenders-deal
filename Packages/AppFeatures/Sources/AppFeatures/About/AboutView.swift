@@ -2,7 +2,7 @@ import RecipeKit
 import SwiftUI
 
 /// What About links to and credits (#183). The pages are the share service's (web/share-worker,
-/// `legal.ts`), so they follow `ShareLinks.baseURL` when the service moves to its own domain.
+/// `legal.ts`), so they follow `ShareLinks.baseURL` (https://lastwordbar.app).
 enum About {
   static let privacyURL = ShareLinks.baseURL.appending(path: "privacy")
   static let supportURL = ShareLinks.baseURL.appending(path: "support")
