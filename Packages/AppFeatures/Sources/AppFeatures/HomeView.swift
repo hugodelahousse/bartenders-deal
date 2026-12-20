@@ -118,6 +118,7 @@ struct HomeView: View {
     .environment(library)
     .environment(navigator)
     .environment(\.sharer, sharer)
+    .environment(\.reviewPrompt, services == nil ? nil : .shared)
     .shareAlerts(sharer)
     .modelContainer(library.container)
     .onChange(of: library.recipes) { _, recipes in
@@ -139,6 +140,10 @@ struct HomeView: View {
         onboarding = nil
         importRequest = ShareImportRequest(id: id)
       }
+    }
+    .onContinueUserActivity(RecipeActivity.type) { activity in
+      // Handoff from the recipe page on another device.
+      if let id = RecipeActivity.recipeID(in: activity) { navigator.open(.recipe(id)) }
     }
     .sheet(item: $importRequest) { request in
       ShareImportView(
