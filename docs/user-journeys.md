@@ -281,6 +281,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Target:** heart a drink in **1 tap** from its page or a row; favorites I can make tonight in
   **1 tap** from launch.
 
+### Not a journey: About
+
+The version, privacy policy, support, terms and credits (#183) live in a sheet behind a quiet
+"About Last Word" line at the foot of Ingredients, after its last action. Never in a header, a
+tab or a journey's path.
+
 ## UI principles
 
 - **Relevant information first.** Each screen answers its journey's question above the fold;
