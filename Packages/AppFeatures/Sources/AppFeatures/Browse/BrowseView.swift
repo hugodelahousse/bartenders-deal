@@ -306,17 +306,16 @@ struct BrowseView: View {
     }
   }
 
-  /// The Library's share menu: share your favorites, and the name shares are sent with. `nil` (no
-  /// menu) without a sharer (routes).
+  /// Sharing your favorites, from the Favorites chip's count line. `nil` (no button) without a
+  /// sharer (routes). The sharing name and iCloud status live in About (#194).
   private var shareMenu: ShareMenu? {
     guard let sharer else { return nil }
     let recipes = (book?.entries ?? []).compactMap { library?.recipe(id: $0.recipeID) }
     return ShareMenu(
-      bookCount: recipes.count, displayName: sharer.displayName, isBusy: sharer.isBusy,
+      isBusy: sharer.isBusy,
       shareBook: { [volumeUnit] in
         Task { await sharer.share(.book(recipes), volumeUnit: volumeUnit) }
-      },
-      editName: { sharer.editDisplayName() }, sync: library?.sync?.status)
+      })
   }
 
   @ViewBuilder private var content: some View {
@@ -405,7 +404,8 @@ private struct BrowseContent: View {
     .background(Color.dsBackground)
   }
 
-  /// The title and the page's menus, in the navigation bar. A real bar, not a hidden one with a
+  /// The title and "+", in the navigation bar. The Search tab activates its field when selected,
+  /// so it never shows this bar: anything you need there goes in the content, not here (#194). A real bar, not a hidden one with a
   /// header in the content: a hidden root bar loses the pushed page's bar when a zoom back-swipe
   /// is cancelled (#137).
   @ToolbarContentBuilder private var titleBar: some ToolbarContent {
@@ -416,53 +416,6 @@ private struct BrowseContent: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, Theme.Space.xs)
         .accessibilityAddTraits(.isHeader)
-    }
-    ToolbarItem(placement: .topBarTrailing) {
-      ArtStyleMenu()
-        .accessibilityIdentifier("browse.art-style")
-    }
-    if let shareMenu {
-      ToolbarItem(placement: .topBarTrailing) {
-        Menu {
-          Button(
-            shareMenu.bookCount == 0 ? "Share Favorites (none yet)" : "Share Favorites",
-            systemImage: "heart", action: shareMenu.shareBook
-          )
-          .disabled(shareMenu.bookCount == 0)
-          Divider()
-          Button(action: shareMenu.editName) {
-            Label(
-              shareMenu.displayName.map { "Sharing as \($0)" } ?? "Set Your Sharing Name",
-              systemImage: "person.crop.circle")
-          }
-          .accessibilityIdentifier("browse.share.name")
-          if let sync = shareMenu.sync {
-            Section {
-              // A status line, not an action. Menus only render buttons with a subtitle.
-              Button {
-              } label: {
-                Label {
-                  Text(sync.title)
-                  if let detail = sync.detail { Text(detail) }
-                } icon: {
-                  Image(systemName: sync.systemImage)
-                }
-              }
-              .disabled(true)
-              .accessibilityIdentifier("browse.sync")
-            }
-          }
-        } label: {
-          if shareMenu.isBusy {
-            ProgressView()
-          } else {
-            Image(systemName: "square.and.arrow.up")
-          }
-        }
-        .tint(.textPrimary)
-        .accessibilityLabel("Share")
-        .accessibilityIdentifier("browse.share")
-      }
     }
     if let create {
       ToolbarItem(placement: .topBarTrailing) {
@@ -558,6 +511,9 @@ private struct BrowseContent: View {
             .accessibilityLabel("Reading your search")
         }
         Spacer()
+        if model.query.favoritesOnly, let shareMenu, !model.results.isEmpty {
+          shareFavorites(shareMenu)
+        }
         if model.query.interpretation != nil || model.isInterpreting || model.tasteQuery != nil {
           Button("Search as keywords") {
             withAnimation(motion) { model.useKeywords() }
@@ -575,6 +531,21 @@ private struct BrowseContent: View {
     }
     .padding(.top, Theme.Space.m)
     .padding(.bottom, Theme.Space.s)
+  }
+
+  /// Share Favorites, where you're looking at them: the Favorites chip's count line (#194).
+  private func shareFavorites(_ shareMenu: ShareMenu) -> some View {
+    Button(action: shareMenu.shareBook) {
+      if shareMenu.isBusy {
+        ProgressView()
+      } else {
+        Label("Share", systemImage: "square.and.arrow.up")
+      }
+    }
+    .buttonStyle(.textAction)
+    .disabled(shareMenu.isBusy)
+    .accessibilityLabel("Share Favorites")
+    .accessibilityIdentifier("browse.share.favorites")
   }
 
   private var countText: String {
@@ -691,13 +662,8 @@ private struct FacetChip: View {
   }
 }
 
-/// What the Library's share menu needs from the sharer.
+/// What Share Favorites needs from the sharer.
 struct ShareMenu {
-  var bookCount: Int
-  var displayName: String?
   var isBusy: Bool
   var shareBook: () -> Void
-  var editName: () -> Void
-  /// iCloud sync, shown at the bottom of the menu (`nil`: not shown, e.g. routes without sync).
-  var sync: CloudSync.Status? = nil
 }

@@ -210,7 +210,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 ### Making it mine: adding a recipe
 
 - **Goal:** get a drink I make (or found) into the app, quickly, without a form fight.
-- **Entry points:** "+" in Recipes and Search, Siri and Shortcuts "Add a cocktail".
+- **Entry points:** "+" in Recipes, Siri and Shortcuts "Add a cocktail".
 - **Design (#146):** "+" opens the editor directly, no chooser. A quiet icon in its title bar
   ("Describe it") opens a text field: type, paste, or dictate with the keyboard's mic. The text
   is read into the form and only fills what's still empty. Anything you filled in by hand stays,
@@ -273,7 +273,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     favorite has a place. A favorite's row carries a glyph-sized heart after its name, in every
     mood.
   - Search: a **♥ Favorites N** chip, and a heart on each favorite's card.
-  - Share: "Share Favorites" in Search's share menu sends "Hugo's Favorites".
+  - Share: with Search's ♥ Favorites chip on, "Share" on its count line sends "Hugo's
+    Favorites". (Search has no toolbar: selecting the tab activates the field, #194.) The name
+    shares carry and the iCloud status are in About, at the foot of Ingredients.
 - **Taste:** a favorite is the strongest signal "Your taste" and the Can make ranking learn from,
   as strong as "Again".
 - **Leave out:** a Favorites tab (a fourth tab), counts on the Recipes chip, ratings or stars,
@@ -283,7 +285,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 
 ### Not a journey: About
 
-The version, privacy policy, support, terms and credits (#183) live in a sheet behind a quiet
+The version, the sharing name and iCloud status (#194), the privacy policy, support, terms and
+credits (#183) live in a sheet behind a quiet
 "About Last Word" line at the foot of Ingredients, after its last action. Never in a header, a
 tab or a journey's path.
 
