@@ -3,11 +3,6 @@ import Foundation
 import MakeItKit
 import RecipeKit
 
-/// Registers MakeItKit's intents through AppFeatures (the app includes this package).
-public struct AppFeaturesIntents: AppIntentsPackage {
-  public static var includedPackages: [any AppIntentsPackage.Type] { [MakeItKitIntents.self] }
-}
-
 /// Which ingredients a step uses, so make-it mode can show their quantities next to it.
 ///
 /// Steps tagged with #38's markup (`{0:gin}`, parsed by `Recipe.stepSegments`) say so exactly. Untagged steps are matched by name:
