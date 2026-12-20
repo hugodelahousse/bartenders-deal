@@ -69,7 +69,7 @@ targets:
         # "Make it" mode's step-by-step Live Activity (MakeItWidget).
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         # The team in the share service's apple-app-site-association (C5NKXRU3RV.<bundle id>).
@@ -89,7 +89,7 @@ targets:
         INFOPLIST_FILE: App/MakeItWidget/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Last Word
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: C5NKXRU3RV

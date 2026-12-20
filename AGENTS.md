@@ -114,9 +114,11 @@ specific drink, make it step by step, explore by taste. They live in
 - When a journey or its information hierarchy changes, update the doc in the same PR.
 
 ## Releasing
-- `git tag v0.x.y && git push origin v0.x.y` sends that commit to TestFlight:
-  `.github/workflows/testflight.yml` runs `scripts/testflight 0.x.y` on the `xcode-27` macOS runner.
-  The version comes from the tag. The build number is the commit count (`git rev-list --count HEAD`).
+- `git tag v1.x.y && git push origin v1.x.y` sends that commit to TestFlight:
+  `.github/workflows/testflight.yml` runs `scripts/testflight 1.x.y` on the `xcode-27` macOS runner.
+  The version comes from the tag (1.0.0 is the App Store launch; project.yml's `MARKETING_VERSION`
+  is the default for local runs). The build number is the commit count on that commit
+  (`git rev-list --count HEAD`): it only grows along main, so every upload gets a new one.
 - Actions › TestFlight › Run workflow on `main` does the same without a tag, with the version you type.
 - Signing is automatic and cloud-managed through an App Store Connect API key, stored as the
   `testflight` environment's secrets (`ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`). Only `main` and
