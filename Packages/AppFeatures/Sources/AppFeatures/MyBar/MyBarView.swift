@@ -5,19 +5,30 @@ import SwiftUI
 /// The ingredients in the user's bar, grouped on shelves.
 struct IngredientsView: View {
   @Bindable var model: MyBarModel
+  /// Opens at the foot of the page (the `ingredients/foot` route, for About Last Word).
+  var startsAtEnd = false
+  private static let aboutID = "ingredients.about"
   @Environment(ShoppingList.self) private var shoppingList: ShoppingList?
   @Environment(\.edits) private var edits
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var isScanning = false
+  @State private var showingAbout = false
   /// A row's bottle zooms into its page.
   @Namespace private var cardNamespace
 
   var body: some View {
     NavigationStack {
-      List {
-        SearchField(text: $model.search, prompt: "Search ingredients")
-          .pageListChrome()
-        picker
+      ScrollViewReader { proxy in
+        List {
+          SearchField(text: $model.search, prompt: "Search ingredients")
+            .pageListChrome()
+          picker
+        }
+        .task {
+          guard startsAtEnd else { return }
+          try? await Task.sleep(for: .milliseconds(300))
+          proxy.scrollTo(Self.aboutID, anchor: .bottom)
+        }
       }
       .pageList()
       .scrollDismissesKeyboard(.immediately)
@@ -35,6 +46,7 @@ struct IngredientsView: View {
           height: IngredientArtworkIndex.height, style: style)
       }
     }
+    .sheet(isPresented: $showingAbout) { AboutView() }
     .sheet(isPresented: $isScanning) {
       if let matcher = BarScanMatcher.bundled {
         BarScanView(model: BarScanModel(bars: model.bars, matcher: matcher))
@@ -101,6 +113,23 @@ struct IngredientsView: View {
         .padding(Theme.Space.xs)
         .pageListChrome()
       }
+      // The app's version, policies and credits (#183): at the foot of the page, out of every
+      // journey's way (no settings in the headers).
+      // A quiet footer line, not a second action: "Empty the bar" is the page's last action.
+      Button {
+        showingAbout = true
+      } label: {
+        Text("About Last Word")
+          .textStyle(.meta)
+          .foregroundStyle(.textSecondary)
+          .frame(maxWidth: .infinity, minHeight: Theme.Space.xxl)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .padding(.top, Theme.Space.l)
+      .pageListChrome()
+      .accessibilityIdentifier("ingredients.about")
+      .id(Self.aboutID)
     }
   }
 

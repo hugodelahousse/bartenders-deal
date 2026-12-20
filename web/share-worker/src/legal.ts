@@ -165,7 +165,7 @@ what leaves your iPhone, the app will say so first.</p>`,
 <p class="lede">Something not working, a recipe that looks wrong, or an idea? Email
 ${mail("Last Word support")}.</p>
 <p class="muted">It helps to include your iPhone model, iOS version and Last Word's version (in
-the app: Search › palette menu › About Last Word).</p>
+the app: Ingredients › About Last Word, at the bottom).</p>
 
 <h2>Questions</h2>
 <h3>How does it know what I can make?</h3>
