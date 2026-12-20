@@ -1,5 +1,6 @@
 {
-  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are drafts until the ASO copy (#186): edit headline/subline here. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone.",
+  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are drafts until the ASO copy (#186): edit headline/subline here. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone. ground: dark (the app's soy-black) or paper.",
+  "ground": "dark",
   "frames": [
     {
       "id": "01-tonight",
