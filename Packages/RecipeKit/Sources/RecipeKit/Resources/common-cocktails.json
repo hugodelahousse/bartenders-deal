@@ -1502,9 +1502,9 @@
     },
     {
       "id": "common.painkiller",
-      "name": "Nutmeg Rum Punch",
+      "name": "Painkiller",
       "source": "classic",
-      "revision": 4,
+      "revision": 3,
       "summary": "Navy rum, pineapple, orange and coconut cream under a dusting of nutmeg. From the British Virgin Islands.",
       "technique": "shake",
       "glass": "tiki",
