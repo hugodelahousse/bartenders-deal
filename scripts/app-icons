@@ -7,8 +7,8 @@
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
-# The house icon's drink: an orange coupe.
-RECIPE=iba.paper-plane
+# The house icon's drink: a Cosmopolitan, pink in a cocktail glass.
+RECIPE=iba.cosmopolitan
 
 swift build -c release --package-path Packages/CocktailPlates --product plate-icon \
   >"$ROOT/artifacts/logs/app-icons.log" 2>&1 || { tail -20 "$ROOT/artifacts/logs/app-icons.log"; exit 1; }
