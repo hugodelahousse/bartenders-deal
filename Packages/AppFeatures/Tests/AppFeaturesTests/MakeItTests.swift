@@ -320,7 +320,7 @@ final class FakeActivityClient: MakeItActivityClient {
     let names = { (step: String) in
       StepIngredients.indices(in: step, of: beesKnees).map { beesKnees.ingredients[$0].name }
     }
-    #expect(names("Add the gin and ice and shake hard.") == ["Dry gin"])
+    #expect(names("Add the gin and ice and shake hard.") == ["London dry gin"])
     #expect(names("Stir the honey syrup into the citrus juices.") == ["Honey syrup"])
   }
 
