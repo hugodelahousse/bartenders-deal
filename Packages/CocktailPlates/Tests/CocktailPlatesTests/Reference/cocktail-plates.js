@@ -1102,7 +1102,7 @@ function garnishFromNames(names) {
     else if (/berr/.test(n)) out.extra.push('berry');
     else if (cit && /wedge/.test(n)) out.rim = out.rim || 'wedge-' + cit;
     else if (cit && /slice|wheel/.test(n)) out.rim = out.rim || 'wheel-' + cit;
-    else if (/lemon (twist|zest|peel)|lime peel/.test(n) && !/or/.test(n)) out.rim = out.rim || 'twist';
+    else if (/lemon (twist|zest|peel)|lime (twist|peel)/.test(n) && !/or/.test(n)) out.rim = out.rim || 'twist';
     else if (/zest|twist|peel|citrus/.test(n)) out.rim = out.rim || 'peel';
   }
   return out;

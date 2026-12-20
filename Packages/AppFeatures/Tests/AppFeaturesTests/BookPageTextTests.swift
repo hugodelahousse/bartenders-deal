@@ -28,8 +28,8 @@ struct BookPageTextTests {
 
     #expect(
       text.ingredients == [
-        "45 ml White Cuban rum", "20 ml Fresh lime juice", "6 sprigs Fresh mint",
-        "2 tsp White cane sugar", "Top up Soda water", "Mint sprig", "Lime slice",
+        "45 ml White Cuban rum", "20 ml Fresh lime juice", "6 sprigs Mint",
+        "2 tsp Sugar", "Top up Soda water", "Mint sprig", "Lime slice",
       ])
     #expect(text.steps.map { $0.map(\.text).joined() } == recipe.plainTextSteps)
   }

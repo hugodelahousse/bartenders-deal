@@ -202,13 +202,16 @@ final class MyBarModel {
   func name(_ key: IngredientKey) -> String { matcher.catalog.displayName(of: key) }
 
   /// The catalog item whose page a bar row opens: of the key's items, the one named like it
-  /// ("Passion fruit", not the purée), else the first.
+  /// ("Passion fruit" for "Passion fruits", not the purée), else the first.
   func item(for key: IngredientKey) -> CatalogItem? {
     guard let catalog = CatalogData.bundled, let info = matcher.graph.vocabulary.info(key)
     else { return nil }
     let items = info.items.compactMap(catalog.item)
-    return items.first { $0.name.localizedCaseInsensitiveCompare(info.name) == .orderedSame }
-      ?? items.first
+    func singular(_ name: String) -> String {
+      let folded = BrowseItem.fold(name)
+      return folded.hasSuffix("s") ? String(folded.dropLast()) : folded
+    }
+    return items.first { singular($0.name) == singular(info.name) } ?? items.first
   }
 
   func contains(_ key: IngredientKey) -> Bool { bar.contains(key) }
