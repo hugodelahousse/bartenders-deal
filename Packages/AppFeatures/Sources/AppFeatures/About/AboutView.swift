@@ -67,12 +67,6 @@ struct AboutView: View {
           link("Support", systemImage: "questionmark.bubble", to: About.supportURL)
             .accessibilityIdentifier("about.support")
           link("Terms of Use", systemImage: "doc.text", to: About.termsURL)
-        } footer: {
-          Text(
-            "No accounts, ads or tracking. Your bars and recipes stay on this iPhone and in your iCloud."
-          )
-          .textStyle(.meta)
-          .foregroundStyle(.textSecondary)
         }
 
         Section {
