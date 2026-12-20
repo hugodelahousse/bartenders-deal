@@ -44,6 +44,8 @@ targets:
       path: App/BartendersDeal.entitlements
       properties:
         com.apple.developer.associated-domains:
+          - applinks:lastwordbar.app
+          # The share service's old host (#195): links sent before the move still open the app.
           - applinks:bartenders-deal-share.delaho-h.workers.dev
         # iCloud sync (#108): the user store mirrors to this CloudKit container (keep in sync with
         # RecipeStore.cloudKitContainerID); small preferences use iCloud key-value storage.

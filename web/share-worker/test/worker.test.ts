@@ -179,5 +179,15 @@ test("the privacy policy covers what leaves the phone", async () => {
     /stays until you\s+ask us to remove it/, /IP address/, /No analytics, advertising or tracking/]) {
     assert.match(html, topic);
   }
-  assert.match(html, new RegExp(`mailto:${SUPPORT_EMAIL.replace(".", "\\.")}`));
+  assert.match(html, new RegExp(`mailto:${SUPPORT_EMAIL.replaceAll(".", "\\.")}`));
+});
+
+test("www redirects to the apex, keeping the path and query", async () => {
+  const response = await worker.fetch(new Request("https://www.lastwordbar.app/r/Pb7Prx7H?x=1"), env());
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get("location"), "https://lastwordbar.app/r/Pb7Prx7H?x=1");
+});
+
+test("the support address is on the app's domain", () => {
+  assert.equal(SUPPORT_EMAIL, "support@lastwordbar.app");
 });

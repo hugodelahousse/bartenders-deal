@@ -11,6 +11,9 @@ struct SharingTests {
   // MARK: Links
 
   @Test(arguments: [
+    ("https://lastwordbar.app/r/Pb7Prx7H", "Pb7Prx7H"),
+    ("https://LastWordBar.app/r/Pb7Prx7H/", "Pb7Prx7H"),
+    // Links sent before #195 moved the service to its own domain.
     ("https://bartenders-deal-share.delaho-h.workers.dev/r/Pb7Prx7H", "Pb7Prx7H"),
     ("https://BARTENDERS-DEAL-SHARE.delaho-h.workers.dev/r/Pb7Prx7H/", "Pb7Prx7H"),
     ("bartendersdeal://r/Pb7Prx7H", "Pb7Prx7H"),
@@ -21,6 +24,9 @@ struct SharingTests {
 
   @Test(arguments: [
     "https://example.com/r/Pb7Prx7H",
+    "https://lastwordbar.app.example.com/r/Pb7Prx7H",
+    "https://lastwordbar.app/r/Pb7Prx7H/card.jpg",
+    "https://lastwordbar.app/privacy",
     "https://bartenders-deal-share.delaho-h.workers.dev/r/Pb7Prx7H/card.jpg",
     "https://bartenders-deal-share.delaho-h.workers.dev/r/short",
     "https://bartenders-deal-share.delaho-h.workers.dev/api/shares/Pb7Prx7H",
