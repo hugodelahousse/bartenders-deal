@@ -15,7 +15,7 @@
     {"id": "vanilla-vodka", "name": "Vanilla vodka", "shelf": "spirits", "items": ["cat.vodka.vanilla"]},
     {"id": "rum", "name": "Rum", "shelf": "spirits", "listed": false},
     {"id": "white-rum", "name": "White rum", "shelf": "spirits", "names": ["white cuban rum", "cuban rum", "jamaican overproof white rum", "cuban aguardiente"], "items": ["cat.rum.white", "cat.rum.overproof", "cat.aguardiente"]},
-    {"id": "dark-rum", "name": "Aged & dark rum", "shelf": "spirits", "names": ["aged rum", "blended aged rum", "amber jamaican rum", "gold jamaican rum", "jamaican rum", "jamaican dark rum", "demerara rum", "blackstrap rum", "gosling's black seal rum", "havana club profundo rum", "havana club smoky rum", "martinique molasses rum", "gold puerto rican rum", "navy rum"], "items": ["cat.rum.gold", "cat.rum.aged", "cat.rum.dark"]},
+    {"id": "dark-rum", "name": "Aged & dark rum", "shelf": "spirits", "names": ["dark rum", "aged rum", "blended aged rum", "amber jamaican rum", "gold jamaican rum", "jamaican rum", "jamaican dark rum", "demerara rum", "blackstrap rum", "gosling's black seal rum", "havana club profundo rum", "havana club smoky rum", "martinique molasses rum", "gold puerto rican rum", "navy rum"], "items": ["cat.rum.gold", "cat.rum.aged", "cat.rum.dark"]},
     {"id": "rhum-agricole", "name": "Rhum agricole", "shelf": "spirits", "names": ["martinique rhum agricole"], "items": ["cat.rhum-agricole"]},
     {"id": "cachaca", "name": "Cachaça", "shelf": "spirits", "items": ["cat.cachaca"]},
     {"id": "bourbon", "name": "Bourbon", "shelf": "spirits", "names": ["bourbon whiskey"], "items": ["cat.whiskey.bourbon"]},

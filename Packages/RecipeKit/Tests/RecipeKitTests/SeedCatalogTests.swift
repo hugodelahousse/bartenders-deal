@@ -168,6 +168,16 @@ struct SeedCatalogTests {
     }
   }
 
+  /// Drink names their owners register and enforce as trademarks (#182). The recipes keep their
+  /// IDs under generic names.
+  @Test func noTrademarkedDrinkNames() throws {
+    let marks = ["Dark N Stormy", "Dark and Stormy", "Painkiller"].map(Self.comparableName)
+    for recipe in try BundledSeed.allCases.flatMap({ try Self.load($0).recipes }) {
+      let name = Self.comparableName(recipe.name)
+      #expect(!marks.contains { name.contains($0) }, "\(recipe.id) is named \(recipe.name)")
+    }
+  }
+
   /// Lowercased, diacritics folded, "&" read as "and", punctuation and spaces dropped.
   static func comparableName(_ name: String) -> String {
     name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
