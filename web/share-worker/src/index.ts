@@ -5,8 +5,10 @@
 //   GET  /r/<id>                 web page with Open Graph tags (link previews) + readable recipe
 //   GET  /r/<id>/card.jpg        the preview image the app rendered
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
+//   GET  /, /privacy, /support, /terms               the service's own pages (legal.ts)
 //
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
+import { legalPage, legalPaths } from "./legal.ts";
 import { messagePage, sharePage } from "./page.ts";
 import { isShareID, newShareID, parseUpload, UploadError, type StoredShare } from "./shares.ts";
 
@@ -74,8 +76,11 @@ export default {
       });
     }
 
-    if (path === "/" && method === "GET") {
-      return messagePage("Last Word", "Share links for cocktail recipes. Open a link someone sent you.", 200);
+    const page = legalPaths[path.length > 1 ? path.replace(/\/$/, "") : path];
+    if (page && (method === "GET" || method === "HEAD")) {
+      return new Response(method === "HEAD" ? null : legalPage(page), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+      });
     }
     return json({ error: "not found" }, 404);
   },

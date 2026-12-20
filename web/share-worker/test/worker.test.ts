@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import worker, { type Env } from "../src/index.ts";
+import { SUPPORT_EMAIL } from "../src/legal.ts";
 import { isShareID, newShareID, parseUpload } from "../src/shares.ts";
 
 /** In-memory stand-in for a KV namespace (just what the Worker uses). */
@@ -142,4 +143,41 @@ test("serves the apple-app-site-association file", async () => {
 test("rate limited uploads get a 429", async () => {
   const e = { ...env(), SHARE_LIMITER: { limit: async () => ({ success: false }) } } as Env;
   assert.equal((await worker.fetch(post(upload()), e)).status, 429);
+});
+
+test("serves the landing, privacy, support and terms pages, domain-agnostic", async () => {
+  const e = env();
+  const pages = {
+    "/": /Cocktails you can make tonight/,
+    "/privacy": /no accounts, no ads, no analytics, no tracking/,
+    "/support": /How do I remove a recipe I shared\?/,
+    "/terms": /Drink responsibly/,
+  };
+  for (const [path, marker] of Object.entries(pages)) {
+    for (const host of ["https://share.test", "https://example.org"]) {
+      const response = await worker.fetch(new Request(`${host}${path}`), e);
+      assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get("content-type"), "text/html; charset=utf-8");
+      const html = await response.text();
+      assert.match(html, marker, path);
+      // Every link is relative or to a fixed third party, so the pages move with the domain.
+      assert.doesNotMatch(html, /share\.test|example\.org|workers\.dev/, path);
+      // No scripts, trackers or web fonts.
+      assert.doesNotMatch(html, /<script|<iframe|@import|fonts\.googleapis/, path);
+      assert.match(html, /href="\/privacy"/);
+    }
+  }
+  assert.equal((await worker.fetch(new Request("https://share.test/privacy/"), e)).status, 200);
+  const head = await worker.fetch(new Request("https://share.test/support", { method: "HEAD" }), e);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), "");
+});
+
+test("the privacy policy covers what leaves the phone", async () => {
+  const html = await (await worker.fetch(new Request("https://share.test/privacy"), env())).text();
+  for (const topic of [/Camera and photos/, /Apple Intelligence/, /iCloud/, /Share links/, /never your notes/,
+    /stays until you\s+ask us to remove it/, /IP address/, /No analytics, advertising or tracking/]) {
+    assert.match(html, topic);
+  }
+  assert.match(html, new RegExp(`mailto:${SUPPORT_EMAIL.replace(".", "\\.")}`));
 });
