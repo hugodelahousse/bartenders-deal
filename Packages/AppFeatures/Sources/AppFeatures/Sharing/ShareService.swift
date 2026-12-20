@@ -3,11 +3,15 @@ import RecipeKit
 
 /// Share links: `https://<share service>/r/<id>`, also opened as `bartendersdeal://r/<id>`.
 enum ShareLinks {
-  /// The share service (web/share-worker). A workers.dev subdomain until we have a domain; keep
-  /// it in sync with the associated domains in project.yml.
-  static let baseURL = URL(string: "https://bartenders-deal-share.delaho-h.workers.dev")!
+  /// The share service (web/share-worker). Keep it in sync with the associated domains in
+  /// project.yml.
+  static let baseURL = URL(string: "https://lastwordbar.app")!
+  /// Hosts the service answered on before (#195). Links already sent still open and import.
+  static let legacyHosts: Set<String> = ["bartenders-deal-share.delaho-h.workers.dev"]
   static let scheme = "bartendersdeal"
 
+  /// Every https host whose `/r/<id>` links are share links.
+  static var hosts: Set<String> { legacyHosts.union([baseURL.host()!]) }
   static func url(id: String) -> URL { baseURL.appending(components: "r", id) }
 
   /// The share ID in a link the app was opened with, or `nil` if it isn't a share link.
@@ -15,7 +19,7 @@ enum ShareLinks {
     let parts = url.pathComponents.filter { $0 != "/" }
     let id: String?
     switch url.scheme?.lowercased() {
-    case "https" where url.host()?.lowercased() == baseURL.host()?.lowercased():
+    case "https" where hosts.contains(url.host()?.lowercased() ?? ""):
       id = parts.count == 2 && parts[0] == "r" ? parts[1] : nil
     case scheme where url.host()?.lowercased() == "r":
       id = parts.count == 1 ? parts[0] : nil

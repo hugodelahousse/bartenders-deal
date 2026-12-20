@@ -6,8 +6,8 @@
 // whichever domain serves the Worker.
 import { escape } from "./page.ts";
 
-/** PLACEHOLDER (#188): the support address isn't decided yet. Every page reads it from here. */
-export const SUPPORT_EMAIL = "support@last-word.invalid";
+/** The support address (Cloudflare Email Routing forwards it, README). Every page reads it from here. */
+export const SUPPORT_EMAIL = "support@lastwordbar.app";
 
 /** Who runs the app and the service: the policy's "we". */
 export const DEVELOPER = "Hugo Delahousse";
