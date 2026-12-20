@@ -32,7 +32,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
-| `scripts/store-shots [--captions] [--only ID]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
+| `scripts/store-shots [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style (Painted is `App/AppIcon-Painted.icon`) | ~20s |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
@@ -118,8 +118,9 @@ specific drink, make it step by step, explore by taste. They live in
   journeys; the first three carry the pitch, since they show in search results.
 - Captions: short, benefit-led, no trademarks and no "IBA". Feature drinks without brand
   ingredients or renamed drinks. Edit a caption, then `scripts/store-shots --captions` (~5s).
-- The compositor is `Packages/CocktailPlates/Sources/StoreFrame` (riso paper, the plates'
-  condensed and mono faces, pink offset ink under the headline, a drawn bezel).
+- The compositor is `Packages/CocktailPlates/Sources/StoreFrame`: the app's dark riso look (paper
+  caps over pink offset ink on soy-black, the plates' condensed and mono faces, a drawn bezel).
+  `"ground": "paper"` in the manifest, or `--ground paper`, prints it on the plates' paper instead.
 
 ## Releasing
 - `git tag v0.x.y && git push origin v0.x.y` sends that commit to TestFlight:
