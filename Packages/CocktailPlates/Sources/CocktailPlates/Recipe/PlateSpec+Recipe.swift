@@ -52,7 +52,7 @@ private let colourTable: [(String, String?, Double, Double)] = [
   ("orange juice", "#f39a1e", 1, 0.85), ("pineapple", "#f3d36b", 0.8, 0.8),
   ("grapefruit juice", "#f2a08a", 0.7, 0.6),
   ("grapefruit soda", "#f3c9b8", 0.3, 0.2),
-  ("lemon juice|lemon wedge|lemon wheel", "#f3edc0", 0.3, 0.35),
+  ("lemon juice|^lemon$|lemon wedge|lemon wheel", "#f3edc0", 0.3, 0.35),
   ("lime juice|^lime$", "#dfe8b0", 0.3, 0.35), ("cane juice", "#c9c48a", 0.5, 0.5),
   ("honey|agave", "#e0a940", 0.4, 0.2),
   ("demerara syrup", "#b0702a", 0.4, 0.1), ("orgeat|donn", "#f1ead8", 0.3, 0.5),
@@ -272,7 +272,7 @@ extension PlateSpec {
         rim = rim ?? PlateGarnish(rawValue: "wedge-" + cit)
       } else if let cit, has("slice|wheel") {
         rim = rim ?? PlateGarnish(rawValue: "wheel-" + cit)
-      } else if has("lemon (twist|zest|peel)|lime peel") && !has("or") {
+      } else if has("lemon (twist|zest|peel)|lime (twist|peel)") && !has("or") {
         rim = rim ?? .twist
       } else if has("zest|twist|peel|citrus") {
         rim = rim ?? .peel
