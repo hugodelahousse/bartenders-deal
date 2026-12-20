@@ -7,6 +7,9 @@
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
 //   GET  /, /privacy, /support, /terms               the service's own pages (legal.ts)
 //
+// Served at https://lastwordbar.app (www.lastwordbar.app redirects there) and the old workers.dev
+// host, which keeps answering for links sent before the move.
+//
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
 import { legalPage, legalPaths } from "./legal.ts";
 import { messagePage, sharePage } from "./page.ts";
@@ -32,6 +35,10 @@ const immutable = { "cache-control": "public, max-age=31536000, immutable" };
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
     const path = url.pathname;
     const method = request.method;
 

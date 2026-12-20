@@ -7,13 +7,11 @@ leaves the phone changes, all three change in the same PR.
 
 ## Before submitting (Hugo)
 
-- [ ] **Support email**: replace the placeholder `SUPPORT_EMAIL` in `web/share-worker/src/legal.ts`
-      (every page reads it from there; the app links to the pages, not the address).
-- [ ] **Domain**: pick it, then follow "Moving to a real domain" in `web/share-worker/README.md`.
-      The pages use relative links, and the app builds its About links from `ShareLinks.baseURL`.
-- [ ] **Deploy the worker** (`cd web/share-worker && npm run deploy`). What it changes: adds
-      `/privacy`, `/support` and `/terms`, and replaces the one-line `/` page with a short landing
-      page. Share links, the API, KV data and the AASA file are untouched.
+- [ ] **Domain, deploy, support email**: `lastwordbar.app` (#195). Follow "Go-live checklist" in
+      `web/share-worker/README.md`: deploy the worker (adds the custom domains, `/privacy`,
+      `/support`, `/terms` and the landing page; share links, the API, KV data and the AASA file
+      are untouched), then Email Routing for `support@lastwordbar.app` (`SUPPORT_EMAIL` in
+      `legal.ts`). The app builds its share and About links from `ShareLinks.baseURL`.
 - [ ] **CloudKit**: CloudKit Console › `iCloud.com.hugodelahousse.BartendersDeal` › Schema ›
       Deploy Schema Changes… to Production. TestFlight and App Store builds use the production
       environment; until it's deployed, sync fails there with "unknown record type".
@@ -23,16 +21,15 @@ leaves the phone changes, all three change in the same PR.
 
 ## URLs for App Store Connect
 
-With the share service at `https://<domain>`:
-
 | Field | URL |
 |---|---|
-| Privacy Policy URL | `https://<domain>/privacy` |
-| Support URL | `https://<domain>/support` |
-| Marketing URL (optional) | `https://<domain>/` |
-| (Terms, linked from About and the pages) | `https://<domain>/terms` |
+| Privacy Policy URL | `https://lastwordbar.app/privacy` |
+| Support URL | `https://lastwordbar.app/support` |
+| Marketing URL (optional) | `https://lastwordbar.app/` |
+| (Terms, linked from About and the pages) | `https://lastwordbar.app/terms` |
+| (Support email, if asked) | `support@lastwordbar.app` |
 
-Today that's `https://bartenders-deal-share.delaho-h.workers.dev/…` (not deployed yet).
+They answer once the worker is deployed on the domain (go-live checklist above).
 
 ## App Privacy ("nutrition label")
 
@@ -141,7 +138,8 @@ pages and in the store description, and no drinking games or binge framing cover
   this path.
 - **iCloud**: container `iCloud.com.hugodelahousse.BartendersDeal` (CloudKit) and the key-value
   store. Needs the schema deployed to Production (checklist above).
-- **Associated domains**: `applinks:<share domain>`; changes with the domain.
+- **Associated domains**: `applinks:lastwordbar.app`, plus the old
+  `applinks:bartenders-deal-share.delaho-h.workers.dev` so links sent before #195 still open the app.
 
 ## In the app
 

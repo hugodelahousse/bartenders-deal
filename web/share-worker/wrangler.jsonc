@@ -4,7 +4,14 @@
   "name": "bartenders-deal-share",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
+  // Old links (bartenders-deal-share.delaho-h.workers.dev) keep working while this stays true.
   "workers_dev": true,
+  // Custom domains (#195): Cloudflare creates the DNS records and certificates on deploy. The
+  // lastwordbar.app zone must be in the account first. www redirects to the apex (index.ts).
+  "routes": [
+    { "pattern": "lastwordbar.app", "custom_domain": true },
+    { "pattern": "www.lastwordbar.app", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
   "kv_namespaces": [{ "binding": "SHARES", "id": "2d0ce01d051d43a6812308b579eaef06" }],
   // Uploads per client IP. Reads are cached and unlimited.
