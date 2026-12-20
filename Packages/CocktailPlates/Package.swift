@@ -15,6 +15,8 @@ let package = Package(
     .library(name: "CocktailPlates", targets: ["CocktailPlates"]),
     // Draws the alternate app icons (`scripts/app-icons`).
     .executable(name: "plate-icon", targets: ["PlateIcon"]),
+    // Composes the captioned App Store screenshots (`scripts/store-shots`).
+    .executable(name: "store-frame", targets: ["StoreFrame"]),
   ],
   dependencies: [
     .package(path: "../RecipeKit"),
@@ -28,6 +30,7 @@ let package = Package(
       resources: [.copy("Resources/Fonts")]
     ),
     .executableTarget(name: "PlateIcon", dependencies: ["CocktailPlates", "RecipeKit"]),
+    .executableTarget(name: "StoreFrame", dependencies: ["CocktailPlates"]),
     .testTarget(
       name: "CocktailPlatesTests",
       dependencies: ["CocktailPlates", "RecipeKit", "CatalogKit"],
