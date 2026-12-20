@@ -530,9 +530,16 @@ struct EditorRoute: View {
 #endif
 
 extension View {
-  /// Tints a form row that the free-text parser guessed, until the user edits it.
+  /// Tints a form row that the free-text parser guessed, until the user edits it. Not the
+  /// accent: that's the quantities' colour, and the rows hold quantities. Riso prints it in its
+  /// second ink (the pink under the titles); Low Light lifts the row a step.
   func reviewHighlight(_ isOn: Bool) -> some View {
-    listRowBackground(isOn ? Color.accent.opacity(0.2) : nil)
+    listRowBackground(isOn ? Self.reviewTint : nil)
       .accessibilityHint(isOn ? Text("Filled in automatically; check it") : Text(""))
+  }
+
+  static var reviewTint: Color {
+    (Skin.current == .riso
+      ? RisoPalette.fluorescentPink.opacity(0.2) : Palette.text.opacity(0.1)).color
   }
 }

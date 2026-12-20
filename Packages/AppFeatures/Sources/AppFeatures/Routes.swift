@@ -101,6 +101,15 @@ public enum Routes {
       RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
     },
     Route("ingredients") { navigationFixture(selection: .ingredients) },
+    Route("ingredients/foot") {
+      IngredientsView(
+        model: MyBarModel(recipes: Fixtures.library.recipes, bars: BarStore(home: .homeBar)),
+        startsAtEnd: true)
+    },
+    // The sharing name and iCloud status (#108, #194), in About:
+    // `scripts/shot ingredients/foot/sync --do touch:ingredients.about`.
+    Route("ingredients/foot/sync") { SyncStatusRoute(status: .syncing) },
+    Route("ingredients/foot/sync-off") { SyncStatusRoute(status: .off) },
     Route("ingredients/shopping") {
       navigationFixture(selection: .ingredients, shopping: .preview(Fixtures.shoppingItems))
     },
@@ -142,6 +151,12 @@ public enum Routes {
         selection: .search,
         favorites: ["iba.negroni", "iba.paper-plane", "common.old-pal", "iba.americano"])
     },
+    // Share Favorites on the Favorites chip's count line (#194).
+    Route("search/favorites") {
+      navigationFixture(
+        selection: .search, query: .init(favoritesOnly: true),
+        favorites: ["iba.negroni", "iba.paper-plane", "common.old-pal", "iba.americano"])
+    },
     Route("search/taste") {
       navigationFixture(selection: .search, query: .init(text: "like a negroni but lighter"))
     },
@@ -172,9 +187,6 @@ public enum Routes {
       BrowseView(recipes: Fixtures.myLibrary.recipes, query: .init(onlyMine: true))
         .environment(Fixtures.myLibrary)
     },
-    // The Library menu with the iCloud status line (#108): `scripts/shot browse/sync --do tap:Share`.
-    Route("browse/sync") { SyncStatusRoute(status: .syncing) },
-    Route("browse/sync/off") { SyncStatusRoute(status: .off) },
     Route("browse/classic") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(sources: [.classic]))
     },
@@ -405,6 +417,8 @@ public enum Routes {
       SharingNameRoute(pending: .recipe(Fixtures.recipe("iba.negroni")))
     },
     Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
+    Route("about") { AboutView(version: "1.0.0 (412)") },
+    Route("about/riso", style: .riso) { AboutView(version: "1.0.0 (412)") },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },

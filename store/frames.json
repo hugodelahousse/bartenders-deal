@@ -1,0 +1,68 @@
+{
+  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are drafts until the ASO copy (#186): edit headline/subline here. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone. ground: dark (the app's soy-black) or paper.",
+  "ground": "dark",
+  "frames": [
+    {
+      "id": "01-tonight",
+      "journey": "1. What can I make right now?",
+      "headline": "What can I make tonight?",
+      "subline": "The drinks your bottles make, best first.",
+      "route": "recipes/home"
+    },
+    {
+      "id": "02-search",
+      "journey": "2. I want a Negroni",
+      "headline": "Find any drink in seconds",
+      "subline": "Every result says what you're missing.",
+      "route": "search",
+      "do": ["dismiss"]
+    },
+    {
+      "id": "03-recipe",
+      "journey": "2. I want a Negroni",
+      "headline": "The classics, beautifully drawn",
+      "subline": "Exact measures, in ml or oz.",
+      "route": "detail/iba.mojito"
+    },
+    {
+      "id": "04-make-it",
+      "journey": "3. Making it",
+      "headline": "Make it step by step",
+      "subline": "Big steps, measures inline, and the next one on your Lock Screen.",
+      "route": "makeit/iba.mojito/riso",
+      "overlay": {
+        "route": "activity/lockscreen/iba.mojito",
+        "crop": [48, 820, 1224, 484]
+      }
+    },
+    {
+      "id": "05-taste",
+      "journey": "6. Explore by taste",
+      "headline": "Find drinks you'll love",
+      "subline": "It learns your taste from what you make.",
+      "route": "search/explore",
+      "do": ["dismiss"]
+    },
+    {
+      "id": "06-menu",
+      "journey": "Making it mine: adding a recipe",
+      "headline": "Snap a menu, keep the recipe",
+      "subline": "Or type, paste or dictate your own.",
+      "route": "editor/menu/draft"
+    },
+    {
+      "id": "07-share",
+      "journey": "2. I want a Negroni (a share link)",
+      "headline": "Share drinks with friends",
+      "subline": "One link, and they're in their bar.",
+      "route": "import/book"
+    },
+    {
+      "id": "08-bar",
+      "journey": "1. What can I make right now? (the bar)",
+      "headline": "Your bar, bottle by bottle",
+      "subline": "Tick what's on the shelf. It tells you what to buy next.",
+      "route": "ingredients"
+    }
+  ]
+}

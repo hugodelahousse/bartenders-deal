@@ -38,10 +38,14 @@ targets:
         UIBackgroundModes: [remote-notification]
         # Bar and menu scans: photos are read on device, never uploaded.
         NSCameraUsageDescription: Photograph a menu to draft recipes or a shelf to identify bottles. The photo stays on this iPhone.
+        # Export compliance (#183): HTTPS through the system only, no encryption of our own.
+        ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: App/BartendersDeal.entitlements
       properties:
         com.apple.developer.associated-domains:
+          - applinks:lastwordbar.app
+          # The share service's old host (#195): links sent before the move still open the app.
           - applinks:bartenders-deal-share.delaho-h.workers.dev
         # iCloud sync (#108): the user store mirrors to this CloudKit container (keep in sync with
         # RecipeStore.cloudKitContainerID); small preferences use iCloud key-value storage.
@@ -50,8 +54,8 @@ targets:
         com.apple.developer.icloud-services:
           - CloudKit
         com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
-        # CloudKit change notifications. Automatic signing switches it to production for
-        # distribution builds.
+        # CloudKit change notifications. The App Store export re-signs with the store profile,
+        # whose aps-environment is production (checked for 1.0, #183; docs/store/compliance.md).
         aps-environment: development
     settings:
       base:
