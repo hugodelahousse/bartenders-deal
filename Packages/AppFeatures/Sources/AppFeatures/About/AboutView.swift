@@ -7,10 +7,6 @@ enum About {
   static let supportURL = ShareLinks.baseURL.appending(path: "support")
   static let termsURL = ShareLinks.baseURL.appending(path: "terms")
 
-  /// The trademark notice. Placeholder until #182 settles the wording; keep it one sentence.
-  static let trademarkNotice =
-    "Brand names belong to their owners; Last Word isn't affiliated with them."
-
   /// "1.0.0 (412)" from the app's Info.plist.
   static var appVersion: String {
     let info = Bundle.main.infoDictionary
@@ -36,8 +32,8 @@ enum About {
 }
 
 /// About Last Word: the version, the privacy policy, support and terms, where the recipes come
-/// from, the fonts' licenses, and a word on drinking responsibly. A sheet from "About Last Word" at
-/// the foot of Ingredients, out of the journeys' way.
+/// from and the fonts' licenses. A sheet from "About Last Word" at the foot of Ingredients, out of
+/// the journeys' way.
 struct AboutView: View {
   var version = About.appVersion
   @Environment(\.dismiss) private var dismiss
@@ -95,15 +91,6 @@ struct AboutView: View {
           link("SIL Open Font License", systemImage: "text.document", to: About.fontLicenseURL)
         } header: {
           header("Acknowledgements")
-        } footer: {
-          VStack(alignment: .leading, spacing: Theme.Space.m) {
-            Text(About.trademarkNotice)
-              .accessibilityIdentifier("about.trademarks")
-            Text("Please drink responsibly.")
-          }
-          .textStyle(.meta)
-          .foregroundStyle(.textSecondary)
-          .padding(.top, Theme.Space.xs)
         }
       }
       .scrollContentBackground(.hidden)

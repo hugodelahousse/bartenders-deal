@@ -107,8 +107,8 @@ Target: **18+** (frequent alcohol references; Hugo's decision in #188).
 | Loot boxes | No |
 
 **Age gate**: not required. Guideline 1.4.3 forbids apps that *encourage excessive* alcohol use;
-it doesn't require an age gate for recipe apps. The 18+ rating, "Please drink responsibly" in About and on the
-pages, and no drinking games or binge framing cover it.
+it doesn't require an age gate for recipe apps. The 18+ rating, "Please drink responsibly" on the
+pages and in the store description, and no drinking games or binge framing cover it.
 
 ## Export compliance
 
@@ -130,8 +130,7 @@ pages, and no drinking games or binge framing cover it.
 - **Fonts**: Big Shoulders Display, Cormorant Garamond and IBM Plex Mono, under the SIL Open
   Font License 1.1, license files bundled (CocktailPlates `Resources/Fonts`), credited in About.
 - **Brand names** (common brands on ingredient pages): nominative use, no logos, no endorsement.
-  About carries the disclaimer ("Brand names belong to their owners; Last Word isn't affiliated
-  with them."); #182 settles the final wording (`About.trademarkNotice`).
+  The Terms of Use page carries the disclaimer (`legal.ts`); #182 settles the final wording.
 
 ## Entitlements for distribution
 
@@ -148,4 +147,4 @@ pages, and no drinking games or binge framing cover it.
 
 Ingredients › **About Last Word** (a quiet line at the foot of the page, out of every journey's
 way): version and build, Privacy Policy, Support, Terms of Use, the IBA attribution, font
-licenses, the trademark notice and "Please drink responsibly".
+licenses.
