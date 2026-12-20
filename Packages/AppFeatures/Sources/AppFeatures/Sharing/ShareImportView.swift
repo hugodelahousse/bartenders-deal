@@ -79,7 +79,8 @@ struct ShareImportView: View {
           let quantity = quantities[ingredient]
           IngredientRow(
             ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
-            note: ingredient.isGarnish ? "Garnish" : RecipeDetailText.note(ingredient),
+            note: ingredient.isGarnish
+              ? "Garnish" : RecipeDetailText.note(ingredient, quantity: quantity),
             showsDivider: index < recipe.ingredients.count - 1)
         }
       }

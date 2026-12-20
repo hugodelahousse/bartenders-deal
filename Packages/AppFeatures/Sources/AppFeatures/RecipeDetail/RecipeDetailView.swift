@@ -366,7 +366,8 @@ public struct RecipeDetailView: View {
     let line = coverage?[ingredient.name]
     let row = IngredientRow(
       ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
-      note: RecipeDetailText.note(ingredient), isMissing: line?.isMissing ?? false,
+      note: RecipeDetailText.note(ingredient, quantity: quantity),
+      isMissing: line?.isMissing ?? false,
       status: line.flatMap { CoverageText.caption(for: $0) }, showsDivider: !isLast)
     let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
     return Group {

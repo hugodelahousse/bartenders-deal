@@ -159,7 +159,11 @@ extension MakeItActivityStep {
         let ingredient = recipe.ingredients[index]
         let q = quantities[ingredient]
         runs.append(Run(n == 0 ? "\n" : " · "))
-        runs.append(Run(ingredient.name, isIngredient: true, quantity: q.quantity, unit: q.unit))
+        if q.topUpGuide != nil {
+          runs.append(Run(q.line(for: ingredient.name), isIngredient: true))
+        } else {
+          runs.append(Run(ingredient.name, isIngredient: true, quantity: q.quantity, unit: q.unit))
+        }
         amounts.append((q.quantity, q.unit))
       }
     }

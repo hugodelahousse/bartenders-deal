@@ -41,26 +41,24 @@ enum StepText {
         case .text(let text):
           return .text(text)
         case .ingredient(let index, let label):
-          let isFirst = mentioned.insert(index).inserted
-          let pour =
-            isFirst
-            ? self.pour(
-              index, of: recipe, label: label, quantities: quantities)
-            : nil
-          return .ingredient(label, pour: pour)
+          guard mentioned.insert(index).inserted else { return .ingredient(label, pour: nil) }
+          let q = quantities[recipe.ingredients[index]]
+          if let guide = q.topUpGuide {
+            return .ingredient("\(label) (about \(guide))", pour: nil)
+          }
+          return .ingredient(label, pour: pour(index, of: recipe, label: label, quantity: q))
         }
       }
     }
   }
 
   static func pour(
-    _ index: Int, of recipe: Recipe, label: String, quantities: RecipeQuantities
+    _ index: Int, of recipe: Recipe, label: String, quantity q: IngredientQuantity
   ) -> Pour? {
     let ingredient = recipe.ingredients[index]
     guard !ingredient.isGarnish, case .measured(let measure)? = ingredient.amount else {
       return nil
     }
-    let q = quantities[ingredient]
     guard let stem = countStem(measure.unit) else {
       return Pour(ingredient: index, quantity: q.quantity, unit: q.unit)
     }

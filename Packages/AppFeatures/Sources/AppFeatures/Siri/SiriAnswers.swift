@@ -142,6 +142,7 @@ extension SiriAnswers {
 
   /// "30 ml Gin", "2 dashes Angostura bitters", "Soda water, to top up".
   static func spokenLine(_ ingredient: RecipeIngredient, quantity q: IngredientQuantity) -> String {
+    if let guide = q.topUpGuide { return "about \(guide) \(ingredient.name) to top up" }
     switch ingredient.amount {
     case .approximate(.topUp, _)?: return "\(ingredient.name), to top up"
     case .approximate(.toTaste, _)?: return "\(ingredient.name), to taste"

@@ -1,3 +1,4 @@
+import CatalogKit
 import RecipeKit
 
 /// One set of pours for the ingredient list and every step, including pours in later steps.
@@ -5,36 +6,130 @@ import RecipeKit
 struct RecipeQuantities {
   private let servings: Int
   private let volumeUnit: VolumeUnit
-  private var adjusted: [RecipeIngredient: Measure] = [:]
+  private var adjusted: [RecipeIngredient: IngredientQuantity] = [:]
 
   init(_ recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit) {
     self.servings = servings
     self.volumeUnit = volumeUnit
     guard volumeUnit == .oz else { return }
 
-    let pours = recipe.ingredients.compactMap { ingredient -> (RecipeIngredient, Double)? in
-      guard !ingredient.isGarnish, !ingredient.isOptional,
-        let measure = ingredient.amount?.measure, measure.upTo == nil,
-        measure.followsVolumeUnit(for: ingredient.name),
-        let ml = measure.scaled(by: Double(servings)).millilitres, ml.isFinite, ml > 0
-      else { return nil }
-      return (ingredient, ml)
-    }
-    let plan = Self.roundedPours(pours.map { $0.1 }, servings: servings)
-    for (ingredient, ml) in pours {
-      if let value = plan?[ml] {
-        let unit: MeasureUnit = Self.useTeaspoons(value) ? .teaspoon : .oz
-        adjusted[ingredient] = Measure(value, .ml).converted(to: unit)
-      } else {
+    let pours = recipe.ingredients.compactMap(Pour.init)
+    let factor = Double(servings)
+    let highball = Self.highball(in: recipe, pours: pours)
+    let fixed = pours.filter { $0.ingredient != highball?.mixer.ingredient }
+    let target = fixed.map { $0.ml * factor }
+    let scale = Self.spiritScale(pours)
+    let plan =
+      Self.roundedPours(target, servings: servings, scale: scale)
+      ?? (scale == 1 ? nil : Self.roundedPours(target, servings: servings, scale: 1))
+    for (pour, ml) in zip(fixed, target) {
+      let ingredient = pour.ingredient
+      guard let value = plan?[ml] else {
         // No balanced set fits (e.g. three equal 20 ml pours). Keep the original units.
-        adjusted[ingredient] = ingredient.amount?.measure?.scaled(by: Double(servings))
+        adjusted[ingredient] = IngredientQuantity(pour.measure.scaled(by: factor))
+        continue
       }
+      let unit: MeasureUnit = Self.useTeaspoons(value) ? .teaspoon : .oz
+      if let measure = Measure(value, .ml).converted(to: unit) {
+        adjusted[ingredient] = IngredientQuantity(measure)
+      }
+    }
+
+    // The mixer follows the actual pour. It shouldn't decide how much spirit goes in the glass.
+    if let (base, mixer) = highball {
+      let original = base.ml * factor
+      let scale = (plan?[original] ?? original) / original
+      let ml = mixer.ml * factor
+      let half = MeasureUnit.millilitresPerOunce / 2
+      let ideal = ml * scale
+      let lower = (ideal / half).rounded(.down) * half
+      let estimate =
+        [lower, lower + half]
+        .filter { abs($0 - ml) <= ml * Self.maxChange }
+        .min { abs($0 - ideal) < abs($1 - ideal) } ?? ml
+      let guide = IngredientQuantity(Measure(estimate / MeasureUnit.millilitresPerOunce, .oz))
+      adjusted[mixer.ingredient] = IngredientQuantity(
+        quantity: "Top up", unit: nil, topUpGuide: guide.text)
     }
   }
 
+  private static let maxChange = 0.20
+
   subscript(_ ingredient: RecipeIngredient) -> IngredientQuantity {
-    if let measure = adjusted[ingredient] { return IngredientQuantity(measure) }
-    return IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+    adjusted[ingredient]
+      ?? IngredientQuantity(ingredient, servings: servings, volumeUnit: volumeUnit)
+  }
+
+  /// Classify individual pours, not recipe tags: gin and triple sec play different roles.
+  private struct Pour {
+    let ingredient: RecipeIngredient
+    let measure: Measure
+    let ml: Double
+    let shelf: IngredientShelf
+    let keys: [IngredientKey]
+
+    init?(_ ingredient: RecipeIngredient) {
+      guard !ingredient.isGarnish, !ingredient.isOptional,
+        let measure = ingredient.amount?.measure, measure.upTo == nil,
+        measure.followsVolumeUnit(for: ingredient.name),
+        let ml = measure.millilitres, ml.isFinite, ml > 0
+      else { return nil }
+      self.ingredient = ingredient
+      self.measure = measure
+      self.ml = ml
+      let catalog = BundledIngredientCatalog.shared
+      keys = catalog.keys(forIngredient: ingredient.name)
+      let shelves = Set(keys.map(catalog.group))
+      shelf = shelves.count == 1 ? shelves.first ?? .other : .other
+    }
+
+    var alcoholic: Bool {
+      shelf == .spirits || shelf == .liqueurs || shelf == .vermouthAndWine
+    }
+  }
+
+  /// Pick a familiar base per drink before scaling the batch. Leave equal partners, explicit
+  /// ounce recipes and unusually small/large bases alone. A 15 ml float is a modifier.
+  private static func spiritScale(_ pours: [Pour]) -> Double {
+    let bottles = pours.filter(\.alcoholic).sorted { $0.ml > $1.ml }
+    guard let base = bottles.first, base.shelf == .spirits,
+      !pours.contains(where: { $0.measure.unit == .oz }),
+      bottles.dropFirst().first?.ml != base.ml
+    else { return 1 }
+    let second = bottles.dropFirst().first?.ml ?? 0
+    let ounce = MeasureUnit.millilitresPerOunce
+    for ounces in (second >= 20 ? [1.5, 2.0] : [2.0, 1.5]) {
+      let preferred = ounces * ounce
+      if abs(preferred - base.ml) <= base.ml * maxChange { return preferred / base.ml }
+    }
+    return 1
+  }
+
+  /// A long mixer in a built drink can fill the space left by the ice. Keep split juices,
+  /// equal parts and mixers poured before a float measured.
+  private static func highball(in recipe: Recipe, pours: [Pour]) -> (base: Pour, mixer: Pour)? {
+    guard recipe.technique == .build, recipe.glass == .highball || recipe.glass == .copperMug,
+      let base = pours.first(where: { $0.alcoholic }), base.measure.unit == .ml,
+      pours.filter(\.alcoholic).count == 1
+    else { return nil }
+    let mixers = pours.filter { pour in
+      guard pour.ml >= 60, pour.ml > base.ml, pour.measure.unit == .ml else { return false }
+      if pour.shelf == .mixers { return !pour.keys.contains("water") }
+      return pours.count == 2 && pour.shelf == .juiceAndFresh
+        && pour.keys.allSatisfy {
+          $0.rawValue.hasSuffix("-juice")
+        }
+    }
+    guard mixers.count == 1, let mixer = mixers.first else { return nil }
+    for step in recipe.steps {
+      let named = recipe.stepSegments(step).compactMap { part -> RecipeIngredient? in
+        if case .ingredient(let i, _) = part { return recipe.ingredients[i] }
+        return nil
+      }
+      if named.contains(base.ingredient) { break }
+      if named.contains(mixer.ingredient) { return nil }
+    }
+    return (base, mixer)
   }
 
   private static func useTeaspoons(_ ml: Double) -> Bool {
@@ -43,7 +138,9 @@ struct RecipeQuantities {
 
   /// Keys and values are scaled ml. Equal amounts move together and larger pours stay at
   /// least as large. A teaspoon or two is easier to measure exactly than a sixth of an ounce.
-  private static func roundedPours(_ target: [Double], servings: Int) -> [Double: Double]? {
+  private static func roundedPours(_ target: [Double], servings: Int, scale: Double) -> [Double:
+    Double]?
+  {
     let counts = Dictionary(target.map { ($0, 1.0) }, uniquingKeysWith: +)
     let distinct = counts.keys.sorted()
     // Bound the search even for arbitrary imports. At most two choices per distinct pour.
@@ -51,9 +148,10 @@ struct RecipeQuantities {
     let quarter = MeasureUnit.millilitresPerOunce / 4
     let choices = distinct.map { ml -> [Double] in
       if useTeaspoons(ml) { return [ml] }
-      let lower = (ml / quarter).rounded(.down) * quarter
-      if lower == ml { return [ml] }
-      return [lower, lower + quarter].filter { abs($0 - ml) <= ml * 0.20 }
+      let ideal = ml * scale
+      let lower = (ideal / quarter).rounded(.down) * quarter
+      if lower == ideal { return [lower] }
+      return [lower, lower + quarter].filter { abs($0 - ml) <= ml * maxChange }
     }
     let total = target.reduce(0, +)
     var candidate: [Double: Double] = [:]
@@ -70,8 +168,11 @@ struct RecipeQuantities {
         return
       }
 
-      let delta = abs(volume - total)
-      guard delta <= min(total * 0.10, 10 * Double(servings)) else { return }
+      // An anchored recipe may grow by up to 20% (50 ml to 2 oz). Compare rounding
+      // error to the proportionally scaled drink, not to the old glass size.
+      let ideal = total * scale
+      let delta = abs(volume - ideal)
+      guard delta <= min(ideal * 0.10, 10 * Double(servings)) else { return }
       // Prefer the 5% band. Within a band, minimize the fraction of liquid redistributed
       // between ingredients. Give broken 2:1 pairs and volume drift smaller penalties.
       var shift = 0.0
@@ -81,7 +182,7 @@ struct RecipeQuantities {
         shift += count * abs(ml / total - value / volume)
         if let twice = candidate[2 * ml], twice != 2 * value { broken += count * ml / total }
       }
-      let drift = delta / total
+      let drift = delta / ideal
       let score = shift / 2 + 0.1 * broken + 0.3 * drift
       let rank = (drift > 0.05 ? 1 : 0, score, drift)
       if rank < bestRank {
