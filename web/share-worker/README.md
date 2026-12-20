@@ -13,8 +13,14 @@ https://bartenders-deal-share.delaho-h.workers.dev, keeps answering for links se
 | `GET /r/<id>` | The link people tap. It opens the app through universal links. Otherwise it shows a web page with Open Graph tags (the link preview in WhatsApp, Slack, iMessage…) and the recipe as text. |
 | `GET /r/<id>/card.jpg` | The 1200×630 preview image. The app renders it and uploads it with the share. |
 | `GET /.well-known/apple-app-site-association` | Universal links for `/r/*` (`APP_ID` in `wrangler.jsonc`). |
+| `GET /robots.txt`, `/sitemap.xml` | For search engines (`src/seo.ts`, #186): the sitemap lists the site's own pages, never share links; `/api/` is disallowed. |
 | `GET /`, `/privacy`, `/support`, `/terms` | The landing page, privacy policy, support and terms (`src/legal.ts`, #183). Static, no scripts or trackers, relative links. The App Store listing and the app's About link here. The support address is `SUPPORT_EMAIL` there (`support@lastwordbar.app`). |
 
+- Search and previews (`src/seo.ts`, #186): every page's canonical and Open Graph URLs name
+  `https://lastwordbar.app` whichever host served it, so the old host never competes in search.
+  Share pages carry `schema.org/Recipe` JSON-LD (recipes, not books), and the share, landing and
+  support pages Safari's Smart App Banner (`apple-itunes-app`, `APP_STORE_ID`; on share pages the
+  share link is the `app-argument`). A missing share's page is `noindex`.
 - `payload` is checked only at the envelope level here. The app validates every field when it imports a share.
 - `preview` holds the page's display text, formatted by the app (amounts, units), so the Worker never re-implements recipe formatting.
 
