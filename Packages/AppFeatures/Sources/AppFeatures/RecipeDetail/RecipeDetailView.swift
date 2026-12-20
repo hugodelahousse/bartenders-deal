@@ -444,7 +444,7 @@ public struct RecipeDetailView: View {
         if let url = recipe.sourceURL {
           Link(destination: url) {
             HStack(spacing: 2) {
-              Text("Official spec")
+              Text("Source")
               Image(systemName: "arrow.up.right").imageScale(.small)
             }
           }
