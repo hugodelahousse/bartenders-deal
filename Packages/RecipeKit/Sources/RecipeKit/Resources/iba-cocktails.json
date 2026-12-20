@@ -1555,10 +1555,10 @@
     },
     {
       "id": "iba.dark-n-stormy",
-      "name": "Dark 'N' Stormy",
+      "name": "Dark Rum & Ginger",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Dark Bermuda rum floated on spicy ginger beer. Bermuda's national drink.",
       "technique": "build",
       "glass": "highball",
@@ -1580,11 +1580,12 @@
       },
       "ingredients": [
         {
-          "name": "Gosling's Black Seal rum",
+          "name": "Dark rum",
           "amount": {
             "value": 60,
             "unit": "ml"
-          }
+          },
+          "note": "a rich Bermudian black rum"
         },
         {
           "name": "Ginger beer",
