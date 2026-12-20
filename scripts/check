@@ -15,5 +15,13 @@ lap lint
 taps=(); for _ in 1 2 3 4 5 6 7; do taps+=(--do touch:recipes.title); done
 "$ROOT/scripts/shot" recipes --out "$ROOT/artifacts/checks/recipes-art-style.png" "${taps[@]}" \
   --do expect:artStyle.sheet >/dev/null || die "7 taps on the Recipes title don't open the art style"
+# What the Search tab's unreachable toolbar held (#194): Share Favorites on the Favorites count
+# line (first share asks for the name), the sharing name and iCloud status in About.
+"$ROOT/scripts/shot" search/favorites --out "$ROOT/artifacts/checks/search-share-favorites.png" \
+  --do touch:browse.share.favorites --do expect:share.name.confirm >/dev/null \
+  || die "Share Favorites isn't reachable by touch in Search"
+"$ROOT/scripts/shot" ingredients/foot/sync --out "$ROOT/artifacts/checks/about-sharing.png" \
+  --do touch:ingredients.about --do touch:about.sharing.name --do expect:about.sync >/dev/null \
+  || die "The sharing name or iCloud status isn't reachable by touch in About"
 lap touches
 report
