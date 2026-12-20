@@ -279,12 +279,12 @@ private struct ScanThumbnail: View {
     .frame(width: 40, height: height)
     .accessibilityHidden(true)
     .task(id: art) {
-      guard art.exists, image == nil else { return }
+      guard image == nil else { return }
       let image = await art.load()
       guard !Task.isCancelled else { return }
       loaded = (art, image)
     }
-    .screenshotPending(art.exists && image == nil && !finished)
+    .screenshotPending(image == nil && !finished)
   }
 }
 
