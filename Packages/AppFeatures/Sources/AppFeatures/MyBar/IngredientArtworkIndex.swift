@@ -1,31 +1,23 @@
 import CatalogKit
 import SwiftUI
 
-/// The catalog item whose art stands for an ingredient. Where several items match, painted
-/// prefers one with a bundled painting (lime juice for limes: the fruit has none); engraved and
-/// riso draw every item, so they prefer the produce itself.
+/// The catalog item whose art stands for an ingredient. Every item has drawn art, so where
+/// several items match, the produce itself wins (the lime, not lime juice, for limes).
 @MainActor
 struct IngredientArtworkIndex {
   static let height: CGFloat = 58
-  static let bundled = Self(catalog: CatalogData.bundled)
-  static let drawn = Self(catalog: CatalogData.bundled, drawn: true)
-
-  static func forStyle(_ style: ArtStyle) -> Self { style.plateStyle == nil ? bundled : drawn }
+  static let shared = Self(catalog: CatalogData.bundled)
 
   let items: [IngredientKey: CatalogItem]
   private let namedItems: [String: CatalogItem]
   private let ingredients: any IngredientCatalog
 
-  init(
-    catalog: Catalog?, ingredients: any IngredientCatalog = BundledIngredientCatalog.shared,
-    drawn: Bool = false
-  ) {
+  init(catalog: Catalog?, ingredients: any IngredientCatalog = BundledIngredientCatalog.shared) {
     var items: [IngredientKey: CatalogItem] = [:]
     var names: [String: CatalogItem] = [:]
     var preferredItems: Set<CatalogItemID> = []
     for item in catalog?.items ?? [] {
-      let preferred =
-        drawn ? item.category == .produce : CatalogThumbnails.url(for: item) != nil
+      let preferred = item.category == .produce
       if preferred { preferredItems.insert(item.id) }
       func outranks(_ current: CatalogItem?) -> Bool {
         guard let current else { return true }
@@ -42,7 +34,7 @@ struct IngredientArtworkIndex {
         }
       }
     }
-    // Produce without art of its own (painted style): show what it makes (lemons → the lemon juice bottle).
+    // Ingredients with no item of their own: show what they make.
     let graph = IngredientGraph.bundled
     let byID = Dictionary(uniqueKeysWithValues: (catalog?.items ?? []).map { ($0.id, $0) })
     for info in graph.vocabulary.ingredients

@@ -1,5 +1,7 @@
 # tools/catalog-art
 
+> **Not shipped.** These paintings echo real products' labels (wordmarks, crests, trade dress), so the app doesn't bundle them (#182, App Store guideline 5.2.1): it draws catalog art procedurally (`Packages/CocktailPlates/Sources/CocktailPlates/Catalog`). Before shipping any painting again, make its label generic: no brand words, crests, copied label layouts or distinctive bottle shapes.
+
 Bottle and ingredient art for the catalog (#23), one painting per CatalogKit item, in the #13 illustration style made skeuomorphic: embossed glass, paper labels, wax, foil, cork.
 
 | Piece | What it is |
@@ -7,7 +9,7 @@ Bottle and ingredient art for the catalog (#23), one painting per CatalogKit ite
 | `prompts/bottle.txt` | Subject template for bottled items. Relaxes #13's no-text rule for the bottle's own label only. |
 | `prompts/object.txt` | Subject template for produce, eggs and pantry still lifes. No text. |
 | `shots.json` | Slots per catalog item ID. `_bottles` holds the default bottle shape per category or subcategory, so each shelf has its own look (squat spirit bottles, apothecary liqueurs, dasher-capped bitters, juice flasks…). |
-| `generate.py` | Fills the template, then runs #13's `generate.sh` and `check-edges.sh`. Writes `Assets/catalog/<id>.jpg` and `manifest.json`, and the app's 630 px copy in `Packages/AppFeatures/Sources/AppFeatures/Resources/Catalog/` (`generate.py bundle` redoes them all). |
+| `generate.py` | Fills the template, then runs #13's `generate.sh` and `check-edges.sh`. Writes `Assets/catalog/<id>.jpg` and `manifest.json`. |
 
 ```sh
 tools/catalog-art/generate.py print cat.campari            # full prompt, nothing generated
