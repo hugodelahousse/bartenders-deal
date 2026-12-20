@@ -111,8 +111,9 @@ public final class CloudSync {
   nonisolated private static let log = Logger(subsystem: "BartendersDeal", category: "CloudSync")
 }
 
-/// `browse/sync*` routes: the Library with its menu's iCloud line. A library over the fixture
-/// store with a fixed status (nothing is watched or synced) and an offline sharer.
+/// `ingredients/foot/sync*` routes: the foot of Ingredients, whose About shows the sharing name and
+/// the iCloud line. A library over the fixture store with a fixed status (nothing is watched or
+/// synced) and an offline sharer.
 struct SyncStatusRoute: View {
   @State private var library: RecipeLibrary
   @State private var sharer = Sharer(client: OfflineShareClient(), defaults: Self.defaults)
@@ -124,9 +125,12 @@ struct SyncStatusRoute: View {
   }
 
   var body: some View {
-    BrowseView(recipes: library.recipes, book: Fixtures.makeBook())
-      .environment(library)
-      .environment(\.sharer, sharer)
+    IngredientsView(
+      model: MyBarModel(recipes: library.recipes, bars: BarStore(home: .homeBar)),
+      startsAtEnd: true
+    )
+    .environment(library)
+    .environment(\.sharer, sharer)
   }
 
   private static var defaults: UserDefaults {

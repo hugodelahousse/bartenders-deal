@@ -36,7 +36,7 @@ enum ShareRequest: Hashable {
 /// og:image so other apps show it too. A link made once is reused while the content is unchanged.
 ///
 /// Shares carry the user's display name ("Hugo"), asked for on the first share and editable from
-/// the Library's share menu. It's only a label: no account, nothing checks it.
+/// About (at the foot of Ingredients). It's only a label: no account, nothing checks it.
 @MainActor
 @Observable
 final class Sharer {
@@ -279,7 +279,7 @@ private struct ShareAlerts: ViewModifier {
       } message: {
         Text(
           "Friends see it on what you share, like “\(ShareText.bookTitle(by: name.isEmpty ? "Sam" : name))”. "
-            + "Change it any time from the share menu in Library.")
+            + "Change it any time in About, at the foot of Ingredients.")
       }
       .onChange(of: isAskingName) { _, asking in
         if asking { name = sharer.displayName ?? "" }

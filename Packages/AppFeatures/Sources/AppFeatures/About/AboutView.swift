@@ -1,3 +1,4 @@
+import RecipeKit
 import SwiftUI
 
 /// What About links to and credits (#183). The pages are the share service's (web/share-worker,
@@ -31,12 +32,14 @@ enum About {
   static let ibaURL = URL(string: "https://iba-world.com/cocktails/all-cocktails/")!
 }
 
-/// About Last Word: the version, the privacy policy, support and terms, where the recipes come
-/// from and the fonts' licenses. A sheet from "About Last Word" at the foot of Ingredients, out of
-/// the journeys' way.
+/// About Last Word: the version, the name shares are sent with and the iCloud status (#194), the
+/// privacy policy, support and terms, where the recipes come from and the fonts' licenses. A sheet
+/// from "About Last Word" at the foot of Ingredients, out of the journeys' way.
 struct AboutView: View {
   var version = About.appVersion
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.sharer) private var sharer
+  @Environment(RecipeLibrary.self) private var library: RecipeLibrary?
 
   var body: some View {
     NavigationStack {
@@ -55,6 +58,21 @@ struct AboutView: View {
           .frame(maxWidth: .infinity)
           .listRowBackground(Color.clear)
           .accessibilityElement(children: .combine)
+        }
+
+        if sharer != nil || library?.sync != nil {
+          Section {
+            if let sharer { SharingNameRow(sharer: sharer) }
+            if let sync = library?.sync?.status { syncRow(sync) }
+          } header: {
+            header("Sharing & iCloud")
+          } footer: {
+            if sharer != nil {
+              Text("Friends see your name on the drinks and favorites you share.")
+                .textStyle(.meta)
+                .foregroundStyle(.textSecondary)
+            }
+          }
         }
 
         Section {
@@ -110,6 +128,23 @@ struct AboutView: View {
     Text(title).textStyle(.eyebrow).foregroundStyle(.textSecondary)
   }
 
+  /// Whether the user's recipes, bars and favorites follow them through iCloud. A status, not an
+  /// action.
+  private func syncRow(_ sync: CloudSync.Status) -> some View {
+    HStack(spacing: Theme.Space.m) {
+      Label(sync.title, systemImage: sync.systemImage)
+        .textStyle(.label)
+        .foregroundStyle(.textPrimary)
+      Spacer(minLength: Theme.Space.s)
+      if let detail = sync.detail {
+        Text(detail).textStyle(.meta).foregroundStyle(.textSecondary)
+      }
+    }
+    .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("about.sync")
+    .listRowBackground(Color.dsSurface)
+  }
+
   /// A row that opens a web page, with the system's "leaves the app" arrow.
   private func link(_ title: String, systemImage: String, to url: URL) -> some View {
     Link(destination: url) {
@@ -125,5 +160,41 @@ struct AboutView: View {
       }
     }
     .listRowBackground(Color.dsSurface)
+  }
+}
+
+/// The name shares are sent with ("Shared by Hugo"), edited in place. Saved on return or when the
+/// sheet closes; an empty field clears it.
+private struct SharingNameRow: View {
+  let sharer: Sharer
+  @State private var name = ""
+  @FocusState private var isFocused: Bool
+
+  var body: some View {
+    HStack(spacing: Theme.Space.m) {
+      Label("Sharing name", systemImage: "person.crop.circle")
+        .textStyle(.label)
+        .foregroundStyle(.textPrimary)
+        .layoutPriority(1)
+      TextField("Your name", text: $name)
+        .textContentType(.givenName)
+        .submitLabel(.done)
+        .multilineTextAlignment(.trailing)
+        .textStyle(.label)
+        .foregroundStyle(.textSecondary)
+        .focused($isFocused)
+        .onSubmit(save)
+        .accessibilityLabel("Sharing name")
+        .accessibilityIdentifier("about.sharing.name")
+    }
+    .listRowBackground(Color.dsSurface)
+    .onAppear { name = sharer.displayName ?? "" }
+    .onChange(of: isFocused) { _, focused in if !focused { save() } }
+    .onDisappear(perform: save)
+  }
+
+  private func save() {
+    guard SharePayload.displayName(name) != sharer.displayName else { return }
+    sharer.setDisplayName(name)
   }
 }
