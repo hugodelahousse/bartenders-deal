@@ -283,7 +283,8 @@ struct MakeItView: View {
         let q = quantities[ingredient]
         IngredientRow(
           ingredient.name, quantity: q.quantity, unit: q.unit,
-          note: RecipeDetailText.note(ingredient), showsDivider: index < ingredients.count - 1)
+          note: RecipeDetailText.note(ingredient, quantity: q),
+          showsDivider: index < ingredients.count - 1)
       }
     }
   }

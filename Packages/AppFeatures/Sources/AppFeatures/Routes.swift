@@ -275,6 +275,12 @@ public enum Routes {
     Route("makeit/iba.negroni/step2/riso", style: .riso) {
       MakeItRoute("iba.negroni", completedSteps: 1)
     },
+    Route("detail/common.gin-and-tonic/oz") {
+      DetailRoute("common.gin-and-tonic", unit: .oz, startingAt: .ingredients)
+    },
+    Route("makeit/common.gin-and-tonic/oz") {
+      MakeItRoute("common.gin-and-tonic", completedSteps: 1, unit: .oz)
+    },
     Route("detail/iba.bramble/ingredients-oz") {
       DetailRoute("iba.bramble", unit: .oz, startingAt: .ingredients)
     },

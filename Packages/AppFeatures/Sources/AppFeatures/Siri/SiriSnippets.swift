@@ -84,6 +84,7 @@ struct HowToSnippet: View {
             let q = quantities[ingredient]
             IngredientRow(
               ingredient.name, quantity: q.quantity, unit: q.unit,
+              note: q.topUpGuide.map { "About \($0)" },
               showsDivider: index < lines.count - 1)
           }
         }

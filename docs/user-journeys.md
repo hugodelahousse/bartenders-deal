@@ -133,6 +133,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   - A small back button, and a big Next.
   - "⌄" leaves make mode but keeps the session in the Live Activity.
   - The recipe page's method shows the same inline quantities.
+  - In ounces, use a familiar base pour and adjust the other measures to suit. For a long
+    drink like a Gin & Tonic, show the mixer as a top-up with an estimate for the batch.
 
 ### 6. Explore by taste: what to make or shop for
 

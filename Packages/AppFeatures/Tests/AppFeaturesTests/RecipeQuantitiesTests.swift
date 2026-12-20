@@ -6,27 +6,72 @@ import Testing
 
 @MainActor
 struct RecipeQuantitiesTests {
-  @Test func brambleScalesBeforeChoosingJiggerMarks() {
+  @Test func brambleUsesTwoOuncesOfGinPerServing() {
     let recipe = Fixtures.recipe("iba.bramble")
     func amounts(_ servings: Int, _ unit: VolumeUnit) -> [String] {
       let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: unit)
       return recipe.mixIngredients.map { quantities[$0].text }
     }
-    #expect(amounts(1, .oz) == ["1½ oz", "¾ oz", "½ oz", "½ oz"])
-    #expect(amounts(2, .oz) == ["3½ oz", "1¾ oz", "¾ oz", "1 oz"])
-    #expect(amounts(3, .oz) == ["5 oz", "2½ oz", "1¼ oz", "1½ oz"])
+    #expect(amounts(1, .oz) == ["2 oz", "1 oz", "½ oz", "½ oz"])
+    #expect(amounts(2, .oz) == ["4 oz", "2 oz", "1 oz", "1 oz"])
+    #expect(amounts(3, .oz) == ["6 oz", "3 oz", "1½ oz", "1¾ oz"])
     #expect(amounts(1, .ml) == ["50 ml", "25 ml", "12.5 ml", "15 ml"])
+  }
+
+  @Test func highballMixersAreFlexibleWithAScaledGuide() {
+    let recipe = Fixtures.recipe("common.gin-and-tonic")
+    let gin = recipe.ingredients[0]
+    let tonic = recipe.ingredients[1]
+    let single = RecipeQuantities(recipe, volumeUnit: .oz)
+    #expect(single[gin].text == "2 oz")
+    #expect(single[tonic].text == "Top up")
+    #expect(single[tonic].topUpGuide == "6 oz")
+    let double = RecipeQuantities(recipe, servings: 2, volumeUnit: .oz)
+    #expect(double[gin].text == "4 oz")
+    #expect(double[tonic].topUpGuide == "12 oz")
+    let metric = RecipeQuantities(recipe, volumeUnit: .ml)
+    #expect(metric[gin].text == "50 ml")
+    #expect(metric[tonic].text == "150 ml")
+    let step = StepText.plain(StepText.parts(recipe, quantities: single)[1])
+    #expect(step.contains("2 oz gin, then the tonic water (about 6 oz)"))
+    #expect(MakeItActivityAttributes(recipe: recipe, volumeUnit: .oz).steps[1].plain == step)
+    #expect(SiriAnswers.howTo(recipe, volumeUnit: .oz).contains("about 6 oz Tonic water to top up"))
+    let shared = ShareContent.recipe(recipe, volumeUnit: .oz)
+    #expect(shared.plainText.contains("Top up with Tonic water (about 6 oz)"))
+    #expect(shared.preview.sections[0].lines[1].contains("About 6 oz"))
+    #expect(shared.payload.recipes[0].ingredients == recipe.ingredients)
+  }
+
+  @Test func anchorsUseIngredientRolesRegardlessOfOrder() {
+    var sidecar = Fixtures.recipe("iba.sidecar")
+    sidecar.ingredients.reverse()
+    let amounts = RecipeQuantities(sidecar, volumeUnit: .oz)
+    #expect(sidecar.mixIngredients.map { amounts[$0].text } == ["¾ oz", "¾ oz", "1½ oz"])
+    let negroni = Fixtures.recipe("iba.negroni")
+    let equal = RecipeQuantities(negroni, volumeUnit: .oz)
+    #expect(negroni.mixIngredients.allSatisfy { equal[$0].text == "1 oz" })
+    var custom = Fixtures.recipe("iba.bramble")
+    custom.ingredients[0].amount = .measured(Measure(1.75, .oz))
+    #expect(RecipeQuantities(custom, volumeUnit: .oz)[custom.ingredients[0]].text == "1¾ oz")
+  }
+
+  @Test func keepSplitJuicesAndFloatsMeasured() {
+    for id in ["common.bay-breeze", "iba.dark-n-stormy"] {
+      let recipe = Fixtures.recipe(id)
+      let quantities = RecipeQuantities(recipe, volumeUnit: .oz)
+      #expect(recipe.mixIngredients.allSatisfy { quantities[$0].topUpGuide == nil })
+    }
   }
 
   @Test func samePoursInInstructionsSiriAndShares() {
     let recipe = Fixtures.recipe("iba.bramble")
     let steps = StepText.parts(recipe, servings: 1, volumeUnit: .oz).map(StepText.plain)
-    #expect(steps[0] == "Shake the 1½ oz gin, ¾ oz lemon and ½ oz syrup with ice.")
+    #expect(steps[0] == "Shake the 2 oz gin, 1 oz lemon and ½ oz syrup with ice.")
     #expect(steps[2].contains("½ oz crème de mûre"))
     #expect(MakeItActivityAttributes(recipe: recipe, volumeUnit: .oz).steps.map(\.plain) == steps)
     let shared = ShareContent.recipe(recipe, volumeUnit: .oz)
     let expected = [
-      "1½ oz Gin", "¾ oz Fresh lemon juice", "½ oz Sugar syrup", "½ oz Crème de mûre",
+      "2 oz Gin", "1 oz Fresh lemon juice", "½ oz Sugar syrup", "½ oz Crème de mûre",
     ]
     #expect(shared.preview.sections[0].lines == expected)
     #expect(shared.cacheKey != ShareContent.recipe(recipe, volumeUnit: .ml).cacheKey)
@@ -49,7 +94,7 @@ struct RecipeQuantitiesTests {
     ]
     recipe.ingredients += extras
     let quantities = RecipeQuantities(recipe, volumeUnit: .oz)
-    #expect(quantities[recipe.ingredients[0]].text == "1½ oz")
+    #expect(quantities[recipe.ingredients[0]].text == "2 oz")
     #expect(
       extras.map { quantities[$0].text } == [
         "1¾ oz", "⅛ oz", "½–1 oz", "2 tsp", "2 dashes", "Top up",
@@ -68,7 +113,6 @@ struct RecipeQuantitiesTests {
 
   /// Check what actually prints, including tiny pours and the fallback, at every stepper size.
   @Test func catalogPoursStayWithinBudget() throws {
-    var outsideFivePercent: [String] = []
     for recipe in Fixtures.library.recipes {
       for servings in 1...12 {
         let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: .oz)
@@ -79,12 +123,14 @@ struct RecipeQuantitiesTests {
             measure.followsVolumeUnit(for: ingredient.name), let ml = measure.millilitres
           else { continue }
           let q = quantities[ingredient]
-          let value = try #require(QuantityText.parse(q.quantity)?.value)
+          let text = q.topUpGuide ?? q.text
+          let value = try #require(QuantityText.parse(String(text.prefix { $0 != " " }))?.value)
           let original = ml * Double(servings)
           let actual: Double
-          switch q.unit {
+          switch text.split(separator: " ").last {
           case "oz":
-            #expect((value * 4).rounded() == value * 4)
+            let marks = q.topUpGuide == nil ? 4.0 : 2.0
+            #expect((value * marks).rounded() == value * marks)
             actual = value * MeasureUnit.millilitresPerOunce
           case "tsp":
             #expect(value == 1 || value == 2)
@@ -98,13 +144,8 @@ struct RecipeQuantitiesTests {
           shown += actual
         }
         let difference = abs(shown - total)
-        #expect(difference <= min(total * 0.1, 10 * Double(servings)), "\(recipe.id) ×\(servings)")
-        if servings == 1 && difference > total * 0.05 { outsideFivePercent.append(recipe.name) }
+        #expect(difference <= total * 0.2, "\(recipe.id) ×\(servings)")
       }
     }
-    #expect(
-      outsideFivePercent.sorted() == [
-        "Blood and Sand", "French Connection", "Porn Star Martini", "Russian Spring Punch",
-      ])
   }
 }
