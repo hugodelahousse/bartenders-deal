@@ -152,31 +152,13 @@ struct BundledIngredientCatalogTests {
 
 @MainActor
 struct MyBarModelTests {
-  @Test func ingredientArtworkUsesCatalogAliasesAndTheBundledPainting() async throws {
-    let artwork = IngredientArtworkIndex.bundled
-    let gin = try #require(artwork.items["gin"])
-    #expect(gin.id == "cat.gin.london-dry")
-    #expect(artwork.items["lemon"]?.id == "cat.juice.lemon")
-    #expect(artwork.item(named: "Limes")?.id == "cat.juice.lime")
-    #expect(artwork.item(named: "Fresh lime juice")?.id == "cat.juice.lime")
-    #expect(artwork.item(named: "other ingredient not in the catalog") == nil)
-    let url = try #require(CatalogThumbnails.url(for: gin))
-    let thumbnail = await CatalogThumbnails.load(url, height: IngredientArtworkIndex.height)
-    #expect(thumbnail != nil)
-  }
-
-  @Test func drawnArtworkPrefersTheProduce() {
-    let artwork = IngredientArtworkIndex.drawn
+  @Test func ingredientArtworkUsesCatalogAliasesAndPrefersTheProduce() {
+    let artwork = IngredientArtworkIndex.shared
     #expect(artwork.items["gin"]?.id == "cat.gin.london-dry")
     #expect(artwork.items["lemon"]?.id == "cat.lemon")
     #expect(artwork.item(named: "Limes")?.id == "cat.lime")
     #expect(artwork.item(named: "Fresh lime juice")?.id == "cat.juice.lime")
-  }
-
-  /// Engraved and riso draw every item, so the produce itself stands for it.
-  @Test func artworkFollowsTheArtStyle() {
-    #expect(IngredientArtworkIndex.forStyle(.engraved).items["lemon"]?.id == "cat.lemon")
-    #expect(IngredientArtworkIndex.forStyle(.riso).items["lemon"]?.id == "cat.lemon")
+    #expect(artwork.item(named: "other ingredient not in the catalog") == nil)
   }
 
   @Test func togglingRecomputesAndSaves() {

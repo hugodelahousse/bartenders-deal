@@ -73,9 +73,11 @@ struct SharePreviewText: Codable, Hashable {
   static func recipe(_ recipe: Recipe, volumeUnit: VolumeUnit) -> SharePreviewText {
     let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
     func line(_ ingredient: RecipeIngredient) -> String {
-      let quantity = quantities[ingredient].text
-      let name = quantity.isEmpty ? ingredient.name : "\(quantity) \(ingredient.name)"
-      return RecipeDetailText.note(ingredient).map { "\(name) (\($0))" } ?? name
+      let quantity = quantities[ingredient]
+      let name =
+        quantity.topUpGuide == nil
+        ? quantity.line(for: ingredient.name) : "Top up with \(ingredient.name)"
+      return RecipeDetailText.note(ingredient, quantity: quantity).map { "\(name) (\($0))" } ?? name
     }
     var sections = [Section(heading: "Ingredients", lines: recipe.mixIngredients.map(line))]
     if !recipe.garnishes.isEmpty {

@@ -128,7 +128,8 @@ struct ShareCardView: View {
     case .recipe(let recipe):
       let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
       all = recipe.mixIngredients.map {
-        Line(lead: quantities[$0].text, text: $0.name)
+        let q = quantities[$0]
+        return Line(lead: q.topUpGuide.map { "≈\($0)" } ?? q.text, text: $0.name)
       }
     case .book(_, let recipes):
       all = recipes.map { Line(lead: "", text: $0.name) }

@@ -40,10 +40,6 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
     }
   }
 
-  /// `plate`, for the catalog art code that still handles a style without plates.
-  // TODO(#182): remove once the catalog paintings are gone (CatalogThumbnail, IngredientArtworkIndex).
-  var plateStyle: PlateArtStyle? { plate }
-
   static let storageKey = "artStyle"
   public static let `default` = ArtStyle.riso
 }

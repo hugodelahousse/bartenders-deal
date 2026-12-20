@@ -17,8 +17,7 @@ let package = Package(
   targets: [
     .target(
       name: "AppFeatures",
-      dependencies: ["RecipeKit", "MakeItKit", "CatalogKit", "CocktailPlates"],
-      resources: [.copy("Resources/Catalog")]),
+      dependencies: ["RecipeKit", "MakeItKit", "CatalogKit", "CocktailPlates"]),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [

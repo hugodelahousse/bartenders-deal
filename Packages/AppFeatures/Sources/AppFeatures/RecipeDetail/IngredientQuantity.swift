@@ -27,6 +27,13 @@ public enum VolumeUnit: String, CaseIterable, Sendable {
 struct IngredientQuantity: Equatable {
   var quantity: String
   var unit: String?
+  /// Flexible mixer amount for the chosen batch, e.g. "6 oz".
+  var topUpGuide: String?
+
+  func line(for name: String) -> String {
+    if let topUpGuide { return "Top up with \(name) (about \(topUpGuide))" }
+    return text.isEmpty ? name : "\(text) \(name)"
+  }
 
   var text: String {
     [quantity, unit].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
@@ -61,9 +68,10 @@ struct IngredientQuantity: Equatable {
     }
   }
 
-  init(quantity: String, unit: String?) {
+  init(quantity: String, unit: String?, topUpGuide: String? = nil) {
     self.quantity = quantity
     self.unit = unit
+    self.topUpGuide = topUpGuide
   }
 
   init(_ measure: Measure) {
@@ -152,8 +160,9 @@ enum RecipeDetailText {
   }
 
   /// Name, then any qualifiers ("molasses-based, not agricole · Optional").
-  static func note(_ ingredient: RecipeIngredient) -> String? {
-    let parts = [ingredient.note, ingredient.isOptional ? "Optional" : nil].compactMap { $0 }
+  static func note(_ ingredient: RecipeIngredient, quantity: IngredientQuantity) -> String? {
+    let guide = quantity.topUpGuide.map { "About \($0)" }
+    let parts = [guide, ingredient.note, ingredient.isOptional ? "Optional" : nil].compactMap { $0 }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
@@ -161,8 +170,7 @@ enum RecipeDetailText {
   static func shareText(_ recipe: Recipe, servings: Int, volumeUnit: VolumeUnit) -> String {
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     func line(_ ingredient: RecipeIngredient) -> String {
-      let amount = quantities[ingredient].text
-      return "• " + (amount.isEmpty ? ingredient.name : "\(amount) \(ingredient.name)")
+      "• " + quantities[ingredient].line(for: ingredient.name)
     }
     var lines = [recipe.name + (servings > 1 ? " (×\(servings))" : ""), ""]
     lines += recipe.mixIngredients.map(line)

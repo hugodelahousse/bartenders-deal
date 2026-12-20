@@ -13,7 +13,7 @@
       "name": "Alexander",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Cognac, chocolate liqueur and cream shaken into a rich, dessert-like after-dinner drink.",
       "technique": "shake",
       "glass": "cocktail",
@@ -49,7 +49,7 @@
           "note": "brown"
         },
         {
-          "name": "Fresh cream",
+          "name": "Cream",
           "amount": {
             "value": 30,
             "unit": "ml"
@@ -74,7 +74,7 @@
       "name": "Americano",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A low-proof Italian aperitivo: bitter Campari and sweet vermouth lengthened with soda.",
       "technique": "build",
       "glass": "rocks",
@@ -122,7 +122,7 @@
           "note": "half"
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -130,7 +130,7 @@
         "Fill an old fashioned glass with ice cubes.",
         "Add the {0:Campari} and {1:vermouth}.",
         "Finish with a splash of {2:soda} and stir gently.",
-        "Garnish with {3:orange slice} and {4:lemon zest}."
+        "Garnish with {3:orange slice} and {4:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/americano/"
     },
@@ -195,7 +195,7 @@
       "name": "Aviation",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A gin sour tinted pale violet, with cherry and floral notes from maraschino and crème de violette.",
       "technique": "shake",
       "glass": "cocktail",
@@ -247,7 +247,7 @@
           }
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "optional": true,
           "garnish": true
         }
@@ -256,7 +256,7 @@
         "Add the {0:gin}, {1:maraschino liqueur}, {2:lemon juice} and {3:crème de violette} to a shaker with cracked ice.",
         "Shake until well chilled.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {4:maraschino cherry} (optional)."
+        "Garnish with {4:cocktail cherry} (optional)."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/aviation/"
     },
@@ -265,7 +265,7 @@
       "name": "Bee's Knees",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "A Prohibition-era gin sour sweetened with honey and softened with orange juice.",
       "technique": "shake",
       "glass": "cocktail",
@@ -289,7 +289,7 @@
       },
       "ingredients": [
         {
-          "name": "Dry gin",
+          "name": "London dry gin",
           "amount": {
             "value": 52.5,
             "unit": "ml"
@@ -317,7 +317,7 @@
           }
         },
         {
-          "name": "Lemon or orange zest",
+          "name": "Lemon or orange twist",
           "optional": true,
           "garnish": true
         }
@@ -326,7 +326,7 @@
         "Stir the {1:honey syrup} into the {2:lemon} and {3:orange juices} in a shaker until it dissolves.",
         "Add the {0:gin} and ice and shake hard.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {4:lemon or orange zest} (optional)."
+        "Garnish with {4:lemon or orange twist} (optional)."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/bees-knees/"
     },
@@ -497,7 +497,7 @@
       "name": "Bloody Mary",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Vodka and tomato juice seasoned with lemon, Worcestershire, hot sauce and pepper. The brunch staple.",
       "technique": "stir",
       "glass": "rocks",
@@ -547,7 +547,7 @@
           }
         },
         {
-          "name": "Tabasco",
+          "name": "Hot sauce",
           "amount": {
             "approx": "toTaste"
           }
@@ -577,7 +577,7 @@
         }
       ],
       "steps": [
-        "Combine the {0:vodka}, {1:tomato juice} and {2:lemon juice} in a mixing glass. Season with {3:Worcestershire sauce}, {4:Tabasco}, {5:celery salt} and {6:black pepper}, then add ice and stir gently.",
+        "Combine the {0:vodka}, {1:tomato juice} and {2:lemon juice} in a mixing glass. Season with {3:Worcestershire sauce}, {4:hot sauce}, {5:celery salt} and {6:black pepper}, then add ice and stir gently.",
         "Strain into a rocks glass, or into an ice-filled highball if the guest wants it on ice.",
         "Garnish with {7:celery stalk} (optional) and {8:lemon wedge} (optional)."
       ],
@@ -588,7 +588,7 @@
       "name": "Boulevardier",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "The Negroni's whiskey cousin: bourbon or rye in place of gin makes it rounder and warmer.",
       "technique": "stir",
       "glass": "cocktail",
@@ -633,11 +633,11 @@
           }
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "optional": true,
           "garnish": true
         }
@@ -646,7 +646,7 @@
         "Combine the {0:bourbon or rye}, {1:Campari} and {2:sweet vermouth} in a mixing glass and fill it with ice.",
         "Stir until very cold and slightly diluted, about 20–30 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {3:orange zest} and {4:lemon zest} (optional)."
+        "Garnish with {3:orange twist} and {4:lemon twist} (optional)."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/boulevardier/"
     },
@@ -655,7 +655,7 @@
       "name": "Bramble",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "A gin sour over crushed ice, streaked with blackberry liqueur. Dick Bradsell's 1980s London classic.",
       "technique": "shake",
       "glass": "rocks",
@@ -692,7 +692,7 @@
           }
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 12.5,
             "unit": "ml"
@@ -729,7 +729,7 @@
       "name": "Brandy Crusta",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A New Orleans original from the 1850s: a brandy sour dressed in a sugared rim and a long citrus peel.",
       "technique": "stir",
       "glass": "cocktail",
@@ -788,7 +788,7 @@
           }
         },
         {
-          "name": "Aromatic bitters",
+          "name": "Angostura bitters",
           "amount": {
             "value": 2,
             "unit": "dash"
@@ -800,7 +800,7 @@
           "note": "on a citrus-moistened rim"
         },
         {
-          "name": "Orange or lemon peel",
+          "name": "Orange or lemon twist",
           "garnish": true,
           "note": "one long piece"
         }
@@ -808,7 +808,7 @@
       "steps": [
         "Moisten the rim of a slim cocktail glass with an orange or lemon slice, then dip it in {6:fine white sugar}.",
         "Curl a long strip of {7:orange or lemon peel} around the inside of the glass.",
-        "Stir the {0:brandy}, {1:maraschino liqueur}, {2:orange curaçao}, {3:lemon juice}, {4:simple syrup} and {5:aromatic bitters} with ice in a mixing glass until cold.",
+        "Stir the {0:brandy}, {1:maraschino liqueur}, {2:orange curaçao}, {3:lemon juice}, {4:simple syrup} and {5:Angostura bitters} with ice in a mixing glass until cold.",
         "Strain into the prepared glass."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/brandy-crusta/"
@@ -818,7 +818,7 @@
       "name": "Caipirinha",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Cachaça, lime and sugar muddled in the glass. Brazil's national cocktail.",
       "technique": "muddle",
       "glass": "doubleRocks",
@@ -856,11 +856,12 @@
           "note": "cut into small wedges"
         },
         {
-          "name": "White cane sugar",
+          "name": "Sugar",
           "amount": {
             "value": 4,
             "unit": "teaspoon"
-          }
+          },
+          "note": "white cane"
         }
       ],
       "steps": [
@@ -875,7 +876,7 @@
       "name": "Canchanchara",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Cuban sugarcane spirit with honey, lime and water. A rustic drink from Trinidad, Cuba.",
       "technique": "build",
       "glass": "rocks",
@@ -942,7 +943,7 @@
       "name": "Cardinale",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "A dry, gin-heavy take on the Negroni, with dry vermouth and only a touch of Campari.",
       "technique": "stir",
       "glass": "cocktail",
@@ -985,7 +986,7 @@
           }
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -993,7 +994,7 @@
         "Combine the {0:gin}, {1:dry vermouth} and {2:Campari} in a mixing glass and fill it with ice.",
         "Stir until very cold and slightly diluted, about 20–30 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {3:lemon zest}."
+        "Garnish with {3:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/cardinale/"
     },
@@ -1002,7 +1003,7 @@
       "name": "Casino",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 5,
+      "revision": 6,
       "summary": "Slightly sweet Old Tom gin with maraschino, lemon and orange bitters. A close relative of the Aviation.",
       "technique": "shake",
       "glass": "rocks",
@@ -1054,11 +1055,11 @@
           "optional": true
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -1066,7 +1067,7 @@
         "Add the {0:Old Tom gin}, {1:maraschino liqueur}, {2:lemon juice} and {3:orange bitters} to a shaker and fill it with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a chilled old fashioned glass over fresh ice.",
-        "Garnish with {4:lemon zest} and {5:maraschino cherry}."
+        "Garnish with {4:lemon twist} and {5:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/casino/"
     },
@@ -1075,7 +1076,7 @@
       "name": "Champagne Cocktail",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "A bitters-soaked sugar cube fizzing at the bottom of a glass of Champagne, with a little cognac.",
       "technique": "build",
       "glass": "flute",
@@ -1134,11 +1135,11 @@
           }
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -1146,7 +1147,7 @@
         "Put the {4:sugar cube} in a large Champagne glass and soak it with the {2:bitters}.",
         "Add the {1:cognac}, and the {3:Grand Marnier} if using.",
         "Slowly top with chilled {0:Champagne}.",
-        "Garnish with {5:orange zest} and {6:maraschino cherry}."
+        "Garnish with {5:orange twist} and {6:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/champagne-cocktail/"
     },
@@ -1155,7 +1156,7 @@
       "name": "Chartreuse Swizzle",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Green Chartreuse swizzled with pineapple, lime and falernum. Herbal meets tiki.",
       "technique": "swizzle",
       "glass": "highball",
@@ -1207,7 +1208,7 @@
           }
         },
         {
-          "name": "Mint leaves",
+          "name": "Mint sprig",
           "garnish": true
         },
         {
@@ -1220,7 +1221,7 @@
         "Pour the {0:green Chartreuse}, {1:pineapple juice}, {2:lime juice} and {3:falernum} into a tall glass and add pebble ice.",
         "Spin a swizzle stick (or bar spoon) between your palms to mix hard.",
         "Top with more pebble ice.",
-        "Garnish with {4:mint leaves} and {5:nutmeg}."
+        "Garnish with {4:mint sprig} and {5:nutmeg}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/chartreuse-swizzle/"
     },
@@ -1229,7 +1230,7 @@
       "name": "Clover Club",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A pink, silky gin sour sweetened with raspberry, from a Philadelphia gentlemen's club.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1280,7 +1281,7 @@
           }
         },
         {
-          "name": "Fresh raspberries",
+          "name": "Raspberries",
           "garnish": true
         }
       ],
@@ -1288,7 +1289,7 @@
         "Add the {0:gin}, {1:raspberry syrup}, {2:lemon juice} and {3:egg white} to a shaker and fill it with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {4:fresh raspberries}."
+        "Garnish with {4:raspberries}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/clover-club/"
     },
@@ -1297,7 +1298,7 @@
       "name": "Corpse Reviver #2",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Equal parts gin, Cointreau, Lillet and lemon with a hint of absinthe. Once sold as a hangover cure.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1358,7 +1359,7 @@
           "optional": true
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         }
       ],
@@ -1366,7 +1367,7 @@
         "Add the {0:gin}, {1:Cointreau}, {2:Lillet Blanc}, {3:lemon juice} and {4:absinthe} to a shaker and fill it with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {5:orange zest}."
+        "Garnish with {5:orange twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/corpse-reviver-2/"
     },
@@ -1375,7 +1376,7 @@
       "name": "Cosmopolitan",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Citrus vodka, Cointreau, lime and cranberry. Pink, tart and very much of the 1990s.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1443,7 +1444,7 @@
       "name": "Cuba Libre",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Rum and cola sharpened with fresh lime.",
       "technique": "build",
       "glass": "highball",
@@ -1503,7 +1504,7 @@
       "name": "Daiquiri",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Rum, lime and sugar in balance. The simplest sour, and a test of any bartender.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1539,15 +1540,16 @@
           }
         },
         {
-          "name": "Superfine sugar",
+          "name": "Sugar",
           "amount": {
             "value": 2,
             "unit": "barSpoon"
-          }
+          },
+          "note": "superfine"
         }
       ],
       "steps": [
-        "Stir the {0:rum}, {1:lime} and {2:sugar} together in a shaker until the sugar dissolves.",
+        "Stir the {0:rum}, {1:lime} and {2:sugar} together in a shaker until it dissolves.",
         "Add ice and shake hard.",
         "Strain into a chilled cocktail glass."
       ],
@@ -1558,7 +1560,7 @@
       "name": "Dark 'N' Stormy",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Dark Bermuda rum floated on spicy ginger beer. Bermuda's national drink.",
       "technique": "build",
       "glass": "highball",
@@ -1594,7 +1596,7 @@
           }
         },
         {
-          "name": "Lime wedge or slice",
+          "name": "Lime wedge",
           "garnish": true
         }
       ],
@@ -1686,7 +1688,7 @@
       "name": "Dry Martini",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Cold gin with a whisper of dry vermouth. Clean, sharp and endlessly argued over.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1720,7 +1722,7 @@
           }
         },
         {
-          "name": "Lemon peel",
+          "name": "Lemon twist",
           "garnish": true,
           "note": "oils expressed over the drink"
         },
@@ -1744,7 +1746,7 @@
       "name": "Espresso Martini",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka, coffee liqueur and fresh espresso shaken to a creamy foam. Bradsell's 1980s pick-me-up.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1781,7 +1783,7 @@
           "note": "Kahlúa"
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 10,
             "unit": "ml"
@@ -1802,7 +1804,7 @@
         }
       ],
       "steps": [
-        "Add the {0:vodka}, {1:coffee liqueur}, {2:sugar syrup} and {3:espresso} to a shaker and fill it with ice.",
+        "Add the {0:vodka}, {1:coffee liqueur}, {2:simple syrup} and {3:espresso} to a shaker and fill it with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a chilled cocktail glass.",
         "Float three {4:coffee beans} on the foam."
@@ -1861,7 +1863,7 @@
       "name": "French 75",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "A gin sour topped with Champagne, named after a First World War field gun.",
       "technique": "shake",
       "glass": "flute",
@@ -1899,7 +1901,7 @@
           }
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 15,
             "unit": "ml"
@@ -1972,7 +1974,7 @@
       "name": "French Martini",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka, raspberry liqueur and pineapple shaken to a light foam. Fruity and smooth.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2014,7 +2016,7 @@
           }
         },
         {
-          "name": "Lemon peel",
+          "name": "Lemon twist",
           "garnish": true,
           "note": "oils expressed over the drink"
         }
@@ -2032,7 +2034,7 @@
       "name": "Garibaldi",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Campari and fresh orange juice, ideally fluffy and just squeezed. Named after Italy's unifier.",
       "technique": "build",
       "glass": "highball",
@@ -2086,7 +2088,7 @@
       "name": "Gin Basil Smash",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "A bright green gin sour packed with fresh basil, from Hamburg's Le Lion bar.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2123,7 +2125,7 @@
           }
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 22.5,
             "unit": "ml"
@@ -2138,7 +2140,7 @@
         }
       ],
       "steps": [
-        "Add the {0:gin}, {1:lemon juice}, {2:sugar syrup} and {3:basil} to a shaker with ice.",
+        "Add the {0:gin}, {1:lemon juice}, {2:simple syrup} and {3:basil} to a shaker with ice.",
         "Shake vigorously to bruise the {3:basil}.",
         "Pour into a chilled cocktail glass."
       ],
@@ -2149,7 +2151,7 @@
       "name": "Gin Fizz",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A gin sour lifted with soda and served without ice. Tart, light and fizzy.",
       "technique": "shake",
       "glass": "highball",
@@ -2203,7 +2205,7 @@
           "garnish": true
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "optional": true,
           "garnish": true
         }
@@ -2212,7 +2214,7 @@
         "Shake the {0:gin}, {1:lemon juice} and {2:simple syrup} with ice.",
         "Strain into a tall, slim glass with no ice.",
         "Top with a splash of {3:soda water}.",
-        "Garnish with {4:lemon slice} and {5:lemon zest} (optional)."
+        "Garnish with {4:lemon slice} and {5:lemon twist} (optional)."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/gin-fizz/"
     },
@@ -2221,7 +2223,7 @@
       "name": "Grand Margarita",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "A Margarita made with Grand Marnier, which adds cognac depth to the orange.",
       "technique": "shake",
       "glass": "rocks",
@@ -2266,8 +2268,9 @@
           }
         },
         {
-          "name": "Sea salt rim",
-          "garnish": true
+          "name": "Salt rim",
+          "garnish": true,
+          "note": "sea salt"
         },
         {
           "name": "Lime slice",
@@ -2287,7 +2290,7 @@
       "name": "Grasshopper",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Mint and chocolate liqueurs shaken with cream. Green, sweet and dessert-like.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2323,16 +2326,20 @@
           }
         },
         {
-          "name": "Fresh cream",
+          "name": "Cream",
           "amount": {
             "value": 20,
             "unit": "ml"
           }
         },
         {
-          "name": "Mint leaf",
+          "name": "Mint",
           "optional": true,
-          "garnish": true
+          "garnish": true,
+          "amount": {
+            "value": 1,
+            "unit": "leaf"
+          }
         }
       ],
       "steps": [
@@ -2348,7 +2355,7 @@
       "name": "Hanky Panky",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Gin and sweet vermouth sharpened with a dash of Fernet. Created at the Savoy by Ada Coleman.",
       "technique": "stir",
       "glass": "cocktail",
@@ -2393,7 +2400,7 @@
           }
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         }
       ],
@@ -2401,7 +2408,7 @@
         "Combine the {0:gin}, {1:sweet vermouth} and {2:Fernet-Branca} in a mixing glass and fill it with ice.",
         "Stir until very cold and slightly diluted, about 20–30 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {3:orange zest}."
+        "Garnish with {3:orange twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/hanky-panky/"
     },
@@ -2473,7 +2480,7 @@
       "name": "Horse's Neck",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Cognac and ginger ale, served long with a dramatic spiral of lemon peel.",
       "technique": "build",
       "glass": "highball",
@@ -2517,7 +2524,7 @@
           "optional": true
         },
         {
-          "name": "Lemon peel",
+          "name": "Lemon twist",
           "garnish": true,
           "note": "one long spiral"
         }
@@ -2534,7 +2541,7 @@
       "name": "IBA Tiki",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 5,
+      "revision": 6,
       "summary": "The IBA's own tiki drink: two Cuban rums, nutty liqueurs, passion fruit, pineapple and fresh ginger.",
       "technique": "shake",
       "glass": "tiki",
@@ -2557,18 +2564,20 @@
       },
       "ingredients": [
         {
-          "name": "Havana Club Profundo rum",
+          "name": "Aged rum",
           "amount": {
             "value": 30,
             "unit": "ml"
-          }
+          },
+          "note": "Cuban"
         },
         {
-          "name": "Havana Club Smoky rum",
+          "name": "Dark rum",
           "amount": {
             "value": 30,
             "unit": "ml"
-          }
+          },
+          "note": "smoky"
         },
         {
           "name": "Amaretto",
@@ -2614,27 +2623,28 @@
           }
         },
         {
-          "name": "Fresh ginger",
+          "name": "Ginger",
           "amount": {
             "value": 1,
             "unit": "slice"
           },
-          "note": "thin"
+          "note": "fresh, thin"
         },
         {
           "name": "Citrus",
           "garnish": true
         },
         {
-          "name": "Dehydrated pineapple slice",
-          "garnish": true
+          "name": "Pineapple slice",
+          "garnish": true,
+          "note": "dehydrated"
         }
       ],
       "steps": [
         "Muddle the {8:ginger slice} in a shaker.",
-        "Add the {0:Profundo rum}, {1:Smoky rum}, {2:amaretto}, {3:Frangelico}, {4:maraschino liqueur}, {5:passion fruit purée}, {6:pineapple juice} and {7:lime juice}, then fill with ice and shake hard.",
+        "Add the {0:aged rum}, {1:dark rum}, {2:amaretto}, {3:Frangelico}, {4:maraschino liqueur}, {5:passion fruit purée}, {6:pineapple juice} and {7:lime juice}, then fill with ice and shake hard.",
         "Strain into a chilled tiki mug filled with pebble ice.",
-        "Garnish with {9:citrus} and {10:dehydrated pineapple slice}."
+        "Garnish with {9:citrus} and {10:pineapple slice}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/iba-tiki/"
     },
@@ -2643,7 +2653,7 @@
       "name": "Illegal",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Smoky mezcal and funky overproof rum in a spiced, lime-bright sour.",
       "technique": "shake",
       "glass": "cocktail",
@@ -2667,11 +2677,12 @@
       },
       "ingredients": [
         {
-          "name": "Espadín mezcal",
+          "name": "Mezcal",
           "amount": {
             "value": 30,
             "unit": "ml"
-          }
+          },
+          "note": "espadín"
         },
         {
           "name": "Jamaican overproof white rum",
@@ -2730,7 +2741,7 @@
       "name": "Irish Coffee",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 3,
+      "revision": 4,
       "summary": "Hot coffee, Irish whiskey and sugar under a cap of cold cream. Drink the coffee through the cream.",
       "technique": "build",
       "glass": "irishCoffee",
@@ -2766,7 +2777,7 @@
           }
         },
         {
-          "name": "Fresh cream",
+          "name": "Cream",
           "amount": {
             "value": 50,
             "unit": "ml"
@@ -2793,7 +2804,7 @@
       "name": "John Collins",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Gin lemonade for grown-ups: gin, lemon, sugar and soda built over ice.",
       "technique": "build",
       "glass": "highball",
@@ -2848,7 +2859,7 @@
           "garnish": true
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -2857,7 +2868,7 @@
         "Pour in the {0:gin}, {1:lemon juice}, {2:simple syrup} and {3:soda water}.",
         "Give it a short, gentle stir.",
         "Use Old Tom gin and it becomes a Tom Collins.",
-        "Garnish with {4:lemon slice} and {5:maraschino cherry}."
+        "Garnish with {4:lemon slice} and {5:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/john-collins/"
     },
@@ -3111,7 +3122,7 @@
       "name": "Long Island Iced Tea",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Five white spirits with lemon and a splash of cola. It looks like iced tea and contains none.",
       "technique": "build",
       "glass": "highball",
@@ -3209,7 +3220,7 @@
       "name": "Mai Tai",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Trader Vic's 1944 blend of two rums with lime, orange curaçao and almond orgeat.",
       "technique": "shake",
       "glass": "doubleRocks",
@@ -3275,22 +3286,23 @@
           }
         },
         {
-          "name": "Pineapple spear",
+          "name": "Pineapple wedge",
+          "garnish": true,
+          "note": "cut as a long spear"
+        },
+        {
+          "name": "Mint sprig",
           "garnish": true
         },
         {
-          "name": "Mint leaves",
-          "garnish": true
-        },
-        {
-          "name": "Lime peel",
+          "name": "Lime twist",
           "garnish": true
         }
       ],
       "steps": [
         "Shake the {0:Jamaican rum}, {1:Martinique molasses rum}, {2:orange curaçao}, {3:orgeat}, {4:lime juice} and {5:simple syrup} with ice.",
         "Pour, ice and all, into a double rocks or highball glass.",
-        "Garnish with {6:pineapple spear}, {7:mint leaves} and {8:lime peel}."
+        "Garnish with {6:pineapple wedge}, {7:mint sprig} and {8:lime twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/mai-tai/"
     },
@@ -3423,7 +3435,7 @@
       "name": "Martinez",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 5,
+      "revision": 6,
       "summary": "An ancestor of the Martini: gin and sweet vermouth in equal measure, with maraschino and orange bitters.",
       "technique": "stir",
       "glass": "cocktail",
@@ -3474,7 +3486,7 @@
           "optional": true
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -3482,7 +3494,7 @@
         "Combine the {0:gin}, {1:sweet vermouth}, {2:maraschino liqueur} and {3:orange bitters} in a mixing glass and fill it with ice.",
         "Stir until very cold and slightly diluted, about 20–30 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {4:lemon zest}."
+        "Garnish with {4:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/martinez/"
     },
@@ -3553,7 +3565,7 @@
       "name": "Mimosa",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Equal parts orange juice and sparkling wine. Bright, easy and made for brunch.",
       "technique": "build",
       "glass": "flute",
@@ -3607,7 +3619,7 @@
       "name": "Mint Julep",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Bourbon, mint and sugar over packed ice in a frosted metal cup. The Kentucky Derby drink.",
       "technique": "muddle",
       "glass": "julepCup",
@@ -3636,18 +3648,19 @@
           }
         },
         {
-          "name": "Fresh mint",
+          "name": "Mint",
           "amount": {
             "value": 4,
             "unit": "sprig"
           }
         },
         {
-          "name": "Powdered sugar",
+          "name": "Sugar",
           "amount": {
             "value": 1,
             "unit": "teaspoon"
-          }
+          },
+          "note": "powdered"
         },
         {
           "name": "Water",
@@ -3674,7 +3687,7 @@
       "name": "Missionary's Downfall",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Donn Beach's frozen blend of rum, peach, pineapple, honey and lots of mint.",
       "technique": "blend",
       "glass": "copo",
@@ -3720,7 +3733,7 @@
           }
         },
         {
-          "name": "Honey mix",
+          "name": "Honey syrup",
           "amount": {
             "value": 30,
             "unit": "ml"
@@ -3734,12 +3747,13 @@
           }
         },
         {
-          "name": "Pineapple chunks",
+          "name": "Pineapple",
           "amount": {
             "value": 3,
             "upTo": 4,
             "unit": "piece"
-          }
+          },
+          "note": "in chunks"
         },
         {
           "name": "Mint sprig",
@@ -3751,7 +3765,7 @@
         }
       ],
       "steps": [
-        "Blend the {0:white rum}, {1:peach brandy}, {2:lime juice}, {3:honey mix}, {4:mint} and {5:pineapple chunks} with about half a cup of crushed ice.",
+        "Blend the {0:white rum}, {1:peach brandy}, {2:lime juice}, {3:honey syrup}, {4:mint} and {5:pineapple chunks} with about half a cup of crushed ice.",
         "Serve in a large coppa glass.",
         "Garnish with {6:mint sprig} and {7:pineapple slice}."
       ],
@@ -3762,7 +3776,7 @@
       "name": "Mojito",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Rum, lime, sugar and mint lengthened with soda. Havana's most famous highball.",
       "technique": "muddle",
       "glass": "highball",
@@ -3800,18 +3814,19 @@
           }
         },
         {
-          "name": "Fresh mint",
+          "name": "Mint",
           "amount": {
             "value": 6,
             "unit": "sprig"
           }
         },
         {
-          "name": "White cane sugar",
+          "name": "Sugar",
           "amount": {
             "value": 2,
             "unit": "teaspoon"
-          }
+          },
+          "note": "white cane"
         },
         {
           "name": "Soda water",
@@ -3842,7 +3857,7 @@
       "name": "Monkey Gland",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Gin and orange juice with a touch of absinthe and grenadine. A 1920s Paris creation from Harry's New York Bar.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3865,7 +3880,7 @@
       },
       "ingredients": [
         {
-          "name": "Dry gin",
+          "name": "London dry gin",
           "amount": {
             "value": 45,
             "unit": "ml"
@@ -3905,7 +3920,7 @@
       "name": "Moscow Mule",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka, spicy ginger beer and lime, traditionally served in a copper mug.",
       "technique": "build",
       "glass": "copperMug",
@@ -4031,7 +4046,7 @@
       "name": "Negroni",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 3,
+      "revision": 4,
       "summary": "Equal parts gin, Campari and sweet vermouth. Bitter, sweet and strong, the Florentine classic.",
       "technique": "build",
       "glass": "rocks",
@@ -4094,7 +4109,7 @@
       "name": "New York Sour",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "A whiskey sour with a layer of dry red wine floated on top.",
       "technique": "shake",
       "glass": "rocks",
@@ -4153,11 +4168,11 @@
           "note": "Shiraz or Malbec, floated"
         },
         {
-          "name": "Lemon or orange zest",
+          "name": "Lemon or orange twist",
           "garnish": true
         },
         {
-          "name": "Cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -4165,7 +4180,7 @@
         "Shake the {0:rye or bourbon}, {1:simple syrup}, {2:lemon juice} and {3:egg white} hard with ice.",
         "Strain into a chilled rocks glass filled with ice.",
         "Pour the {4:wine} slowly over the back of a spoon so it floats on top.",
-        "Garnish with {5:lemon or orange zest} and {6:cherry}."
+        "Garnish with {5:lemon or orange twist} and {6:cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/new-york-sour/"
     },
@@ -4258,7 +4273,7 @@
       "name": "Old Fashioned",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Spirit, sugar, bitters and water: the original definition of a cocktail, made with American whiskey.",
       "technique": "muddle",
       "glass": "rocks",
@@ -4307,8 +4322,9 @@
           }
         },
         {
-          "name": "Orange slice or zest",
-          "garnish": true
+          "name": "Orange slice",
+          "garnish": true,
+          "note": "or a twist"
         },
         {
           "name": "Cocktail cherry",
@@ -4320,7 +4336,7 @@
         "Muddle until the {1:sugar} dissolves.",
         "Fill the glass with ice cubes and add the {0:whiskey}.",
         "Stir gently.",
-        "Garnish with {4:orange slice or zest} and {5:cocktail cherry}."
+        "Garnish with {4:orange slice or twist} and {5:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/old-fashioned/"
     },
@@ -4329,7 +4345,7 @@
       "name": "Paloma",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 5,
+      "revision": 6,
       "summary": "Tequila and grapefruit soda with lime and a pinch of salt. Mexico's everyday highball.",
       "technique": "build",
       "glass": "highball",
@@ -4519,7 +4535,7 @@
       "name": "Penicillin",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Blended Scotch with honey, lemon and ginger under a smoky Islay float. Sam Ross's modern classic.",
       "technique": "shake",
       "glass": "rocks",
@@ -4572,13 +4588,13 @@
           }
         },
         {
-          "name": "Fresh ginger",
+          "name": "Ginger",
           "amount": {
             "value": 2,
             "upTo": 3,
             "unit": "slice"
           },
-          "note": "quarter-sized"
+          "note": "fresh, quarter-sized"
         },
         {
           "name": "Candied ginger",
@@ -4809,7 +4825,7 @@
       "name": "Planter's Punch",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "The Jamaican punch formula of sour, sweet and strong: rum, lime and cane juice.",
       "technique": "build",
       "glass": "rocks",
@@ -4853,14 +4869,14 @@
           }
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         }
       ],
       "steps": [
         "Pour the {0:Jamaican rum}, {1:lime juice} and {2:sugar cane juice} straight into a small tumbler or terracotta cup.",
         "Dilute to taste with ice, water or fresh juice.",
-        "Garnish with {3:orange zest}."
+        "Garnish with {3:orange twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/planters-punch/"
     },
@@ -5011,7 +5027,7 @@
       "name": "Rabo de Galo",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Brazil's answer to the Manhattan: cachaça, sweet vermouth and artichoke-based Cynar.",
       "technique": "build",
       "glass": "rocks",
@@ -5081,7 +5097,7 @@
       "name": "Ramos Fizz",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "A cloud-like New Orleans fizz from 1888, famous for its very long shake and towering foam.",
       "technique": "shake",
       "glass": "highball",
@@ -5125,7 +5141,7 @@
           }
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 30,
             "unit": "ml"
@@ -5168,7 +5184,7 @@
         }
       ],
       "steps": [
-        "Add the {0:gin}, {1:lime juice}, {2:lemon juice}, {3:sugar syrup}, {4:cream}, {5:egg white}, {6:orange flower water} and {7:vanilla extract} to a shaker. Add ice and shake for about two minutes.",
+        "Add the {0:gin}, {1:lime juice}, {2:lemon juice}, {3:simple syrup}, {4:cream}, {5:egg white}, {6:orange flower water} and {7:vanilla extract} to a shaker. Add ice and shake for about two minutes.",
         "Double strain, discard the ice, and return the drink to the shaker.",
         "Dry shake (no ice) for another minute to build the foam.",
         "Strain into a highball glass and top with {8:soda} so the foam rises."
@@ -5180,7 +5196,7 @@
       "name": "Remember the Maine",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Rye, sweet vermouth and cherry brandy in an absinthe-rinsed glass. A rich, spirituous drink.",
       "technique": "stir",
       "glass": "cocktail",
@@ -5217,7 +5233,7 @@
           }
         },
         {
-          "name": "Cherry brandy",
+          "name": "Cherry liqueur",
           "amount": {
             "value": 15,
             "unit": "ml"
@@ -5233,15 +5249,15 @@
           "note": "for rinsing the glass"
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
       "steps": [
         "Swirl the {3:absinthe} around a coupe to coat it, then pour out the excess.",
-        "Stir the {0:rye}, {1:sweet vermouth} and {2:cherry brandy} with ice in a mixing glass until cold.",
+        "Stir the {0:rye}, {1:sweet vermouth} and {2:cherry liqueur} with ice in a mixing glass until cold.",
         "Strain into the rinsed glass.",
-        "Garnish with {4:lemon zest}."
+        "Garnish with {4:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/remember-the-maine/"
     },
@@ -5250,7 +5266,7 @@
       "name": "Russian Spring Punch",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka, lemon and blackcurrant topped with sparkling wine. Dick Bradsell's 1980s London punch.",
       "technique": "shake",
       "glass": "highball",
@@ -5294,7 +5310,7 @@
           }
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 10,
             "unit": "ml"
@@ -5317,7 +5333,7 @@
         }
       ],
       "steps": [
-        "Shake the {0:vodka}, {1:lemon juice}, {2:crème de cassis} and {3:sugar syrup} with ice.",
+        "Shake the {0:vodka}, {1:lemon juice}, {2:crème de cassis} and {3:simple syrup} with ice.",
         "Strain into a tall glass filled with ice.",
         "Top with {4:sparkling wine}.",
         "Garnish with {5:blackberries} and {6:lemon slice} (optional)."
@@ -5329,7 +5345,7 @@
       "name": "Rusty Nail",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Scotch sweetened with Drambuie's honey and herbs. Two ingredients, built over ice.",
       "technique": "build",
       "glass": "rocks",
@@ -5351,7 +5367,7 @@
       },
       "ingredients": [
         {
-          "name": "Scotch whisky",
+          "name": "Blended Scotch whisky",
           "amount": {
             "value": 45,
             "unit": "ml"
@@ -5365,7 +5381,7 @@
           }
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -5373,7 +5389,7 @@
         "Fill an old fashioned glass with ice cubes.",
         "Pour in the {0:Scotch} and {1:Drambuie}.",
         "Give it a short, gentle stir.",
-        "Garnish with {2:lemon zest}."
+        "Garnish with {2:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/rusty-nail/"
     },
@@ -5382,7 +5398,7 @@
       "name": "Sazerac",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "New Orleans' signature drink: cognac, Peychaud's bitters and sugar in an absinthe-rinsed glass. Rye whiskey replaced cognac after the Civil War.",
       "technique": "stir",
       "glass": "rocks",
@@ -5434,7 +5450,7 @@
           }
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -5443,7 +5459,7 @@
         "Stir the {0:cognac}, {2:sugar} and {3:bitters} with ice in a mixing glass until cold.",
         "Empty the ice and excess {1:absinthe} from the prepared glass.",
         "Strain the drink into it.",
-        "Garnish with {4:lemon zest}."
+        "Garnish with {4:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/sazerac/"
     },
@@ -5452,7 +5468,7 @@
       "name": "Sea Breeze",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka with cranberry and grapefruit juice. Tart, pink and easy.",
       "technique": "build",
       "glass": "highball",
@@ -5496,11 +5512,11 @@
           }
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         },
         {
-          "name": "Cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -5508,7 +5524,7 @@
         "Fill a highball glass with ice cubes.",
         "Pour in the {0:vodka}, {1:cranberry juice} and {2:grapefruit juice}.",
         "Give it a short, gentle stir.",
-        "Garnish with {3:orange zest} and {4:cherry}."
+        "Garnish with {3:orange twist} and {4:cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/sea-breeze/"
     },
@@ -5517,7 +5533,7 @@
       "name": "Sex on the Beach",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka and peach schnapps with orange and cranberry juice. Sweet, fruity and long.",
       "technique": "build",
       "glass": "highball",
@@ -5585,7 +5601,7 @@
       "name": "Sherry Cobbler",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Sherry, sugar and citrus over crushed ice. A 19th-century hit, and one of the drinks that made the drinking straw popular.",
       "technique": "shake",
       "glass": "julepCup",
@@ -5621,14 +5637,15 @@
           }
         },
         {
-          "name": "Superfine sugar",
+          "name": "Sugar",
           "amount": {
             "value": 1,
             "unit": "teaspoon"
-          }
+          },
+          "note": "superfine"
         },
         {
-          "name": "Orange wheel",
+          "name": "Orange",
           "amount": {
             "value": 0.5,
             "unit": "slice"
@@ -5636,7 +5653,7 @@
           "note": "cut into two quarters"
         },
         {
-          "name": "Lemon wheel",
+          "name": "Lemon",
           "amount": {
             "value": 0.5,
             "unit": "slice"
@@ -5644,25 +5661,25 @@
           "note": "cut into two quarters"
         },
         {
-          "name": "Fresh berries",
+          "name": "Berries",
           "garnish": true
         },
         {
-          "name": "Orange wheel",
+          "name": "Orange slice",
           "garnish": true,
           "note": "a quarter"
         },
         {
-          "name": "Lemon wheel",
+          "name": "Lemon slice",
           "garnish": true,
           "note": "a quarter"
         }
       ],
       "steps": [
-        "Shake the {0:Amontillado}, {1:Palo Cortado}, {2:sugar} and the quartered {3:orange} and {4:lemon wheels} briefly with ice.",
+        "Shake the {0:Amontillado}, {1:Palo Cortado}, {2:sugar} and the quartered {3:orange} and {4:lemon slices} briefly with ice.",
         "Strain into a julep cup packed with crushed ice.",
         "Serve with straws.",
-        "Garnish with {5:fresh berries}, {6:orange wheel} and {7:lemon wheel}."
+        "Garnish with {5:berries}, {6:orange slice} and {7:lemon slice}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/sherry-cobbler/"
     },
@@ -5727,7 +5744,7 @@
       "name": "Singapore Sling",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Gin, cherry liqueur and Bénédictine with lots of pineapple. Created at Raffles Hotel, Singapore.",
       "technique": "shake",
       "glass": "hurricane",
@@ -5809,11 +5826,11 @@
           "optional": true
         },
         {
-          "name": "Pineapple",
+          "name": "Pineapple wedge",
           "garnish": true
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -5821,7 +5838,7 @@
         "Add the {0:gin}, {1:cherry liqueur}, {2:Cointreau}, {3:Bénédictine}, {4:pineapple juice}, {5:lime juice}, {6:grenadine} and {7:Angostura bitters} to a shaker filled with ice cubes.",
         "Shake well.",
         "Strain into an ice-filled hurricane glass.",
-        "Garnish with {8:pineapple} and {9:maraschino cherry}."
+        "Garnish with {8:pineapple} and {9:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/singapore-sling/"
     },
@@ -5987,7 +6004,7 @@
       "name": "Spritz",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Prosecco, Aperol and soda over ice. The Venetian aperitivo.",
       "technique": "build",
       "glass": "wine",
@@ -6050,7 +6067,7 @@
       "name": "Stinger",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Cognac cooled with white crème de menthe. A minty, high-society digestif.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6086,9 +6103,13 @@
           }
         },
         {
-          "name": "Mint leaf",
+          "name": "Mint",
           "optional": true,
-          "garnish": true
+          "garnish": true,
+          "amount": {
+            "value": 1,
+            "unit": "leaf"
+          }
         }
       ],
       "steps": [
@@ -6104,7 +6125,7 @@
       "name": "Suffering Bastard",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 5,
+      "revision": 6,
       "summary": "Brandy and gin with lime, bitters and ginger beer. Invented in 1940s Cairo as a hangover cure.",
       "technique": "shake",
       "glass": "highball",
@@ -6185,7 +6206,7 @@
       "name": "Tequila Sunrise",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Tequila and orange juice with grenadine sinking through it in a sunrise gradient.",
       "technique": "build",
       "glass": "highball",
@@ -6228,15 +6249,15 @@
           }
         },
         {
-          "name": "Orange slice or zest",
+          "name": "Orange slice",
           "garnish": true,
-          "note": "half slice"
+          "note": "half slice, or a twist"
         }
       ],
       "steps": [
         "Fill a highball glass with ice and add the {0:tequila} and {1:orange juice}.",
         "Pour in the {2:grenadine} so it sinks and fades upward like a sunrise. Don't stir.",
-        "Garnish with {3:orange slice or zest}."
+        "Garnish with {3:orange slice or twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/tequila-sunrise/"
     },
@@ -6245,7 +6266,7 @@
       "name": "Three Dots and a Dash",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 5,
+      "revision": 6,
       "summary": "Donn Beach's wartime tiki drink, named for Morse code V for victory: rhum agricole, honey and allspice.",
       "technique": "blend",
       "glass": "copo",
@@ -6328,12 +6349,12 @@
           "optional": true
         },
         {
-          "name": "Cherries",
+          "name": "Cocktail cherry",
           "garnish": true,
           "note": "three"
         },
         {
-          "name": "Pineapple chunk",
+          "name": "Pineapple wedge",
           "garnish": true,
           "note": "one rectangular piece"
         }
@@ -6342,7 +6363,7 @@
         "Put the {0:Martinique rhum agricole}, {1:aged rum}, {2:falernum}, {3:allspice dram}, {4:lime juice}, {5:orange juice}, {6:honey syrup} and {7:Angostura bitters} in a blender. Add about 350 ml of crushed ice and flash blend.",
         "Pour into a footed copo glass.",
         "Top up with more crushed ice.",
-        "Garnish with {8:cherries} and {9:pineapple chunk}."
+        "Garnish with {8:cherries} and {9:pineapple wedge}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/three-dots-and-a-dash/"
     },
@@ -6351,7 +6372,7 @@
       "name": "Tipperary",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 5,
+      "revision": 6,
       "summary": "Irish whiskey, sweet vermouth and green Chartreuse, stirred. Herbal and warming.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6419,7 +6440,7 @@
       "name": "Tommy's Margarita",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "A Margarita that swaps orange liqueur for agave nectar so the tequila comes through. From Tommy's in San Francisco.",
       "technique": "shake",
       "glass": "rocks",
@@ -6546,7 +6567,7 @@
       "name": "Tuxedo",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 5,
+      "revision": 6,
       "summary": "A Martini variation from the Tuxedo Club with Old Tom gin, dry vermouth and hints of maraschino and absinthe.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6604,11 +6625,11 @@
           }
         },
         {
-          "name": "Cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -6616,7 +6637,7 @@
         "Combine the {0:Old Tom gin}, {1:dry vermouth}, {2:maraschino liqueur}, {3:absinthe} and {4:orange bitters} in a mixing glass and fill it with ice.",
         "Stir until very cold and slightly diluted, about 20–30 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {5:cherry} and {6:lemon zest}."
+        "Garnish with {5:cherry} and {6:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/tuxedo/"
     },
@@ -6625,7 +6646,7 @@
       "name": "Ve.N.To",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 4,
+      "revision": 5,
       "summary": "Grappa with honey, lemon and chamomile. An Italian sour named for the Veneto region.",
       "technique": "shake",
       "glass": "rocks",
@@ -6663,7 +6684,7 @@
           }
         },
         {
-          "name": "Honey mix",
+          "name": "Honey syrup",
           "amount": {
             "value": 15,
             "unit": "ml"
@@ -6686,7 +6707,7 @@
           "optional": true
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         },
         {
@@ -6695,10 +6716,10 @@
         }
       ],
       "steps": [
-        "Add the {0:white grappa}, {1:lemon juice}, {2:honey mix} and {3:chamomile cordial} to a shaker. Add {4:egg white} if using and fill with ice.",
+        "Add the {0:white grappa}, {1:lemon juice}, {2:honey syrup} and {3:chamomile cordial} to a shaker. Add {4:egg white} if using and fill with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a chilled small tumbler filled with ice.",
-        "Garnish with {5:lemon zest} and {6:white grapes}."
+        "Garnish with {5:lemon twist} and {6:white grapes}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/ve-n-to/"
     },
@@ -6707,7 +6728,7 @@
       "name": "Vesper",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Gin and vodka with Lillet Blanc, shaken. The Martini James Bond orders in Casino Royale.",
       "technique": "shake",
       "glass": "cocktail",
@@ -6749,7 +6770,7 @@
           }
         },
         {
-          "name": "Lemon zest",
+          "name": "Lemon twist",
           "garnish": true
         }
       ],
@@ -6757,7 +6778,7 @@
         "Add the {0:gin}, {1:vodka} and {2:Lillet Blanc} to a shaker and fill it with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {3:lemon zest}."
+        "Garnish with {3:lemon twist}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/vesper/"
     },
@@ -6766,7 +6787,7 @@
       "name": "Vieux Carré",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Rye, cognac and sweet vermouth with Bénédictine and Peychaud's, from the Hotel Monteleone in the French Quarter.",
       "technique": "stir",
       "glass": "cocktail",
@@ -6825,11 +6846,11 @@
           }
         },
         {
-          "name": "Orange zest",
+          "name": "Orange twist",
           "garnish": true
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
@@ -6837,7 +6858,7 @@
         "Combine the {0:rye}, {1:cognac}, {2:sweet vermouth}, {3:Bénédictine} and {4:Peychaud's bitters} in a mixing glass and fill it with ice.",
         "Stir until very cold and slightly diluted, about 20–30 seconds.",
         "Strain into a chilled cocktail glass.",
-        "Garnish with {5:orange zest} and {6:maraschino cherry}."
+        "Garnish with {5:orange twist} and {6:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/vieux-carre/"
     },
@@ -6846,7 +6867,7 @@
       "name": "Whiskey Sour",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Bourbon, lemon and sugar, optionally silkened with egg white. The sour most people learn first.",
       "technique": "shake",
       "glass": "goblet",
@@ -6881,7 +6902,7 @@
           }
         },
         {
-          "name": "Sugar syrup",
+          "name": "Simple syrup",
           "amount": {
             "value": 20,
             "unit": "ml"
@@ -6901,16 +6922,16 @@
           "note": "half"
         },
         {
-          "name": "Maraschino cherry",
+          "name": "Cocktail cherry",
           "garnish": true
         }
       ],
       "steps": [
-        "Add the {0:bourbon}, {1:lemon juice} and {2:sugar syrup} to a shaker and fill it with ice.",
+        "Add the {0:bourbon}, {1:lemon juice} and {2:simple syrup} to a shaker and fill it with ice.",
         "Shake hard until the tin is frosty, about 10 seconds.",
         "Strain into a cobbler glass, or into an old fashioned glass over ice if served on the rocks.",
         "If using {3:egg white}, shake a little longer so it foams.",
-        "Garnish with {4:orange slice} and {5:maraschino cherry}."
+        "Garnish with {4:orange slice} and {5:cocktail cherry}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/whiskey-sour/"
     },
@@ -6975,7 +6996,7 @@
       "name": "Zombie",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 4,
+      "revision": 5,
       "summary": "Donn Beach's notoriously strong blend of three rums, lime, grapefruit, cinnamon and spice.",
       "technique": "blend",
       "glass": "highball",
@@ -7057,7 +7078,7 @@
           "optional": true
         },
         {
-          "name": "Pernod",
+          "name": "Absinthe",
           "amount": {
             "value": 6,
             "unit": "drop"
@@ -7065,15 +7086,15 @@
           "optional": true
         },
         {
-          "name": "Mint leaves",
+          "name": "Mint sprig",
           "garnish": true
         }
       ],
       "steps": [
-        "Put the {0:dark Jamaican rum}, {1:gold Puerto Rican rum} and {2:Demerara rum} in a blender. Add the {3:lime juice}, {4:falernum}, {5:Donn's mix}, {6:grenadine}, {7:Angostura bitters}, {8:Pernod} and about 170 g of cracked ice.",
+        "Put the {0:dark Jamaican rum}, {1:gold Puerto Rican rum} and {2:Demerara rum} in a blender. Add the {3:lime juice}, {4:falernum}, {5:Donn's mix}, {6:grenadine}, {7:Angostura bitters}, {8:absinthe} and about 170 g of cracked ice.",
         "Pulse for a few seconds.",
         "Pour into a tall glass.",
-        "Garnish with {9:mint leaves}."
+        "Garnish with {9:mint sprig}."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/zombie/"
     }

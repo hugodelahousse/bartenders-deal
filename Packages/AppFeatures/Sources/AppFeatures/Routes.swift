@@ -118,6 +118,11 @@ public enum Routes {
         initialText: "lemon", recipes: Fixtures.library.recipes, focusesSearch: false
       ) { _ in }
     },
+    // The picker searching the ingredients that recipes name in several forms (#192).
+    Route("ingredients/picker/lime") { ingredientPicker("lime") },
+    Route("ingredients/picker/mint") { ingredientPicker("mint") },
+    Route("ingredients/picker/sugar") { ingredientPicker("sugar") },
+    Route("ingredients/picker/cherry") { ingredientPicker("cherry") },
     Route("ingredients/riso", style: .riso) { navigationFixture(selection: .ingredients) },
     Route("ingredients/aperitifs", style: .riso) {
       navigationFixture(selection: .ingredients, ingredientSearch: "aperitif")
@@ -268,6 +273,12 @@ public enum Routes {
     Route("makeit/iba.negroni/riso", style: .riso) { MakeItRoute("iba.negroni") },
     Route("makeit/iba.negroni/step2/riso", style: .riso) {
       MakeItRoute("iba.negroni", completedSteps: 1)
+    },
+    Route("detail/common.gin-and-tonic/oz") {
+      DetailRoute("common.gin-and-tonic", unit: .oz, startingAt: .ingredients)
+    },
+    Route("makeit/common.gin-and-tonic/oz") {
+      MakeItRoute("common.gin-and-tonic", completedSteps: 1, unit: .oz)
     },
     Route("detail/iba.bramble/ingredients-oz") {
       DetailRoute("iba.bramble", unit: .oz, startingAt: .ingredients)
@@ -483,6 +494,13 @@ public enum Routes {
   ]
 
   public static func named(_ id: String) -> Route? { all.first { $0.id == id } }
+
+  @MainActor
+  private static func ingredientPicker(_ search: String) -> some View {
+    IngredientPicker(initialText: search, recipes: Fixtures.library.recipes, focusesSearch: false) {
+      _ in
+    }
+  }
 
   @MainActor
   private static func navigationFixture(

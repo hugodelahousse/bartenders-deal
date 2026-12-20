@@ -366,7 +366,8 @@ public struct RecipeDetailView: View {
     let line = coverage?[ingredient.name]
     let row = IngredientRow(
       ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
-      note: RecipeDetailText.note(ingredient), isMissing: line?.isMissing ?? false,
+      note: RecipeDetailText.note(ingredient, quantity: quantity),
+      isMissing: line?.isMissing ?? false,
       status: line.flatMap { CoverageText.caption(for: $0) }, showsDivider: !isLast)
     let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
     return Group {
@@ -444,7 +445,7 @@ public struct RecipeDetailView: View {
         if let url = recipe.sourceURL {
           Link(destination: url) {
             HStack(spacing: 2) {
-              Text("Official spec")
+              Text("Source")
               Image(systemName: "arrow.up.right").imageScale(.small)
             }
           }

@@ -272,7 +272,7 @@ extension PlateSpec {
         rim = rim ?? PlateGarnish(rawValue: "wedge-" + cit)
       } else if let cit, has("slice|wheel") {
         rim = rim ?? PlateGarnish(rawValue: "wheel-" + cit)
-      } else if has("lemon (twist|zest|peel)|lime peel") && !has("or") {
+      } else if has("lemon (twist|zest|peel)|lime (twist|peel)") && !has("or") {
         rim = rim ?? .twist
       } else if has("zest|twist|peel|citrus") {
         rim = rim ?? .peel
