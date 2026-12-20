@@ -99,6 +99,11 @@ public enum Routes {
       RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: Fixtures.homeBar))
     },
     Route("ingredients") { navigationFixture(selection: .ingredients) },
+    Route("ingredients/foot") {
+      IngredientsView(
+        model: MyBarModel(recipes: Fixtures.library.recipes, bars: BarStore(home: .homeBar)),
+        startsAtEnd: true)
+    },
     Route("ingredients/shopping") {
       navigationFixture(selection: .ingredients, shopping: .preview(Fixtures.shoppingItems))
     },
@@ -411,6 +416,8 @@ public enum Routes {
       SharingNameRoute(pending: .recipe(Fixtures.recipe("iba.negroni")))
     },
     Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
+    Route("about") { AboutView(version: "1.0.0 (412)") },
+    Route("about/riso", style: .riso) { AboutView(version: "1.0.0 (412)") },
     Route("procedural") { ProceduralContactSheet() },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
