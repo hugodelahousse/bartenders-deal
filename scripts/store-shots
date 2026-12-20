@@ -5,6 +5,7 @@
 #   scripts/store-shots                 shoot every frame, then compose
 #   scripts/store-shots --captions      compose again from the last shots (after editing captions)
 #   scripts/store-shots --only ID       shoot one frame (and its overlay), then compose all
+#   scripts/store-shots --ground dark   compose on another ground than the manifest's (paper|dark)
 # Captions, routes and frame order live in store/frames.json.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
@@ -13,12 +14,13 @@ DEVICE="iPhone 17 Pro Max"
 MANIFEST="$ROOT/store/frames.json"
 OUT="$ARTIFACTS/store"
 SHOTS="$OUT/shots"
-shoot=1; only=""
+shoot=1; only=""; ground=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --captions) shoot=""; shift ;;
     --only) only="$2"; shift 2 ;;
-    *) die "usage: scripts/store-shots [--captions] [--only ID]" ;;
+    --ground) ground="$2"; shift 2 ;;
+    *) die "usage: scripts/store-shots [--captions] [--only ID] [--ground paper|dark]" ;;
   esac
 done
 mkdir -p "$SHOTS" "$ARTIFACTS/logs"
@@ -48,6 +50,6 @@ if [ -n "$shoot" ]; then
   done <<<"$plan"
 fi
 
-"$BIN" render "$MANIFEST" "$SHOTS" "$OUT"
+"$BIN" render "$MANIFEST" "$SHOTS" "$OUT" $ground
 lap compose
 report
