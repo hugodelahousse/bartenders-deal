@@ -46,3 +46,15 @@ struct RecipeListRow<Accessory: View>: View {
     }
   }
 }
+
+extension RecipeListRow where Accessory == EmptyView {
+  /// A row with nothing on its trailing edge (the Recipes list).
+  init(
+    recipe: Recipe, line: (text: Text, spoken: String), isFavorite: Bool = false,
+    namespace: Namespace.ID? = nil
+  ) {
+    self.init(
+      recipe: recipe, line: line, isFavorite: isFavorite, namespace: namespace,
+      accessory: { EmptyView() })
+  }
+}
