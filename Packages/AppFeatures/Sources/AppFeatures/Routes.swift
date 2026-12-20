@@ -405,7 +405,6 @@ public enum Routes {
       SharingNameRoute(pending: .recipe(Fixtures.recipe("iba.negroni")))
     },
     Route("share/name-edit") { SharingNameRoute(pending: nil, name: "Hugo") },
-    Route("procedural") { ProceduralContactSheet() },
     Route("book-page/iba.negroni") {
       BookPageView(recipe: Fixtures.recipe("iba.negroni"), animatesGlow: false)
     },

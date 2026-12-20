@@ -1,4 +1,5 @@
 import AppIntents
+import CocktailPlates
 import Foundation
 import MakeItKit
 import RecipeKit
@@ -175,13 +176,28 @@ extension MakeItActivityStep {
 }
 
 extension DrinkGlyph {
-  /// The procedural art's glass family and blended drink color (#31), small enough to ship in
-  /// the activity's attributes.
+  /// The glass family and the plate's drink color, small enough to ship in the activity's
+  /// attributes.
   init(recipe: Recipe) {
-    let drink = ProceduralDrink(recipe: recipe)
-    // Opaque vessels hide the drink; show their body color instead.
-    let color = GlassProfile.of(recipe.glass).body ?? drink.liquid.over(Palette.ink)
-    self.init(vessel: Vessel(recipe.glass), color: color.hex)
+    let color = Self.opaqueBody(recipe.glass) ?? Self.liquid(RecipePlates.spec(recipe))
+    self.init(vessel: Vessel(recipe.glass), color: color)
+  }
+
+  /// The plate's liquid color. Not its `opacity`: that's how strongly the print lays the ink
+  /// (a Negroni's is 0.025), and the glyph fills its glass solid.
+  private static func liquid(_ spec: PlateSpec) -> UInt32 {
+    UInt32(spec.color.r) << 16 | UInt32(spec.color.g) << 8 | UInt32(spec.color.b)
+  }
+
+  /// Metal and ceramic vessels hide the drink: the glyph shows the vessel's color instead.
+  private static func opaqueBody(_ glass: Glass) -> UInt32? {
+    switch glass {
+    case .tiki: 0x7A4422
+    case .julepCup: 0xC4C0B6
+    case .copperMug: 0xC8642C
+    case .clayCup: 0xA04C26
+    default: nil
+    }
   }
 }
 

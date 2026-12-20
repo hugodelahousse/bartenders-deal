@@ -505,7 +505,7 @@ private struct IngredientLineRow: View {
 
 #if DEBUG || AUTOMATION
 /// The editor for `Routes`, over `Fixtures.myLibrary` (Save would write to that in-memory store).
-/// Drafts get fixed IDs so the procedural art is the same every run.
+/// Drafts get fixed IDs so the plate art is the same every run.
 struct EditorRoute: View {
   let draft: RecipeDraft
   var startsAt: RecipeEditorView.StartSection?

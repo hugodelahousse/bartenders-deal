@@ -31,14 +31,3 @@ extension Artwork {
   /// How many upcoming cards' art to prefetch.
   static let lookahead = 12
 }
-
-extension PlaceholderArt.Glass {
-  init(_ glass: Glass) {
-    switch glass {
-    case .rocks, .doubleRocks: self = .rocks
-    case .cocktail, .flute, .wine, .goblet, .copo, .hurricane: self = .coupe
-    case .highball, .tiki, .julepCup: self = .highball
-    case .copperMug, .irishCoffee, .clayCup: self = .mug
-    }
-  }
-}
