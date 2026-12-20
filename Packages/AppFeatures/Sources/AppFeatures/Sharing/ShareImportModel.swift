@@ -104,6 +104,7 @@ final class ShareImportModel {
   private static let log = Logger(subsystem: "BartendersDeal", category: "Sharing")
 }
 
+#if DEBUG || AUTOMATION
 extension ShareImportModel {
   /// `import/book/added`: the friend's book just added to a scratch library.
   static func importedBook() -> ShareImportModel {
@@ -113,3 +114,4 @@ extension ShareImportModel {
     return model
   }
 }
+#endif

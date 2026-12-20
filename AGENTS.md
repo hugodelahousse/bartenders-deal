@@ -52,6 +52,10 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
   `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
+- Dev-only code stays out of the App Store build: `Routes`, `Fixtures`, the `Automation/` harness and
+  every route-only view or fixture helper sit in `#if DEBUG || AUTOMATION`. The scripts build with
+  `AUTOMATION` (so `scripts/perf`'s Release build has routes); `scripts/testflight` doesn't, and
+  refuses an archive that has them. A new route helper next to its screen goes in such a block too.
 - Menus, keyboards and other interaction states: `scripts/shot <route> --do ACTION`, repeatable, run
   in order in the app (`Automation/UIDriver.swift`) before the capture. A target is an accessibility
   identifier, else an exact accessibility label. On a miss, it lists what's on screen.

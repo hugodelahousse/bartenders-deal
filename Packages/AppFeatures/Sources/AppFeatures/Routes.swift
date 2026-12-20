@@ -1,6 +1,8 @@
 import CatalogKit
 import SwiftUI
 
+#if DEBUG || AUTOMATION
+
 /// A screen that `scripts/shot <id>` can open directly and that `RouteSnapshotTests` snapshots
 /// in light and dark mode. Register every screen worth looking at in `Routes.all`.
 ///
@@ -561,3 +563,5 @@ struct ShoppingListRoute: View {
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
 }
+
+#endif

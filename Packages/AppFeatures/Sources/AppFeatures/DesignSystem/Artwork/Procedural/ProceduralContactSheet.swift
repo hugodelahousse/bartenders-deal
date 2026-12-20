@@ -1,6 +1,8 @@
 import RecipeKit
 import SwiftUI
 
+#if DEBUG || AUTOMATION
+
 /// Contact sheet for the procedural drinks: one recipe per glass, plus a few colors, foams and
 /// garnishes. Route `procedural`.
 struct ProceduralContactSheet: View {
@@ -45,3 +47,5 @@ struct ProceduralContactSheet: View {
     .background(Color.black)
   }
 }
+
+#endif

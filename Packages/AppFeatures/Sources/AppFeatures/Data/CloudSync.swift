@@ -111,6 +111,7 @@ public final class CloudSync {
   nonisolated private static let log = Logger(subsystem: "BartendersDeal", category: "CloudSync")
 }
 
+#if DEBUG || AUTOMATION
 /// `browse/sync*` routes: the Library with its menu's iCloud line. A library over the fixture
 /// store with a fixed status (nothing is watched or synced) and an offline sharer.
 struct SyncStatusRoute: View {
@@ -137,3 +138,4 @@ struct SyncStatusRoute: View {
     return defaults
   }
 }
+#endif

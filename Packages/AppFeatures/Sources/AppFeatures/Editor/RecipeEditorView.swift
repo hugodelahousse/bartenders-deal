@@ -503,6 +503,7 @@ private struct IngredientLineRow: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// The editor for `Routes`, over `Fixtures.myLibrary` (Save would write to that in-memory store).
 /// Drafts get fixed IDs so the procedural art is the same every run.
 struct EditorRoute: View {
@@ -526,6 +527,7 @@ struct EditorRoute: View {
     .environment(Fixtures.myLibrary)
   }
 }
+#endif
 
 extension View {
   /// Tints a form row that the free-text parser guessed, until the user edits it.

@@ -87,6 +87,12 @@ xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release 
   INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
   "${auth[@]}" >>"$log" 2>&1 || fail archive
 lap archive
+
+# The automation harness, routes and fixtures compile only with DEBUG or AUTOMATION (scripts/lib.sh
+# sets it for every other build). Refuse an archive that has them.
+binary="$archive/Products/Applications/$APP_NAME.app/$APP_NAME"
+leaked="$(strings -a "$binary" | grep -E '^(UIDriver|PerfHarness|LaunchOptions|Fixtures)$' | sort -u || true)"
+[ -z "$leaked" ] || die "the archive contains dev automation code ($(echo $leaked)): built with AUTOMATION?"
 if [ -z "$upload" ]; then
   report; echo "Archived $APP_NAME $version ($build, $sha): $archive (not uploaded)"; exit 0
 fi

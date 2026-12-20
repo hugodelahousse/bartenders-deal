@@ -152,6 +152,7 @@ private struct SnippetCard<Content: View>: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// A snippet as Siri shows it, for routes: on the system's dimmed backdrop, near the top.
 struct SiriSnippetRoute<Snippet: View>: View {
   @ViewBuilder let snippet: Snippet
@@ -175,3 +176,4 @@ extension SiriAnswers.WhatCanIMake {
     .init(barName: barName, recipes: Fixtures.library.recipes, bar: bar)
   }
 }
+#endif

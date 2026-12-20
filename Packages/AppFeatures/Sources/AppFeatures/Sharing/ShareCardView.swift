@@ -150,6 +150,7 @@ extension ShareCardView {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// `share-card/*` routes: the 1200×630 card scaled down to the screen width.
 struct ShareCardRoute: View {
   let subject: ShareContent.Subject
@@ -211,3 +212,4 @@ struct OfflineShareClient: ShareClient {
 
   func payload(id: String) async throws -> SharePayload { throw ShareClientError.notFound }
 }
+#endif
