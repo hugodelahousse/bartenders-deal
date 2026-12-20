@@ -20,7 +20,7 @@ struct DrinkStep {
   @MainActor private static var bottles: [CatalogArtSpec: RisoBarTool] = [:]
 
   @MainActor private static func bottle(_ name: String, smallDose: Bool) -> RisoBarTool? {
-    guard let item = IngredientArtworkIndex.drawn.item(named: name) else { return nil }
+    guard let item = IngredientArtworkIndex.shared.item(named: name) else { return nil }
     let spec = CatalogArtSpec(item: item)
     switch spec.subject {
     case .vessel(.bitters), .vessel(.vial), .vessel(.soda), .vessel(.beer), .vessel(.sparkling):

@@ -127,7 +127,7 @@ struct ShoppingListView: View {
     let label = HStack(spacing: Theme.Space.m) {
       // The page zooms out of the bottle, as from Ingredients' rows.
       IngredientCatalogThumbnail(
-        item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key]
+        item: IngredientArtworkIndex.shared.items[key]
       )
       .opacity(inBasket ? 0.5 : 1)
       .matchedTransitionSource(id: item?.id ?? key.rawValue, in: cardNamespace)
@@ -249,7 +249,7 @@ struct ShoppingListView: View {
     let item = model.item(for: key)
     let label = HStack(spacing: Theme.Space.m) {
       IngredientCatalogThumbnail(
-        item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key]
+        item: IngredientArtworkIndex.shared.items[key]
       )
       .matchedTransitionSource(id: item?.id ?? key.rawValue, in: cardNamespace)
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
