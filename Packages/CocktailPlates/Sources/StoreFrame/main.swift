@@ -2,7 +2,8 @@
 // headline over the device screenshot, at the 6.9" display size App Store Connect asks for.
 //
 //   store-frame plan <frames.json>                     the shots to take: name, route, actions…
-//   store-frame render <frames.json> <shots> <out>     one PNG per frame, opaque, 1320×2868
+//   store-frame render <frames.json> <shots> <out> [paper|dark]
+//                                                      one PNG per frame, opaque, 1320×2868
 //
 // `plan` prints one tab-separated line per shot, so the script needs no JSON parser. A frame's
 // shot is `<shots>/<id>.png`, its overlay `<shots>/<id>-overlay.png`.
@@ -28,6 +29,8 @@ struct Manifest: Decodable {
     var `do`: [String]?
     var overlay: Overlay?
   }
+  /// "paper" (the riso plates' paper) or "dark" (the app's own ground). Default paper.
+  var ground: String?
   let frames: [Frame]
 }
 
@@ -56,7 +59,7 @@ if arguments[1] == "plan" {
   }
   exit(0)
 }
-guard arguments[1] == "render", arguments.count == 5 else { fail("unknown command") }
+guard arguments[1] == "render", (5...6).contains(arguments.count) else { fail("unknown command") }
 
 // MARK: render
 
@@ -69,10 +72,22 @@ func color(_ hex: UInt32, _ alpha: Double = 1) -> CGColor {
     srgbRed: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
     blue: Double(hex & 0xFF) / 255, alpha: alpha)
 }
-// RisoPalette (AppFeatures): the plates' paper, soy-black stock, fluorescent pink.
-let paper = color(0xEFE7D9)
+// RisoPalette (AppFeatures): soy-black stock, fluorescent pink.
 let stock = color(0x0E0D12)
 let pink = color(0xFF48B0)
+
+/// The page the phone sits on, and the inks that go with it.
+struct Ground {
+  let page: CGColor, ink: CGColor, subInk: CGColor, shadow: CGColor, body: CGColor, rim: CGColor
+
+  static let paper = Ground(
+    page: color(0xEFE7D9), ink: color(0x0E0D12), subInk: color(0x0E0D12, 0.72),
+    shadow: color(0x0E0D12, 0.35), body: color(0x1B1A20), rim: color(0x4A4752))
+  /// The app's riso skin: paper caps on soy-black stock, the phone set off by a lighter rim.
+  static let dark = Ground(
+    page: color(0x0E0D12), ink: color(0xEFE7D9), subInk: color(0xEFE7D9, 0.7),
+    shadow: color(0x000000, 0.8), body: color(0x1F1E25), rim: color(0x5A5764))
+}
 
 func loadImage(_ path: String) -> CGImage {
   guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
@@ -148,14 +163,14 @@ func drawLines(
   return baseline - leading + (leading - ascent) * 0.4
 }
 
-func render(_ frame: Manifest.Frame, shots: String) -> CGImage {
+func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
   guard
     let context = CGContext(
       data: nil, width: Int(canvas.width), height: Int(canvas.height), bitsPerComponent: 8,
       bytesPerRow: 0, space: srgb, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
   else { fail("no context") }
   context.interpolationQuality = .high
-  context.setFillColor(paper)
+  context.setFillColor(ground.page)
   context.fill(CGRect(origin: .zero, size: canvas))
 
   // Headline: the riso titles' condensed caps over an offset pink second ink, as in the app.
@@ -164,7 +179,7 @@ func render(_ frame: Manifest.Frame, shots: String) -> CGImage {
   let title = balanced(frame.headline.uppercased(), font: titleFont, width: canvas.width - 160)
   var bottom = drawLines(
     title, in: context, top: 150, leading: titleSize * 0.94, ascent: CTFontGetCapHeight(titleFont),
-    fill: stock, offset: CGSize(width: titleSize * 0.035, height: titleSize * 0.025),
+    fill: ground.ink, offset: CGSize(width: titleSize * 0.035, height: titleSize * 0.025),
     offsetFill: pink)
 
   let subSize = 40.0
@@ -172,7 +187,7 @@ func render(_ frame: Manifest.Frame, shots: String) -> CGImage {
   let sub = balanced(frame.subline, font: subFont, width: canvas.width - 220)
   bottom = drawLines(
     sub, in: context, top: bottom + 44, leading: subSize * 1.35, ascent: CTFontGetAscent(subFont),
-    fill: color(0x0E0D12, 0.72))
+    fill: ground.subInk)
 
   // The phone: the screenshot in a dark bezel, running off the bottom edge.
   let shot = loadImage("\(shots)/\(frame.id).png")
@@ -188,14 +203,14 @@ func render(_ frame: Manifest.Frame, shots: String) -> CGImage {
   let screenRadius = 62 * 3 * scale  // the 6.9" display's corners, in pixels
 
   context.saveGState()
-  context.setShadow(offset: CGSize(width: 0, height: -24), blur: 80, color: color(0x0E0D12, 0.35))
+  context.setShadow(offset: CGSize(width: 0, height: -24), blur: 80, color: ground.shadow)
   context.addPath(roundedRect(body, screenRadius + bezel))
-  context.setFillColor(color(0x1B1A20))
+  context.setFillColor(ground.body)
   context.fillPath()
   context.restoreGState()
-  // A hairline lighter rim, so the edge reads on paper.
+  // A hairline lighter rim, so the edge reads on the page.
   context.addPath(roundedRect(body.insetBy(dx: 3, dy: 3), screenRadius + bezel - 3))
-  context.setStrokeColor(color(0x4A4752))
+  context.setStrokeColor(ground.rim)
   context.setLineWidth(3)
   context.strokePath()
 
@@ -235,9 +250,17 @@ func render(_ frame: Manifest.Frame, shots: String) -> CGImage {
 
 let shotsDir = arguments[3]
 let outDir = arguments[4]
+// An optional last argument overrides the manifest's ground, to compare the two.
+let groundName = arguments.count == 6 ? arguments[5] : manifest.ground ?? "paper"
+let ground: Ground
+switch groundName {
+case "paper": ground = .paper
+case "dark": ground = .dark
+default: fail("unknown ground \(groundName) (paper or dark)")
+}
 try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 for frame in manifest.frames {
-  let image = render(frame, shots: shotsDir)
+  let image = render(frame, shots: shotsDir, ground: ground)
   let url = URL(fileURLWithPath: outDir).appending(path: "\(frame.id).png")
   guard
     let destination = CGImageDestinationCreateWithURL(

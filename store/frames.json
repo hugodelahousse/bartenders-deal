@@ -47,7 +47,7 @@
       "journey": "Making it mine: adding a recipe",
       "headline": "Snap a menu, keep the recipe",
       "subline": "Or type, paste or dictate your own.",
-      "route": "editor/menu/results"
+      "route": "editor/menu/draft"
     },
     {
       "id": "07-share",
