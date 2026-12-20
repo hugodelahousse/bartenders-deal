@@ -61,14 +61,14 @@ struct RecipeDetailTests {
   @Test(arguments: [
     ("iba.bees-knees", "Honey syrup", "10 ml", "2 tsp"),
     ("common.hot-toddy", "Raw honey", "10 ml", "2 tsp"),
-    ("iba.caipirinha", "White cane sugar", "4 tsp", "4 tsp"),
+    ("iba.caipirinha", "Sugar", "4 tsp", "4 tsp"),
     ("iba.irish-coffee", "Sugar", "1 tsp", "1 tsp"),
-    ("iba.mint-julep", "Powdered sugar", "1 tsp", "1 tsp"),
+    ("iba.mint-julep", "Sugar", "1 tsp", "1 tsp"),
     ("iba.mint-julep", "Water", "10 ml", "2 tsp"),
-    ("iba.mojito", "White cane sugar", "2 tsp", "2 tsp"),
+    ("iba.mojito", "Sugar", "2 tsp", "2 tsp"),
     ("iba.monkey-gland", "Absinthe", "15 ml", "½ oz"),
     ("iba.monkey-gland", "Grenadine", "15 ml", "½ oz"),
-    ("iba.sherry-cobbler", "Superfine sugar", "1 tsp", "1 tsp"),
+    ("iba.sherry-cobbler", "Sugar", "1 tsp", "1 tsp"),
     ("iba.zombie", "Grenadine", "5 ml", "1 tsp"),
   ])
   func seedSpoons(recipe: String, ingredient: String, ml: String, oz: String) throws {

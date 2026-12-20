@@ -118,11 +118,25 @@ struct RecipeDraftTests {
     let lime = IngredientPicker.shelves(recipes: Fixtures.library.recipes, search: "lim")
     #expect(lime.flatMap(\.names).allSatisfy { $0.lowercased().contains("lim") })
     #expect(!lime.isEmpty)
-    let lines = IngredientPicker.recipeLines(
-      recipes: Fixtures.library.recipes, search: "lime", excluding: lime)
-    #expect(lines.contains("Fresh lime juice"))
-    #expect(!lines.contains("Limes"))
-    #expect(IngredientPicker.recipeLines(recipes: Fixtures.library.recipes, search: "").isEmpty)
+  }
+
+  /// Each ingredient once; while searching, recipes' wordings of it sit under it (#192).
+  @Test func ingredientPickerListsWordingsUnderTheirIngredient() {
+    func rows(_ search: String) -> [IngredientPicker.Row] {
+      IngredientPicker.shelves(recipes: Fixtures.library.recipes, search: search)
+        .flatMap(\.rows)
+    }
+    let limes = rows("lime").first { $0.name == "Limes" }
+    #expect(limes?.forms == ["Fresh lime juice", "Lime slice", "Lime twist", "Lime wedge"])
+    #expect(rows("lime").filter { $0.name == "Limes" }.count == 1)
+    #expect(rows("mint").map(\.name) == ["Mint"])
+    #expect(rows("mint").first?.forms == ["Mint sprig"])
+    // A wording that matches finds its ingredient even when the name doesn't.
+    #expect(rows("twist").contains { $0.name == "Lemons" && $0.forms == ["Lemon twist"] })
+    #expect(rows("").allSatisfy { $0.forms.isEmpty })
+    #expect(rows("cherry").contains { $0.name == "Cocktail cherries" && $0.forms.isEmpty })
+    let names = rows("").map(\.name)
+    #expect(names.count == Set(names).count)
   }
 }
 
