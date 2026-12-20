@@ -31,7 +31,7 @@ struct IngredientsView: View {
       .task(id: Appearance.shared.current) {
         let style = Appearance.shared.current
         CatalogArt.prefetch(
-          IngredientArtworkIndex.forStyle(style).items.values,
+          IngredientArtworkIndex.shared.items.values,
           height: IngredientArtworkIndex.height, style: style)
       }
     }
@@ -198,7 +198,7 @@ struct IngredientsView: View {
   ) -> some View {
     let item = model.item(for: key)
     let thumbnail = IngredientCatalogThumbnail(
-      item: IngredientArtworkIndex.forStyle(Appearance.shared.current).items[key])
+      item: IngredientArtworkIndex.shared.items[key])
     let label = HStack(spacing: Theme.Space.m) {
       if let item {
         thumbnail.matchedTransitionSource(id: item.id, in: cardNamespace)
