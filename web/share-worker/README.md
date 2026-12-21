@@ -11,7 +11,7 @@ https://bartenders-deal-share.delaho-h.workers.dev, keeps answering for links se
 | `POST /api/shares` | The app uploads `{ payload, preview }` and gets back `201 { id, url }`. Each IP is limited to 20 uploads a minute. |
 | `GET /api/shares/<id>` | The stored `SharePayload` (RecipeKit's share format). The app imports this. |
 | `GET /r/<id>` | The link people tap. It opens the app through universal links. Otherwise it shows the recipe, or the favorites with each recipe, laid out like the app (`src/page.ts`), with Open Graph tags (the link preview in WhatsApp, Slack, iMessage…). |
-| `GET /r/<id>/card-<version>.png`, `drink-<version>.png` | A share's pictures: its 1200×630 link preview, and the drink for its page. `card.jpg`, which the app used to upload, redirects. |
+| `GET /r/<id>/card-<version>.png`, `drink-…`, `drinks-…` | A share's pictures: its 1200×630 link preview, and the drink or a book's drinks for its page, on a clear ground. `card.jpg`, which the app used to upload, redirects. |
 | `GET /drinks/<version>/<name>.png` | The built-in cocktails' pictures: `<slug>` (800 px), `<slug>-small` (240 px), `<slug>-card` (link preview), `_<list>-card`. |
 | `GET /.well-known/apple-app-site-association` | Universal links for `/r/*` (`APP_ID` in `wrangler.jsonc`). |
 | `GET /robots.txt`, `/sitemap.xml` | For search engines (`src/seo.ts`, #186): the sitemap lists the site's own pages, never share links; `/api/` is disallowed. |
@@ -74,7 +74,10 @@ compiled to WebAssembly ([`web/plate`](../plate/README.md)). Nothing is stored i
   drawings' version, so a changed drawing gets a new address and nothing has to be cleared. Older
   addresses redirect.
 - `src/worker.ts` is what Cloudflare runs: it loads the two modules and draws a few drinks while it
-  starts, so the first real one is quick. The free plan allows 10 ms of processor time per request.
+  starts, so the first real one is quick. Measured on Cloudflare (December
+  2026): about 8 ms of processor time for a small picture, 22 to 24 for a large one or a link preview
+  (more just after a start), 0 to 1 from the cache. The free plan allows 10 per request and forgives
+  going over now and then.
 - Every picture is a request to the Worker, cached or not (the free plan has 100,000 a day). Browsers
   keep the cocktails' for a year, and a share's for a day, so a removed share's picture goes too.
 - A share holding a recipe the renderer doesn't know gets the site's own preview (`landing.jpg`).

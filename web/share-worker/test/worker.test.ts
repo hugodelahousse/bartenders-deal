@@ -165,6 +165,7 @@ test("a share the renderer can't draw still has a preview", async () => {
   const book = { ...upload().payload, kind: "book", recipes: [smoky, { ...smoky, glass: "highball" }], book: { title: "Mine", entries: [] } };
   const { id } = await createShare(e, upload({ payload: book }));
   assert.deepEqual(await size(await get(`/r/${id}/card-${version}.png`, e)), [1200, 630]);
+  assert.deepEqual(await size(await get(`/r/${id}/drinks-${version}.png`, e)), [1000, 400]);
 });
 
 test("a picture is drawn once, then comes from the cache", async () => {

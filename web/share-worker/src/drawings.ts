@@ -73,16 +73,18 @@ export async function drinkPicture(path: string, ctx?: ExecutionContext): Promis
   );
 }
 
-/** Where a share's pictures are: `card` is its link preview, `drink` a recipe's drink alone. */
-export const sharePicture = (id: string, use: "card" | "drink") => `/r/${id}/${use}-${version}.png`;
+type Use = "card" | "drink" | "drinks";
+/** Where a share's pictures are: `card` is its link preview, `drink` a recipe's drink alone and
+ * `drinks` a book's first ones. */
+export const sharePicture = (id: string, use: Use) => `/r/${id}/${use}-${version}.png`;
 
 /** `/r/<id>/…`: a share's picture. */
 export async function shareDrawing(
   id: string, file: string, ctx: ExecutionContext | undefined, load: () => Promise<StoredShare | null>,
 ): Promise<Response | null> {
-  const match = file.match(/^(card|drink)-([0-9a-f]{10})\.png$/);
+  const match = file.match(/^(card|drinks?)-([0-9a-f]{10})\.png$/);
   // card.jpg: what the app uploaded before the Worker drew them, in previews already sent.
-  const use = match ? (match[1] as "card" | "drink") : file === "card.jpg" ? "card" : null;
+  const use = match ? (match[1] as Use) : file === "card.jpg" ? "card" : null;
   if (!use) return null;
   if (match?.[2] !== version) return (await load()) ? moved(sharePicture(id, use), unlisted) : null;
   // A day, not for good: a share someone asks us to remove goes, and its pictures with it.
@@ -91,12 +93,14 @@ export async function shareDrawing(
     if (!share) return null;
     const { payload, preview } = share;
     if (use === "drink") return pictures!.portrait(payload.recipes[0], 800);
+    const row = () => payload.recipes.slice(0, 5).map(standing);
+    if (use === "drinks") return pictures!.row(row());
     if (payload.kind === "recipe") {
       const names = ingredientNames(payload.recipes[0]);
       const lines = preview.sections.find((s) => s.heading === "Ingredients")?.lines ?? [];
       return pictures!.card(payload.recipes[0], preview.title, lines.map((line) => splitPour(line, names)));
     }
-    return pictures!.lineup(preview.title, payload.recipes.slice(0, 5).map(standing));
+    return pictures!.lineup(preview.title, row());
   });
 }
 
@@ -114,7 +118,7 @@ async function cached(
   address: string, ctx: ExecutionContext | undefined, headers: Record<string, string>,
   draw: () => Uint8Array | null | Promise<Uint8Array | null>,
 ): Promise<Response | null> {
-  // One key whichever host it's asked on. Node has no cache, and neither does workers.dev.
+  // One key whichever host it's asked on. Node has no cache.
   const cache = (globalThis.caches as unknown as { default: Cache } | undefined)?.default;
   const key = SITE + address;
   const hit = await cache?.match(key);
