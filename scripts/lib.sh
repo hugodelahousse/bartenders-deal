@@ -255,3 +255,26 @@ changelog_section() {
     END { flush(); exit printed ? 0 : 1 }
   ' "$1"
 }
+
+# ---- simless (scripts/peek, scripts/test --fast) ----------------------------------------------
+# Runs the app natively on the Mac, without a simulator: https://github.com/abacusai/simless
+# Pinned to a commit we've tried. To update: change it, then run scripts/peek --all.
+SIMLESS_COMMIT=b930130eb5326f247dfafa999af5db92e44e8163
+
+ensure_simless() { # sets SIMLESS to the pinned binary; clones and builds it on first use per machine
+  local dir="$SHARED_CACHE/simless-$SIMLESS_COMMIT"
+  SIMLESS="$dir/.build/release/simless"
+  [ -f "$dir/.ready" ] && return 0
+  lock "$SHARED_CACHE/simless.lock"
+  if [ ! -f "$dir/.ready" ]; then
+    info "installing simless ${SIMLESS_COMMIT:0:7} (once per machine, a minute or more)"
+    rm -rf "$dir"; mkdir -p "$dir" "$ARTIFACTS/logs"
+    { git -C "$dir" init -q &&
+      git -C "$dir" fetch -q --depth 1 https://github.com/abacusai/simless "$SIMLESS_COMMIT" &&
+      git -C "$dir" checkout -q FETCH_HEAD &&
+      swift build -c release --package-path "$dir"; } >"$ARTIFACTS/logs/simless-install.log" 2>&1 ||
+      die "installing simless failed; full log: $ARTIFACTS/logs/simless-install.log"
+    touch "$dir/.ready"
+  fi
+  unlock "$SHARED_CACHE/simless.lock"
+}
