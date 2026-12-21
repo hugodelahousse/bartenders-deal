@@ -1816,7 +1816,7 @@
       "name": "Fernandito",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 3,
+      "revision": 4,
       "summary": "Fernet and cola. Bittersweet, minty and hugely popular in Argentina.",
       "technique": "build",
       "glass": "doubleRocks",
@@ -1835,6 +1835,7 @@
       "taste": {
         "sweet": 2,
         "bitter": 3,
+        "boozy": 1,
         "herbal": 3
       },
       "ingredients": [
@@ -5097,7 +5098,7 @@
       "name": "Ramos Fizz",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 5,
+      "revision": 6,
       "summary": "A cloud-like New Orleans fizz from 1888, famous for its very long shake and towering foam.",
       "technique": "shake",
       "glass": "highball",
@@ -5116,6 +5117,7 @@
       "taste": {
         "sweet": 2,
         "sour": 2,
+        "boozy": 1,
         "herbal": 1
       },
       "ingredients": [
@@ -5468,7 +5470,7 @@
       "name": "Sea Breeze",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Vodka with cranberry and grapefruit juice. Tart, pink and easy.",
       "technique": "build",
       "glass": "highball",
@@ -5486,6 +5488,7 @@
       "taste": {
         "sweet": 1,
         "sour": 2,
+        "bitter": 1,
         "boozy": 1,
         "fruity": 3
       },
@@ -5533,7 +5536,7 @@
       "name": "Sex on the Beach",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Vodka and peach schnapps with orange and cranberry juice. Sweet, fruity and long.",
       "technique": "build",
       "glass": "highball",
@@ -5550,6 +5553,7 @@
       },
       "taste": {
         "sweet": 3,
+        "sour": 1,
         "boozy": 1,
         "fruity": 3
       },
@@ -6004,7 +6008,7 @@
       "name": "Spritz",
       "source": "iba",
       "ibaCategory": "newEra",
-      "revision": 5,
+      "revision": 6,
       "summary": "Prosecco, Aperol and soda over ice. The Venetian aperitivo.",
       "technique": "build",
       "glass": "wine",
@@ -6025,6 +6029,7 @@
         "sweet": 2,
         "bitter": 2,
         "boozy": 1,
+        "herbal": 1,
         "fruity": 1
       },
       "ingredients": [

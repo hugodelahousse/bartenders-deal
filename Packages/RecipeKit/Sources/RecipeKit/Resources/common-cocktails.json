@@ -785,7 +785,7 @@
       "id": "common.campari-soda",
       "name": "Campari Soda",
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Campari lengthened with soda: bitter, bright red and low in alcohol. Milan's aperitivo staple.",
       "technique": "build",
       "glass": "highball",
@@ -803,6 +803,7 @@
       "taste": {
         "sweet": 2,
         "bitter": 3,
+        "herbal": 1,
         "fruity": 1
       },
       "ingredients": [
@@ -1875,7 +1876,7 @@
       "id": "common.dirty-martini",
       "name": "Dirty Martini",
       "source": "classic",
-      "revision": 3,
+      "revision": 4,
       "summary": "A dry Martini clouded with olive brine. Savoury and salty, with olives to finish.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1890,7 +1891,8 @@
         "strength": "strong"
       },
       "taste": {
-        "boozy": 3
+        "boozy": 3,
+        "herbal": 1
       },
       "ingredients": [
         {
@@ -1933,7 +1935,7 @@
       "id": "common.white-negroni",
       "name": "White Negroni",
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Gin with Lillet Blanc and gentian-bitter Suze. A pale, floral Negroni first mixed in London in 2001.",
       "technique": "stir",
       "glass": "rocks",
@@ -1951,6 +1953,7 @@
         "strength": "strong"
       },
       "taste": {
+        "sweet": 1,
         "bitter": 2,
         "boozy": 3,
         "herbal": 2
@@ -2195,7 +2198,7 @@
       "id": "common.negroni-sbagliato",
       "name": "Negroni Sbagliato",
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "A Negroni with sparkling wine in place of gin. \"Sbagliato\" means \"mistaken\": a happy accident from Milan.",
       "technique": "build",
       "glass": "rocks",
@@ -2215,6 +2218,7 @@
         "sweet": 2,
         "bitter": 2,
         "boozy": 1,
+        "herbal": 1,
         "fruity": 1
       },
       "ingredients": [
