@@ -2,18 +2,24 @@
 # Put the app (with the MakeItWidget and ShareExtension extensions) on TestFlight: archive Release,
 # sign for the App Store, upload to App Store Connect. Runs the same on a Mac and in CI
 # (.github/workflows/testflight.yml, on a v* tag).
-#   scripts/testflight [version] [--allow-dirty] [--no-upload]
+#   scripts/testflight [version] [--allow-dirty] [--no-upload | --archive-only] [--development-signing]
 #
 # version: e.g. 1.0.1 (a leading v is dropped). Default: the newest v* tag or project.yml's
 # MARKETING_VERSION, whichever is higher (so project.yml's 1.0.0 wins over the 0.x beta tags). The build number is the commit count (`git rev-list --count HEAD`);
 # BUILD_NUMBER overrides it (App Store Connect refuses a build number it has seen for a version).
 # Archives HEAD, so a tree with uncommitted changes is refused unless --allow-dirty.
-# --no-upload stops after the signed archive (checks signing without sending a build).
+# --no-upload stops after the App Store export and its entitlement check, without sending a build.
+# --archive-only stops before that: no key, no Apple ID, nothing on the developer account.
 # The version needs a section in CHANGELOG.md (its What to Test / What's New, printed at the end).
 #
-# Signing is automatic and cloud-managed: with an App Store Connect API key (role Admin, Users and
-# Access › Integrations › Team Keys), xcodebuild registers the bundle ids, makes the certificates
-# and profiles, and uploads. Without a key it uses the Apple ID in Xcode › Settings › Accounts.
+# Signing (#232): the archive needs no certificate. It's built unsigned, then signed ad hoc with each
+# target's entitlements, because the export takes them from the archived binaries. The export makes
+# the App Store profiles and signs with Apple's cloud-managed distribution certificate, using an App
+# Store Connect API key (role Admin, Users and Access › Integrations › Team Keys), or without a key
+# the Apple ID in Xcode › Settings › Accounts. The exported app's entitlements are checked before
+# anything is uploaded.
+# --development-signing is the old way, a fallback: Xcode signs the archive with an Apple Development
+# certificate, and makes a new one on every clean machine until the account is full.
 #   ASC_KEY_ID      the key's id
 #   ASC_ISSUER_ID   the issuer id shown above the keys
 #   ASC_KEY_PATH    the .p8 (default ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8)
@@ -22,12 +28,14 @@
 # Output (archive, export, log) goes to artifacts/testflight/.
 source "$(dirname "$0")/lib.sh"
 
-version=""; allow_dirty=""; upload=1
+version=""; allow_dirty=""; upload=1; archive_only=""; development_signing=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --allow-dirty) allow_dirty=1; shift ;;
     --no-upload) upload=""; shift ;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --archive-only) upload=""; archive_only=1; shift ;;
+    --development-signing) development_signing=1; shift ;;
+    -h|--help) sed -n '2,/^source /p' "$0" | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0 ;;
     -*) die "unknown argument $1" ;;
     *) [ -z "$version" ] || die "one version only"; version="${1#v}"; shift ;;
   esac
@@ -64,7 +72,7 @@ if [ -n "${ASC_KEY_ID:-}" ]; then
   [ -f "$key" ] || die "no API key at $key (set ASC_KEY_PATH)"
   auth+=(-authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID"
     -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-else
+elif [ -z "$archive_only" ] || [ -n "$development_signing" ]; then
   info "no ASC_KEY_ID: signing with the Apple ID in Xcode › Settings › Accounts"
 fi
 
@@ -84,34 +92,70 @@ fail() { # <what>: print the log's errors, then exit
   die "$1 failed"
 }
 
-# Command-line build settings apply to every target, so the app and MakeItWidget get the same
+# project.yml's entitlements for every target, as Xcode would sign them: build settings filled in,
+# plus the app identifier and team. `<target>.plist` in $entitlements.
+entitlements="$work/entitlements"
+write_entitlements() { # <target> <bundle>
+  local out="$entitlements/$1.plist" id source
+  id="$(plutil -extract CFBundleIdentifier raw "$2/Info.plist")" || die "no bundle id in $2"
+  plutil -extract "targets.$1.type" raw "$work/project.json" >/dev/null 2>&1 ||
+    die "$(basename "$2") isn't a target in project.yml: can't tell its entitlements"
+  if source="$(plutil -extract "targets.$1.entitlements.path" raw "$work/project.json" 2>/dev/null)"; then
+    sed -e "s/\$(TeamIdentifierPrefix)/$team./g" -e "s/\$(AppIdentifierPrefix)/$team./g" \
+      -e "s/\$(CFBundleIdentifier)/$id/g" "$ROOT/$source" >"$out"
+  else
+    plutil -create xml1 "$out"
+  fi
+  if grep -q '\$(' "$out"; then die "$source uses a build setting scripts/testflight doesn't fill in"; fi
+  /usr/libexec/PlistBuddy -c "Add :application-identifier string $team.$id" \
+    -c "Add :com.apple.developer.team-identifier string $team" "$out" >/dev/null
+}
+
+# Command-line build settings apply to every target, so the app and its extensions get the same
 # version and build number (App Store Connect rejects an extension whose versions differ).
+if [ -n "$development_signing" ]; then
+  signing=(CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" "${auth[@]}")
+else
+  signing=(CODE_SIGNING_ALLOWED=NO)
+fi
 info "archiving $APP_NAME $version ($build) from $sha for team $team"
 xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$archive" -derivedDataPath "$work/DerivedData" \
   -skipPackagePluginValidation -skipMacroValidation \
-  MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" \
-  DEVELOPMENT_TEAM="$team" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" \
+  MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" DEVELOPMENT_TEAM="$team" \
   INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
-  "${auth[@]}" >>"$log" 2>&1 || fail archive
+  "${signing[@]}" >>"$log" 2>&1 || fail archive
+
+app="$archive/Products/Applications/$APP_NAME.app"
+mkdir -p "$entitlements"
+xcodegen dump --spec "$ROOT/project.yml" --type json >"$work/project.json" || die "xcodegen dump failed"
+for bundle in "$app"/PlugIns/*.appex "$app"; do # the extensions first: the app's signature seals them
+  target="$(basename "${bundle%.*}")"
+  write_entitlements "$target" "$bundle"
+  [ -z "$development_signing" ] || continue
+  codesign --force --sign - --timestamp=none --generate-entitlement-der \
+    --entitlements "$entitlements/$target.plist" "$bundle" >>"$log" 2>&1 || fail "ad hoc signing $target"
+done
+codesign --verify --deep --strict "$app" >>"$log" 2>&1 || fail "verifying the archive's signature"
 lap archive
 
 # The automation harness, routes and fixtures compile only with DEBUG or AUTOMATION (scripts/lib.sh
 # sets it for every other build). Refuse an archive that has them.
-binary="$archive/Products/Applications/$APP_NAME.app/$APP_NAME"
+binary="$app/$APP_NAME"
 leaked="$(strings -a "$binary" | grep -E '^(UIDriver|PerfHarness|LaunchOptions|Fixtures)$' | sort -u || true)"
 [ -z "$leaked" ] || die "the archive contains dev automation code ($(echo $leaked)): built with AUTOMATION?"
-if [ -z "$upload" ]; then
-  report; echo "Archived $APP_NAME $version ($build, $sha): $archive (not uploaded)"; exit 0
+if [ -n "$archive_only" ]; then
+  report; echo "Archived $APP_NAME $version ($build, $sha): $archive (not signed for the App Store)"; exit 0
 fi
 
-cat >"$work/ExportOptions.plist" <<EOF
+export_archive() { # <export|upload>: sign for the App Store, then write the .ipa or send it
+  cat >"$work/ExportOptions-$1.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>method</key><string>app-store-connect</string>
-  <key>destination</key><string>upload</string>
+  <key>destination</key><string>$1</string>
   <key>teamID</key><string>$team</string>
   <key>signingStyle</key><string>automatic</string>
   <key>uploadSymbols</key><true/>
@@ -120,10 +164,47 @@ cat >"$work/ExportOptions.plist" <<EOF
 </dict>
 </plist>
 EOF
+  xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work/$1" \
+    -exportOptionsPlist "$work/ExportOptions-$1.plist" "${auth[@]}" >>"$log" 2>&1 || fail "$1"
+}
+
+# An app missing an entitlement can still upload, and then iCloud or sharing breaks for testers. So
+# check the exported app first: everything project.yml asks for, in its production form.
+check_entitlements() { # <app or extension> <expected plist>
+  codesign -d --entitlements - --xml "$1" 2>/dev/null >"$work/signed.plist" || true
+  python3 - "$2" "$work/signed.plist" <<'EOF'
+import plistlib, sys
+want = plistlib.load(open(sys.argv[1], "rb"))
+data = open(sys.argv[2], "rb").read()
+have = plistlib.loads(data) if data else {}
+if "aps-environment" in want:
+    want["aps-environment"] = "production"
+if "CloudKit" in want.get("com.apple.developer.icloud-services", []):
+    want["com.apple.developer.icloud-container-environment"] = "Production"
+bad = [f"  {k}: want {v}, signed {have.get(k)}" for k, v in want.items() if have.get(k) != v]
+if have.get("get-task-allow"):
+    bad.append("  get-task-allow is on: that's a development build")
+print("\n".join(bad), file=sys.stderr, end="\n" if bad else "")
+sys.exit(1 if bad else 0)
+EOF
+}
+
+info "signing for the App Store"
+export_archive export
+unzip -q "$work"/export/*.ipa -d "$work/ipa" || die "can't unpack the exported .ipa"
+exported="$work/ipa/Payload/$APP_NAME.app"
+for bundle in "$app"/PlugIns/*.appex "$app"; do
+  target="$(basename "${bundle%.*}")"
+  check_entitlements "$exported${bundle#"$app"}" "$entitlements/$target.plist" ||
+    die "$target lost entitlements when it was signed for the App Store (nothing uploaded)"
+done
+lap export
+if [ -z "$upload" ]; then
+  report; echo "Exported $APP_NAME $version ($build, $sha): $(echo "$work"/export/*.ipa) (not uploaded)"; exit 0
+fi
 
 info "uploading to App Store Connect"
-xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$work/ExportOptions.plist" \
-  -exportPath "$work/export" "${auth[@]}" >>"$log" 2>&1 || fail upload
+export_archive upload
 lap upload
 
 report
