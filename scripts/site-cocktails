@@ -4,81 +4,20 @@
 #       taste, similar drinks (`SiteCocktailsTests` writes it, through simless). Commit it.
 #   web/share-worker/test/search-cases.json   what the app's search answers, which the site's search
 #       (public/search.js) is tested against. Commit it too.
-#   web/share-worker/public/drinks/       each drink's pictures, from the plate renderer:
-#       <slug>.webp and <slug>-small.webp, and <slug>.jpg, its link preview. Not committed (20 MB):
-#       wrangler runs `--images` before it serves or deploys the site (`build` in wrangler.jsonc).
-#
-#   scripts/site-cocktails            after a change to the seeds or to how the app formats recipes
-#   scripts/site-cocktails --images   only the pictures, and only if they're out of date
-# Needs cwebp (brew install webp).
+# Run it after a change to the seeds or to how the app formats recipes. The drinks' pictures are drawn
+# by the site itself (web/plate).
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
 DATA=web/share-worker/src/cocktails.json
-OUT=web/share-worker/public/drinks
 WORK="$ARTIFACTS/site-cocktails"
-mkdir -p "$WORK" "$ARTIFACTS/logs"
+[ $# -eq 0 ] || die "usage: scripts/site-cocktails"
+mkdir -p "$WORK"
 
-case "${1:-}" in
-  "")
-    # simless doesn't pass environment variables on: this file tells the test to write.
-    touch "$WORK/write"
-    status=0
-    scripts/test --fast --only AppFeaturesTests/SiteCocktailsTests || status=$?
-    rm -f "$WORK/write"
-    [ "$status" = 0 ] || die "the export failed"
-    git diff --stat -- "$DATA" web/share-worker/test/search-cases.json
-    ;;
-  --images) ;;
-  *) die "usage: scripts/site-cocktails [--images]" ;;
-esac
-
-# Everything the pictures are drawn from.
-stamp="$(find "$DATA" scripts/site-cocktails Packages/CocktailPlates/Sources/CocktailPlates \
-  Packages/CocktailPlates/Sources/PlateArt Packages/RecipeKit/Sources -type f ! -name .DS_Store -print0 |
-  sort -z | xargs -0 shasum | shasum | cut -d' ' -f1)"
-[ "$(cat "$OUT/.stamp" 2>/dev/null)" != "$stamp" ] || exit 0
-# `wrangler dev` runs this too, on every edit: whoever comes second waits, then finds them drawn.
-lock "$WORK/lock"
-[ "$(cat "$OUT/.stamp" 2>/dev/null)" != "$stamp" ] || exit 0
-
-command -v cwebp >/dev/null || die "needs cwebp (brew install webp)"
-info "drawing the cocktails"
-log="$ARTIFACTS/logs/plate-art.log"
-swift build -c release --package-path Packages/CocktailPlates --product plate-art >"$log" 2>&1 ||
-  { grep error "$log" >&2 || tail -20 "$log" >&2; die "plate-art build failed"; }
-ART="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/plate-art"
-
-rm -rf "$WORK/png" "$WORK/new"
-mkdir -p "$WORK/png" "$WORK/new"
-"$ART" cocktails "$DATA" "$WORK/png" || die "plate-art failed"
-
-# The lists' link previews: a few of their drinks. Heights are the glasses' own, to scale.
-preview() { local name="$1" title="$2"; shift 2; "$ART" card "$WORK/png/_$name-card.png" "$title" "$@"; }
-{
-  preview cocktails "Cocktail|recipes" iba.mojito:.98 iba.negroni:.5 iba.cosmopolitan:.68 common.hurricane:1 iba.whiskey-sour:.7 iba.spritz:.7 &&
-    preview gin "Gin|cocktails" common.tom-collins:.9 iba.negroni:.5 iba.last-word:.68 common.gin-and-tonic:.9 iba.bramble:.54 iba.clover-club:.68 &&
-    preview rum "Rum|cocktails" iba.mojito:.98 iba.daiquiri:.68 iba.mai-tai:.55 common.hurricane:1 iba.cuba-libre:.9 &&
-    preview whiskey "Whiskey|cocktails" iba.old-fashioned:.5 iba.manhattan:.68 iba.new-york-sour:.5 iba.boulevardier:.7 iba.mint-julep:.6 &&
-    preview vodka "Vodka|cocktails" iba.espresso-martini:.68 iba.moscow-mule:.6 iba.cosmopolitan:.68 iba.sea-breeze:.9 iba.bloody-mary:.9 &&
-    preview tequila "Tequila and mezcal|cocktails" iba.margarita:.68 iba.paloma:.9 iba.naked-and-famous:.68 iba.tequila-sunrise:.9 common.spicy-margarita:.5 &&
-    preview brandy "Brandy|cocktails" iba.sidecar:.68 iba.horses-neck:.9 iba.pisco-sour:.72 iba.vieux-carre:.68 iba.stinger:.68 &&
-    preview wine "Champagne and wine|cocktails" iba.spritz:.7 iba.mimosa:.96 iba.kir:.72 iba.bellini:.96 iba.champagne-cocktail:.96
-} || die "plate-art failed"
-
-export WORK
-# shellcheck disable=SC2016  # expanded by the inner shell
-find "$WORK/png" -name '*.png' -print0 | xargs -0 -P 8 -n 1 bash -c '
-  set -e
-  name="$(basename "$1" .png)"
-  case "$name" in
-    *-card) sips -s format jpeg -s formatOptions 72 "$1" --out "$WORK/new/${name%-card}.jpg" >/dev/null ;;
-    *)
-      cwebp -quiet -m 6 -sharp_yuv -q 78 -resize 800 800 "$1" -o "$WORK/new/$name.webp"
-      cwebp -quiet -m 6 -sharp_yuv -q 78 -resize 240 240 "$1" -o "$WORK/new/$name-small.webp" ;;
-  esac' _ || die "encoding failed"
-printf '%s\n' "$stamp" >"$WORK/new/.stamp"
-rm -rf "$OUT" "$WORK/png"
-mv "$WORK/new" "$OUT"
-info "$(find "$OUT" -type f ! -name .stamp | wc -l | tr -d ' ') pictures, $(du -sh "$OUT" | cut -f1 | tr -d ' '), in $OUT"
-report
+# simless doesn't pass environment variables on: this file tells the test to write.
+touch "$WORK/write"
+status=0
+scripts/test --fast --only AppFeaturesTests/SiteCocktailsTests || status=$?
+rm -f "$WORK/write"
+[ "$status" = 0 ] || die "the export failed"
+git diff --stat -- "$DATA" web/share-worker/test/search-cases.json

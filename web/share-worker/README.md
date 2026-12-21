@@ -8,10 +8,11 @@ https://bartenders-deal-share.delaho-h.workers.dev, keeps answering for links se
 
 | Route | What |
 |---|---|
-| `POST /api/shares` | The app uploads `{ payload, preview, card? }` and gets back `201 { id, url }`. Each IP is limited to 20 uploads a minute. |
+| `POST /api/shares` | The app uploads `{ payload, preview }` and gets back `201 { id, url }`. Each IP is limited to 20 uploads a minute. |
 | `GET /api/shares/<id>` | The stored `SharePayload` (RecipeKit's share format). The app imports this. |
 | `GET /r/<id>` | The link people tap. It opens the app through universal links. Otherwise it shows the recipe, or the favorites with each recipe, laid out like the app (`src/page.ts`), with Open Graph tags (the link preview in WhatsApp, Slack, iMessage…). |
-| `GET /r/<id>/card.jpg` | The 1200×630 preview image. The app renders it and uploads it with the share. |
+| `GET /r/<id>/card-<version>.png`, `drink-…`, `drinks-…` | A share's pictures: its 1200×630 link preview, and the drink or a book's drinks for its page, on a clear ground. `card.jpg`, which the app used to upload, redirects. |
+| `GET /drinks/<version>/<name>.png` | The built-in cocktails' pictures: `<slug>` (800 px), `<slug>-small` (240 px), `<slug>-card` (link preview), `_<list>-card`. |
 | `GET /.well-known/apple-app-site-association` | Universal links for `/r/*` (`APP_ID` in `wrangler.jsonc`). |
 | `GET /robots.txt`, `/sitemap.xml` | For search engines (`src/seo.ts`, #186): the sitemap lists the site's own pages, never share links; `/api/` is disallowed. |
 | `GET /` | The landing page (`src/landing.ts`, #215): the app in the order of its user journeys, with the App Store screenshots. Its copy follows `docs/store/app-store.md`. |
@@ -56,10 +57,6 @@ recipes: measures, taste and similar drinks are worded by the app, never here. U
 shares are never in it.
 - **After changing a built-in recipe** (or how the app formats one), run `scripts/site-cocktails` at the
   repo root and commit `cocktails.json`. `scripts/check` fails until you do (`SiteCocktailsTests`).
-- The pictures (`public/drinks/`) are drawn by `plate-art` and not committed. `wrangler dev` and
-  `wrangler deploy` run `scripts/site-cocktails --images` first, which does nothing when they're up to
-  date; otherwise it takes a minute, and a Mac with Xcode and `cwebp`. `picture()` in `src/catalog.ts` is
-  the one place that knows their addresses, for when a renderer in the Worker replaces them (#218).
 - **Search** on `/cocktails` runs in the browser (`public/search.js`, data from `/cocktails/search.json`).
   It's a port of the app's: names, other names, ingredients, and taste ("like a Negroni, but lighter").
   `test/search-cases.json` has the app's own answers and `npm test` compares them, so when the app's
@@ -69,6 +66,22 @@ shares are never in it.
   `morph` in `src/cocktails.ts`). Off with reduced motion; browsers without them just open the page.
 - Spirit pages have a hand-written intro (`spiritPages` in `src/catalog.ts`). Add one only when there
   are enough drinks and something to say.
+
+## Pictures of drinks
+The Worker draws them on request (`src/drawings.ts`) from the recipe, with the app's own renderer
+compiled to WebAssembly ([`web/plate`](../plate/README.md)). Nothing is stored in KV or shipped as files.
+- Each is drawn once per Cloudflare data center, then served from its cache. The address holds the
+  drawings' version, so a changed drawing gets a new address and nothing has to be cleared. Older
+  addresses redirect.
+- `src/worker.ts` is what Cloudflare runs: it loads the two modules and draws a few drinks while it
+  starts, so the first real one is quick. Measured on Cloudflare (December
+  2026): about 8 ms of processor time for a small picture, 22 to 24 for a large one or a link preview
+  (more just after a start), 0 to 1 from the cache. The free plan allows 10 per request and forgives
+  going over now and then.
+- Every picture is a request to the Worker, cached or not (the free plan has 100,000 a day). Browsers
+  keep the cocktails' for a year, and a share's for a day, so a removed share's picture goes too.
+- A share holding a recipe the renderer doesn't know gets the site's own preview (`landing.jpg`).
+- Shares made before this still have an uploaded picture in KV (`card:<id>`) that nothing reads.
 
 ### Google Search Console (once, after the first deploy; needs Hugo's Google account)
 1. https://search.google.com/search-console › Add property › **Domain** › `lastwordbar.app`.
@@ -93,7 +106,6 @@ npm run deploy    # wrangler deploy (needs `wrangler login`)
 To remove a share someone reported:
 ```sh
 npx wrangler kv key delete --remote --binding SHARES share:<id>
-npx wrangler kv key delete --remote --binding SHARES card:<id>
 ```
 
 ## Domain: lastwordbar.app

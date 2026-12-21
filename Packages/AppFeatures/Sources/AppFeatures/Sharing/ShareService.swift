@@ -35,7 +35,7 @@ enum ShareLinks {
 /// Talks to the share service.
 protocol ShareClient: Sendable {
   /// Uploads a share and returns its link.
-  func create(payload: SharePayload, preview: SharePreviewText, card: Data?) async throws -> URL
+  func create(payload: SharePayload, preview: SharePreviewText) async throws -> URL
   /// Downloads (and validates) the payload behind a share ID.
   func payload(id: String) async throws -> SharePayload
 }
@@ -59,22 +59,20 @@ struct LiveShareClient: ShareClient {
   private struct Upload: Encodable {
     let payload: SharePayload
     let preview: SharePreviewText
-    let card: String?
   }
 
   private struct Created: Decodable {
     let id: String
   }
 
-  func create(payload: SharePayload, preview: SharePreviewText, card: Data?) async throws -> URL {
+  func create(payload: SharePayload, preview: SharePreviewText) async throws -> URL {
     var request = URLRequest(url: baseURL.appending(path: "api/shares"))
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.timeoutInterval = 20
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
-    request.httpBody = try encoder.encode(
-      Upload(payload: payload, preview: preview, card: card?.base64EncodedString()))
+    request.httpBody = try encoder.encode(Upload(payload: payload, preview: preview))
     let (data, response) = try await session.data(for: request)
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
     guard status == 201 else { throw ShareClientError.server(status) }

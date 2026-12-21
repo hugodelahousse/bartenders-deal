@@ -15,5 +15,3 @@
   Cache-Control: public, max-age=86400
 /search.js
   Cache-Control: public, max-age=300
-/drinks/*
-  Cache-Control: public, max-age=86400

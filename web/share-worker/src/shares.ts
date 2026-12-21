@@ -1,12 +1,11 @@
 // Upload validation and storage for shares. No Workers-only APIs here, so Node's test runner can
 // import it directly (test/*.test.ts).
 
-/** What the app uploads: the canonical payload, a text preview for the web page, a card image. */
+/** What the app uploads: the canonical payload and a text preview for the web page. Apps up to 1.0
+ * also send `card`, a picture for link previews. The Worker draws those itself now (drawings.ts). */
 export interface Upload {
   payload: SharePayload;
   preview: Preview;
-  /** Base64 JPEG, 1200×630: the link preview image (og:image), rendered by the app. */
-  card?: string;
 }
 
 /** The app's share format (RecipeKit `SharePayload`). The Worker only checks its envelope: the
@@ -42,11 +41,10 @@ export interface Preview extends RecipeText {
   recipes?: RecipeText[];
 }
 
-/** What a share id points at in KV (`share:<id>`); the card is stored at `card:<id>`. */
+/** What a share id points at in KV (`share:<id>`). */
 export interface StoredShare {
   payload: SharePayload;
   preview: Preview;
-  hasCard: boolean;
   createdAt: string;
 }
 
@@ -54,7 +52,6 @@ export const limits = {
   uploadBytes: 1_500_000,
   payloadBytes: 512 * 1024,
   previewBytes: 512 * 1024,
-  cardBytes: 800_000,
   shortText: 200,
   name: 40,
   longText: 2_000,
@@ -95,7 +92,7 @@ function cleanText(text: RecipeText, missing: string): RecipeText {
 }
 
 /** Parses an upload body, or throws `UploadError` with a reason safe to return to the client. */
-export function parseUpload(body: string): { share: Omit<StoredShare, "createdAt" | "hasCard">; card?: Uint8Array } {
+export function parseUpload(body: string): Omit<StoredShare, "createdAt"> {
   check(body.length <= limits.uploadBytes, "too large");
   let upload: Upload;
   try {
@@ -124,18 +121,7 @@ export function parseUpload(body: string): { share: Omit<StoredShare, "createdAt
   }
   check(new TextEncoder().encode(JSON.stringify(cleanPreview)).length <= limits.previewBytes, "preview too large");
 
-  let card: Uint8Array | undefined;
-  if (upload.card !== undefined) {
-    check(typeof upload.card === "string", "bad card");
-    try {
-      card = Uint8Array.from(atob(upload.card), (c) => c.charCodeAt(0));
-    } catch {
-      throw new UploadError("card is not base64");
-    }
-    check(card.length <= limits.cardBytes, "card too large");
-    check(card[0] === 0xff && card[1] === 0xd8 && card[2] === 0xff, "card is not a JPEG");
-  }
-  return { share: { payload, preview: cleanPreview }, card };
+  return { payload, preview: cleanPreview };
 }
 
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";

@@ -1,10 +1,11 @@
 // The website's pictures of drinks, drawn on request: the app's renderer (plate.ts) writes the
-// drawing, `raster.wasm` turns it into pixels. Black ground, riso style, PNG.
+// drawing, `raster.wasm` turns it into pixels. Riso style, PNG: drinks alone have a clear ground, for
+// dark pages. Link previews are black, since chat apps put them on any colour.
 import { loadPlate } from "./plate.ts";
 
 /** Which drawings these are. Part of the pictures' addresses, which are cached for good, so it has to
  * change when they do: `pictures.test.ts` checks it, and prints the new one. */
-export const version = "2e01239937";
+export const version = "a72277c722";
 
 /** One line of a drink's measures. */
 export interface Pour {
@@ -24,6 +25,8 @@ export interface Pictures {
   portrait(recipe: unknown, size: number): Uint8Array;
   /** A 1200×630 link preview: the drink, its name and its measures. */
   card(recipe: unknown, name: string, pours: Pour[]): Uint8Array;
+  /** Several drinks on one line, 1000×400, without a headline. */
+  row(drinks: Standing[]): Uint8Array;
   /** A 1200×630 link preview for several drinks. A line break in the headline is kept. */
   lineup(headline: string, drinks: Standing[]): Uint8Array;
 }
@@ -38,7 +41,7 @@ const grain = (drinkHeight: number) => drinkHeight / 260;
 interface Exports {
   memory: WebAssembly.Memory;
   raster_alloc(words: number): number;
-  raster_start(width: number, height: number, grain: number): number;
+  raster_start(width: number, height: number, grain: number, clear: boolean): number;
   raster_measure(): number;
   raster_draw(scale: number, x: number, y: number): number;
   raster_text_width(face: Face): number;
@@ -93,6 +96,23 @@ export function loadPictures(plateModule: WebAssembly.Module, rasterModule: WebA
     stand(d, scale, left + (side - d.width * scale) / 2, bottom);
   }
 
+  /** Drinks side by side on one line, the tallest `most` high unless that's wider than `limit`. */
+  function lined(drinks: Standing[], most: number, limit: number) {
+    const row = drinks.map((s) => ({ ...drink(s.recipe), scaleTo: s.height }));
+    const gap = 0.1;
+    // How wide they stand for each unit of the tallest's height.
+    const spread = row.reduce((sum, d) => sum + (d.width / d.height) * d.scaleTo, gap * (row.length - 1));
+    const tallest = Math.min(most, limit / spread);
+    const line = (left: number, feet: number) => {
+      for (const d of row) {
+        const scale = (d.scaleTo * tallest) / d.height;
+        stand(d, scale, left, feet);
+        left += d.width * scale + gap * tallest;
+      }
+    };
+    return { tallest, across: spread * tallest, line };
+  }
+
   /** Negative when the face can't write it. */
   function width(text: string, face: Face, size: number) {
     give(codes(text));
@@ -107,7 +127,9 @@ export function loadPictures(plateModule: WebAssembly.Module, rasterModule: WebA
   function legible(text: string, face: Face) {
     let out = "";
     for (const c of text.normalize("NFC").replace(/\s+/g, " ").trim()) {
-      const plain = [c, c.normalize("NFKD").replace(/\p{M}/gu, "")].find((t) => t && width(t, face, 1) >= 0);
+      // "ż" as "z", "⅓" as "1/3" ("1⅓" as "1 1/3").
+      const simpler = c.normalize("NFKD").replace(/\p{M}/gu, "").replace(/^(\d)\u2044/, /\d$/.test(out) ? " $1/" : "$1/");
+      const plain = [c, simpler].find((t) => t && width(t, face, 1) >= 0);
       if (plain) out += plain;
       else if (/[\p{L}\p{N}]/u.test(c)) return undefined;
     }
@@ -155,14 +177,14 @@ export function loadPictures(plateModule: WebAssembly.Module, rasterModule: WebA
     portrait(recipe, size) {
       const d = drink(recipe);
       const margin = size * 0.06;
-      check(x.raster_start(size, size, grain(size - 2 * margin)));
+      check(x.raster_start(size, size, grain(size - 2 * margin), true));
       fit(d, size - 2 * margin, margin, size - margin);
       return png();
     },
 
     card(recipe, name, pours) {
       const d = drink(recipe);
-      check(x.raster_start(1200, 630, grain(528)));
+      check(x.raster_start(1200, 630, grain(528), false));
       const heading = legible(name, condensed)?.toUpperCase();
       if (!heading) {
         fit(d, 528, 336, 579);
@@ -197,28 +219,26 @@ export function loadPictures(plateModule: WebAssembly.Module, rasterModule: WebA
       return png();
     },
 
+    row(drinks) {
+      const { tallest, across, line } = lined(drinks, 380, 980);
+      check(x.raster_start(1000, 400, grain(tallest), true));
+      line((1000 - across) / 2, 392);
+      return png();
+    },
+
     lineup(headline, drinks) {
-      const row = drinks.map((s) => ({ ...drink(s.recipe), scaleTo: s.height }));
-      const gap = 0.1;
-      const across = (tallest: number) =>
-        row.reduce((sum, d) => sum + (d.width / d.height) * d.scaleTo * tallest, gap * tallest * (row.length - 1));
       // As tall as the rows of the lists' own previews, unless that's too wide.
-      const tallest = Math.min(270, (270 * 1120) / across(270));
-      check(x.raster_start(1200, 630, grain(tallest)));
+      const { tallest, across, line } = lined(drinks, 270, 1120);
+      check(x.raster_start(1200, 630, grain(tallest), false));
       const parts = headline.toUpperCase().split("\n").map((l) => legible(l, condensed));
       const written = parts.every((l) => l !== undefined) ? parts.join("\n") : undefined;
       const { size, lines } = written ? headed(written, 132, 1120) : { size: 132, lines: [] };
       let y = 60 + x.raster_cap_height(condensed) * size;
-      for (const line of lines) {
-        title(line, size, (1200 - width(line, condensed, size)) / 2, y);
+      for (const l of lines) {
+        title(l, size, (1200 - width(l, condensed, size)) / 2, y);
         y += size * 0.92;
       }
-      let left = (1200 - across(tallest)) / 2;
-      for (const d of row) {
-        const scale = (d.scaleTo * tallest) / d.height;
-        stand(d, scale, left, 586);
-        left += d.width * scale + gap * tallest;
-      }
+      line((1200 - across) / 2, 586);
       return png();
     },
   };

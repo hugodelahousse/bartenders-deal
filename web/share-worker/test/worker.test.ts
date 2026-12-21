@@ -3,26 +3,30 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { bySlug, byTaste, cocktailPaths, cocktails, popular, searchItems, spiritPages } from "../src/catalog.ts";
 import { makeSearch } from "../public/search.js";
+import { version } from "../../plate/pictures.ts";
+import { lineups, useRenderer } from "../src/drawings.ts";
 import worker, { type Env } from "../src/index.ts";
 import { escape } from "../src/layout.ts";
 import { SUPPORT_EMAIL } from "../src/legal.ts";
-import { clip, splitPour } from "../src/page.ts";
+import { clip } from "../src/page.ts";
+import { splitPour } from "../src/recipe.ts";
 import { isShareID, newShareID, parseUpload } from "../src/shares.ts";
+
+const compiled = (file: string) => new WebAssembly.Module(readFileSync(new URL(`../../plate/${file}`, import.meta.url)));
+useRenderer(compiled("plate.wasm"), compiled("raster.wasm"));
 
 /** In-memory stand-in for a KV namespace (just what the Worker uses). */
 function fakeKV() {
-  const store = new Map<string, string | ArrayBuffer>();
+  const store = new Map<string, string>();
   return {
     store,
     async get(key: string, type?: string) {
       const value = store.get(key);
       if (value === undefined) return null;
-      if (type === "json") return JSON.parse(value as string);
-      if (type === "arrayBuffer") return value;
-      return value;
+      return type === "json" ? JSON.parse(value) : value;
     },
-    async put(key: string, value: string | Uint8Array) {
-      store.set(key, typeof value === "string" ? value : value.slice().buffer);
+    async put(key: string, value: string) {
+      store.set(key, value);
     },
   };
 }
@@ -31,7 +35,16 @@ function env(vars: Partial<Env> = {}): Env & { SHARES: ReturnType<typeof fakeKV>
   return { SHARES: fakeKV(), APP_ID: "TEAM.com.example.app", APP_SCHEME: "bartendersdeal", ...vars } as never;
 }
 
-const jpeg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3));
+/** A recipe as the app writes it. */
+const smoky = {
+  id: "user.abc", name: "Smoky Negroni", source: "user", revision: 1, summary: "", technique: "stir", glass: "rocks", ice: "cubes",
+  ingredients: [
+    { name: "Mezcal", amount: { value: 30, unit: "ml" } },
+    { name: "Campari", amount: { value: 30, unit: "ml" } },
+  ],
+  steps: ["Stir.", "Strain."],
+  tags: { baseSpirits: ["mezcal"], flavors: [], strength: "strong" },
+};
 
 function upload(overrides: Record<string, unknown> = {}) {
   return {
@@ -39,7 +52,7 @@ function upload(overrides: Record<string, unknown> = {}) {
       format: "bartendersdeal.share",
       version: 1,
       kind: "recipe",
-      recipes: [{ id: "user.abc", name: "Smoky Negroni" }],
+      recipes: [smoky],
       sharedAt: "2026-12-08T12:00:00Z",
     },
     preview: {
@@ -51,7 +64,6 @@ function upload(overrides: Record<string, unknown> = {}) {
         { heading: "Method", lines: ["Stir.", "Strain."], numbered: true },
       ],
     },
-    card: jpeg,
     ...overrides,
   };
 }
@@ -74,7 +86,7 @@ test("ids are short and readable", () => {
   assert.equal(isShareID("../../x"), false);
 });
 
-test("upload, then fetch the payload, the page and the card", async () => {
+test("upload, then fetch the payload, the page and its pictures", async () => {
   const e = env();
   const { id, url } = await createShare(e);
   assert.equal(url, `https://share.test/r/${id}`);
@@ -87,14 +99,14 @@ test("upload, then fetch the payload, the page and the card", async () => {
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /<meta property="og:title" content="Smoky &lt;Negroni&gt;">/);
-  assert.match(html, new RegExp(`og:image" content="https://lastwordbar.app/r/${id}/card.jpg"`));
+  assert.match(html, new RegExp(`og:image" content="https://lastwordbar.app/r/${id}/card-${version}.png"`));
   assert.match(html, /<ol class="method"><li>Stir\.<\/li><li>Strain\.<\/li><\/ol>/);
   assert.match(html, new RegExp(`href="bartendersdeal://r/${id}"`));
   assert.doesNotMatch(html, /<Negroni>/);
 
-  const card = await worker.fetch(new Request(`${url}/card.jpg`), e);
-  assert.equal(card.headers.get("content-type"), "image/jpeg");
-  assert.equal(new Uint8Array(await card.arrayBuffer())[0], 0xff);
+  assert.deepEqual(await size(await worker.fetch(new Request(`${url}/card-${version}.png`), e)), [1200, 630]);
+  assert.deepEqual(await size(await worker.fetch(new Request(`${url}/drink-${version}.png`), e)), [800, 800]);
+  assert.deepEqual([...e.SHARES.store.keys()], [`share:${id}`]);
 });
 
 test("the page credits the sender's name, escaped", async () => {
@@ -106,11 +118,85 @@ test("the page credits the sender's name, escaped", async () => {
   assert.equal((await worker.fetch(post(tooLong), env())).status, 400);
 });
 
-test("a share without a card has no og:image", async () => {
+/** A picture's width and height, checking it is one. */
+async function size(response: Response) {
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "image/png");
+  // A share's go within a day, in case it's removed. A cocktail's never change.
+  const shared = response.headers.has("x-robots-tag");
+  assert.match(response.headers.get("cache-control") ?? "", shared ? /max-age=86400$/ : /immutable/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.toString("latin1", 1, 4), "PNG");
+  assert.equal(response.headers.get("content-length"), String(bytes.length));
+  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+}
+const get = (path: string, e: Env = env(), init?: RequestInit) => worker.fetch(new Request(`https://share.test${path}`, init), e);
+
+test("apps that still upload a card can share, and nothing keeps it", async () => {
   const e = env();
-  const { url } = await createShare(e, upload({ card: undefined }));
-  const html = await (await worker.fetch(new Request(url), e)).text();
-  assert.doesNotMatch(html, /og:image/);
+  const { id } = await createShare(e, upload({ card: btoa("a JPEG") }) as never);
+  assert.deepEqual([...e.SHARES.store.keys()], [`share:${id}`]);
+  assert.doesNotMatch(e.SHARES.store.get(`share:${id}`)!, /card/i);
+});
+
+test("the address of an uploaded card, in previews already sent, leads to the drawing", async () => {
+  const e = env();
+  const { id } = await createShare(e);
+  for (const old of ["card.jpg", "card-0123456789.png"]) {
+    const response = await get(`/r/${id}/${old}`, e);
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), `/r/${id}/card-${version}.png`);
+  }
+  for (const nothing of ["/r/AAAAAAAA/card.jpg", `/r/AAAAAAAA/card-${version}.png`, `/r/${id}/card.gif`, "/r/nope/card.jpg"]) {
+    assert.equal((await get(nothing, e)).status, 404, nothing);
+  }
+});
+
+test("a share the renderer can't draw still has a preview", async () => {
+  const e = env();
+  for (const recipe of [{ id: "user.abc", name: "Smoky Negroni" }, { ...smoky, glass: "from a newer app" }, null]) {
+    const { id } = await createShare(e, upload({ payload: { ...upload().payload, recipes: [recipe] } }));
+    const response = await get(`/r/${id}/card-${version}.png`, e);
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), "/landing.jpg");
+    assert.doesNotMatch(response.headers.get("cache-control")!, /immutable/);
+    assert.equal((await get(`/r/${id}`, e)).status, 200);
+  }
+  const book = { ...upload().payload, kind: "book", recipes: [smoky, { ...smoky, glass: "highball" }], book: { title: "Mine", entries: [] } };
+  const { id } = await createShare(e, upload({ payload: book }));
+  assert.deepEqual(await size(await get(`/r/${id}/card-${version}.png`, e)), [1200, 630]);
+  assert.deepEqual(await size(await get(`/r/${id}/drinks-${version}.png`, e)), [1000, 400]);
+});
+
+test("a picture is drawn once, then comes from the cache", async () => {
+  const kept = new Map<string, Response>();
+  const waiting: Promise<unknown>[] = [];
+  const ctx = { waitUntil: (p: Promise<unknown>) => waiting.push(p) } as unknown as ExecutionContext;
+  const real = Object.getOwnPropertyDescriptor(globalThis, "caches");
+  Object.defineProperty(globalThis, "caches", {
+    configurable: true,
+    value: { default: { match: async (key: string) => kept.get(key)?.clone(), put: async (key: string, r: Response) => void kept.set(key, r) } },
+  });
+  try {
+    const e = env();
+    const { id } = await createShare(e);
+    for (const path of [`/drinks/${version}/negroni.png`, `/r/${id}/card-${version}.png`]) {
+      const first = await worker.fetch(new Request(`https://share.test${path}`), e, ctx);
+      await Promise.all(waiting);
+      const key = `https://lastwordbar.app${path}`;
+      assert.ok(kept.has(key), path);
+      const bytes = await first.arrayBuffer();
+      // Whichever host asks, and however.
+      kept.set(key, new Response("cached", kept.get(key)));
+      const again = await worker.fetch(new Request(`https://old.workers.dev${path}?utm=x`), env(), ctx);
+      assert.equal(await again.text(), "cached");
+      assert.ok(bytes.byteLength > 1000);
+    }
+    assert.equal(kept.size, 2);
+  } finally {
+    if (real) Object.defineProperty(globalThis, "caches", real);
+    else delete (globalThis as { caches?: unknown }).caches;
+  }
 });
 
 test("rejects bad uploads", async () => {
@@ -119,8 +205,6 @@ test("rejects bad uploads", async () => {
     upload({ payload: { ...upload().payload, kind: "recipe", recipes: [{}, {}] } }),
     upload({ payload: { ...upload().payload, kind: "book" } }),
     upload({ preview: { ...upload().preview, title: " " } }),
-    upload({ card: btoa("<svg/>") }),
-    upload({ card: "%%%" }),
   ];
   for (const body of bad) {
     const response = await worker.fetch(post(body), env());
@@ -223,7 +307,7 @@ test("a recipe page has preview tags and schema.org/Recipe, and is noindex", asy
   assert.equal(recipe["@type"], "Recipe");
   assert.equal(recipe.name, "Smoky <Negroni>");
   assert.equal(recipe.url, canonical);
-  assert.deepEqual(recipe.image, [`${canonical}/card.jpg`]);
+  assert.deepEqual(recipe.image, [`${canonical}/card-${version}.png`]);
   assert.equal(recipe.description, "Mezcal for gin.");
   assert.deepEqual(recipe.recipeIngredient, ["30 ml Mezcal", "30 ml Campari"]);
   assert.deepEqual(recipe.recipeInstructions, [
@@ -350,7 +434,7 @@ test("the deployed setting is pending or live", () => {
 test("share pages and their cards ask search engines to stay out, by header too", async () => {
   const e = env();
   const { url } = await createShare(e);
-  for (const address of [url, `${url}/card.jpg`]) {
+  for (const address of [url, `${url}/card-${version}.png`, `${url}/card.jpg`]) {
     const response = await worker.fetch(new Request(address), e);
     assert.equal(response.headers.get("x-robots-tag"), "noindex", address);
   }
@@ -433,12 +517,46 @@ test("every page has the icons, and everything pages load is a file of ours", as
       .map((m) => m[1] ?? m[2] ?? m[3]);
     assert.ok(loads.length > 4, path);
     for (const file of loads) {
-      if (file === `${share}/card.jpg`) continue;
+      if (file === `${share}/drink-${version}.png`) continue;
       assert.match(file, /^\//, `${path} loads ${file}`);
       assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${path} loads ${file}`);
     }
   }
   assert.ok(existsSync(new URL("../public/landing.jpg", import.meta.url)));
+});
+
+test("every drink and list has its pictures", async () => {
+  for (const { slug } of cocktails.filter((_, i) => i % 7 === 0)) {
+    assert.deepEqual(await size(await get(`/drinks/${version}/${slug}.png`)), [800, 800], slug);
+    assert.deepEqual(await size(await get(`/drinks/${version}/${slug}-small.png`)), [240, 240], slug);
+    assert.deepEqual(await size(await get(`/drinks/${version}/${slug}-card.png`)), [1200, 630], slug);
+  }
+  assert.deepEqual(Object.keys(lineups).sort(), ["_cocktails", ...spiritPages.map((s) => `_${s.slug}`)].sort());
+  for (const [name, { drinks }] of Object.entries(lineups)) {
+    for (const slug of drinks) assert.ok(bySlug.has(slug), slug);
+    assert.deepEqual(await size(await get(`/drinks/${version}/${name}-card.png`)), [1200, 630], name);
+  }
+  const head = await get(`/drinks/${version}/negroni.png`, env(), { method: "HEAD" });
+  assert.equal(head.headers.get("content-type"), "image/png");
+  assert.equal((await head.arrayBuffer()).byteLength, 0);
+});
+
+test("old addresses of the drinks' pictures lead to today's", async () => {
+  const moves = {
+    "/drinks/negroni.webp": "negroni.png",
+    "/drinks/negroni-small.webp": "negroni-small.png",
+    "/drinks/negroni.jpg": "negroni-card.png",
+    "/drinks/_gin.jpg": "_gin-card.png",
+    "/drinks/0123456789/negroni-small.png": "negroni-small.png",
+  };
+  for (const [old, now] of Object.entries(moves)) {
+    const response = await get(old);
+    assert.equal(response.status, 302, old);
+    assert.equal(response.headers.get("location"), `/drinks/${version}/${now}`);
+  }
+  for (const nothing of ["/drinks/", "/drinks/nope.webp", `/drinks/${version}/nope.png`, `/drinks/${version}/constructor-card.png`]) {
+    assert.equal((await get(nothing)).status, 404, nothing);
+  }
 });
 
 // The built-in cocktails (#216)
