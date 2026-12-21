@@ -322,6 +322,8 @@ struct MakeItView: View {
             .accessibilityIdentifier("makeit.feedback.\(option.rawValue)")
           }
         }
+        // Three across: past this they lose their words.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         if feedback == .again, favorites?.contains(recipe.id) == true {
           HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xs) {
             FavoriteGlyph().accessibilityHidden(true)
@@ -421,6 +423,8 @@ struct MakeItView: View {
       .buttonStyle(.primaryAction)
       .accessibilityIdentifier("makeit.primary")
     }
+    // Two buttons on one row: at the largest sizes they'd wrap letter by letter, off the screen.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.m)
     .padding(.bottom, Theme.Space.s)
