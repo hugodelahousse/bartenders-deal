@@ -1,3 +1,5 @@
+import Foundation
+
 /// A renderer capability. The optional, local interpretation is never part of a
 /// stored or shared recipe.
 public enum PreparationCue: String, Codable, CaseIterable, Sendable {

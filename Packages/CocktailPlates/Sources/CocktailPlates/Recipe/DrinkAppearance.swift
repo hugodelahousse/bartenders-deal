@@ -28,12 +28,12 @@ struct DrinkAppearance: Codable, Hashable, Sendable {
     }
     // Keep the heaped, cracked ice when a julep is illustrated in a rocks glass.
     packedIce = recipe.glass == .julepCup && recipe.ice == .cracked
-    halfRim = spec.salt && preparation.steps.contains(where: \.halfRim) ? true : nil
+    halfRim = spec.salt && preparation.steps.contains(where: { $0.halfRim }) ? true : nil
     extraIce = preparation.iceTopUp == nil ? nil : recipe.ice
-    straw = preparation.steps.contains(where: \.straws)
+    straw = preparation.steps.contains(where: { $0.straws })
     muddled =
       recipe.technique == .muddle
-      || (recipe.technique == .build && preparation.steps.contains(where: \.muddle))
+      || (recipe.technique == .build && preparation.steps.contains(where: { $0.muddle }))
     let parts = recipe.ingredients.enumerated().compactMap { Part($0.offset, $0.element) }
     let placement = Placement(recipe, parts)
     let base = parts.filter {
@@ -170,7 +170,7 @@ private struct Part {
   init?(_ index: Int, _ item: RecipeIngredient) {
     guard !item.isGarnish else { return nil }
     self.index = index
-    name = item.name.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+    name = item.name.lowercased().trimmed
     guard !name.contains("coffee bean") && !name.contains("espresso bean") else { return nil }
     kind = Kind(name)
     switch item.amount {
@@ -283,9 +283,8 @@ private struct Placement {
     for raw in recipe.steps {
       let step = raw.lowercased()
       guard !top.isEmpty || !bottom.isEmpty || float.test(step) || sink.test(step) else { continue }
-      let actions = separator.re.stringByReplacingMatches(
-        in: step, range: NSRange(step.startIndex..., in: step), withTemplate: "\n")
-      for text in actions.components(separatedBy: "\n") {
+      let actions = separator.replacing(in: step, with: "\n")
+      for text in actions.split(separator: "\n").map(String.init) {
         if float.test(text) || sink.test(text) {
           let tagged = recipe.stepSegments(text).compactMap { segment -> Int? in
             if case .ingredient(let index, _) = segment { return index }
@@ -295,9 +294,8 @@ private struct Placement {
             if !tagged.isEmpty { return tagged.contains(p.index) }
             let short = p.name.replacingOccurrences(of: "fresh ", with: "")
             guard !short.isEmpty else { return false }
-            let name = NSRegularExpression.escapedPattern(for: short)
-            return text.range(of: #"\b"# + name + #"\b"#, options: .regularExpression) != nil
-          }.map(\.index)
+            return containsWord(short, in: text)
+          }.map { $0.index }
           if float.test(text) {
             top.formUnion(targets)
             bottom.subtract(targets)

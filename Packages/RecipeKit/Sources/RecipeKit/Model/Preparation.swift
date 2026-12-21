@@ -209,8 +209,8 @@ public struct PreparationMethod: Sendable {
     }
     foamBitters = steps.indices.first { i in
       steps[i].dotBitters
-        && (steps[i].foam || steps[..<i].contains(where: \.spoonFoam)
-          || (foaming && steps[..<i].contains(where: \.serve)))
+        && (steps[i].foam || steps[..<i].contains(where: { $0.spoonFoam })
+          || (foaming && steps[..<i].contains(where: { $0.serve })))
     }
     if recipe.ice == .pebble || recipe.ice == .crushed {
       iceTopUp = steps.indices.first { i in

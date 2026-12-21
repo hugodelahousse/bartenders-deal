@@ -93,7 +93,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   public var mixIngredients: [RecipeIngredient] { ingredients.filter { !$0.isGarnish } }
 
   /// Garnishes, kept in `ingredients` with `isGarnish == true`.
-  public var garnishes: [RecipeIngredient] { ingredients.filter(\.isGarnish) }
+  public var garnishes: [RecipeIngredient] { ingredients.filter { $0.isGarnish } }
 
   /// A copy with every measured amount multiplied by `factor` (e.g. 2 for two servings).
   public func scaled(by factor: Double) -> Recipe {
