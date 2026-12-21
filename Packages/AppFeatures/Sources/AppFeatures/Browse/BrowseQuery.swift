@@ -8,7 +8,8 @@ import RecipeKit
 ///   query must appear in the recipe's name, in one of its aliases ("Aperol Spritz" finds the
 ///   Spritz) or in one of its ingredient names. Apostrophes and small words are ignored ("bees
 ///   knees", "gin and tonic"). Recipes whose name matches come first, then alias matches, then
-///   ingredient-only matches; each group keeps the library order.
+///   ingredient-only matches; each group keeps the library order. `BrowseModel` reads the text as
+///   a misspelling (`SearchSpelling`) only when nothing matches it.
 /// - Within a facet, selected values are OR-ed (Gin or Rum); across facets they're AND-ed
 ///   (Gin or Rum, and Strong).
 /// - `favoritesOnly` keeps only the user's favorites (`RecipeBook`); it's AND-ed with the rest.
@@ -79,7 +80,10 @@ public struct BrowseQuery: Hashable, Sendable {
   private static let smallWords: Set<String> = ["and", "&", "a", "an", "the"]
 
   /// The items that match, name matches first. `favorites` is the favorites' IDs, for `favoritesOnly`.
-  func apply(to items: [BrowseItem], favorites: Set<RecipeID> = []) -> [BrowseItem] {
+  /// `readings` replaces the search terms with what each may stand for (`SearchSpelling`).
+  func apply(
+    to items: [BrowseItem], favorites: Set<RecipeID> = [], readings: [[String]]? = nil
+  ) -> [BrowseItem] {
     if let interpretation {
       let matched = items.filter {
         matchesFilters($0.recipe, favorites: favorites) && interpretation.matches($0)
@@ -91,7 +95,7 @@ public struct BrowseQuery: Hashable, Sendable {
       return scored.sorted { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
         .map(\.item)
     }
-    let terms = searchTerms
+    let terms = readings ?? searchTerms.map { [$0] }
     var nameMatches: [BrowseItem] = []
     var aliasMatches: [BrowseItem] = []
     var ingredientMatches: [BrowseItem] = []
@@ -144,22 +148,46 @@ struct BrowseItem: Identifiable, Sendable {
 
   /// Every term in the name → `.name`; every term in one ingredient →
   /// `.ingredient`; every term in one alias → `.alias`; every term in the name or some ingredient → `.ingredient`.
-  func match(_ terms: [String]) -> Match? {
-    if terms.allSatisfy(foldedName.contains) { return .name }
+  func match(_ terms: [String]) -> Match? { match(terms.map { [$0] }) }
+
+  /// Same, when each term may stand for any of several words.
+  func match(_ terms: [[String]]) -> Match? {
+    func has(_ readings: [String], in text: String) -> Bool {
+      readings.contains(where: text.contains)
+    }
+    if terms.allSatisfy({ has($0, in: foldedName) }) { return .name }
     // One ingredient ("vodka") is an ingredient search, not half of "Vodka Mule".
-    if foldedIngredients.contains(where: { terms.allSatisfy($0.contains) }) { return .ingredient }
-    if let index = foldedAliases.firstIndex(where: { terms.allSatisfy($0.contains) }) {
+    if foldedIngredients.contains(where: { name in terms.allSatisfy { has($0, in: name) } }) {
+      return .ingredient
+    }
+    if let index = foldedAliases.firstIndex(where: { name in
+      terms.allSatisfy { has($0, in: name) }
+    }) {
       return .alias(recipe.aliases![index])
     }
     let all = terms.allSatisfy { term in
-      foldedName.contains(term) || foldedIngredients.contains { $0.contains(term) }
+      has(term, in: foldedName) || foldedIngredients.contains { has(term, in: $0) }
     }
     return all ? .ingredient : nil
   }
 
   /// The terms are the drink's whole name, or one of its aliases.
-  func isNamed(_ terms: [String]) -> Bool {
-    recipe.allNames.contains { BrowseQuery(text: $0).searchTerms == terms }
+  func isNamed(_ terms: [String]) -> Bool { isNamed(terms.map { [$0] }) }
+
+  /// Same, when each term may stand for any of several words.
+  func isNamed(_ terms: [[String]]) -> Bool {
+    recipe.allNames.contains { name in
+      let words = BrowseQuery(text: name).searchTerms
+      return words.count == terms.count && zip(terms, words).allSatisfy { $0.contains($1) }
+    }
+  }
+
+  /// Every word of its names and ingredients, folded.
+  var searchWords: Set<String> {
+    Set(
+      ([foldedName] + foldedAliases + foldedIngredients).flatMap {
+        $0.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+      })
   }
 
   /// Some ingredient name contains `term` (already folded).
