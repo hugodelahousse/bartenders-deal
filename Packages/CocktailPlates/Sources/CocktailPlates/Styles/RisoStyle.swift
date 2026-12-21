@@ -117,7 +117,7 @@ func risoDrawing(
   var li: [PlateNode] = []
   for (k, layer) in layers.enumerated() {
     let (y0, y1, col) = layer
-    let poly = liquidPoly(v, g, y0, y1)
+    let poly = liquidPoly(v, g, y0, y1, turned: m.isNative)
     // A band follows the wall only. Extending to the centre draws a dash across the floor.
     let lp = m.isNative ? liquidWall(g, y0, y1) : g.innerBetween(y0, y1, inset: 0)
     let dk = inkAt((y0 + y1) / 2).mix(PlateColor("#000000"), 0.35)
@@ -145,10 +145,10 @@ func risoDrawing(
     if let y = m.opaqueFloatY {
       o.append(
         .path(
-          PathData(liquidPoly(v, g, y, m.fillY), closed: true),
+          PathData(liquidPoly(v, g, y, m.fillY, turned: m.isNative), closed: true),
           paint(fill: .color(ground.color ?? paper), offset: shift)))
     }
-    let body = layers.map { y0, y1, _ in liquidPoly(v, g, y0, y1) }
+    let body = layers.map { y0, y1, _ in liquidPoly(v, g, y0, y1, turned: m.isNative) }
     o.append(
       .path(
         multiPath(body),
@@ -168,7 +168,7 @@ func risoDrawing(
       .group(
         [
           .path(
-            PathData(liquidPoly(v, g, foam.y0, foam.y1), closed: true),
+            PathData(liquidPoly(v, g, foam.y0, foam.y1, turned: m.isNative), closed: true),
             paint(fill: .color(fc.mix(key, 0.12)))),
           .path(
             PathData(v.ring(g.rAt(surfY), surfY, 0, tau), closed: true),
