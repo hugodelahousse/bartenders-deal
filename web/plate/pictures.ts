@@ -107,7 +107,9 @@ export function loadPictures(plateModule: WebAssembly.Module, rasterModule: WebA
   function legible(text: string, face: Face) {
     let out = "";
     for (const c of text.normalize("NFC").replace(/\s+/g, " ").trim()) {
-      const plain = [c, c.normalize("NFKD").replace(/\p{M}/gu, "")].find((t) => t && width(t, face, 1) >= 0);
+      // "ż" as "z", "⅓" as "1/3" ("1⅓" as "1 1/3").
+      const simpler = c.normalize("NFKD").replace(/\p{M}/gu, "").replace(/^(\d)\u2044/, /\d$/.test(out) ? " $1/" : "$1/");
+      const plain = [c, simpler].find((t) => t && width(t, face, 1) >= 0);
       if (plain) out += plain;
       else if (/[\p{L}\p{N}]/u.test(c)) return undefined;
     }

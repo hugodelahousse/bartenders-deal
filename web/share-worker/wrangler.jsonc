@@ -2,7 +2,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bartenders-deal-share",
-  "main": "src/index.ts",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
   // Old links (bartenders-deal-share.delaho-h.workers.dev) keep working while this stays true.
   "workers_dev": true,
@@ -14,9 +14,6 @@
   ],
   // Images, fonts and icons (`scripts/site-assets` makes them). Paths that aren't a file go to main.
   "assets": { "directory": "./public" },
-  // Draws the cocktail pages' pictures (public/drinks, not committed) before serving or deploying.
-  // Instant when they're up to date; needs a Mac with Xcode and cwebp.
-  "build": { "command": "../../scripts/site-cocktails --images" },
   "observability": { "enabled": true },
   "kv_namespaces": [{ "binding": "SHARES", "id": "2d0ce01d051d43a6812308b579eaef06" }],
   // Uploads per client IP. Reads are cached and unlimited.

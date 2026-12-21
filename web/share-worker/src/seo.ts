@@ -31,7 +31,7 @@ export function jsonLD(data: unknown): string {
 
 /** schema.org/Recipe for a shared recipe, from the text the app formatted for the page. Books
  * (several recipes) get none: they're a list of names, not a recipe. */
-export function recipeSchema(share: StoredShare, url: string, image: string | null): object | null {
+export function recipeSchema(share: StoredShare, url: string, image: string): object | null {
   if (share.payload.kind !== "recipe") return null;
   const { preview } = share;
   const lines = (heading: string) => preview.sections.find((s) => s.heading === heading)?.lines ?? [];
@@ -50,7 +50,7 @@ export function recipeSchema(share: StoredShare, url: string, image: string | nu
     publisher: { "@type": "Organization", name: "Last Word", url: SITE },
   };
   if (preview.description) schema.description = preview.description;
-  if (image) schema.image = [image];
+  schema.image = [image];
   if (sharedBy) schema.author = { "@type": "Person", name: sharedBy };
   return schema;
 }

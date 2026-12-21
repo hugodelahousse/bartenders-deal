@@ -3,6 +3,7 @@
 // from the app, so nothing here formats or judges a recipe. Never edit the JSON by hand.
 import data from "./cocktails.json" with { type: "json" };
 import { axes } from "../public/search.js";
+import { version } from "../../plate/pictures.ts";
 import type { Pour } from "./recipe.ts";
 
 export interface Cocktail {
@@ -62,11 +63,10 @@ export const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/** Where a drawing is served: a drink's (by slug) or a list's preview (`_gin`). Every page asks here,
- * so the files `scripts/site-cocktails` makes can give way to a renderer in the Worker (#218).
+/** Where a drawing is served: a drink's (by slug) or a list's preview (`_gin`). drawings.ts draws it.
  * page: 800 px square; small: 240 px, for lists; preview: 1200×630, for links. */
 export const picture = (name: string, use: "page" | "small" | "preview") =>
-  `/drinks/${name}${{ page: ".webp", small: "-small.webp", preview: ".jpg" }[use]}`;
+  `/drinks/${version}/${name}${{ page: "", small: "-small", preview: "-card" }[use]}.png`;
 
 export interface SpiritPage {
   slug: string;

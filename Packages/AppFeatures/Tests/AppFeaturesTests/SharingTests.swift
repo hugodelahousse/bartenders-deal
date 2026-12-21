@@ -59,12 +59,12 @@ struct SharingTests {
     #expect(ShareContent.book([negroni], volumeUnit: .oz).cacheKey != inML.cacheKey)
   }
 
-  /// Real uploads (payload, page text, card) for looking at share pages on a local Worker: one
+  /// Real uploads (payload, page text) for looking at share pages on a local Worker: one
   /// JSON file per share, when `artifacts/share-seeds/` exists (`npm run seed` in
   /// web/share-worker makes the folder and runs this).
   @Test func writeShareSeeds() throws {
     struct Upload: Encodable {
-      let payload: SharePayload, preview: SharePreviewText, card: String?
+      let payload: SharePayload, preview: SharePreviewText
     }
     // …/Packages/AppFeatures/Tests/AppFeaturesTests/SharingTests.swift, up to the repo.
     var folder = URL(fileURLWithPath: #filePath)
@@ -83,9 +83,7 @@ struct SharingTests {
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
     for (name, content) in contents {
-      let card = ShareCardView(subject: content.subject, sharedBy: content.sharedBy).jpegData()
-      let upload = Upload(
-        payload: content.payload, preview: content.preview, card: card?.base64EncodedString())
+      let upload = Upload(payload: content.payload, preview: content.preview)
       try encoder.encode(upload).write(to: folder.appending(path: "\(name).json"))
     }
   }
@@ -116,7 +114,7 @@ struct SharingTests {
     let card = ShareCardView(subject: .recipe(Fixtures.recipe("iba.negroni")))
     let data = try #require(card.jpegData())
     #expect(data.starts(with: [0xFF, 0xD8, 0xFF]))
-    #expect(data.count < 800_000)  // the share service's limit
+    #expect(data.count < 800_000)
     #expect(UIImage(data: data)?.size == ShareCardView.size)
   }
 
@@ -127,10 +125,9 @@ struct SharingTests {
     var uploads = 0
     var isOffline = false
 
-    func create(payload: SharePayload, preview: SharePreviewText, card: Data?) async throws -> URL {
+    func create(payload: SharePayload, preview: SharePreviewText) async throws -> URL {
       if isOffline { throw URLError(.notConnectedToInternet) }
       uploads += 1
-      #expect(card != nil)
       return ShareLinks.url(id: "Ab3dEf9h")
     }
 
@@ -264,8 +261,9 @@ struct SharingTests {
 
   @Test func downloadFailuresAreShown() async {
     struct Offline: ShareClient {
-      func create(payload: SharePayload, preview: SharePreviewText, card: Data?) async throws -> URL
-      { throw URLError(.notConnectedToInternet) }
+      func create(payload: SharePayload, preview: SharePreviewText) async throws -> URL {
+        throw URLError(.notConnectedToInternet)
+      }
       func payload(id: String) async throws -> SharePayload { throw ShareClientError.notFound }
     }
     let model = ShareImportModel(shareID: "Ab3dEf9h", library: Fixtures.library, client: Offline())

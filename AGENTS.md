@@ -59,7 +59,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/store-shots [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
 | `scripts/site-assets [--no-screens]` | the website's images and icons (`web/share-worker/public`): the last `store-shots`' screenshots, riso drinks, favicon, fonts | ~10s |
-| `scripts/site-cocktails [--images]` | the website's cocktail pages: exports the built-in recipes to `web/share-worker/src/cocktails.json` (commit it; `SiteCocktailsTests` fails while it's stale) and draws their pictures. Run after changing a seed recipe | ~2min |
+| `scripts/site-cocktails` | the website's cocktail pages: exports the built-in recipes to `web/share-worker/src/cocktails.json` (commit it; `SiteCocktailsTests` fails while it's stale). Run after changing a seed recipe | ~1min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
 | `scripts/plate-wasm [--install]` | build the website's drink renderer and rasteriser into `web/plate/*.wasm` (needs Rust); `--install` first puts the WebAssembly toolchain in `~/.swift-wasm` | ~25s |
 | `scripts/whats-new [version\|Unreleased]` | print a version's `CHANGELOG.md` section as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
@@ -149,8 +149,8 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 
 ## Sharing
 - Share links are `https://<share service>/r/<id>` (`ShareLinks` in AppFeatures). The app uploads a
-  RecipeKit `SharePayload` (versioned format, never notes) with a preview card it renders, and
-  imports links through `ShareImporter` (fresh `user.<uuid>` IDs, `Recipe.importedFrom` for
+  RecipeKit `SharePayload` (versioned format, never notes); the Worker draws its
+  pictures from that (`web/share-worker/src/drawings.ts`). The app imports links through `ShareImporter` (fresh `user.<uuid>` IDs, `Recipe.importedFrom` for
   duplicates/updates). Changing the share format: bump `SharePayload.currentVersion`, keep reading
   older versions.
 - Routes and tests never touch the network: `ShareImportModel(payload:library:)` and a fake
