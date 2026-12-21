@@ -46,8 +46,8 @@ commit. Pages are cached for up to an hour.
 - Screenshots come from the App Store set: run `scripts/store-shots` first (it boots a simulator).
   `scripts/site-assets --no-screens` skips them.
 - The drinks are the app's own riso plates (`Packages/CocktailPlates`, `plate-art`).
-- `public/favicon.svg` is the app icon redrawn for 16 px; the touch icon is the app icon itself. When
-  the app icon's drink changes, redraw the first and rerun the script.
+- The favicon and touch icon are the app icon (`App/AppIcon.icon`), the favicon framed closer and
+  lit brighter so it holds at 16 px. Rerun the script when the app icon changes.
 
 ## Develop
 Node 24+ (the tests run TypeScript directly).
