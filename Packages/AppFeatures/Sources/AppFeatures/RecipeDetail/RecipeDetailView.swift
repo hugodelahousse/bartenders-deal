@@ -445,7 +445,8 @@ public struct RecipeDetailView: View {
         if let url = recipe.sourceURL {
           Link(destination: url) {
             HStack(spacing: 2) {
-              Text("Source")
+              // A recipe you imported credits its page.
+              Text(recipe.isUserRecipe ? RecipeURLImporter.displayHost(url) : "Source")
               Image(systemName: "arrow.up.right").imageScale(.small)
             }
           }
