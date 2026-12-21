@@ -60,7 +60,7 @@ preview() { local name="$1" title="$2"; shift 2; "$ART" card "$WORK/png/_$name-c
     preview gin "Gin|cocktails" common.tom-collins:.9 iba.negroni:.5 iba.last-word:.68 common.gin-and-tonic:.9 iba.bramble:.54 iba.clover-club:.68 &&
     preview rum "Rum|cocktails" iba.mojito:.98 iba.daiquiri:.68 iba.mai-tai:.55 common.hurricane:1 iba.cuba-libre:.9 &&
     preview whiskey "Whiskey|cocktails" iba.old-fashioned:.5 iba.manhattan:.68 iba.new-york-sour:.5 iba.boulevardier:.7 iba.mint-julep:.6 &&
-    preview vodka "Vodka|cocktails" iba.espresso-martini:.68 iba.moscow-mule:.6 iba.cosmopolitan:.68 iba.sea-breeze:.9 iba.bloody-mary:.62 &&
+    preview vodka "Vodka|cocktails" iba.espresso-martini:.68 iba.moscow-mule:.6 iba.cosmopolitan:.68 iba.sea-breeze:.9 iba.bloody-mary:.9 &&
     preview tequila "Tequila and mezcal|cocktails" iba.margarita:.68 iba.paloma:.9 iba.naked-and-famous:.68 iba.tequila-sunrise:.9 common.spicy-margarita:.5 &&
     preview brandy "Brandy|cocktails" iba.sidecar:.68 iba.horses-neck:.9 iba.pisco-sour:.72 iba.vieux-carre:.68 iba.stinger:.68 &&
     preview wine "Champagne and wine|cocktails" iba.spritz:.7 iba.mimosa:.96 iba.kir:.72 iba.bellini:.96 iba.champagne-cocktail:.96
