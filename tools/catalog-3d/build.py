@@ -439,23 +439,29 @@ MID = (0.6, 0.53, 0.5)
 WARM = (1.2, 0.98, 0.74)
 
 
-def warm_cool(albedo, light, lref, glass_floor=None):
+def warm_cool(albedo, light, lref, *, glass=False, tint=None):
     """#13 light split: map baked light intensity onto a cool-shadow -> warm-highlight ramp and
     multiply it into the albedo, then store as an sRGB texture (glass: alpha follows the light)."""
     import numpy as np
     a = pixels(albedo)
-    t = np.clip(pixels(light)[..., :3].mean(-1) / lref, 0, 1) ** 1.6
-    t = 0.6 * np.round(t * 5) / 5 + 0.4 * t  # posterize into broad painted value planes
+    intensity = pixels(light)[..., :3].mean(-1) / lref
+    t = np.clip(intensity, 0, 1) ** 1.6
+    if not glass or tint is not None:
+        t = 0.6 * np.round(t * 5) / 5 + 0.4 * t  # posterize into broad painted value planes
     lo = np.clip(t / 0.4, 0, 1)[..., None]
     hi = np.clip((t - 0.4) / 0.6, 0, 1)[..., None]
     ramp = np.array(SHADOW) * (1 - lo) + np.array(MID) * lo
     ramp = ramp * (1 - hi) + np.array(WARM) * hi
+    if tint is not None:
+        ramp = 0.10 + 0.28 * ramp if glass else ramp * np.square(tint)
     rgb = np.clip(a[..., :3] * ramp, 0, 1)
     rgb = np.where(rgb <= 0.0031308, rgb * 12.92, 1.055 * rgb ** (1 / 2.4) - 0.055)
     out = np.ones_like(a)
     out[..., :3] = rgb
-    if glass_floor is not None:
-        out[..., 3] = np.clip(glass_floor + 0.9 * np.clip((t - 0.62) / 0.38, 0, 1) ** 1.5, 0, 1)
+    if glass:
+        highlight = np.maximum(intensity, 0)
+        highlight = (highlight / (highlight + 0.27)) ** 2.5
+        out[..., 3] = 0.91 + 0.08 * highlight if tint is not None else 0.03 + 0.86 * highlight
     img = bpy.data.images.new(albedo.name.replace(".albedo", ""), *albedo.size, alpha=True)
     img.pixels = out.ravel()
     return img
@@ -534,8 +540,10 @@ def bake_paint(iid, s, parts, size=512):
     glass_rgb = s.get("glass", [0.95, 0.95, 0.95])
     tinted = min(glass_rgb) < 0.6
     for o, albedo, light, rough, metal in baked:
-        img = warm_cool(albedo, light, lref, (0.5 if tinted else 0.03) if o.name == "glass" else None)
-        painted = paint_material(tree, img, alpha=o.name == "glass")
+        glass = o.name == "glass"
+        tint = glass_rgb if tinted and (glass or o.name == "liquid") else None
+        img = warm_cool(albedo, light, lref, glass=glass, tint=tint)
+        painted = paint_material(tree, img, alpha=glass)
         for uv in [u for u in o.data.uv_layers if u.name != "paint"]:
             o.data.uv_layers.remove(uv)
         o.data.uv_layers["paint"].name = "UVMap"
@@ -545,14 +553,15 @@ def bake_paint(iid, s, parts, size=512):
         t.image = painted
         # USDPreviewSurface drops Emission Strength, so the baked look lives entirely in emissiveColor
         # over a near-black diffuse: it reads as painted under any RealityKit lighting.
-        b.inputs["Base Color"].default_value = (0.02, 0.02, 0.02, 1)
-        b.inputs["Specular IOR Level"].default_value = 0.1 if o.name == "glass" else 0.05
+        diffuse = [0.45 * c ** 2 for c in tint] if glass and tint is not None else (0.02, 0.02, 0.02)
+        b.inputs["Base Color"].default_value = (*diffuse, 1)
+        b.inputs["Specular IOR Level"].default_value = 0.1 if glass else 0.05
         m.node_tree.links.new(t.outputs["Color"], b.inputs["Emission Color"])
         b.inputs["Emission Strength"].default_value = 1.0
         alpha = {"glass": 0.5, "liquid": 0.25 if see_through else 1.0}.get(o.name, 1.0)
         if alpha < 1:
-            premultiply(painted, None if o.name == "glass" else alpha)
-        if o.name == "glass":
+            premultiply(painted, None if glass else alpha)
+        if glass:
             m.node_tree.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
         else:
             b.inputs["Alpha"].default_value = alpha
