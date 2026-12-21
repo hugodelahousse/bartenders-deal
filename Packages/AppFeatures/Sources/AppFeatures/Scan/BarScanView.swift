@@ -64,7 +64,7 @@ struct BarScanView: View {
     ScrollView {
       VStack(spacing: Theme.Space.xxl) {
         EmptyState(
-          "Photograph your shelf", systemImage: "camera.viewfinder",
+          "Photograph your shelf",
           message:
             "Line the bottles up with their labels facing you. They're read on this iPhone and "
             + "matched to the catalog; you choose what goes into \(model.barName).")
@@ -189,7 +189,7 @@ struct BarScanView: View {
     ScrollView {
       VStack(spacing: Theme.Space.xl) {
         if model.photo != nil { photo(height: 180) }
-        EmptyState(title, systemImage: "text.viewfinder", message: message)
+        EmptyState(title, message: message)
         Button("Try Another Photo") { model.startOver() }
           .buttonStyle(.secondaryAction)
           .accessibilityIdentifier("scan.retry")

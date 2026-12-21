@@ -171,7 +171,7 @@ import Testing
   @Test func emptyState() {
     snap(
       EmptyState(
-        "Nothing on the shelf", systemImage: "wineglass",
+        "Nothing on the shelf",
         message: "Add the bottles you have and we'll show what you can mix tonight.",
         actionTitle: "Add bottles"
       ) {})
