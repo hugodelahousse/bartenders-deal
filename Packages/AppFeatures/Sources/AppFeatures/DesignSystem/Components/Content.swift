@@ -71,6 +71,7 @@ public struct IngredientRow: View {
           Text(unit).textStyle(.unit).foregroundStyle(.textTertiary)
         }
       }
+      .anchorPreference(key: AmountBounds.self, value: .bounds) { $0 }
       .layoutPriority(1)
     }
     .padding(.vertical, Theme.Space.m)
@@ -80,6 +81,40 @@ public struct IngredientRow: View {
       }
     }
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// Where a row's amount is, for `onAmountTap`.
+private struct AmountBounds: PreferenceKey {
+  static let defaultValue: Anchor<CGRect>? = nil
+  static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+    value = value ?? nextValue()
+  }
+}
+
+extension View {
+  /// Makes the amount of an `IngredientRow` in this view a button of its own, over whatever the
+  /// row does. VoiceOver keeps the row as one element and gets `name` as an action on it.
+  func onAmountTap(
+    _ name: String, isEnabled: Bool, perform action: @escaping () -> Void
+  ) -> some View {
+    accessibilityActions {
+      if isEnabled { Button(name, action: action) }
+    }
+    .overlayPreferenceValue(AmountBounds.self) { anchor in
+      if isEnabled, let anchor {
+        GeometryReader { proxy in
+          let amount = proxy[anchor]
+          // A fingertip's worth, within the row so it can't take the next row's taps.
+          let width = max(44, amount.width + Theme.Space.l)
+          Button(action: action) { Color.clear.contentShape(.rect) }
+            .buttonStyle(.plain)
+            .frame(width: width, height: proxy.size.height)
+            .position(x: amount.midX, y: proxy.size.height / 2)
+        }
+        .accessibilityHidden(true)
+      }
+    }
   }
 }
 
