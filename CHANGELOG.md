@@ -25,6 +25,7 @@ How to keep it (AGENTS.md, Releasing):
 - Share a recipe's page from Safari to Last Word, and it opens in the app ready to check.
 - Ounce measures keep a drink's proportions, anchored to the base spirit, and highballs show an
   estimated top-up for the soda or tonic.
+- Foam sits in the glass as one layer in the drink drawings, most visibly on an Espresso Martini.
 - Bottles in Ingredients are drawn as generic bottles, without brand labels.
 - Ingredient names no longer show up twice in recipes and in the ingredient picker.
 - About Last Word, at the foot of Ingredients: the version, privacy policy, support and terms,

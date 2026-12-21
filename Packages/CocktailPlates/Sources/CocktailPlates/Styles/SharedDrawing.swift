@@ -81,12 +81,28 @@ func liquidWall(_ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
   return pr
 }
 
-func liquidPoly(_ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double) -> [P2] {
+/// The body of liquid (or foam) between two heights. Seen from above, the edge of a flared glass
+/// isn't at each level's widest point but a little in front of it, where the wall turns away from
+/// the eye. With `turned`, the sides run there, so they meet the surface's ellipse without a notch
+/// (the JS original joined the widest points). That eases off down the bowl, where the glass is
+/// drawn by its widest points too, so the liquid keeps the glass's thickness clear at the floor.
+func liquidPoly(
+  _ v: PlateView, _ g: GlassGeometry, _ y0: Double, _ y1: Double, turned: Bool
+) -> [P2] {
   let pr = liquidWall(g, y0, y1)
-  let right = pr.map { v.p(V3($0.x, $0.y, 0)) }
-  let left = pr.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
-  let r0 = pr[0].x, yb = pr[0].y, r1 = g.rAt(y1)
-  return left + v.ring(r0, yb, .pi, 0, 48) + right + v.ring(r1, y1, 0, -.pi)
+  let angles = pr.indices.map { i -> Double in
+    guard turned else { return 0 }
+    let a = pr[max(i - 1, 0)], b = pr[min(i + 1, pr.count - 1)]
+    guard b.y - a.y > 1e-9 else { return 0 }
+    let turn = asin(min(1, max(-1, (b.x - a.x) / (b.y - a.y) * tilt / cosTilt)))
+    let t = min(1, max(0, ((pr[i].y - g.floorY) / (g.rimY - g.floorY) - 0.3) / 0.4))
+    return turn * t * t * (3 - 2 * t)
+  }
+  let wall = zip(pr, angles).map { V3($0.x * cos($1), $0.y, $0.x * sin($1)) }
+  let right = wall.map(v.p)
+  let left = wall.reversed().map { v.p(V3(-$0.x, $0.y, $0.z)) }
+  let r0 = pr[0].x, yb = pr[0].y, r1 = g.rAt(y1), a0 = angles[0], a1 = angles[angles.count - 1]
+  return left + v.ring(r0, yb, .pi - a0, a0, 48) + right + v.ring(r1, y1, a1, -.pi - a1)
 }
 
 func stemPoly(_ v: PlateView, _ g: GlassGeometry, stopAtBowl: Bool = false) -> [P2] {
@@ -257,13 +273,13 @@ func crushedFrost(
   let g = m.glass, cr = m.crushed!
   var o: [PlateNode] = [
     .path(
-      PathData(liquidPoly(v, g, g.floorY, min(m.fillY, cr.top)), closed: true),
+      PathData(liquidPoly(v, g, g.floorY, min(m.fillY, cr.top), turned: m.isNative), closed: true),
       paint(fill: .color(paper), fillOpacity: lerp(0.42, 0.18, m.opacity) * alpha))
   ]
   if cr.top > m.fillY {
     o.append(
       .path(
-        PathData(liquidPoly(v, g, m.fillY, cr.top), closed: true),
+        PathData(liquidPoly(v, g, m.fillY, cr.top, turned: m.isNative), closed: true),
         paint(fill: .color(paper), fillOpacity: 0.88 * alpha)))
   }
   var st = PathData()
