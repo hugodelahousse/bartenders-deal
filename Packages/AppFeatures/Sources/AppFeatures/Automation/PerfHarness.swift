@@ -74,7 +74,7 @@ enum PerfHarness {
   }
 
   /// User + system CPU time of the whole process so far.
-  private static func cpuMs() -> Double {
+  static func cpuMs() -> Double {
     var usage = rusage()
     guard getrusage(RUSAGE_SELF, &usage) == 0 else { return 0 }
     func ms(_ t: timeval) -> Double { Double(t.tv_sec) * 1000 + Double(t.tv_usec) / 1000 }
@@ -116,6 +116,9 @@ enum LaunchTrace {
   struct Phase: Codable {
     var name: String
     var ms: Double
+    /// CPU time the process had used (all threads) by then. Unlike `ms`, barely moves when the
+    /// machine is busy, so it shows where the work is even when wall times are noisy.
+    var cpuMs: Double
   }
 
   private(set) static var phases: [Phase] = []
@@ -124,7 +127,7 @@ enum LaunchTrace {
 
   static func mark(_ name: String) {
     guard isOn else { return }
-    phases.append(Phase(name: name, ms: msSinceProcessStart()))
+    phases.append(Phase(name: name, ms: msSinceProcessStart(), cpuMs: PerfHarness.cpuMs()))
   }
 
   static func msSinceProcessStart() -> Double {
