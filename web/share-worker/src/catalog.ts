@@ -2,6 +2,7 @@
 // its recipes (`scripts/site-cocktails`): amounts, words for the taste and similar drinks all come
 // from the app, so nothing here formats or judges a recipe. Never edit the JSON by hand.
 import data from "./cocktails.json" with { type: "json" };
+import { axes } from "../public/search.js";
 import type { Pour } from "./recipe.ts";
 
 export interface Cocktail {
@@ -27,6 +28,8 @@ export interface Cocktail {
   ingredients: Pour[];
   garnish: Pour[];
   steps: string[];
+  /** Its defining bottles, as "key@family", for the search. */
+  bottles: string[];
   related: { slug: string; than?: string }[];
   /** Its place among the app's "Popular drinks". */
   popular?: number;
@@ -40,6 +43,18 @@ export const bySlug = new Map(cocktails.map((c) => [c.slug, c]));
 export const popular = cocktails
   .filter((c) => c.popular !== undefined)
   .sort((a, b) => a.popular! - b.popular!);
+
+/** What the search needs of each drink (public/search.js), by name. */
+export const searchItems = cocktails.map((c) => ({
+  slug: c.slug,
+  id: c.id,
+  name: c.name,
+  aliases: c.aliases ?? [],
+  ingredients: [...c.ingredients, ...c.garnish].map((i) => i.name),
+  taste: axes.map((axis) => c.taste[axis] ?? 0),
+  words: c.words,
+  bottles: c.bottles,
+}));
 
 export const slugify = (text: string) =>
   key(text)

@@ -8,6 +8,7 @@ import {
   picture,
   popular,
   redirects,
+  searchItems,
   slugify,
   spiritPage,
   spiritPages,
@@ -15,12 +16,14 @@ import {
   type Cocktail,
   type SpiritPage,
 } from "./catalog.ts";
+import { axes, makeSearch, summary } from "../public/search.js";
 import { escape, getTheApp, render } from "./layout.ts";
 import { clip } from "./page.ts";
 import { methodHTML, pourHTML, recipeStyles } from "./recipe.ts";
 import { breadcrumbSchema, cocktailSchema, collectionSchema, jsonLD, SITE } from "./seo.ts";
 
 const styles = `
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .crumbs { font: 14px/1.5 var(--mono); }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 0; padding: 0; }
 .crumbs li + li::before { content: "/"; margin: 0 10px; color: var(--muted); }
@@ -33,6 +36,7 @@ const styles = `
 .tiles .called { display: block; font: 800 21px/1.05 var(--title); text-transform: uppercase; margin-top: 10px; text-wrap: balance; }
 .tiles a:hover .called { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .tiles .than { display: block; margin-top: 4px; }
+.tiles .than:empty { display: none; }
 @media (min-width: 900px) { .tiles { grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 40px 20px; } }
 `;
 
@@ -50,9 +54,7 @@ const drinkStyles = `${recipeStyles}${styles}
 .taste .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .taste i { height: 10px; background: #efe7d91f; }
 .taste i.on { background: var(--pink); }
-.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .similar { margin: 64px 0 48px; }
-.credit { margin: 40px 0 0; font-size: 15px; color: var(--muted); }
 .keep h2 { margin: 0 0 10px; }
 @media (min-width: 560px) { .taste { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) {
@@ -69,11 +71,20 @@ const listStyles = `${styles}
 .list h1 { margin-top: 12px; }
 .list section { margin-top: 64px; }
 .list h2 { font-size: clamp(34px, 9vw, 48px); }
-.letters { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 12px 0 0 -11px; }
-.letters a { font: 800 22px/1 var(--title); text-decoration: none; padding: 11px; min-width: 40px; text-align: center; }
-.letter { scroll-margin-top: 16px; }
-.letter h3 { font-size: 34px; color: var(--yellow); margin-top: 40px; }
-.letter .tiles { margin-top: 12px; }
+.search { margin: 32px 0 0; }
+.search label { position: relative; display: block; max-width: 640px; }
+.search input { width: 100%; height: 60px; font: 19px var(--body); color: var(--paper); background: var(--stock);
+  border: 1px solid #efe7d966; border-radius: 16px; padding: 0 18px; -webkit-appearance: none; appearance: none; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.search input:focus { outline: 3px solid var(--yellow); outline-offset: 0; border-color: transparent; }
+.search p { margin: 10px 0 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.search .tries { color: var(--muted); font-size: 16px; }
+.search .try { padding: 9px 0; }
+.search button { font: inherit; font-size: 16px; color: var(--yellow); background: none; border: 0; padding: 9px 0;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+main.searching .browse, main.searching .tries, main:not(.searching) .found { display: none !important; }
+main.searching .all { margin-top: 12px; }
+[hidden] { display: none !important; }
 .rows { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0 48px; }
 .rows a { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; padding: 14px 0;
   border-bottom: 1px solid var(--line); color: var(--paper); text-decoration: none; height: 100%; }
@@ -83,14 +94,32 @@ const listStyles = `${styles}
 @media (min-width: 900px) { .rows { grid-template-columns: 1fr 1fr; } .rows a { grid-template-columns: 112px 1fr; } }
 `;
 
+/** The drawing you tapped grows into the drink's page, and shrinks back when you return: both pages
+ * give the same `view-transition-name` to one image just before the browser compares them. A page can
+ * show a drink twice and lists two hundred, so the names can't be in the CSS. Browsers without
+ * cross-page view transitions ignore all of it. */
+const morph = `(() => {
+  let tapped;
+  addEventListener("click", (e) => { tapped = e.target.closest?.("a")?.querySelector("img"); });
+  const name = (url) => {
+    const portrait = document.querySelector(".portrait");
+    for (const img of document.querySelectorAll("img[style*=view-transition-name]")) img.style.viewTransitionName = "";
+    const path = url && new URL(url, location.href).pathname;
+    const there = [...document.querySelectorAll("main a img")].filter((img) => img.closest("a").pathname === path);
+    const seen = (img) => { const r = img.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
+    const image = there.includes(tapped) ? tapped : there.find(seen) ?? portrait;
+    if (image) image.style.viewTransitionName = "drink";
+  };
+  addEventListener("pageswap", (e) => { if (e.viewTransition) name(e.activation?.entry?.url ?? tapped?.closest("a").href); });
+  addEventListener("pagereveal", (e) => { if (e.viewTransition) name(globalThis.navigation?.activation?.from?.url ?? document.referrer); });
+})()`;
+
 /** A drink's drawing. 240 px for lists, 800 for its own page. */
 const thumb = ({ slug }: Cocktail, eager: boolean) =>
   `<img src="${picture(slug, "small")}" width="240" height="240" alt=""${eager ? "" : ' loading="lazy"'}>`;
 
 const tile = (drink: Cocktail, small = "", eager = false) =>
-  `<li><a href="/cocktails/${drink.slug}">${thumb(drink, eager)}<span class="called">${escape(drink.name)}</span>${
-    small ? ` <span class="than mono">${escape(small)}</span>` : ""
-  }</a></li>`;
+  `<li data-slug="${drink.slug}"><a href="/cocktails/${drink.slug}">${thumb(drink, eager)}<span class="called">${escape(drink.name)}</span> <span class="than mono">${escape(small)}</span></a></li>`;
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -110,7 +139,6 @@ const shelf = (current?: SpiritPage) =>
     .map((s) => `<a href="/cocktails/${s.slug}"${s === current ? ' aria-current="page"' : ""}>${s.short}</a>`)
     .join("")}</nav>`;
 
-const axes = ["sweet", "sour", "bitter", "boozy", "herbal", "fruity"];
 const levels = ["none", "a little", "some", "a lot"];
 
 const tasteHTML = ({ taste }: Cocktail) =>
@@ -137,7 +165,7 @@ export function drinkPage(drink: Cocktail, live: boolean): string {
 ${crumbsHTML(crumbs)}
 <article class="page">
 <div class="drink">
-<img class="portrait" src="${picture(slug, "page")}" width="800" height="800" alt="${escape(`${name}, drawn in its glass`)}" fetchpriority="high">
+<img class="portrait" src="${picture(slug, "page")}" width="800" height="800" alt="${escape(`${name}, drawn in its glass`)}" fetchpriority="high" style="background: url('${picture(slug, "small")}') center / 100%">
 <h1>${escape(name)}</h1>
 <p class="summary">${escape(summary)}</p>
 ${aliases ? `<p class="mono">Also called ${escape(list(aliases))}</p>` : ""}
@@ -153,11 +181,6 @@ ${aliases ? `<p class="mono">Also called ${escape(list(aliases))}</p>` : ""}
 ${garnish.length ? `<section><h2>Garnish</h2>${pours(garnish)}</section>` : ""}
 <section><h2>Method</h2>${methodHTML(drink.steps)}</section>
 <section><h2>Taste</h2>${tasteHTML(drink)}</section>
-${
-  drink.iba
-    ? `<p class="credit">The measures follow the <a href="${escape(drink.iba)}">International Bartenders Association’s recipe</a>. The description and method are written for Last Word, which isn’t affiliated with the IBA.</p>`
-    : ""
-}
 <aside class="keep">
 <h2>What else can you make?</h2>
 <p>Last Word is an iPhone app with this recipe and the rest. Tick the bottles you own and it lists
@@ -184,6 +207,7 @@ ${shelf()}
       banner: {},
       schema: `${jsonLD(cocktailSchema(drink))}\n${jsonLD(breadcrumbSchema([...crumbs, { name, path }]))}`,
       styles: drinkStyles,
+      script: morph,
       action: `<a class="pill" href="/cocktails">All cocktails</a>`,
       body,
     },
@@ -221,6 +245,7 @@ ${groups.join("\n")}
         breadcrumbSchema([home, { name: spirit.title, path }]),
       )}`,
       styles: listStyles,
+      script: morph,
       action: `<a class="pill" href="/cocktails">All cocktails</a>`,
       body,
     },
@@ -228,31 +253,41 @@ ${groups.join("\n")}
   );
 }
 
-function indexPage(live: boolean): string {
-  const letters = new Map<string, Cocktail[]>();
-  for (const drink of cocktails) {
-    const letter = slugify(drink.name).charAt(0).toUpperCase();
-    letters.set(letter, [...(letters.get(letter) ?? []), drink]);
-  }
+const search = makeSearch(searchItems);
+const examples = ["campari", "bitter and boozy", "like a Negroni, but lighter"];
+
+/** `query` is the text of a search that was loaded or shared as a link. In the page, public/search.js
+ * answers as you type. */
+function indexPage(live: boolean, query: string): string {
+  const searching = query.trim() !== "";
+  const { hits } = search(query);
+  const found = searching ? hits.map((hit) => ({ ...bySlug.get(hit.slug)!, name: hit.name, note: hit.note })) : [];
+  const rest = searching ? cocktails.filter((c) => !hits.some((h) => h.slug === c.slug)) : [];
   const description =
-    "Classic cocktail recipes with exact measures in ml and oz, the method, the glass and a drawing of each drink. Browse them by spirit or from A to Z.";
-  const body = `<main class="wrap list">
+    "Classic cocktail recipes with exact measures in ml and oz, the method, the glass and a drawing of each drink. Search by name, ingredient or taste.";
+  const body = `<main class="wrap list${searching ? " searching" : ""}">
 <h1>Cocktail recipes</h1>
-<p class="lead">The classics, each with exact measures in ml and oz, the method and its own drawing. Start from
-a bottle you have, or a drink you know.</p>
-${shelf()}
-<section><h2>Popular drinks</h2><ul class="tiles">${popular.map((drink, i) => tile(drink, "", i < 6)).join("")}</ul></section>
-<section><h2>A to Z</h2>
-<nav class="letters" aria-label="By letter">${[...letters.keys()].map((l) => `<a href="#${l}">${l}</a>`).join("")}</nav>
-${[...letters].map(([l, drinks]) => `<div class="letter" id="${l}"><h3>${l}</h3><ul class="tiles">${drinks.map((d) => tile(d)).join("")}</ul></div>`).join("\n")}
-</section>
-<p class="muted credit">Many of these measures follow the International Bartenders Association’s official list; each of those pages
-links to it. Last Word isn’t affiliated with the IBA.</p>
-</main>`;
+<form class="search" action="/cocktails" role="search">
+<label><span class="hidden">Search drinks or ingredients</span>
+<input type="search" name="q" value="${escape(query)}" placeholder="Search drinks or ingredients" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+<p class="tries">Try ${examples.map((text) => `<a class="try" rel="nofollow" href="/cocktails?q=${encodeURIComponent(text)}">${text}</a>`).join(" ")}</p>
+<p class="found"><span class="count mono" role="status">${searching ? escape(summary(hits, cocktails.length, query)) : ""}</span>
+<button class="words" type="button" hidden>Search as keywords</button></p>
+</form>
+<div class="browse">${shelf()}</div>
+<section class="browse"><h2>Popular drinks</h2><ul class="tiles">${popular.map((drink, i) => tile(drink, "", i < 6)).join("")}</ul></section>
+<section class="all"><h2 class="browse">All drinks</h2><p class="lead browse">The classics, each with exact measures in ml and oz, the method and its own drawing.</p><ul class="tiles" id="drinks">${
+    searching
+      ? found.map((drink, i) => tile(drink, drink.note, i < 6)).join("") + rest.map((d) => tile(d).replace("<li", "<li hidden")).join("")
+      : cocktails.map((d) => tile(d)).join("")
+  }</ul></section>
+</main>
+<script type="module" src="/search.js"></script>`;
   return render(
     {
-      title: "Cocktail Recipes from A to Z · Last Word",
+      title: "Classic Cocktail Recipes · Last Word",
       description,
+      noindex: searching,
       path: "/cocktails",
       social: {
         title: "Cocktail recipes",
@@ -260,7 +295,8 @@ links to it. Last Word isn’t affiliated with the IBA.</p>
       },
       banner: {},
       schema: jsonLD(collectionSchema("Cocktail recipes", description, "/cocktails", cocktails)),
-      styles: `${listStyles}.list .credit { margin-top: 56px; font-size: 15px; max-width: 40em; }`,
+      styles: listStyles,
+      script: morph,
       action: `<a class="pill" href="/">Get the app</a>`,
       body,
     },
@@ -269,9 +305,9 @@ links to it. Last Word isn’t affiliated with the IBA.</p>
 }
 
 /** What's at an address under /cocktails: a page, a better address, or nothing. */
-export function cocktailRoute(path: string, live: boolean): { html: string } | { redirect: string } | null {
+export function cocktailRoute(path: string, live: boolean, query = ""): { html: string } | { redirect: string } | null {
   const name = path.replace(/^\/cocktails\/?/, "");
-  if (name === "") return path === "/cocktails" ? { html: indexPage(live) } : { redirect: "/cocktails" };
+  if (name === "") return path === "/cocktails" ? { html: indexPage(live, query.slice(0, 100)) } : { redirect: "/cocktails" };
   const spirit = spiritPage.get(name);
   if (spirit) return { html: spiritListPage(spirit, live) };
   const drink = bySlug.get(name);

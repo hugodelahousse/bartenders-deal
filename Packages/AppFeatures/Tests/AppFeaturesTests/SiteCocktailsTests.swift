@@ -45,6 +45,8 @@ struct SiteCocktailsTests {
     let garnish: [Pour]
     let steps: [String]
     let related: [Related]
+    /// Its defining bottles and their families, for the site's taste search.
+    let bottles: [String]
     /// Its place among the app's "Popular drinks".
     let popular: Int?
   }
@@ -103,21 +105,75 @@ struct SiteCocktailsTests {
         ingredients: recipe.mixIngredients.map { pour($0, ml: ml, oz: oz) },
         garnish: recipe.garnishes.map { pour($0, ml: ml, oz: oz) },
         steps: recipe.plainTextSteps, related: related,
+        bottles: kinship.bottles(of: recipe.id),
         popular: Explore.starterIDs.firstIndex(of: recipe.id))
     }
   }
 
   @Test func theSiteHasTheAppsRecipes() throws {
+    try check(Self.cocktails(), in: "web/share-worker/src/cocktails.json")
+  }
+
+  /// What the app's search answers. The site's (`public/search.js`) is a port of it, and its tests
+  /// expect the same.
+  @Test func theSiteKnowsTheAppsSearchResults() throws {
+    let recipes = try BundledSeed.allCases.flatMap { try SeedCatalog.bundled($0).recipes }
+      .sorted { Self.slug($0.id) < Self.slug($1.id) }
+    let cases = Self.searches.map { text in
+      let model = BrowseModel(recipes: recipes)
+      model.tastes = DrinkTaste.tastes(of: recipes)
+      model.query.text = text
+      return SearchCase(
+        text: text, taste: model.tasteQuery != nil,
+        hits: model.results.map {
+          .init(slug: Self.slug($0.id), name: model.shownName($0), note: model.tasteNotes[$0.id])
+        })
+    }
+    try check(cases, in: "web/share-worker/test/search-cases.json")
+  }
+
+  struct SearchCase: Encodable {
+    struct Hit: Encodable {
+      let slug: String
+      let name: String
+      let note: String?
+    }
+    let text: String
+    let taste: Bool
+    let hits: [Hit]
+  }
+
+  static let searches = [
+    // Names, other names and ingredients
+    "negroni", "NEGRONI ", "pina colada", "Piña", "bees knees", "bee’s knees", "gin and tonic",
+    "the last word", "aperol spritz", "rum and coke", "cosmo", "martini", "corpse", "g&t", "and",
+    "&",
+    "gin", "campari", "vodka", "vodka mule", "lime mint", "campari gin", "egg white", "cachaca",
+    "sweet vermouth", "whiskey sour", "mai", "orange twist", "no. 2", "xyzzy", "le",
+    // Tastes
+    "bitter", "bitter and boozy", "fruity, less sweet", "sour and herbal", "tropical", "citrusy",
+    "strong", "spirit-forward", "lighter", "something light and bitter", "less boozy fruity",
+    // Like a drink
+    "like a negroni", "Something like a Negroni, but lighter", "like a Negroni but less bitter",
+    "like an aperol spritz but sweeter", "like a negroni sbagliato",
+    "like dry martini but less boozy",
+    "like a daiquiri, less sour", "like a piña colada but drier",
+    "like a manhattan but more herbal",
+    "like a bee's knees but stronger", "like a mojito fruitier and weaker", "like gin", "like",
+    "like a margarita but tarter", "like an old fashioned but less sweet, more bitter",
+  ]
+
+  private func check(_ value: some Encodable, in path: String) throws {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    let data = try encoder.encode(Self.cocktails()) + Data("\n".utf8)
-    let file = Self.root.appending(path: "web/share-worker/src/cocktails.json")
+    let data = try encoder.encode(value) + Data("\n".utf8)
+    let file = Self.root.appending(path: path)
     let request = Self.root.appending(path: "artifacts/site-cocktails/write")
     if FileManager.default.fileExists(atPath: request.path) {
       try data.write(to: file)
     }
     #expect(
       (try? Data(contentsOf: file)) == data,
-      "the built-in recipes changed: run scripts/site-cocktails and commit cocktails.json")
+      "\(path) is stale: run scripts/site-cocktails and commit it")
   }
 }

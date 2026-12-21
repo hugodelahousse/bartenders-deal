@@ -15,11 +15,11 @@ https://bartenders-deal-share.delaho-h.workers.dev, keeps answering for links se
 | `GET /.well-known/apple-app-site-association` | Universal links for `/r/*` (`APP_ID` in `wrangler.jsonc`). |
 | `GET /robots.txt`, `/sitemap.xml` | For search engines (`src/seo.ts`, #186): the sitemap lists the site's own pages, never share links; `/api/` is disallowed. |
 | `GET /` | The landing page (`src/landing.ts`, #215): the app in the order of its user journeys, with the App Store screenshots. Its copy follows `docs/store/app-store.md`. |
-| `GET /cocktails`, `/cocktails/<spirit>`, `/cocktails/<drink>` | The built-in cocktails (`src/cocktails.ts`, #216): a list of all, a page per spirit, a page per drink. Other names redirect (`/cocktails/aperol-spritz` → `spritz`). |
+| `GET /cocktails`, `/cocktails/<spirit>`, `/cocktails/<drink>` | The built-in cocktails (`src/cocktails.ts`, #216): a list of all with a search, a page per spirit, a page per drink. Other names redirect (`/cocktails/aperol-spritz` → `spritz`). |
 | `GET /privacy`, `/support`, `/terms` | Privacy policy, support and terms (`src/legal.ts`, #183). The App Store listing and the app's About link here. The support address is `SUPPORT_EMAIL` there (`support@lastwordbar.app`). |
 | Anything in `public/` | Images, fonts and icons, served by Cloudflare before the Worker runs (`assets` in `wrangler.jsonc`, cache headers in `public/_headers`). |
 
-- Every page is static HTML from `src/layout.ts`: the app's riso look, no scripts, no trackers, and
+- Every page is static HTML from `src/layout.ts`: the app's riso look, no trackers, and
   nothing loaded from anyone else (the privacy policy says so, and a test checks it).
 - Search and previews (`src/seo.ts`, #186): every page's canonical and Open Graph URLs name
   `https://lastwordbar.app` whichever host served it, so the old host never competes in search.
@@ -60,6 +60,13 @@ shares are never in it.
   `wrangler deploy` run `scripts/site-cocktails --images` first, which does nothing when they're up to
   date; otherwise it takes a minute, and a Mac with Xcode and `cwebp`. `picture()` in `src/catalog.ts` is
   the one place that knows their addresses, for when a renderer in the Worker replaces them (#218).
+- **Search** on `/cocktails` runs in the browser (`public/search.js`, data from `/cocktails/search.json`).
+  It's a port of the app's: names, other names, ingredients, and taste ("like a Negroni, but lighter").
+  `test/search-cases.json` has the app's own answers and `npm test` compares them, so when the app's
+  search changes, `scripts/site-cocktails` and then the test show what to port. The Worker answers
+  `/cocktails?q=…` with the same code, for links and for browsers without scripts.
+- **Transitions**: tapping a drink grows its drawing into the page's (cross-page View Transitions,
+  `morph` in `src/cocktails.ts`). Off with reduced motion; browsers without them just open the page.
 - Spirit pages have a hand-written intro (`spiritPages` in `src/catalog.ts`). Add one only when there
   are enough drinks and something to say.
 

@@ -1,5 +1,9 @@
 [
   {
+    "bottles" : [
+      "dark-rum@spirit/rum",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Lime twist",
@@ -88,6 +92,10 @@
     "aliases" : [
       "Brandy Alexander"
     ],
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "creme-de-cacao@liqueur/creme"
+    ],
     "garnish" : [
       {
         "name" : "Nutmeg",
@@ -166,6 +174,10 @@
     ]
   },
   {
+    "bottles" : [
+      "amaretto@liqueur/nut",
+      "bourbon@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -258,6 +270,10 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -339,6 +355,11 @@
     ]
   },
   {
+    "bottles" : [
+      "apricot-brandy@liqueur/fruit",
+      "calvados@spirit/brandy",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
 
     ],
@@ -417,6 +438,10 @@
     "aliases" : [
       "Apple Martini"
     ],
+    "bottles" : [
+      "sour-apple-liqueur@liqueur/fruit",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
 
     ],
@@ -490,6 +515,11 @@
     ]
   },
   {
+    "bottles" : [
+      "creme-de-violette@liqueur/creme",
+      "gin@spirit/gin",
+      "maraschino@liqueur/fruit"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry",
@@ -574,6 +604,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -658,6 +691,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "fino@fortified/sherry"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -741,6 +778,9 @@
     "aliases" : [
       "Hawaiian Sea Breeze"
     ],
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -818,6 +858,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon or orange twist",
@@ -901,6 +944,9 @@
     ]
   },
   {
+    "bottles" : [
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
 
     ],
@@ -971,6 +1017,11 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "orange-liqueur@liqueur/orange",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
 
     ],
@@ -1051,6 +1102,11 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "green-chartreuse@liqueur/herbal",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -1134,6 +1190,10 @@
     ]
   },
   {
+    "bottles" : [
+      "averna@amaro/amaro",
+      "rye@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry"
@@ -1215,6 +1275,10 @@
     ]
   },
   {
+    "bottles" : [
+      "coffee-liqueur@liqueur/nut",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
 
     ],
@@ -1284,6 +1348,11 @@
     ]
   },
   {
+    "bottles" : [
+      "cherry-liqueur@liqueur/fruit",
+      "scotch@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -1366,6 +1435,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Celery stalk",
@@ -1464,6 +1536,10 @@
     ]
   },
   {
+    "bottles" : [
+      "blue-curacao@liqueur/orange",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Pineapple wedge"
@@ -1547,6 +1623,10 @@
     ]
   },
   {
+    "bottles" : [
+      "blue-curacao@liqueur/orange",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -1631,6 +1711,12 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey",
+      "campari@amaro/aperitivo",
+      "rye@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -1713,6 +1799,10 @@
     ]
   },
   {
+    "bottles" : [
+      "creme-de-mure@liqueur/creme",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice",
@@ -1801,6 +1891,11 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "maraschino@liqueur/fruit",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
       {
         "name" : "Sugar rim",
@@ -1897,6 +1992,10 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -1981,6 +2080,11 @@
     ]
   },
   {
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "gin@spirit/gin",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -2062,6 +2166,9 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Grapefruit twist"
@@ -2140,6 +2247,9 @@
     ]
   },
   {
+    "bottles" : [
+      "cachaca@spirit/agricole"
+    ],
     "garnish" : [
 
     ],
@@ -2212,6 +2322,9 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -2284,6 +2397,9 @@
     ]
   },
   {
+    "bottles" : [
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -2369,6 +2485,9 @@
     "aliases" : [
       "Vodka Cranberry"
     ],
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -2441,6 +2560,11 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo",
+      "dry-vermouth@fortified/vermouth",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -2517,6 +2641,10 @@
     ]
   },
   {
+    "bottles" : [
+      "maraschino@liqueur/fruit",
+      "old-tom-gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -2603,6 +2731,11 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "orange-liqueur@liqueur/orange",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -2692,6 +2825,9 @@
     ]
   },
   {
+    "bottles" : [
+      "green-chartreuse@liqueur/herbal"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -2783,6 +2919,9 @@
     "aliases" : [
       "Chilcano de Pisco"
     ],
+    "bottles" : [
+      "pisco@spirit/pomace"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -2869,6 +3008,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Raspberries"
@@ -2953,6 +3095,12 @@
   {
     "aliases" : [
       "Corpse Reviver No. 2"
+    ],
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "gin@spirit/gin",
+      "lillet-blanc@fortified/aromatized",
+      "orange-liqueur@liqueur/orange"
     ],
     "garnish" : [
       {
@@ -3046,6 +3194,10 @@
     "aliases" : [
       "Cosmo"
     ],
+    "bottles" : [
+      "citrus-vodka@spirit/vodka",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -3132,6 +3284,9 @@
     "aliases" : [
       "Rum and Coke"
     ],
+    "bottles" : [
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -3209,6 +3364,9 @@
     ]
   },
   {
+    "bottles" : [
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
 
     ],
@@ -3287,6 +3445,9 @@
     "aliases" : [
       "Dark and Stormy"
     ],
+    "bottles" : [
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -3361,6 +3522,10 @@
     "aliases" : [
       "Hemingway Champagne"
     ],
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
 
     ],
@@ -3430,6 +3595,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Green olive",
@@ -3506,6 +3675,11 @@
     ]
   },
   {
+    "bottles" : [
+      "aperol@amaro/aperitivo",
+      "maraschino@liqueur/fruit",
+      "mezcal@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Grapefruit twist"
@@ -3587,6 +3761,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Passion fruit",
@@ -3679,6 +3857,10 @@
       "Martini",
       "Gin Martini"
     ],
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist",
@@ -3756,6 +3938,10 @@
   {
     "aliases" : [
       "Egg Nog"
+    ],
+    "bottles" : [
+      "bourbon@spirit/whiskey",
+      "dark-rum@spirit/rum"
     ],
     "garnish" : [
       {
@@ -3848,6 +4034,10 @@
     ]
   },
   {
+    "bottles" : [
+      "creme-de-cassis@liqueur/creme",
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -3932,6 +4122,11 @@
     ]
   },
   {
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "orange-liqueur@liqueur/orange",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -4017,6 +4212,10 @@
   {
     "aliases" : [
       "Vodka Espresso"
+    ],
+    "bottles" : [
+      "coffee-liqueur@liqueur/nut",
+      "vodka@spirit/vodka"
     ],
     "garnish" : [
       {
@@ -4107,6 +4306,9 @@
       "Fernet con Coca",
       "Fernet and Coke"
     ],
+    "bottles" : [
+      "fernet-branca@amaro/fernet"
+    ],
     "garnish" : [
 
     ],
@@ -4175,6 +4377,10 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
 
     ],
@@ -4255,6 +4461,10 @@
     ]
   },
   {
+    "bottles" : [
+      "amaretto@liqueur/nut",
+      "cognac@spirit/brandy"
+    ],
     "garnish" : [
 
     ],
@@ -4322,6 +4532,10 @@
     ]
   },
   {
+    "bottles" : [
+      "raspberry-liqueur@liqueur/fruit",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist",
@@ -4399,6 +4613,9 @@
     ]
   },
   {
+    "bottles" : [
+      "peach-liqueur@liqueur/fruit"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -4471,6 +4688,9 @@
   {
     "aliases" : [
       "Campari Orange"
+    ],
+    "bottles" : [
+      "campari@amaro/aperitivo"
     ],
     "garnish" : [
       {
@@ -4547,6 +4767,10 @@
     "aliases" : [
       "Gibson Martini"
     ],
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail onion",
@@ -4615,6 +4839,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -4694,6 +4921,9 @@
     "aliases" : [
       "G&T"
     ],
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -4768,6 +4998,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
 
     ],
@@ -4847,6 +5080,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -4931,6 +5167,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -5020,6 +5259,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge",
@@ -5098,6 +5340,10 @@
     ]
   },
   {
+    "bottles" : [
+      "amaretto@liqueur/nut",
+      "scotch@spirit/whiskey"
+    ],
     "garnish" : [
 
     ],
@@ -5164,6 +5410,9 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist",
@@ -5243,6 +5492,10 @@
   {
     "aliases" : [
       "Cadillac Margarita"
+    ],
+    "bottles" : [
+      "orange-liqueur@liqueur/orange",
+      "tequila@spirit/agave"
     ],
     "garnish" : [
       {
@@ -5327,6 +5580,10 @@
     ]
   },
   {
+    "bottles" : [
+      "creme-de-cacao@liqueur/creme",
+      "creme-de-menthe@liqueur/creme"
+    ],
     "garnish" : [
       {
         "amount" : "1 leaf",
@@ -5402,6 +5659,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Grapefruit wedge"
@@ -5475,6 +5735,11 @@
     ]
   },
   {
+    "bottles" : [
+      "fernet-branca@amaro/fernet",
+      "gin@spirit/gin",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -5551,6 +5816,10 @@
     ]
   },
   {
+    "bottles" : [
+      "galliano@liqueur/herbal",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -5636,6 +5905,10 @@
       "Hemingway Daiquiri",
       "Papa Doble"
     ],
+    "bottles" : [
+      "maraschino@liqueur/fruit",
+      "rum@"
+    ],
     "garnish" : [
 
     ],
@@ -5716,6 +5989,9 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist",
@@ -5793,6 +6069,9 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Nutmeg",
@@ -5884,6 +6163,9 @@
     ]
   },
   {
+    "bottles" : [
+      "scotch@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -5972,6 +6254,10 @@
     ]
   },
   {
+    "bottles" : [
+      "apricot-brandy@liqueur/fruit",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -6056,6 +6342,9 @@
     ]
   },
   {
+    "bottles" : [
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -6136,6 +6425,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -6230,6 +6523,12 @@
     ]
   },
   {
+    "bottles" : [
+      "amaretto@liqueur/nut",
+      "dark-rum@spirit/rum",
+      "frangelico@liqueur/nut",
+      "maraschino@liqueur/fruit"
+    ],
     "garnish" : [
       {
         "name" : "Citrus"
@@ -6344,6 +6643,11 @@
     ]
   },
   {
+    "bottles" : [
+      "maraschino@liqueur/fruit",
+      "mezcal@spirit/agave",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
 
     ],
@@ -6439,6 +6743,10 @@
     ]
   },
   {
+    "bottles" : [
+      "fernet-branca@amaro/fernet",
+      "green-chartreuse@liqueur/herbal"
+    ],
     "garnish" : [
 
     ],
@@ -6518,6 +6826,9 @@
     ]
   },
   {
+    "bottles" : [
+      "irish-whiskey@spirit/whiskey"
+    ],
     "garnish" : [
 
     ],
@@ -6597,6 +6908,9 @@
     ]
   },
   {
+    "bottles" : [
+      "calvados@spirit/brandy"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist",
@@ -6676,6 +6990,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -6761,6 +7078,10 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo",
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Pineapple wedge"
@@ -6850,6 +7171,10 @@
     ]
   },
   {
+    "bottles" : [
+      "orange-liqueur@liqueur/orange",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -6927,6 +7252,9 @@
   {
     "aliases" : [
       "Bourbon Mule"
+    ],
+    "bottles" : [
+      "bourbon@spirit/whiskey"
     ],
     "garnish" : [
       {
@@ -7010,6 +7338,10 @@
     "aliases" : [
       "Blanc-Cassis"
     ],
+    "bottles" : [
+      "creme-de-cassis@liqueur/creme",
+      "white-wine@wine/still"
+    ],
     "garnish" : [
 
     ],
@@ -7080,6 +7412,10 @@
     ]
   },
   {
+    "bottles" : [
+      "creme-de-cassis@liqueur/creme",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
 
     ],
@@ -7148,6 +7484,11 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "green-chartreuse@liqueur/herbal",
+      "maraschino@liqueur/fruit"
+    ],
     "garnish" : [
 
     ],
@@ -7229,6 +7570,10 @@
     ]
   },
   {
+    "bottles" : [
+      "orange-liqueur@liqueur/orange",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
 
     ],
@@ -7304,6 +7649,10 @@
     ]
   },
   {
+    "bottles" : [
+      "limoncello@liqueur/fruit",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -7385,6 +7734,10 @@
     ]
   },
   {
+    "bottles" : [
+      "fino@fortified/sherry",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Grapefruit twist"
@@ -7467,6 +7820,13 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "orange-liqueur@liqueur/orange",
+      "tequila@spirit/agave",
+      "vodka@spirit/vodka",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice",
@@ -7572,6 +7932,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -7648,6 +8011,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
       {
         "name" : "Pineapple wedge",
@@ -7747,6 +8114,10 @@
     ]
   },
   {
+    "bottles" : [
+      "rye@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry"
@@ -7824,6 +8195,10 @@
     ]
   },
   {
+    "bottles" : [
+      "orange-liqueur@liqueur/orange",
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Salt rim",
@@ -7903,6 +8278,11 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "maraschino@liqueur/fruit",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -7984,6 +8364,10 @@
     ]
   },
   {
+    "bottles" : [
+      "maraschino@liqueur/fruit",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
 
     ],
@@ -8062,6 +8446,9 @@
     ]
   },
   {
+    "bottles" : [
+      "mezcal@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Cucumber slice"
@@ -8143,6 +8530,9 @@
     ]
   },
   {
+    "bottles" : [
+      "lager@wine/beer"
+    ],
     "garnish" : [
       {
         "name" : "Salt rim",
@@ -8229,6 +8619,9 @@
     "aliases" : [
       "Buck's Fizz"
     ],
+    "bottles" : [
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist",
@@ -8302,6 +8695,9 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -8383,6 +8779,10 @@
     ]
   },
   {
+    "bottles" : [
+      "peach-liqueur@liqueur/fruit",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -8478,6 +8878,9 @@
     ]
   },
   {
+    "bottles" : [
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -8568,6 +8971,10 @@
     ]
   },
   {
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
 
     ],
@@ -8652,6 +9059,9 @@
       "Vodka Mule",
       "Vodka Buck"
     ],
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -8731,6 +9141,11 @@
     ]
   },
   {
+    "bottles" : [
+      "coffee-liqueur@liqueur/nut",
+      "irish-cream@liqueur/creme",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
 
     ],
@@ -8806,6 +9221,10 @@
     "aliases" : [
       "Glühwein",
       "Vin Chaud"
+    ],
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "red-wine@wine/still"
     ],
     "garnish" : [
 
@@ -8900,6 +9319,11 @@
     ]
   },
   {
+    "bottles" : [
+      "aperol@amaro/aperitivo",
+      "mezcal@spirit/agave",
+      "yellow-chartreuse@liqueur/herbal"
+    ],
     "garnish" : [
 
     ],
@@ -8981,6 +9405,11 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo",
+      "gin@spirit/gin",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -9062,6 +9491,11 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo",
+      "sparkling-wine@wine/sparkling",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -9141,6 +9575,11 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey",
+      "red-wine@wine/still",
+      "rye@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon or orange twist"
@@ -9235,6 +9674,10 @@
     "aliases" : [
       "Oaxacan Old Fashioned"
     ],
+    "bottles" : [
+      "mezcal@spirit/agave",
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist",
@@ -9317,6 +9760,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -9406,6 +9853,10 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey",
+      "rye@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -9491,6 +9942,11 @@
     ]
   },
   {
+    "bottles" : [
+      "campari@amaro/aperitivo",
+      "dry-vermouth@fortified/vermouth",
+      "rye@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -9567,6 +10023,9 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Nutmeg",
@@ -9653,6 +10112,9 @@
     ]
   },
   {
+    "bottles" : [
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -9738,6 +10200,11 @@
     ]
   },
   {
+    "bottles" : [
+      "amaro-nonino@amaro/amaro",
+      "aperol@amaro/aperitivo",
+      "bourbon@spirit/whiskey"
+    ],
     "garnish" : [
 
     ],
@@ -9819,6 +10286,10 @@
     ]
   },
   {
+    "bottles" : [
+      "apricot-brandy@liqueur/fruit",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
 
     ],
@@ -9892,6 +10363,10 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
       {
         "name" : "Lime twist"
@@ -9976,6 +10451,10 @@
     ]
   },
   {
+    "bottles" : [
+      "islay-whisky@spirit/whiskey",
+      "scotch@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Candied ginger"
@@ -10066,6 +10545,9 @@
     ]
   },
   {
+    "bottles" : [
+      "pimms@liqueur/herbal"
+    ],
     "garnish" : [
       {
         "name" : "Cucumber slice"
@@ -10149,6 +10631,9 @@
     ]
   },
   {
+    "bottles" : [
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Pineapple slice"
@@ -10229,6 +10714,10 @@
     ]
   },
   {
+    "bottles" : [
+      "calvados@spirit/brandy",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry"
@@ -10315,6 +10804,10 @@
     ]
   },
   {
+    "bottles" : [
+      "pisco@spirit/pomace",
+      "white-wine@wine/still"
+    ],
     "garnish" : [
 
     ],
@@ -10404,6 +10897,9 @@
     ]
   },
   {
+    "bottles" : [
+      "pisco@spirit/pomace"
+    ],
     "garnish" : [
       {
         "name" : "Amargo bitters",
@@ -10486,6 +10982,9 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -10566,6 +11065,11 @@
     "aliases" : [
       "Pornstar Martini",
       "Passion Fruit Martini"
+    ],
+    "bottles" : [
+      "passion-fruit-liqueur@liqueur/fruit",
+      "sparkling-wine@wine/sparkling",
+      "vanilla-vodka@spirit/vodka"
     ],
     "garnish" : [
       {
@@ -10656,6 +11160,10 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "tawny-port@fortified/port"
+    ],
     "garnish" : [
       {
         "name" : "Nutmeg",
@@ -10735,6 +11243,9 @@
     ]
   },
   {
+    "bottles" : [
+      "scotch@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -10810,6 +11321,9 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -10896,6 +11410,11 @@
     ]
   },
   {
+    "bottles" : [
+      "cachaca@spirit/agricole",
+      "cynar@amaro/amaro",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -10980,6 +11499,9 @@
     "aliases" : [
       "Ramos Gin Fizz",
       "New Orleans Fizz"
+    ],
+    "bottles" : [
+      "gin@spirit/gin"
     ],
     "garnish" : [
 
@@ -11084,6 +11606,9 @@
     ]
   },
   {
+    "bottles" : [
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -11160,6 +11685,12 @@
     ]
   },
   {
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "cherry-liqueur@liqueur/fruit",
+      "rye@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -11248,6 +11779,10 @@
     "aliases" : [
       "Scotch Manhattan"
     ],
+    "bottles" : [
+      "scotch@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry"
@@ -11323,6 +11858,10 @@
     ]
   },
   {
+    "bottles" : [
+      "dark-rum@spirit/rum",
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Nutmeg",
@@ -11426,6 +11965,11 @@
     ]
   },
   {
+    "bottles" : [
+      "creme-de-cassis@liqueur/creme",
+      "sparkling-wine@wine/sparkling",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Blackberries"
@@ -11515,6 +12059,10 @@
     ]
   },
   {
+    "bottles" : [
+      "drambuie@liqueur/herbal",
+      "scotch@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -11587,6 +12135,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Salt rim",
@@ -11661,6 +12212,11 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "orange-liqueur@liqueur/orange",
+      "red-wine@wine/still"
+    ],
     "garnish" : [
 
     ],
@@ -11759,6 +12315,9 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -11849,6 +12408,10 @@
     ]
   },
   {
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "cognac@spirit/brandy"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -11934,6 +12497,10 @@
   {
     "aliases" : [
       "Scorpion Bowl"
+    ],
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "white-rum@spirit/rum"
     ],
     "garnish" : [
       {
@@ -12028,6 +12595,9 @@
     "aliases" : [
       "Vodka Orange"
     ],
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -12099,6 +12669,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -12181,6 +12754,10 @@
     ]
   },
   {
+    "bottles" : [
+      "peach-liqueur@liqueur/fruit",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -12264,6 +12841,10 @@
     ]
   },
   {
+    "bottles" : [
+      "amontillado@fortified/sherry",
+      "palo-cortado@fortified/sherry"
+    ],
     "garnish" : [
       {
         "name" : "Berries"
@@ -12359,6 +12940,10 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
 
     ],
@@ -12433,6 +13018,12 @@
     ]
   },
   {
+    "bottles" : [
+      "benedictine@liqueur/herbal",
+      "cherry-liqueur@liqueur/fruit",
+      "gin@spirit/gin",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
       {
         "name" : "Pineapple wedge"
@@ -12541,6 +13132,9 @@
     ]
   },
   {
+    "bottles" : [
+      "sloe-gin@liqueur/fruit"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -12624,6 +13218,9 @@
     "aliases" : [
       "Southside",
       "Southside Fizz"
+    ],
+    "bottles" : [
+      "gin@spirit/gin"
     ],
     "garnish" : [
       {
@@ -12713,6 +13310,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vanilla-vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Red chili pepper"
@@ -12805,6 +13405,9 @@
     "aliases" : [
       "Jalapeño Margarita"
     ],
+    "bottles" : [
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Salt rim",
@@ -12895,6 +13498,10 @@
       "Aperol Spritz",
       "Spritz Veneziano"
     ],
+    "bottles" : [
+      "aperol@amaro/aperitivo",
+      "sparkling-wine@wine/sparkling"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -12975,6 +13582,10 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "creme-de-menthe@liqueur/creme"
+    ],
     "garnish" : [
       {
         "amount" : "1 leaf",
@@ -13048,6 +13659,9 @@
     ]
   },
   {
+    "bottles" : [
+      "white-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -13128,6 +13742,10 @@
     ]
   },
   {
+    "bottles" : [
+      "cognac@spirit/brandy",
+      "gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -13220,6 +13838,9 @@
     ]
   },
   {
+    "bottles" : [
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -13297,6 +13918,11 @@
     ]
   },
   {
+    "bottles" : [
+      "allspice-dram@liqueur/spice",
+      "dark-rum@spirit/rum",
+      "rhum-agricole@spirit/agricole"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry",
@@ -13408,6 +14034,9 @@
     ]
   },
   {
+    "bottles" : [
+      "rhum-agricole@spirit/agricole"
+    ],
     "garnish" : [
 
     ],
@@ -13484,6 +14113,11 @@
     ]
   },
   {
+    "bottles" : [
+      "green-chartreuse@liqueur/herbal",
+      "irish-whiskey@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -13566,6 +14200,9 @@
     ]
   },
   {
+    "bottles" : [
+      "old-tom-gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Lemon slice"
@@ -13650,6 +14287,9 @@
     ]
   },
   {
+    "bottles" : [
+      "tequila@spirit/agave"
+    ],
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -13728,6 +14368,9 @@
     ]
   },
   {
+    "bottles" : [
+      "rye@spirit/whiskey"
+    ],
     "garnish" : [
 
     ],
@@ -13810,6 +14453,12 @@
     ]
   },
   {
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "dry-vermouth@fortified/vermouth",
+      "maraschino@liqueur/fruit",
+      "old-tom-gin@spirit/gin"
+    ],
     "garnish" : [
       {
         "name" : "Cocktail cherry"
@@ -13901,6 +14550,11 @@
     "aliases" : [
       "20th Century"
     ],
+    "bottles" : [
+      "creme-de-cacao@liqueur/creme",
+      "gin@spirit/gin",
+      "lillet-blanc@fortified/aromatized"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -13982,6 +14636,9 @@
   {
     "aliases" : [
       "Vento"
+    ],
+    "bottles" : [
+      "grappa@spirit/pomace"
     ],
     "garnish" : [
       {
@@ -14078,6 +14735,11 @@
     "aliases" : [
       "Vesper Martini"
     ],
+    "bottles" : [
+      "gin@spirit/gin",
+      "lillet-blanc@fortified/aromatized",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -14152,6 +14814,12 @@
     ]
   },
   {
+    "bottles" : [
+      "benedictine@liqueur/herbal",
+      "cognac@spirit/brandy",
+      "rye@spirit/whiskey",
+      "sweet-vermouth@fortified/vermouth"
+    ],
     "garnish" : [
       {
         "name" : "Orange twist"
@@ -14245,6 +14913,10 @@
     "aliases" : [
       "Vodkatini"
     ],
+    "bottles" : [
+      "dry-vermouth@fortified/vermouth",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -14316,6 +14988,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -14385,6 +15060,9 @@
     ]
   },
   {
+    "bottles" : [
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -14459,6 +15137,9 @@
   {
     "aliases" : [
       "Ward 8"
+    ],
+    "bottles" : [
+      "rye@spirit/whiskey"
     ],
     "garnish" : [
       {
@@ -14543,6 +15224,9 @@
     "aliases" : [
       "Whisky Ginger"
     ],
+    "bottles" : [
+      "irish-whiskey@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -14614,6 +15298,9 @@
     ]
   },
   {
+    "bottles" : [
+      "bourbon@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -14698,6 +15385,9 @@
     "aliases" : [
       "Boston Sour",
       "Whisky Sour"
+    ],
+    "bottles" : [
+      "bourbon@spirit/whiskey"
     ],
     "garnish" : [
       {
@@ -14790,6 +15480,9 @@
       "Scotch and Soda",
       "Whiskey Highball"
     ],
+    "bottles" : [
+      "scotch@spirit/whiskey"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -14865,6 +15558,10 @@
       "Delilah",
       "Chelsea Sidecar"
     ],
+    "bottles" : [
+      "gin@spirit/gin",
+      "orange-liqueur@liqueur/orange"
+    ],
     "garnish" : [
 
     ],
@@ -14938,6 +15635,11 @@
     ]
   },
   {
+    "bottles" : [
+      "gin@spirit/gin",
+      "lillet-blanc@fortified/aromatized",
+      "suze@amaro/aperitivo"
+    ],
     "garnish" : [
       {
         "name" : "Lemon twist"
@@ -15014,6 +15716,10 @@
     ]
   },
   {
+    "bottles" : [
+      "coffee-liqueur@liqueur/nut",
+      "vodka@spirit/vodka"
+    ],
     "garnish" : [
 
     ],
@@ -15087,6 +15793,10 @@
     ]
   },
   {
+    "bottles" : [
+      "absinthe@spirit/anise",
+      "dark-rum@spirit/rum"
+    ],
     "garnish" : [
       {
         "name" : "Mint sprig"

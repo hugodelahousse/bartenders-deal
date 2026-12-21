@@ -1,8 +1,9 @@
 // What every page shares: the document around it, the riso look, and how it offers the app (#215).
 //
 // The look is the app's: black ground, condensed caps in paper over a pink offset ink, measures in
-// yellow, small print in mono. Everything a page loads is ours (public/: fonts, images, icons), and
-// pages have no scripts; the privacy policy promises both. Links and images are relative, so the
+// yellow, small print in mono. Everything a page loads is ours (public/: fonts, images, icons).
+// Only the cocktail pages have scripts (search, and the drawing that grows from a list into its page),
+// also ours, and every page works without them. Links and images are relative, so the
 // pages work on any host that serves the Worker.
 import { APP_STORE_URL, SITE, smartAppBanner } from "./seo.ts";
 
@@ -31,6 +32,8 @@ ${face("Plex Mono", 400, "IBMPlexMono-400")}
   --mono: "Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 * { box-sizing: border-box; }
+/* Pages fade into each other; a drink's drawing moves (cocktails.ts). */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--black); color: var(--paper); font: 17px/1.55 var(--body);
   -webkit-font-smoothing: antialiased; }
@@ -92,6 +95,8 @@ export interface Page {
   banner?: { appArgument?: string };
   /** JSON-LD blocks. */
   schema?: string;
+  /** A script that must run before the first paint. Ours, never with anyone's text in it. */
+  script?: string;
   /** Styles only this page needs. */
   styles?: string;
   /** Right side of the header. */
@@ -132,6 +137,7 @@ export function render(page: Page, live: boolean): string {
 <meta property="og:image:alt" content="${escape(image.alt)}">
 <meta name="twitter:image" content="${image.url}">`,
     page.schema,
+    page.script && `<script>${page.script}</script>`,
     `<style>${styles}${page.styles ?? ""}</style>`,
   ].filter(Boolean);
   return `<!doctype html>

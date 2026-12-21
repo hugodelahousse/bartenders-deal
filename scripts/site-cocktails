@@ -2,6 +2,8 @@
 # Makes the website's cocktail pages from the app's built-in recipes (#216):
 #   web/share-worker/src/cocktails.json   every recipe as the app words it: measures in ml and oz,
 #       taste, similar drinks (`SiteCocktailsTests` writes it, through simless). Commit it.
+#   web/share-worker/test/search-cases.json   what the app's search answers, which the site's search
+#       (public/search.js) is tested against. Commit it too.
 #   web/share-worker/public/drinks/       each drink's pictures, from the plate renderer:
 #       <slug>.webp and <slug>-small.webp, and <slug>.jpg, its link preview. Not committed (20 MB):
 #       wrangler runs `--images` before it serves or deploys the site (`build` in wrangler.jsonc).
@@ -25,7 +27,7 @@ case "${1:-}" in
     scripts/test --fast --only AppFeaturesTests/SiteCocktailsTests || status=$?
     rm -f "$WORK/write"
     [ "$status" = 0 ] || die "the export failed"
-    git diff --stat -- "$DATA"
+    git diff --stat -- "$DATA" web/share-worker/test/search-cases.json
     ;;
   --images) ;;
   *) die "usage: scripts/site-cocktails [--images]" ;;

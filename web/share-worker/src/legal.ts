@@ -186,6 +186,11 @@ share link, for example when it's reported to ${mail("Report a share link")}.</l
 <li>The service is provided as is, and links may stop working if it changes.</li>
 </ul>
 
+<h2>Recipes</h2>
+<p>Specs for the IBA official cocktails follow the
+<a href="https://iba-world.com/cocktails/all-cocktails/">International Bartenders Association's list</a>.
+Descriptions and methods are written for Last Word, which isn't affiliated with or endorsed by the IBA.</p>
+
 <h2>Brands</h2>
 <p>Brand names mentioned in the app belong to their owners. Last Word isn't affiliated with or
 endorsed by them.</p>
