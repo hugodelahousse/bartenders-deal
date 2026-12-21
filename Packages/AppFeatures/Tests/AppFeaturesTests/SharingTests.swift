@@ -52,6 +52,42 @@ struct SharingTests {
     var edited = negroni
     edited.summary += " Edited."
     #expect(ShareContent.recipe(edited, volumeUnit: .ml).cacheKey != today.cacheKey)
+
+    // A book's page shows its pours too, so its link follows the unit.
+    let inML = ShareContent.book([negroni], volumeUnit: .ml, now: Fixtures.day(1))
+    #expect(ShareContent.book([negroni], volumeUnit: .ml).cacheKey == inML.cacheKey)
+    #expect(ShareContent.book([negroni], volumeUnit: .oz).cacheKey != inML.cacheKey)
+  }
+
+  /// Real uploads (payload, page text, card) for looking at share pages on a local Worker: one
+  /// JSON file per share, when `artifacts/share-seeds/` exists (`npm run seed` in
+  /// web/share-worker makes the folder and runs this).
+  @Test func writeShareSeeds() throws {
+    struct Upload: Encodable {
+      let payload: SharePayload, preview: SharePreviewText, card: String?
+    }
+    // …/Packages/AppFeatures/Tests/AppFeaturesTests/SharingTests.swift, up to the repo.
+    var folder = URL(fileURLWithPath: #filePath)
+    for _ in 1...5 { folder.deleteLastPathComponent() }
+    folder.append(path: "artifacts/share-seeds")
+    guard FileManager.default.fileExists(atPath: folder.path) else { return }
+    let book = Fixtures.friendsBookPayload
+    let contents = [
+      "recipe": ShareContent.recipe(
+        Fixtures.recipe("iba.gin-basil-smash"), sharedBy: "Sam", volumeUnit: .ml),
+      "remix": .recipe(Fixtures.friendsRecipe(), volumeUnit: .ml),
+      "long": .recipe(Fixtures.recipe("iba.zombie"), sharedBy: "Sam", volumeUnit: .oz),
+      "topped": .recipe(Fixtures.recipe("iba.mojito"), sharedBy: "Sam", volumeUnit: .ml),
+      "book": .book(book.recipes, sharedBy: "Sam", volumeUnit: .ml),
+    ]
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .iso8601
+    for (name, content) in contents {
+      let card = ShareCardView(subject: content.subject, sharedBy: content.sharedBy).jpegData()
+      let upload = Upload(
+        payload: content.payload, preview: content.preview, card: card?.base64EncodedString())
+      try encoder.encode(upload).write(to: folder.appending(path: "\(name).json"))
+    }
   }
 
   @Test func recipePreviewReadsLikeTheApp() {
@@ -65,9 +101,14 @@ struct SharingTests {
 
   @Test func bookPreviewListsItsDrinks() {
     let payload = Fixtures.friendsBookPayload
-    let preview = SharePreviewText.book(title: "Favorite Cocktails", recipes: payload.recipes)
+    let preview = SharePreviewText.book(
+      title: "Favorite Cocktails", recipes: payload.recipes, volumeUnit: .ml)
     #expect(preview.subtitle == "5 cocktails")
     #expect(preview.description == "Rosemary Negroni, Negroni, Mojito, Mai Tai, and Zombie")
+    // Each drink in full, for reading on the web page.
+    let negroni = SharePreviewText.recipe(Fixtures.recipe("iba.negroni"), volumeUnit: .ml)
+    #expect(preview.recipes?.count == 5)
+    #expect(preview.recipes?[1] == negroni)
     #expect(ShareText.nameList(["A", "B", "C", "D", "E", "F", "G"]) == "A, B, C, D, E and 2 more")
   }
 

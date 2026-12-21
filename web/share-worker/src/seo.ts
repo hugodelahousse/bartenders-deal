@@ -8,7 +8,9 @@ import type { StoredShare } from "./shares.ts";
 /** The site's one canonical origin (`ShareLinks.baseURL` in the app). */
 export const SITE = "https://lastwordbar.app";
 
-/** Last Word's App Store id: the Smart App Banner and the landing page's JSON-LD. */
+/** Last Word's App Store id. Its page doesn't exist until the app is released, so everything that
+ * points there (the badge in layout.ts, the Smart App Banner, the JSON-LD's `installUrl`) waits for
+ * `APP_STORE` in wrangler.jsonc to say "live". */
 export const APP_STORE_ID = "6845817268";
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
@@ -53,7 +55,7 @@ export function recipeSchema(share: StoredShare, url: string, image: string | nu
 }
 
 /** The landing page's schema.org/MobileApplication. No price: it isn't set yet (epic #188). */
-export const appSchema = {
+export const appSchema = (live: boolean) => ({
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   name: "Last Word",
@@ -63,8 +65,9 @@ export const appSchema = {
   url: SITE,
   operatingSystem: "iOS",
   applicationCategory: "Food & Drink",
-  installUrl: APP_STORE_URL,
-};
+  image: `${SITE}/landing.jpg`,
+  ...(live ? { installUrl: APP_STORE_URL } : {}),
+});
 
 /** Paths in the sitemap: the site's own pages. Share links stay out (they're the sender's). */
 export const sitemapPaths = ["/", "/support", "/privacy", "/terms"];

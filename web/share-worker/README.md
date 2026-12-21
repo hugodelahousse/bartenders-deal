@@ -10,19 +10,44 @@ https://bartenders-deal-share.delaho-h.workers.dev, keeps answering for links se
 |---|---|
 | `POST /api/shares` | The app uploads `{ payload, preview, card? }` and gets back `201 { id, url }`. Each IP is limited to 20 uploads a minute. |
 | `GET /api/shares/<id>` | The stored `SharePayload` (RecipeKit's share format). The app imports this. |
-| `GET /r/<id>` | The link people tap. It opens the app through universal links. Otherwise it shows a web page with Open Graph tags (the link preview in WhatsApp, Slack, iMessage…) and the recipe as text. |
+| `GET /r/<id>` | The link people tap. It opens the app through universal links. Otherwise it shows the recipe, or the favorites with each recipe, laid out like the app (`src/page.ts`), with Open Graph tags (the link preview in WhatsApp, Slack, iMessage…). |
 | `GET /r/<id>/card.jpg` | The 1200×630 preview image. The app renders it and uploads it with the share. |
 | `GET /.well-known/apple-app-site-association` | Universal links for `/r/*` (`APP_ID` in `wrangler.jsonc`). |
 | `GET /robots.txt`, `/sitemap.xml` | For search engines (`src/seo.ts`, #186): the sitemap lists the site's own pages, never share links; `/api/` is disallowed. |
-| `GET /`, `/privacy`, `/support`, `/terms` | The landing page, privacy policy, support and terms (`src/legal.ts`, #183). Static, no scripts or trackers, relative links. The App Store listing and the app's About link here. The support address is `SUPPORT_EMAIL` there (`support@lastwordbar.app`). |
+| `GET /` | The landing page (`src/landing.ts`, #215): the app in the order of its user journeys, with the App Store screenshots. Its copy follows `docs/store/app-store.md`. |
+| `GET /privacy`, `/support`, `/terms` | Privacy policy, support and terms (`src/legal.ts`, #183). The App Store listing and the app's About link here. The support address is `SUPPORT_EMAIL` there (`support@lastwordbar.app`). |
+| Anything in `public/` | Images, fonts and icons, served by Cloudflare before the Worker runs (`assets` in `wrangler.jsonc`, cache headers in `public/_headers`). |
 
+- Every page is static HTML from `src/layout.ts`: the app's riso look, no scripts, no trackers, and
+  nothing loaded from anyone else (the privacy policy says so, and a test checks it).
 - Search and previews (`src/seo.ts`, #186): every page's canonical and Open Graph URLs name
   `https://lastwordbar.app` whichever host served it, so the old host never competes in search.
-  Share pages carry `schema.org/Recipe` JSON-LD (recipes, not books), and the share, landing and
-  support pages Safari's Smart App Banner (`apple-itunes-app`, `APP_STORE_ID`; on share pages the
-  share link is the `app-argument`). A missing share's page is `noindex`.
+  Share pages are `noindex` (a robots meta tag and an `X-Robots-Tag` header): they're the sender's
+  link and can show their name. Don't block them in `robots.txt`, chat apps obey it and would lose
+  the link preview. They keep `schema.org/Recipe` JSON-LD (recipes, not books) for recipe managers.
 - `payload` is checked only at the envelope level here. The app validates every field when it imports a share.
 - `preview` holds the page's display text, formatted by the app (amounts, units), so the Worker never re-implements recipe formatting.
+  A book's `preview.recipes` has each drink in full; shares from apps before #215 don't, and their
+  page lists the names. The page finds each ingredient's amount by its name in `payload`, and shows
+  the line as written when it can't.
+
+## The App Store link
+One setting decides how every page offers the app: `APP_STORE` in `wrangler.jsonc`.
+- `"pending"` (now): "Coming soon to the App Store", as plain text. Nothing points at the App Store,
+  because `apps.apple.com/app/id6845817268` doesn't exist until the release.
+- `"live"`: Apple's badge linking to the app (landing and share pages), Safari's Smart App Banner (landing,
+  support and share pages; a share link is its `app-argument`), and `installUrl` in the landing page's JSON-LD.
+
+**On release day**, once the App Store address opens: set `"APP_STORE": "live"`, `npm run deploy`,
+commit. Pages are cached for up to an hour.
+
+## Images and icons
+`scripts/site-assets` (repo root) makes everything in `public/`; commit what it writes.
+- Screenshots come from the App Store set: run `scripts/store-shots` first (it boots a simulator).
+  `scripts/site-assets --no-screens` skips them.
+- The drinks are the app's own riso plates (`Packages/CocktailPlates`, `plate-art`).
+- `public/favicon.svg` is the app icon redrawn for 16 px; the touch icon is the app icon itself. When
+  the app icon's drink changes, redraw the first and rerun the script.
 
 ## Develop
 Node 24+ (the tests run TypeScript directly).
@@ -30,7 +55,8 @@ Node 24+ (the tests run TypeScript directly).
 ```sh
 npm install
 npm test          # node --test, Worker logic against an in-memory KV
-npm run dev       # local Worker on :8787
+npm run dev       # local Worker on :8787, with its own empty KV
+npm run seed      # real shares from the app on the local Worker, and their addresses
 npm run deploy    # wrangler deploy (needs `wrangler login`)
 ```
 

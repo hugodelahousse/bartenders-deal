@@ -1,0 +1,98 @@
+#!/bin/bash
+# Makes the website's images, fonts and icons (web/share-worker/public/, served by the Worker):
+#   screens/*.webp      the App Store shots (store/frames.json), without captions: the page has those
+#   drinks*.webp        the landing page's riso glasses, wide and narrow; empty.webp for "not found"
+#   landing.jpg         the landing page's link preview (og:image)
+#   favicon.*, apple-touch-icon.png   the .ico from public/favicon.svg (drawn by hand), the app icon
+#   app-store-badge.svg   Apple's badge, downloaded once
+#   fonts/              the plates' condensed and mono faces, with their licences (OFL)
+#
+#   scripts/site-assets            from the last scripts/store-shots run (run that first)
+#   scripts/site-assets --no-screens   everything but the screenshots, no simulator needed
+#   ICON=<Assets folder>           another app icon than App/AppIcon.icon/Assets
+# Needs cwebp (brew install webp) and Node. Commit what it writes.
+source "$(dirname "$0")/lib.sh"
+cd "$ROOT"
+
+screens=1
+case "${1:-}" in
+  "") ;;
+  --no-screens) screens="" ;;
+  *) die "usage: scripts/site-assets [--no-screens]" ;;
+esac
+command -v cwebp >/dev/null || die "needs cwebp (brew install webp)"
+
+OUT="$ROOT/web/share-worker/public"
+SHOTS="$ARTIFACTS/store/shots"
+ICON="${ICON:-$ROOT/App/AppIcon.icon/Assets}"
+tmp="$(mktemp -d)"
+mkdir -p "$OUT/screens" "$OUT/fonts" "$ARTIFACTS/logs"
+
+# webp <in> <out.webp> [cwebp options]
+webp() { local in="$1" out="$2"; shift 2; cwebp -quiet -m 6 -sharp_yuv "$@" "$in" -o "$out"; }
+
+if [ -n "$screens" ]; then
+  for name in 01-tonight 02-search 03-recipe 04-make-it 05-taste 06-menu 07-share 08-bar; do
+    [ -f "$SHOTS/$name.png" ] || die "no $SHOTS/$name.png: run scripts/store-shots first"
+    webp "$SHOTS/$name.png" "$OUT/screens/${name#??-}.webp" -q 80 -resize 660 0
+  done
+  # The Live Activity, cropped as on its store frame (`overlay.crop` in store/frames.json).
+  crop="$(node -p 'require("./store/frames.json").frames.find((f) => f.id === "04-make-it").overlay.crop.join(" ")')"
+  # shellcheck disable=SC2086  # four numbers
+  webp "$SHOTS/04-make-it-overlay.png" "$OUT/screens/lock-screen.webp" -q 82 -crop $crop -resize 720 0
+fi
+
+log="$ARTIFACTS/logs/plate-art.log"
+swift build -c release --package-path Packages/CocktailPlates --product plate-art >"$log" 2>&1 ||
+  { grep error "$log" >&2 || tail -20 "$log" >&2; die "plate-art build failed"; }
+ART="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/plate-art"
+
+# Well-known drinks without a brand in them, picked for their glass and color.
+narrow="iba.mojito:.98 iba.negroni:.5 iba.paper-plane:.68 common.hurricane:1"
+card="$narrow iba.last-word:.68 iba.new-york-sour:.5"
+wide="$narrow iba.last-word:.68 iba.new-york-sour:.5 iba.tequila-sunrise:.9 iba.clover-club:.68 iba.bramble:.54 iba.french-75:.96"
+# shellcheck disable=SC2086  # lists of drinks
+{
+  "$ART" drinks "$tmp/wide.png" 560 0.07 $wide &&
+    "$ART" drinks "$tmp/narrow.png" 560 0.07 $narrow &&
+    "$ART" drinks "$tmp/empty.png" 560 0 empty &&
+    "$ART" card "$tmp/landing.png" "Make drinks from|your home bar" $card &&
+    "$ART" icon "$OUT/apple-touch-icon.png" 180 "$ICON/contents-dark.png" "$ICON/glass-dark.png"
+} || die "plate-art failed"
+# On the page's black: without an alpha channel they are half the size.
+webp "$tmp/wide.png" "$OUT/drinks-wide.webp" -q 78 -blend_alpha 0x000000
+webp "$tmp/narrow.png" "$OUT/drinks.webp" -q 78 -blend_alpha 0x000000
+webp "$tmp/empty.png" "$OUT/empty.webp" -q 78 -blend_alpha 0x000000
+# JPEG: some chat apps don't preview WebP.
+sips -s format jpeg -s formatOptions 88 "$tmp/landing.png" --out "$OUT/landing.jpg" >/dev/null
+
+# Tab icons: the SVG for browsers that take it, and an .ico (PNGs in it) for the rest.
+for px in 16 32 48; do
+  sips -s format png -z $px $px "$OUT/favicon.svg" --out "$tmp/$px.png" >/dev/null
+done
+node -e '
+  const fs = require("fs"), [out, ...files] = process.argv.slice(1);
+  const images = files.map((file) => fs.readFileSync(file));
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(1, 2); head.writeUInt16LE(images.length, 4);
+  let offset = head.length;
+  images.forEach((png, i) => {
+    const at = 6 + 16 * i;
+    head[at] = png.readUInt32BE(16); head[at + 1] = png.readUInt32BE(20);
+    head.writeUInt16LE(1, at + 4); head.writeUInt16LE(32, at + 6);
+    head.writeUInt32LE(png.length, at + 8); head.writeUInt32LE(offset, at + 12);
+    offset += png.length;
+  });
+  fs.writeFileSync(out, Buffer.concat([head, ...images]));
+' "$OUT/favicon.ico" "$tmp/16.png" "$tmp/32.png" "$tmp/48.png"
+
+# The App Store badge is Apple's own artwork (App Store marketing guidelines): don't redraw it.
+[ -f "$OUT/app-store-badge.svg" ] || curl -fsSL -o "$OUT/app-store-badge.svg" \
+  https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us
+
+FONTS=Packages/CocktailPlates/Sources/CocktailPlates/Resources/Fonts
+cp $FONTS/BigShouldersDisplay-800-latin*.woff2 $FONTS/IBMPlexMono-400-latin*.woff2 \
+  $FONTS/OFL-bigshouldersdisplay.txt $FONTS/OFL-ibmplexmono.txt "$OUT/fonts/"
+rm -rf "$tmp"
+du -ah "$OUT" | sort -k2
+report
