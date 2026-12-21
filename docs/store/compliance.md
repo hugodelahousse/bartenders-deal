@@ -28,6 +28,7 @@ leaves the phone changes, all three change in the same PR.
       4. If signing fails: Run workflow with "development signing" ticked, then revoke the
          certificate it made.
 - [ ] Fill in App Store Connect with the answers below.
+- [ ] Paste the review notes from `review-notes.md`.
 
 ## URLs for App Store Connect
 
