@@ -1861,6 +1861,7 @@
       "taste": {
         "sweet": 2,
         "bitter": 3,
+        "boozy": 1,
         "herbal": 3
       },
       "ingredients": [
@@ -5170,6 +5171,7 @@
       "taste": {
         "sweet": 2,
         "sour": 2,
+        "boozy": 1,
         "herbal": 1
       },
       "ingredients": [
@@ -5522,7 +5524,7 @@
       "name": "Sea Breeze",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Vodka with cranberry and grapefruit juice. Tart, pink and easy.",
       "technique": "build",
       "glass": "highball",
@@ -5540,6 +5542,7 @@
       "taste": {
         "sweet": 1,
         "sour": 2,
+        "bitter": 1,
         "boozy": 1,
         "fruity": 3
       },
@@ -5587,7 +5590,7 @@
       "name": "Sex on the Beach",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 5,
+      "revision": 6,
       "summary": "Vodka and peach schnapps with orange and cranberry juice. Sweet, fruity and long.",
       "technique": "build",
       "glass": "highball",
@@ -5604,6 +5607,7 @@
       },
       "taste": {
         "sweet": 3,
+        "sour": 1,
         "boozy": 1,
         "fruity": 3
       },
@@ -6087,6 +6091,7 @@
         "sweet": 2,
         "bitter": 2,
         "boozy": 1,
+        "herbal": 1,
         "fruity": 1
       },
       "ingredients": [
