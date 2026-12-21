@@ -466,7 +466,8 @@ test("every built-in recipe has a page with its measures, method and names", asy
 
 test("a drink's page has both units, and its schema.org/Recipe is complete", async () => {
   const html = await (await visit("/cocktails/negroni")).text();
-  assert.match(html, /30 <small>ml<\/small> <span class="oz mono">1 oz<\/span>/);
+  assert.match(html, /<span class="amount ml">30 <small>ml<\/small><\/span> <span class="amount oz">1 <small>oz<\/small><\/span>/);
+  assert.match(html, /<input type="radio" name="units" value="ml" autocomplete="off" checked>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/lastwordbar.app\/cocktails\/negroni">/);
   for (const drink of cocktails) {
     const [recipe, crumbs] = schemas(await (await visit(`/cocktails/${drink.slug}`)).text());

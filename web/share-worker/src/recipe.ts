@@ -11,7 +11,6 @@ export const recipeStyles = `
 .pours .note { display: block; }
 .amount { font: 800 30px/1 var(--title); color: var(--yellow); white-space: nowrap; }
 .amount small { font: 14px/1 var(--mono); color: var(--muted); margin-left: 5px; }
-.amount .oz { display: block; text-align: right; margin-top: 3px; }
 .method { counter-reset: step; }
 .method li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; padding: 10px 0;
   font-size: 19px; line-height: 1.45; }
@@ -26,19 +25,23 @@ export interface Pour {
   name: string;
   /** "45 ml", "2 dashes", "Top up": as the app formatted it. */
   amount?: string;
-  /** The same in ounces, as small print under it. */
+  /** The same in ounces, for the page's ml/oz switch (`unitsHTML` in cocktails.ts). */
   oz?: string;
   note?: string;
 }
 
+/** "22.5 ml", "1½ oz": the number is what you read at the counter; the unit is small print. */
+function measure(amount: string): string {
+  const parts = amount.match(/^([\d.,/½¼¾⅓⅔⅛⅜⅝⅞–-]+(?: [½¼¾⅓⅔⅛⅜⅝⅞])?) (.+)$/);
+  return parts ? `${escape(parts[1])} <small>${escape(parts[2])}</small>` : escape(amount);
+}
+
 export function pourHTML({ name, amount, oz, note }: Pour): string {
-  let measured = "";
-  if (amount) {
-    // "22.5 ml", "1½ oz": the number is what you read at the counter; the unit is small print.
-    const parts = amount.match(/^([\d.,/½¼¾⅓⅔⅛⅜⅝⅞–-]+(?: [½¼¾⅓⅔⅛⅜⅝⅞])?) (.+)$/);
-    const main = parts ? `${escape(parts[1])} <small>${escape(parts[2])}</small>` : escape(amount);
-    measured = `<span class="amount">${main}${oz ? ` <span class="oz mono">${escape(oz)}</span>` : ""}</span> `;
-  }
+  const measured = amount
+    ? oz
+      ? `<span class="amount ml">${measure(amount)}</span> <span class="amount oz">${measure(oz)}</span> `
+      : `<span class="amount">${measure(amount)}</span> `
+    : "";
   const small = note ? ` <span class="note mono">${escape(note)}</span>` : "";
   return `<li>${measured}<span class="name">${escape(name)}${small}</span></li>`;
 }
