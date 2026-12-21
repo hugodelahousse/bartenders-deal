@@ -12,8 +12,3 @@ struct MakeItWidgetBundle: WidgetBundle {
     MakeItLiveActivity()
   }
 }
-
-/// Registers MakeItKit's intents (the Live Activity's buttons) with this extension.
-struct MakeItWidgetIntents: AppIntentsPackage {
-  static var includedPackages: [any AppIntentsPackage.Type] { [MakeItKitIntents.self] }
-}

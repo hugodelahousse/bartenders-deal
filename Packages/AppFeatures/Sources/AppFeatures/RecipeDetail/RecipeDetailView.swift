@@ -460,6 +460,7 @@ public struct RecipeDetailView: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 #Preview {
   DetailRoute("iba.mai-tai", book: Fixtures.makeBook()).lowLightTheme()
 }
@@ -515,3 +516,4 @@ struct DetailRoute: View {
     return defaults
   }
 }
+#endif

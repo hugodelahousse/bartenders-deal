@@ -179,6 +179,7 @@ struct MenuScanView: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 enum MenuScanRoute {
   static let drinks = [
     MenuDrink(
@@ -194,3 +195,4 @@ enum MenuScanRoute {
 
   static let entries = drinks.enumerated().map { MenuScanEntry($1, id: "user.menu.\($0)") }
 }
+#endif
