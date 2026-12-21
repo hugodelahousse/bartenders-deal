@@ -20,6 +20,10 @@ How to keep it (AGENTS.md, Releasing):
 - Describe a recipe in ounces and it stays in ounces, if that's what you use.
 - Without camera access, scanning a menu or your shelf says how to turn it on.
 - At the largest text sizes, Make it and the finish screen's buttons stay whole and on the screen.
+- The recipe editor, make mode, the starter shelves and a recipe's notes read whole at the largest
+  text sizes.
+- VoiceOver says "A little" for a taste with a short bar, and reads each taste once.
+- With Reduce Motion on, switching bars, units or servings, and undoing, no longer slide or roll.
 - Last Word opens faster.
 - Empty pages show a faded cocktail instead of a glowing symbol.
 
