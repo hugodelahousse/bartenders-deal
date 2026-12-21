@@ -132,7 +132,7 @@ struct RecipeQuantities {
     return (base, mixer)
   }
 
-  private static func useTeaspoons(_ ml: Double) -> Bool {
+  static func useTeaspoons(_ ml: Double) -> Bool {
     ml == 5 || ml == 10
   }
 
