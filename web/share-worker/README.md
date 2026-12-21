@@ -65,7 +65,7 @@ shares are never in it.
   `test/search-cases.json` has the app's own answers and `npm test` compares them, so when the app's
   search changes, `scripts/site-cocktails` and then the test show what to port. The Worker answers
   `/cocktails?q=…` with the same code, for links and for browsers without scripts.
-- **Transitions**: tapping a drink grows its drawing into the page's (cross-page View Transitions,
+- **Transitions**: tapping a drink grows its drawing and name into the page's (cross-page View Transitions,
   `morph` in `src/cocktails.ts`). Off with reduced motion; browsers without them just open the page.
 - Spirit pages have a hand-written intro (`spiritPages` in `src/catalog.ts`). Add one only when there
   are enough drinks and something to say.
