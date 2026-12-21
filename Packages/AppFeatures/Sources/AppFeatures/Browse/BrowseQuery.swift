@@ -5,8 +5,10 @@ import RecipeKit
 ///
 /// Matching rules:
 /// - Search is case- and diacritic-insensitive ("cachaca" finds "Cachaça"). Every word of the
-///   query must appear in the recipe's name or in one of its ingredient names. Recipes whose name
-///   matches come before ingredient-only matches; each group keeps the library order.
+///   query must appear in the recipe's name, in one of its aliases ("Aperol Spritz" finds the
+///   Spritz) or in one of its ingredient names. Apostrophes and small words are ignored ("bees
+///   knees", "gin and tonic"). Recipes whose name matches come first, then alias matches, then
+///   ingredient-only matches; each group keeps the library order.
 /// - Within a facet, selected values are OR-ed (Gin or Rum); across facets they're AND-ed
 ///   (Gin or Rum, and Strong).
 /// - `favoritesOnly` keeps only the user's favorites (`RecipeBook`); it's AND-ed with the rest.
@@ -68,8 +70,13 @@ public struct BrowseQuery: Hashable, Sendable {
 
   var searchTerms: [String] {
     guard interpretation == nil else { return [] }
-    return BrowseItem.fold(text).split(whereSeparator: \.isWhitespace).map(String.init)
+    let words = BrowseItem.searchKey(text).split(whereSeparator: \.isWhitespace).map(String.init)
+    let terms = words.filter { !Self.smallWords.contains($0) }
+    return terms.isEmpty ? words : terms
   }
+
+  /// Dropped from a search that has other words: "Gin and Tonic" is our "Gin & Tonic".
+  private static let smallWords: Set<String> = ["and", "&", "a", "an", "the"]
 
   /// The items that match, name matches first. `favorites` is the favorites' IDs, for `favoritesOnly`.
   func apply(to items: [BrowseItem], favorites: Set<RecipeID> = []) -> [BrowseItem] {
@@ -86,15 +93,17 @@ public struct BrowseQuery: Hashable, Sendable {
     }
     let terms = searchTerms
     var nameMatches: [BrowseItem] = []
+    var aliasMatches: [BrowseItem] = []
     var ingredientMatches: [BrowseItem] = []
     for item in items where matchesFilters(item.recipe, favorites: favorites) {
       switch item.match(terms) {
       case .name: nameMatches.append(item)
+      case .alias: aliasMatches.append(item)
       case .ingredient: ingredientMatches.append(item)
       case nil: break
       }
     }
-    return nameMatches + ingredientMatches
+    return nameMatches + aliasMatches + ingredientMatches
   }
 
   private func matchesFilters(_ recipe: Recipe, favorites: Set<RecipeID>) -> Bool {
@@ -112,6 +121,7 @@ public struct BrowseQuery: Hashable, Sendable {
 struct BrowseItem: Identifiable, Sendable {
   let recipe: Recipe
   private let foldedName: String
+  private let foldedAliases: [String]
   private let foldedIngredients: [String]
 
   var id: RecipeID { recipe.id }
@@ -120,23 +130,48 @@ struct BrowseItem: Identifiable, Sendable {
 
   init(_ recipe: Recipe) {
     self.recipe = recipe
-    foldedName = Self.fold(recipe.name)
-    foldedIngredients = recipe.ingredients.map { Self.fold($0.name) }
+    foldedName = Self.searchKey(recipe.name)
+    foldedAliases = (recipe.aliases ?? []).map(Self.searchKey)
+    foldedIngredients = recipe.ingredients.map { Self.searchKey($0.name) }
   }
 
-  enum Match { case name, ingredient }
+  enum Match: Equatable {
+    case name
+    /// The query named the drink by this other name ("Aperol Spritz").
+    case alias(String)
+    case ingredient
+  }
 
-  /// Every term in the name → `.name`; every term in the name or some ingredient → `.ingredient`.
+  /// Every term in the name → `.name`; every term in one ingredient →
+  /// `.ingredient`; every term in one alias → `.alias`; every term in the name or some ingredient → `.ingredient`.
   func match(_ terms: [String]) -> Match? {
     if terms.allSatisfy(foldedName.contains) { return .name }
+    // One ingredient ("vodka") is an ingredient search, not half of "Vodka Mule".
+    if foldedIngredients.contains(where: { terms.allSatisfy($0.contains) }) { return .ingredient }
+    if let index = foldedAliases.firstIndex(where: { terms.allSatisfy($0.contains) }) {
+      return .alias(recipe.aliases![index])
+    }
     let all = terms.allSatisfy { term in
       foldedName.contains(term) || foldedIngredients.contains { $0.contains(term) }
     }
     return all ? .ingredient : nil
   }
 
+  /// The terms are the drink's whole name, or one of its aliases.
+  func isNamed(_ terms: [String]) -> Bool {
+    recipe.allNames.contains { BrowseQuery(text: $0).searchTerms == terms }
+  }
+
   /// Some ingredient name contains `term` (already folded).
-  func hasIngredient(_ term: String) -> Bool { foldedIngredients.contains { $0.contains(term) } }
+  func hasIngredient(_ term: String) -> Bool {
+    let term = Self.searchKey(term)
+    return foldedIngredients.contains { $0.contains(term) }
+  }
+
+  /// `fold` without apostrophes, which people rarely type (and iOS types as ’).
+  static func searchKey(_ text: String) -> String {
+    fold(text).filter { $0 != "'" && $0 != "’" }
+  }
 
   static func fold(_ text: String) -> String {
     text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)

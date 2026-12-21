@@ -75,7 +75,9 @@ public struct RecipeDetailView: View {
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
-        RecipeHeader(recipe.name, artwork: .recipeHero(recipe), description: recipe.summary)
+        RecipeHeader(
+          recipe.name, artwork: .recipeHero(recipe),
+          alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.summary)
         if let name = recipe.importedFrom?.sharedBy {
           SharedByLine(name: name)
         }

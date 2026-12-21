@@ -211,11 +211,15 @@
     {
       "id": "dairy",
       "name": "Dairy & egg",
-      "summary": "Cream, coconut cream and eggs.",
+      "summary": "Cream, milk, butter, coconut cream and eggs.",
       "subcategories": [
         {
           "id": "cream",
           "name": "Cream"
+        },
+        {
+          "id": "milk",
+          "name": "Milk & butter"
         },
         {
           "id": "egg",
@@ -766,6 +770,22 @@
       ]
     },
     {
+      "id": "cat.blue-curacao",
+      "name": "Blue curaçao",
+      "category": "liqueur",
+      "subcategory": "orange",
+      "abv": 21,
+      "summary": "Orange curaçao dyed bright blue: tastes like orange liqueur, colours the drink.",
+      "references": [
+        "Bols Blue Curaçao",
+        "Giffard Curaçao Bleu",
+        "DeKuyper Blue Curaçao"
+      ],
+      "ingredients": [
+        "Blue curaçao"
+      ]
+    },
+    {
       "id": "cat.maraschino",
       "name": "Maraschino liqueur",
       "category": "liqueur",
@@ -857,6 +877,55 @@
       ],
       "ingredients": [
         "Passion fruit liqueur"
+      ]
+    },
+    {
+      "id": "cat.sloe-gin",
+      "name": "Sloe gin",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 26,
+      "summary": "Gin steeped with sloe berries and sweetened: tart plum, a hint of almond.",
+      "references": [
+        "Plymouth Sloe Gin",
+        "Sipsmith Sloe Gin",
+        "Hayman's Sloe Gin"
+      ],
+      "ingredients": [
+        "Sloe gin"
+      ]
+    },
+    {
+      "id": "cat.apple-liqueur",
+      "name": "Sour apple liqueur",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 15,
+      "summary": "Bright green, sweet-tart apple schnapps.",
+      "references": [
+        "DeKuyper Sour Apple Pucker",
+        "Giffard Pomme Verte",
+        "Sourz Apple"
+      ],
+      "ingredients": [
+        "Sour apple liqueur"
+      ]
+    },
+    {
+      "id": "cat.limoncello",
+      "name": "Limoncello",
+      "category": "liqueur",
+      "subcategory": "fruit",
+      "abv": 28,
+      "summary": "Lemon-peel liqueur from southern Italy: sweet, sunny and intense.",
+      "references": [
+        "Villa Massa",
+        "Pallini Limoncello",
+        "Luxardo Limoncello"
+      ],
+      "lookFor": "Keep it in the freezer.",
+      "ingredients": [
+        "Limoncello"
       ]
     },
     {
@@ -1065,6 +1134,22 @@
       ],
       "ingredients": [
         "Crème de mûre"
+      ]
+    },
+    {
+      "id": "cat.irish-cream",
+      "name": "Irish cream",
+      "category": "liqueur",
+      "subcategory": "creme",
+      "abv": 17,
+      "summary": "Irish whiskey, cream and cocoa in a sweet, creamy liqueur.",
+      "references": [
+        "Baileys Original",
+        "Carolans",
+        "Five Farms"
+      ],
+      "ingredients": [
+        "Irish cream"
       ]
     },
     {
@@ -1775,6 +1860,26 @@
       ]
     },
     {
+      "id": "cat.milk",
+      "name": "Milk",
+      "category": "dairy",
+      "subcategory": "milk",
+      "summary": "Whole milk.",
+      "ingredients": [
+        "Milk"
+      ]
+    },
+    {
+      "id": "cat.butter",
+      "name": "Butter",
+      "category": "dairy",
+      "subcategory": "milk",
+      "summary": "Unsalted butter.",
+      "ingredients": [
+        "Butter"
+      ]
+    },
+    {
       "id": "cat.egg",
       "name": "Egg",
       "category": "dairy",
@@ -1961,7 +2066,8 @@
       "subcategory": "vegetable",
       "summary": "Fresh red chili pepper.",
       "ingredients": [
-        "Red chili pepper"
+        "Red chili pepper",
+        "Jalapeño"
       ]
     },
     {
@@ -2032,7 +2138,9 @@
         "Nutmeg",
         "Cloves",
         "Black pepper",
-        "Celery salt"
+        "Celery salt",
+        "Cinnamon",
+        "Star anise"
       ]
     },
     {
@@ -2120,6 +2228,16 @@
       "ingredients": [
         "Green olive",
         "Olive brine"
+      ]
+    },
+    {
+      "id": "cat.cocktail-onions",
+      "name": "Cocktail onions",
+      "category": "pantry",
+      "subcategory": "garnish",
+      "summary": "Small pickled pearl onions: the Gibson's garnish.",
+      "ingredients": [
+        "Cocktail onion"
       ]
     }
   ]

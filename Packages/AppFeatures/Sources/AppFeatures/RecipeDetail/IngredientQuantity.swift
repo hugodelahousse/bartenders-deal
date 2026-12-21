@@ -85,9 +85,11 @@ struct IngredientQuantity: Equatable {
     unit = Self.unitName(measure.unit, plural: plural)
   }
 
-  /// Words that make an ingredient measured dry, by the spoon: "White cane sugar", "Powdered
-  /// sugar". Syrups are liquid ("Honey syrup", "Sugar syrup").
-  private static let dryWords = ["sugar", "salt", "powder", "cinnamon", "nutmeg", "pepper"]
+  /// Words that make an ingredient measured dry or solid, by the spoon: "White cane sugar",
+  /// "Powdered sugar", "Butter". Syrups are liquid ("Honey syrup", "Sugar syrup").
+  private static let dryWords = [
+    "sugar", "salt", "powder", "cinnamon", "nutmeg", "pepper", "butter",
+  ]
 
   static func isDry(_ name: String) -> Bool {
     let name = name.lowercased()

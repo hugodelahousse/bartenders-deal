@@ -160,6 +160,10 @@ public enum Routes {
     Route("search/taste") {
       navigationFixture(selection: .search, query: .init(text: "like a negroni but lighter"))
     },
+    // Journey 2: a drink found by another name shows that name.
+    Route("search/alias") {
+      navigationFixture(selection: .search, query: .init(text: "aperol spritz"))
+    },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
@@ -199,6 +203,8 @@ public enum Routes {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
+    Route("catalog/item/cat.cocktail-onions") { CatalogItemRoute(id: "cat.cocktail-onions") },
+    Route("catalog/item/cat.blue-curacao") { CatalogItemRoute(id: "cat.blue-curacao") },
     Route("catalog/item/cat.campari/riso", style: .riso) { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.lime") { CatalogItemRoute(id: "cat.lime") },
     Route("catalog/item/cat.lime/riso", style: .riso) { CatalogItemRoute(id: "cat.lime") },
@@ -258,6 +264,11 @@ public enum Routes {
         .environment(ShoppingList.preview())
     },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    // #202's drinks, for the plate colours and garnish they added.
+    Route("detail/common.limoncello-spritz") { DetailRoute("common.limoncello-spritz") },
+    Route("detail/common.blue-lagoon") { DetailRoute("common.blue-lagoon") },
+    Route("detail/common.strawberry-daiquiri") { DetailRoute("common.strawberry-daiquiri") },
+    Route("detail/common.gibson") { DetailRoute("common.gibson") },
     // "Like this, but…" under the method (journey 6); it needs the app's navigator.
     Route("detail/iba.negroni/like-but") {
       DetailRoute("iba.negroni", startingAt: .method).environment(AppNavigator())
@@ -296,6 +307,7 @@ public enum Routes {
       DetailRoute("iba.bramble", unit: .oz, startingAt: .ingredients)
     },
     Route("makeit/iba.bramble/oz") { MakeItRoute("iba.bramble", unit: .oz) },
+    Route("detail/iba.hemingway-special") { DetailRoute("iba.hemingway-special") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
