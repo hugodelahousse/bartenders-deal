@@ -13,5 +13,7 @@
   Cache-Control: public, max-age=86400
 /*.png
   Cache-Control: public, max-age=86400
+/search.js
+  Cache-Control: public, max-age=3600
 /drinks/*
   Cache-Control: public, max-age=604800

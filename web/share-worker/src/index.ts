@@ -7,6 +7,7 @@
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
 //   GET  /                                           the landing page (landing.ts)
 //   GET  /cocktails, /cocktails/<drink or spirit>    the built-in cocktails (cocktails.ts)
+//   GET  /cocktails/search.json                      what public/search.js searches
 //   GET  /privacy, /support, /terms                  the service's own pages (legal.ts)
 //   GET  /robots.txt, /sitemap.xml                   for search engines (seo.ts)
 //
@@ -16,6 +17,7 @@
 // host, which keeps answering for links sent before the move.
 //
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
+import { searchItems } from "./catalog.ts";
 import { cocktailRoute } from "./cocktails.ts";
 import { landingPage } from "./landing.ts";
 import { legalPage, legalPaths } from "./legal.ts";
@@ -104,8 +106,12 @@ export default {
       });
     }
 
+    if (path === "/cocktails/search.json" && method === "GET") {
+      return json(searchItems, 200, { "cache-control": "public, max-age=3600" });
+    }
+
     if (/^\/cocktails(\/|$)/.test(path) && (method === "GET" || method === "HEAD")) {
-      const route = cocktailRoute(path, live);
+      const route = cocktailRoute(path, live, url.searchParams.get("q") ?? "");
       if (!route) return notFoundPage("page", live);
       if ("redirect" in route) return Response.redirect(`${url.origin}${route.redirect}`, 301);
       return new Response(method === "HEAD" ? null : route.html, {

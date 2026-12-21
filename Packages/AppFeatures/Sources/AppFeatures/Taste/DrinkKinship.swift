@@ -70,6 +70,12 @@ struct DrinkKinship: Sendable {
     return shared / total
   }
 
+  /// What `kinship(of:to:)` weighs in a drink, as "key@family": the website's search does the same sum
+  /// in the browser (`SiteCocktailsTests` exports it).
+  func bottles(of id: RecipeID) -> [String] {
+    (keys[id] ?? []).map { "\($0.rawValue)@\(family[$0] ?? "")" }.sorted()
+  }
+
   /// Every drink's kinship to `anchor`, for `TasteQuery.rank(_:kinship:limit:)`.
   func kinships(to anchor: RecipeID) -> [RecipeID: Double] {
     var result: [RecipeID: Double] = [:]

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { bySlug, byTaste, cocktailPaths, cocktails, popular, spiritPages } from "../src/catalog.ts";
+import { bySlug, byTaste, cocktailPaths, cocktails, popular, searchItems, spiritPages } from "../src/catalog.ts";
+import { makeSearch } from "../public/search.js";
 import worker, { type Env } from "../src/index.ts";
 import { escape } from "../src/layout.ts";
 import { SUPPORT_EMAIL } from "../src/legal.ts";
@@ -459,8 +460,7 @@ test("every built-in recipe has a page with its measures, method and names", asy
     assert.ok(drink.related.length >= 4, drink.slug);
     for (const { slug } of drink.related) assert.ok(html.includes(`href="/cocktails/${slug}"`) && bySlug.has(slug), slug);
     assert.doesNotMatch(html, /undefined|\bnull\b|NaN|noindex/);
-    // The IBA is credited on its own recipes, and only there.
-    assert.equal(html.includes("isn’t affiliated with the IBA"), drink.id.startsWith("iba."), drink.slug);
+    assert.doesNotMatch(html, /isn.t affiliated/, "the IBA credit is in the terms");
   }
 });
 
@@ -550,6 +550,49 @@ test("cocktail pages follow the App Store setting and load nothing from elsewher
     const pending = await (await visit(path)).text();
     assert.doesNotMatch(pending, /apps\.apple\.com|apple-itunes-app/);
     assert.match(await (await visit(path, env({ APP_STORE: "live" }))).text(), /apple-itunes-app/);
-    assert.doesNotMatch(pending, /(src|srcset)="(?!\/)|<script(?! type="application\/ld\+json")/);
+    assert.doesNotMatch(pending, /(src|srcset)="(?!\/)/);
+    // Scripts: the drawing's transition, inline, and the search on /cocktails.
+    const files = [...pending.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(files, path === "/cocktails" ? ["/search.js"] : []);
   }
+  for (const path of ["/", "/privacy", "/support", "/terms"]) {
+    assert.doesNotMatch(await (await visit(path)).text(), /<script(?! type="application\/ld\+json")/);
+  }
+});
+
+test("the IBA is credited in the terms", async () => {
+  assert.match(await (await visit("/terms")).text(), /iba-world\.com[^]*isn't affiliated with or endorsed by the IBA/);
+});
+
+test("the search answers as the app's does", () => {
+  // The app's own answers (`SiteCocktailsTests`), over its recipes in the order of their slugs.
+  const cases: { text: string; taste: boolean; hits: { slug: string; name: string; note?: string }[] }[] = JSON.parse(
+    readFileSync(new URL("./search-cases.json", import.meta.url), "utf8"),
+  );
+  const search = makeSearch(searchItems.toSorted((a, b) => (a.slug < b.slug ? -1 : 1)));
+  assert.ok(cases.length > 50);
+  for (const { text, taste, hits } of cases) {
+    const site = search(text);
+    assert.equal(site.taste, taste, text);
+    assert.deepEqual(
+      site.hits.map((h) => [h.slug, h.name, h.note.toLowerCase()]),
+      hits.map((h) => [h.slug, h.name, (h.note ?? "").replaceAll(" · ", ", ").toLowerCase()]),
+      text,
+    );
+  }
+});
+
+test("a search can be loaded as a link, without scripts, and isn't indexed", async () => {
+  const html = await (await visit("/cocktails?q=aperol%20spritz")).text();
+  const shown = [...html.matchAll(/<li data-slug="([^"]+)">/g)].map((m) => m[1]);
+  assert.ok(shown.includes("spritz"));
+  assert.match(html, /<span class="called">Aperol Spritz<\/span>/);
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.match(html, /rel="canonical" href="https:\/\/lastwordbar.app\/cocktails"/);
+  const hostile = await (await visit(`/cocktails?q=${encodeURIComponent('"><script>alert(1)</script>')}`)).text();
+  assert.doesNotMatch(hostile, /<script>alert/);
+  assert.match(hostile, /No drinks match/);
+  assert.doesNotMatch(await (await visit("/cocktails")).text(), /noindex/);
+  const items = (await (await visit("/cocktails/search.json")).json()) as { slug: string }[];
+  assert.deepEqual(items.map((i) => i.slug), cocktails.map((c) => c.slug));
 });
