@@ -357,6 +357,12 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(DrinkGlyph(recipe: Fixtures.recipe("iba.mai-tai")).vessel == .tumbler)
   }
 
+  /// The glyph takes the plate's drink color; opaque vessels show their own.
+  @Test func glyphColorFollowsThePlate() {
+    #expect(DrinkGlyph(recipe: Fixtures.recipe("iba.negroni")).color == 0x982425)
+    #expect(DrinkGlyph(recipe: Fixtures.recipe("iba.moscow-mule")).color == 0xC8642C)
+  }
+
   @Test func liveActivityTokensMatchThePalette() {
     #expect(MakeItStyle.ink == Palette.ink.hex)
     #expect(MakeItStyle.text == Palette.text.hex)

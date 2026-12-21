@@ -37,6 +37,7 @@ extension RecipeDraft {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// Free-text drafts for `Routes`: the heuristic reader stands in for the model, so they're the
 /// same on every simulator.
 @MainActor enum FreeformRoute {
@@ -72,3 +73,4 @@ extension RecipeDraft {
     return draft
   }
 }
+#endif

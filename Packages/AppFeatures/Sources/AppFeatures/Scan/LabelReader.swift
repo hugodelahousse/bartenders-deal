@@ -1,4 +1,3 @@
-import CatalogKit
 import FoundationModels
 import UIKit
 import Vision

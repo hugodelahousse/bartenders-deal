@@ -66,8 +66,7 @@ public struct Taste: Hashable, Codable, Sendable {
 
   /// The axes that are clearly there, strongest first, at most `limit` of them: "Bitter · Sweet"
   /// for a Gin & Tonic in a list row. Every flavour at or above `threshold` counts, sweetness
-  /// too; strength needs to be clear (`boozyThreshold`), since the strength meter already shows
-  /// it. Ties go to the more telling word (bitter, sour, herbal, fruity, then sweet, then boozy).
+  /// too; strength needs to be clear (`boozyThreshold`): a little of it isn't a taste. Ties go to the more telling word (bitter, sour, herbal, fruity, then sweet, then boozy).
   /// When nothing is clear, the strongest flavour there is at all; the taste bars show the rest.
   public func headline(
     threshold: Double = 0.3, boozyThreshold: Double = 0.5, limit: Int = 2

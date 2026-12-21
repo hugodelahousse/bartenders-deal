@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 import UIKit
 
+#if DEBUG || AUTOMATION
+
 /// Measures launch time and scroll hitches in-process for scripts/perf.
 ///
 /// - launch: wall time from process start (kernel) to the first display refresh after the root
@@ -186,3 +188,12 @@ private final class ScrollProbe {
     return false
   }
 }
+
+#else
+
+/// App Store builds: launch phases aren't recorded.
+enum LaunchTrace {
+  @inline(__always) static func mark(_ name: String) {}
+}
+
+#endif

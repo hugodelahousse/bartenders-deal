@@ -5,9 +5,8 @@ import UIKit
 
 /// A catalog item's art at one slot height, in one art style: the item drawn by
 /// `CatalogArtRenderer` (a generic, unbranded bottle or piece of produce in the style of the
-/// plates), in the background, cached in memory and on disk like the plates. Painted has no
-/// catalog paintings (they showed real labels, #182), so it draws engraved, which shares its
-/// low-light interface.
+/// plates), in the background, cached in memory and on disk like the plates. No catalog
+/// paintings ship (they showed real labels, #182).
 struct CatalogArt: Hashable, Sendable {
   let height: CGFloat
   let drawing: CatalogArtRequest
@@ -15,7 +14,7 @@ struct CatalogArt: Hashable, Sendable {
   init(_ item: CatalogItem, height: CGFloat, style: ArtStyle) {
     self.height = height
     drawing = CatalogArtRequest(
-      item: item, style: style.plateStyle ?? .engraved,
+      item: item, style: style.plate,
       pixelHeight: Int((height * Self.scale).rounded()))
   }
 

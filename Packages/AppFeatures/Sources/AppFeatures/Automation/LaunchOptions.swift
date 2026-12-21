@@ -1,5 +1,7 @@
 import Foundation
 
+#if DEBUG || AUTOMATION
+
 /// Launch arguments used by scripts/shot and scripts/perf (`-route home -ready-file /tmp/x`).
 public struct LaunchOptions: Equatable, Sendable {
   public enum PerfMode: String, Sendable {
@@ -39,3 +41,5 @@ public struct LaunchOptions: Equatable, Sendable {
 
   public var isScreenshot: Bool { readyFile != nil }
 }
+
+#endif
