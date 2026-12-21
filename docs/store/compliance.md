@@ -37,21 +37,22 @@ They answer once the worker is deployed on the domain (go-live checklist above).
 
 | Data type | Collected | Purposes | Linked to the user | Tracking |
 |---|---|---|---|---|
-| User Content › Other User Content | Yes | App Functionality | No | No |
-| Contact Info › Name | Yes | App Functionality | No | No |
+| User Content › Other User Content | Yes | App Functionality | Yes | No |
+| Contact Info › Name | Yes | App Functionality | Yes | No |
 
 Everything else: **not collected**.
 
 Why:
 - **Share links are the only data that leaves the phone and stays on our side.** When the user
-  taps Share, the app uploads the recipe(s) (or their favorites with the recipes), a preview
-  image the app drew, the date and, if set, their sharing name ("Shared by Hugo"). It's stored in
-  Cloudflare KV under a random id until someone asks for removal. No account or device id is
-  attached, so it isn't linked to the user. Purpose: the link working (App Functionality).
+  taps Share, the app uploads the recipe(s) (or their favorites with the recipes), the date and,
+  if set, their sharing name ("Shared by Hugo"). It's stored in Cloudflare KV under a random id
+  until someone asks for removal. Purpose: the link working (App Functionality).
 - **Name**: the sharing name is free text the user types and can leave empty. It's published
-  with the share, so it's declared. Not linked: nothing ties a share to an account or a device.
-  (If review pushes back, "Linked to the user: Yes" for Name alone is the conservative answer;
-  it doesn't change anything else.)
+  with the share, so it's declared.
+- **Linked to the user: Yes, for both.** App Store Connect counts a name as a direct identifier
+  that must be stripped before collection for data to be "not linked", and personal data as
+  linked. We store the name as typed, together with the recipe. No account or device id is
+  attached.
 - **iCloud sync isn't "collection"**: recipes, bars, favorites and preferences sync through the
   user's private CloudKit database and iCloud key-value store, which we can't read.
 - **Importing a recipe from a link isn't "collection"** (#205): the iPhone fetches the page the

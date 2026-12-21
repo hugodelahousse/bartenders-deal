@@ -5,7 +5,8 @@
   privacy policy (web/share-worker/src/legal.ts).
   - No tracking, no tracking domains.
   - Collected: only what the user sends in a share link (the recipe or favorites, and the sharing
-    name if they set one), stored by the share service for the link to work. iCloud sync goes to
+    name if they set one), stored by the share service for the link to work. Declared as linked: the name is stored as
+    typed, with the recipe. iCloud sync goes to
     the user's own private CloudKit database, which we can't read, so it isn't "collected".
   - Required-reason APIs (grep before changing):
     UserDefaults (preferences, bar, shopping list): CA92.1.
@@ -24,7 +25,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
@@ -36,7 +37,7 @@
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeName</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
