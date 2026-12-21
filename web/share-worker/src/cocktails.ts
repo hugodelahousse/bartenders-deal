@@ -61,7 +61,15 @@ const drinkStyles = `${recipeStyles}${styles}
 .facts dt { font: 14px/1.4 var(--mono); color: var(--muted); }
 .facts dd { margin: 0; font-size: 17px; }
 .sheet h2 { margin: 44px 0 4px; }
-.sheet > section:first-child h2 { margin-top: 28px; }
+.sheet > section:first-child { margin-top: 28px; }
+.sheet > section:first-child h2 { margin: 0; }
+.measures { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.units { display: flex; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.units label { position: relative; font: 15px/1 var(--mono); padding: 11px 16px; border-radius: 999px; cursor: pointer; }
+.units input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.units label:has(:checked) { background: var(--paper); color: #000; }
+.units label:has(:focus-visible) { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.sheet:not(:has([value=oz]:checked)) .amount.oz, .sheet:has([value=oz]:checked) .amount.ml { display: none; }
 .taste { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px 40px; }
 .taste li { display: grid; grid-template-columns: 5em 1fr; align-items: center; }
 .taste .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
@@ -77,7 +85,7 @@ const drinkStyles = `${recipeStyles}${styles}
   .drink h1 { margin: 18px 0 12px; }
   .drink .summary { margin: 0 0 20px; }
   .facts { grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 18px 0 0; border-top: 1px solid var(--line); }
-  .sheet > section:first-child h2 { margin-top: 24px; }
+  .sheet > section:first-child { margin-top: 16px; }
   .similar .tiles { grid-template-columns: repeat(6, 1fr); }
 }
 `;
@@ -171,6 +179,26 @@ const shelf = (current?: SpiritPage) =>
     .map((s) => `<a href="/cocktails/${s.slug}"${s === current ? ' aria-current="page"' : ""}>${s.short}</a>`)
     .join("")}</nav>`;
 
+/** ml or oz, as in the app. The switch itself is CSS, so it works without scripts. The script right
+ * after it, before the measures are drawn, starts Americans on ounces and keeps what you last picked
+ * (in the browser only). */
+const unitsHTML = `<fieldset class="units" aria-label="Measures in">
+<label><input type="radio" name="units" value="ml" autocomplete="off" checked>ml</label>
+<label><input type="radio" name="units" value="oz" autocomplete="off">oz</label>
+</fieldset>
+<script>(() => {
+  const units = document.querySelector(".units");
+  const set = () => {
+    let unit;
+    try { unit = localStorage.getItem("units"); } catch {}
+    unit ??= navigator.language === "en-US" ? "oz" : "ml";
+    for (const input of units.querySelectorAll("input")) input.checked = input.value === unit;
+  };
+  set();
+  addEventListener("pageshow", (e) => { if (e.persisted) set(); });
+  units.addEventListener("change", (e) => { try { localStorage.setItem("units", e.target.value); } catch {} });
+})()</script>`;
+
 const levels = ["none", "a little", "some", "a lot"];
 
 const tasteHTML = ({ taste }: Cocktail) =>
@@ -209,7 +237,7 @@ ${aliases ? `<p class="mono">Also called ${escape(list(aliases))}</p>` : ""}
 </dl>
 </div>
 <div class="sheet">
-<section><h2>Ingredients</h2>${pours(ingredients)}</section>
+<section><div class="measures"><h2>Ingredients</h2>${ingredients.some((i) => i.oz) ? unitsHTML : ""}</div>${pours(ingredients)}</section>
 ${garnish.length ? `<section><h2>Garnish</h2>${pours(garnish)}</section>` : ""}
 <section><h2>Method</h2>${methodHTML(drink.steps)}</section>
 <section><h2>Taste</h2>${tasteHTML(drink)}</section>

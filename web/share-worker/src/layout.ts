@@ -2,7 +2,7 @@
 //
 // The look is the app's: black ground, condensed caps in paper over a pink offset ink, measures in
 // yellow, small print in mono. Everything a page loads is ours (public/: fonts, images, icons).
-// Only the cocktail pages have scripts (search, and the drawing that grows from a list into its page),
+// Only the cocktail pages have scripts (search, ml or oz, and the drawing that grows from a list into its page),
 // also ours, and every page works without them. Links and images are relative, so the
 // pages work on any host that serves the Worker.
 import { APP_STORE_URL, SITE, smartAppBanner } from "./seo.ts";
