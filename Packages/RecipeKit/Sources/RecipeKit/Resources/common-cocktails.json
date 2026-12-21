@@ -3375,7 +3375,7 @@
       "summary": "The Moscow Mule made with bourbon: spicy ginger and lime with a warm vanilla edge.",
       "technique": "build",
       "glass": "copperMug",
-      "ice": "cubes",
+      "ice": "crushed",
       "tags": {
         "baseSpirits": [
           "whiskey"
@@ -3424,7 +3424,7 @@
         }
       ],
       "steps": [
-        "Fill a copper mug with ice.",
+        "Fill a copper mug with crushed ice.",
         "Add the {0:bourbon} and {1:lime juice}, then top with the {2:ginger beer}.",
         "Stir gently and garnish with a {3:lime wedge} and a {4:mint sprig}."
       ]
@@ -4012,7 +4012,7 @@
       "summary": "A Moscow Mule with smoky mezcal, lime and a touch of agave, cooled with cucumber.",
       "technique": "build",
       "glass": "copperMug",
-      "ice": "cubes",
+      "ice": "crushed",
       "tags": {
         "baseSpirits": [
           "mezcal"
@@ -4065,7 +4065,7 @@
         }
       ],
       "steps": [
-        "Fill a copper mug with ice.",
+        "Fill a copper mug with crushed ice.",
         "Add the {0:mezcal}, {1:lime juice} and {2:agave nectar}, then top with the {3:ginger beer}.",
         "Stir gently and garnish with a {4:cucumber slice}."
       ]
