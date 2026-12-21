@@ -33,6 +33,7 @@ public struct RecipeTaste: Codable, Hashable, Sendable {
   /// True when no profile is set.
   public var isEmpty: Bool { values.isEmpty }
 
+  #if !hasFeature(Embedded)  // no Codable in the website's build (Packages/PlateWasm)
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: Key.self)
     var values: [Profile: Int] = [:]
@@ -56,4 +57,5 @@ public struct RecipeTaste: Codable, Hashable, Sendable {
     init?(stringValue: String) { self.stringValue = stringValue }
     init?(intValue: Int) { nil }
   }
+  #endif
 }

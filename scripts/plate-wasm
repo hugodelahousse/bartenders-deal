@@ -1,0 +1,50 @@
+#!/bin/bash
+# Build the plate renderer for the website: Packages/PlateWasm (the app's own drawing files) into
+# web/plate/plate.wasm, which is committed so nothing else needs the WebAssembly toolchain.
+#   scripts/plate-wasm            build it. Run after any change to how a drink is drawn; the
+#                                 CocktailPlates tests fail while the file is out of date.
+#   scripts/plate-wasm --install  first download the toolchain (5 GB) into ~/.swift-wasm. Nothing
+#                                 else points at that folder: `rm -rf ~/.swift-wasm` removes it.
+source "$(dirname "$0")/lib.sh"
+
+VERSION=6.4.4
+SDK_SHA=01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
+HOME_DIR="${SWIFT_WASM_HOME:-$HOME/.swift-wasm}"
+SWIFT="$HOME_DIR/toolchain/usr/bin/swift"
+OUT="$ROOT/web/plate/plate.wasm"
+
+install_toolchain() {
+  local release="swift-$VERSION-RELEASE" base="https://download.swift.org/swift-$VERSION-release" tmp
+  [ ! -e "$HOME_DIR/toolchain" ] || die "$HOME_DIR/toolchain already exists"
+  mkdir -p "$HOME_DIR"; tmp="$(mktemp -d "$HOME_DIR/download.XXXXXX")"
+  info "downloading Swift $VERSION and its WebAssembly SDK"
+  curl -fL -o "$tmp/swift.pkg" "$base/xcode/$release/$release-osx.pkg"
+  curl -fL -o "$tmp/sdk.tar.gz" "$base/wasm-sdk/$release/${release}_wasm.artifactbundle.tar.gz"
+  pkgutil --check-signature "$tmp/swift.pkg" | grep -q "Swift Open Source" \
+    || die "$tmp/swift.pkg isn't signed by swift.org"
+  # Unpacked, not installed: Xcode and the default toolchain stay as they are.
+  pkgutil --expand-full "$tmp/swift.pkg" "$tmp/pkg"
+  mv "$tmp"/pkg/*package.pkg/Payload "$HOME_DIR/toolchain"
+  "$SWIFT" sdk install --swift-sdks-path "$HOME_DIR/sdks" "$tmp/sdk.tar.gz" --checksum "$SDK_SHA"
+  rm -rf "$tmp"
+}
+
+case "${1:-}" in
+  "") ;;
+  --install) install_toolchain ;;
+  *) die "unknown argument $1" ;;
+esac
+[ -x "$SWIFT" ] || die "no WebAssembly toolchain in $HOME_DIR: run scripts/plate-wasm --install"
+
+log="$ARTIFACTS/logs/plate-wasm.log"; mkdir -p "$ARTIFACTS/logs"
+"$SWIFT" build -c release --package-path "$ROOT/Packages/PlateWasm" \
+  --swift-sdks-path "$HOME_DIR/sdks" --swift-sdk "swift-$VERSION-RELEASE_wasm-embedded" \
+  >"$log" 2>&1 || { grep -E "error:" "$log" | sort -u | head -40; die "build failed, full log: $log"; }
+lap build
+npx --yes --ignore-scripts --package binaryen@132.0.0 wasm-opt -Oz --strip-debug --strip-producers \
+  --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int \
+  --enable-mutable-globals --enable-multivalue --enable-reference-types \
+  "$ROOT/Packages/PlateWasm/.build/release/PlateWasm.wasm" -o "$OUT"
+lap wasm-opt
+echo "web/plate/plate.wasm: $(($(wc -c <"$OUT") / 1000)) KB, $(($(gzip -9c "$OUT" | wc -c) / 1000)) KB gzipped"
+report

@@ -479,7 +479,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     }
   }
   o += paintPrims(m, s, v)
-  if s.look == .classic && spec.garnish.contains(where: \.isWheel) { rimArcs(0, 0.9) }
+  if s.look == .classic && spec.garnish.contains(where: { $0.isWheel }) { rimArcs(0, 0.9) }
   if let foam = m.foam, foam.bitters {
     for (x, z) in [(-0.09, 0.02), (0, 0.05), (0.09, 0.02)] {
       o.append(

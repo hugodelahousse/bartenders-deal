@@ -114,7 +114,7 @@ func stemPoly(_ v: PlateView, _ g: GlassGeometry, stopAtBowl: Bool = false) -> [
 func glassOrnament(_ v: PlateView, _ g: GlassGeometry) -> (
   lines: [[P2]], light: [[P2]], fills: [(poly: [P2], k: Double)]
 ) {
-  var lines: [[P2]] = [], light: [[P2]] = [], fills: [([P2], Double)] = []
+  var lines: [[P2]] = [], light: [[P2]] = [], fills: [(poly: [P2], k: Double)] = []
   if let fl = g.def.flutes {
     let sp = g.side.filter { $0.y >= fl.y0 && $0.y <= fl.y1 - 0.035 }
     let n = Int(fl.n)
@@ -238,7 +238,7 @@ func paintInside(
     items.append((p.depth, .prim(p, k)))
   }
   var out: [PlateNode] = [], buf: [PlateNode] = []
-  for it in items.stableSorted(by: \.d) {
+  for it in items.stableSorted(by: { $0.d }) {
     if case .prim(let p, let k) = it.item {
       buf += paintPrim(m, s, v, p, k)
       continue
@@ -509,7 +509,7 @@ func stemCore(_ v: PlateView, _ g: GlassGeometry, stopAtBowl: Bool) -> [(poly: [
   let stem = g.side.filter {
     $0.y >= stemFlareTop && $0.x < 0.06 && (!stopAtBowl || $0.y < g.floorY)
   }
-  var out: [([P2], Double)] = [(mirrored(stem), 1)]
+  var out: [(poly: [P2], k: Double)] = [(mirrored(stem), 1)]
   let flare = stemEdge(g)
   let end = flare[flare.count / 2].y, bands = 8
   for k in 0..<bands {
@@ -526,7 +526,7 @@ func stemCore(_ v: PlateView, _ g: GlassGeometry, stopAtBowl: Bool) -> [(poly: [
 
 /// The flare's sides as runs that thin out onto the foot: (points, share of the stroke).
 func flareStrokes(_ v: PlateView, _ g: GlassGeometry) -> [(run: [P2], k: Double)] {
-  var out: [([P2], Double)] = []
+  var out: [(run: [P2], k: Double)] = []
   for side in [1.0, -1] {
     let edge = stemEdge(g).map { v.p(V3(side * $0.x, $0.y, 0)) }
     let n = edge.count
