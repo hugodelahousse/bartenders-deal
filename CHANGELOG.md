@@ -15,6 +15,10 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
+  scanner and the bar switcher.
+- Empty pages show a faded cocktail instead of a glowing symbol.
+
 ## 0.5.0 (2026-12-20)
 
 - In Engraved, watch each step as you make a drink. Tap the illustration to replay it.
