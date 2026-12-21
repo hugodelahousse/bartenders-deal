@@ -11,6 +11,9 @@
 //   plate-art favicon <out.png> <pixels> <drink>
 //       a drink for a browser tab, on a black square with rounded corners: filling it, and lit
 //       brighter, so it holds at 16 and 32 px.
+//   plate-art cocktails <cocktails.json> <out folder>
+//       every cocktail page's pictures (`scripts/site-cocktails`): `<slug>.png`, the drink on
+//       black, and `<slug>-card.png`, its 1200×630 link preview with the name and measures.
 //
 // A <drink> is `<recipe id>[:<height>]`, its height (garnish included) as a fraction of the
 // tallest, or `empty` for a coupe with nothing in it. A `|` breaks the headline.
@@ -122,6 +125,117 @@ func write(_ context: CGContext, to path: String) {
   if !CGImageDestinationFinalize(destination) { fail("can't write \(path)") }
 }
 
+let black = CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1)
+let paper = CGColor(srgbRed: 0.937, green: 0.906, blue: 0.851, alpha: 1)
+let muted = CGColor(srgbRed: 0.659, green: 0.635, blue: 0.596, alpha: 1)
+let yellow = CGColor(srgbRed: 1, green: 0.91, blue: 0, alpha: 1)
+let pink = CGColor(srgbRed: 1, green: 0.282, blue: 0.690, alpha: 1)
+
+func textLine(_ text: String, _ font: CTFont) -> CTLine {
+  let attributes: [CFString: Any] = [
+    kCTFontAttributeName: font, kCTForegroundColorFromContextAttributeName: true,
+  ]
+  return CTLineCreateWithAttributedString(
+    CFAttributedStringCreate(nil, text as CFString, attributes as CFDictionary)!)
+}
+
+func width(_ line: CTLine) -> Double { CTLineGetTypographicBounds(line, nil, nil, nil) }
+
+/// The text on as few lines as fit `limit`, broken at spaces.
+func wrapped(_ text: String, _ font: CTFont, limit: Double) -> [String] {
+  var lines: [String] = []
+  for word in text.split(separator: " ") {
+    if let last = lines.last, width(textLine("\(last) \(word)", font)) <= limit {
+      lines[lines.count - 1] = "\(last) \(word)"
+    } else {
+      lines.append(String(word))
+    }
+  }
+  return lines
+}
+
+/// What `cocktails.json` says about a drink, as far as its card needs it.
+struct Cocktail: Decodable {
+  struct Pour: Decodable {
+    let name: String
+    let amount: String?
+  }
+  let slug: String
+  let id: String
+  let name: String
+  let ingredients: [Pour]
+}
+
+/// The drink standing on black, in a square.
+func portrait(_ recipe: Recipe, pixels: Int) -> CGImage {
+  let request = PlateRequest(
+    spec: PlateSpec(recipe: recipe), style: .riso,
+    layout: .glass(PlateFraming(aspect: 1, padding: 0.06)), ground: .black, pixelWidth: pixels)
+  guard let plate = PlateRenderer.image(request) else { fail("can't draw \(recipe.id)") }
+  return plate
+}
+
+/// The link preview: the drink, its name in the riso title style, and its measures.
+func card(_ cocktail: Cocktail, drink: CGImage) -> CGContext {
+  let context = canvas(1200, 630, opaque: true)
+  context.setFillColor(black)
+  context.fill(CGRect(x: 0, y: 0, width: 1200, height: 630))
+  context.draw(drink, in: CGRect(x: -10, y: 15, width: 600, height: 600))
+  let left = 580.0, limit = 1200 - 56 - left
+
+  var size = 108.0
+  var font = PlateTypeface.condensed.font(size: size)
+  var title = wrapped(cocktail.name.uppercased(), font, limit: limit)
+  while size > 60, title.count > 2 || title.contains(where: { width(textLine($0, font)) > limit }) {
+    size -= 4
+    font = PlateTypeface.condensed.font(size: size)
+    title = wrapped(cocktail.name.uppercased(), font, limit: limit)
+  }
+
+  let shown = cocktail.ingredients.count > 6 ? 5 : cocktail.ingredients.count
+  let more = cocktail.ingredients.count - shown
+  let row = 46.0, gap = 44.0
+  let amountFont = PlateTypeface.condensed.font(size: 36)
+  let nameFont = PlateTypeface.mono.font(size: 25)
+  let cap = CTFontGetCapHeight(font)
+  let height =
+    cap + Double(title.count - 1) * size * 0.92 + gap + Double(shown + (more > 0 ? 1 : 0)) * row
+  var y = (630 + height) / 2 - cap
+  for text in title {
+    let line = textLine(text, font)
+    context.setFillColor(pink)
+    context.textPosition = CGPoint(x: left + size * 0.035, y: y - size * 0.025)
+    CTLineDraw(line, context)
+    context.setFillColor(paper)
+    context.textPosition = CGPoint(x: left, y: y)
+    CTLineDraw(line, context)
+    y -= size * 0.92
+  }
+  y += size * 0.92 - gap - 28
+
+  let amounts = cocktail.ingredients.prefix(shown).map { textLine($0.amount ?? "", amountFont) }
+  let column = min(190, (amounts.map { width($0) }.max() ?? 0) + 22)
+  for (amount, pour) in zip(amounts, cocktail.ingredients) {
+    context.setFillColor(yellow)
+    context.textPosition = CGPoint(x: left, y: y)
+    CTLineDraw(amount, context)
+    context.setFillColor(paper)
+    let start = left + max(column, width(amount) + 16)
+    let ellipsis = textLine("…", nameFont)
+    let name = textLine(pour.name, nameFont)
+    context.textPosition = CGPoint(x: start, y: y)
+    CTLineDraw(
+      CTLineCreateTruncatedLine(name, 1200 - 40 - start, .end, ellipsis) ?? name, context)
+    y -= row
+  }
+  if more > 0 {
+    context.setFillColor(muted)
+    context.textPosition = CGPoint(x: left, y: y)
+    CTLineDraw(textLine("and \(more) more", nameFont), context)
+  }
+  return context
+}
+
 let arguments = CommandLine.arguments
 switch arguments.dropFirst().first {
 case "drinks" where arguments.count >= 6:
@@ -210,6 +324,23 @@ case "favicon" where arguments.count == 5:
   small.draw(icon, in: bounds)
   write(small, to: arguments[2])
 
+case "cocktails" where arguments.count == 4:
+  guard let data = FileManager.default.contents(atPath: arguments[2]),
+    let cocktails = try? JSONDecoder().decode([Cocktail].self, from: data)
+  else { fail("can't read \(arguments[2])") }
+  let folder = arguments[3]
+  DispatchQueue.concurrentPerform(iterations: cocktails.count) { index in
+    let cocktail = cocktails[index]
+    guard let recipe = recipes.first(where: { $0.id == cocktail.id }) else {
+      fail("no seed recipe \(cocktail.id)")
+    }
+    let drink = portrait(recipe, pixels: 1200)
+    let square = canvas(1200, 1200, opaque: true)
+    square.draw(drink, in: CGRect(x: 0, y: 0, width: 1200, height: 1200))
+    write(square, to: "\(folder)/\(cocktail.slug).png")
+    write(card(cocktail, drink: drink), to: "\(folder)/\(cocktail.slug)-card.png")
+  }
+
 default:
-  fail("usage: plate-art drinks|card|icon|favicon … (see main.swift)")
+  fail("usage: plate-art drinks|card|icon|favicon|cocktails … (see main.swift)")
 }

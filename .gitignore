@@ -4,3 +4,4 @@ DerivedData/
 .build/
 artifacts/
 xcuserdata/
+web/share-worker/public/drinks/
