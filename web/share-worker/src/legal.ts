@@ -94,7 +94,7 @@ and which bottle to buy next. Then it walks you through the drink one step at a 
 <div class="panel">
 <p><strong>In short:</strong> no accounts, no ads, no analytics, no tracking. What you put in Last
 Word stays on your iPhone and in your own iCloud. The one thing that leaves is a recipe you choose
-to share as a link.</p>
+to share as a link. If you import a recipe from a web page, your iPhone opens that page directly.</p>
 </div>
 
 <h2>Who we are</h2>
@@ -140,6 +140,12 @@ Cloudflare keeps routine request logs (IP address, time, page) for a few days to
 the service.</p>
 <p>When you open a share link, the app downloads it from the same service.</p>
 
+<h2>Importing a recipe from a link</h2>
+<p>When you give the app a link to a recipe, your iPhone opens that page directly from its site
+and reads the recipe on the device. Nothing goes through us, and we don't learn which pages you
+import. The site sees an ordinary visit (your IP address and the page), under its own privacy
+policy. The recipe you save keeps the page's address as its source.</p>
+
 <h2>What we don't do</h2>
 <ul>
 <li>No analytics, advertising or tracking, and no third-party SDKs that do them.</li>
@@ -179,7 +185,7 @@ you can make with something close shows the swap, like "⇆ Bourbon for rye whis
 preferences follow you; nothing goes through our servers.</p>
 
 <h3>Does it work offline?</h3>
-<p>Everything except sending and opening share links.</p>
+<p>Everything except sending and opening share links, and importing a recipe from a link.</p>
 
 <h3>How do I remove a recipe I shared?</h3>
 <p>Email ${mail("Remove a share link")} with the link and we'll take it down. Share links aren't

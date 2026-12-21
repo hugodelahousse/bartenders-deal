@@ -100,6 +100,16 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   ingredient must map to a CatalogKit item (the seed tests check both).
 - `scripts/test` runs RecipeKit's and CatalogKit's tests with `swift test` (macOS) before the simulator tests.
 
+## Importing from a link
+- `AppFeatures/URLImport`: `RecipeURLImporter` fetches a page on device, `WebRecipe` reads it
+  (JSON-LD, then microdata/RDFa, then the visible text), `WebRecipeReader` maps it through the
+  free-form pipeline (`RecipeAssembler`). Fix amounts and units there, not in a second parser.
+- Tests read saved pages (`Tests/AppFeaturesTests/URLImport/*.html`), never the network. To add
+  one: a line in `tools/url-import/corpus.tsv`, `tools/url-import/trim.py` on the saved page, and
+  what it must import as in `URLImportTests.corpus`.
+- `tools/url-import/smoke [url…]` fetches the corpus (or the given pages) live and prints what
+  imports. Manual, not part of `scripts/check`.
+
 ## Sharing
 - Share links are `https://<share service>/r/<id>` (`ShareLinks` in AppFeatures). The app uploads a
   RecipeKit `SharePayload` (versioned format, never notes) with a preview card it renders, and

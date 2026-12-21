@@ -81,6 +81,8 @@ struct RecipeDraft: Equatable {
   var tagsIngredientsInSteps = false
   /// The free text the draft came from; Cancel asks before throwing it away.
   var sourceText: String?
+  /// The page the recipe was read from (`RecipeURLImporter`), credited on the saved recipe.
+  var sourceURL: URL?
 
   init(mode: Mode, recipe: Recipe) {
     self.mode = mode
@@ -94,6 +96,7 @@ struct RecipeDraft: Equatable {
     garnishes = recipe.garnishes.map(Line.init)
     steps = recipe.plainTextSteps.map { Step(text: $0) }
     taste = recipe.taste
+    sourceURL = recipe.sourceURL
   }
 
   /// A blank recipe with one empty ingredient and step to start typing into.
@@ -128,6 +131,12 @@ struct RecipeDraft: Equatable {
     if !parsed.notes.isEmpty { pendingNote = parsed.notes.joined(separator: "\n") }
     tagsIngredientsInSteps = true
     sourceText = parsed.sourceText
+  }
+
+  /// A new recipe read from a web page: every guess marked for review, the page as its source.
+  init(imported: RecipeURLImporter.Imported, id: RecipeID = UserRecipes.newID()) {
+    self.init(parsed: imported.recipe, id: id)
+    sourceURL = imported.url
   }
 
   /// The model can't run: a blank recipe with the text as its description, and why.
@@ -176,6 +185,7 @@ struct RecipeDraft: Equatable {
     if tagsIngredientsInSteps {
       recipe.steps = StepTagger.tag(recipe.steps, ingredients: recipe.ingredients)
     }
+    recipe.sourceURL = sourceURL
     recipe.taste = taste.flatMap { $0.isEmpty ? nil : $0 }
     let spirits = BaseSpirit.detect(in: mix.map(\.name))
     if !spirits.isEmpty || mode == .new { recipe.tags.baseSpirits = spirits }
