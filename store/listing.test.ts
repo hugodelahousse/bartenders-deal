@@ -81,6 +81,16 @@ test("no IBA, brands or trademarked drink names anywhere in the listing or capti
   }
 });
 
+test("no stock marketing phrases", () => {
+  // The AI-isms two reviewers took out on #186: keep them out.
+  const captions = frames.frames.map((f) => `${f.headline}\n${f.subline}`).join("\n");
+  const copy = [subtitle, promo, description, whatsNew, captions].join("\n");
+  for (const phrase of [/beautiful/i, /seamless/i, /effortless/i, /elevate/i, /unlock (the|more|new)/i,
+    /\bnever\b/i, /\bin seconds\b/i, /\bby design\b/i, /\bone tap\b/i, /you'll love/i, /—/, /!/]) {
+    assert.doesNotMatch(copy, phrase);
+  }
+});
+
 test("the description's opening fits before the More link", () => {
   // The first ~3 lines (about 170 characters on an iPhone) show before "more": they must say
   // what the app is on their own.

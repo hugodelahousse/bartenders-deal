@@ -48,47 +48,48 @@ adds for free (app, iPhone, free) or that the category name covers (food).
 Can change any time without a new build. Use it for seasonal notes later.
 
 ```text
-Tell it what's on your shelf and see what you can make tonight. Then make it one step at a time, with the next step waiting on your Lock Screen.
+Tick the bottles you own and see which drinks you can make tonight. Then make one a step at a time, with the current step on your Lock Screen.
 ```
 
 ## Description (≤4000)
 
-The first three lines show before "more": they say what it is, the hook, and the size of the
-book.
+The first lines show before "more": they say what the app is and what it does first. Plain
+labels for headings, no slogans (edited against AI-isms by two reviewers on #186; the test bans
+the usual offenders).
 
 ```text
-The cocktail book for your home bar. Tell Last Word which bottles you have and it shows what you can make tonight, then walks you through the drink one step at a time.
+Last Word is a cocktail recipe app for your home bar. Tick the bottles you own and it lists the drinks you can make tonight, then shows the recipe one step at a time.
 
-More than 140 classic cocktails, from the Negroni and the Daiquiri to the bartender's favorites, each with exact measures and its own drawing.
+More than 140 classic cocktails, including the Negroni and the Daiquiri, each with exact measures and its own drawing.
 
 WHAT CAN I MAKE TONIGHT?
-Tick the bottles on your shelf, start from a starter kit, or scan the shelf with your camera. Last Word lists the drinks you can make now, ranked for your taste, then the ones a substitute covers ("Bourbon for rye whiskey"), then the ones a single bottle away. Keep separate bars for home, the cabin or a friend's place.
+Pick bottles from the list, add a starter kit, or scan your shelf with the camera. Last Word lists the drinks you can make now, closest to your taste first. Below those are the drinks a substitute covers ("Bourbon for rye whiskey"), then the ones that are one bottle away. You can keep more than one bar, say your own and a friend's.
 
-FIND ANY DRINK
-Search by name or ingredient, and every result says whether you can make it or what's missing. Or search in plain words: "like a Negroni, but lighter".
+SEARCH
+Search by name or ingredient. Each result says whether you can make it, or what's missing. You can also describe what you want: "like a Negroni, but lighter".
 
-MAKE IT, STEP BY STEP
-One big step at a time, with the measures right in the step, for one drink or a round, in ml or oz. A timer when it's time to stir or shake. The current step stays on your Lock Screen and in the Dynamic Island, so you never unlock your phone with sticky fingers.
+MAKING A DRINK
+Each step fills the screen and includes its measures, for one drink or several, in ml or oz. Steps where you stir or shake have a timer. The current step also shows on your Lock Screen and in the Dynamic Island, so you don't have to unlock your phone with wet hands.
 
-DRINKS YOU'LL LIKE
-Last Word learns your taste from your favorites and the drinks you make, suggests what you'll like next, and tells you which bottle to buy to unlock the most of them. Your shopping list comes with you to the store.
+YOUR TASTE
+Last Word works out your taste from your favorites and the drinks you make, and suggests others you'd probably like. It also shows which bottle to buy next: the one that adds the most drinks you'd like. Missing bottles go on a shopping list.
 
-MAKE IT YOURS
-Save favorites, remix a classic into your house version, and keep notes on every drink. Add your own recipes: type, paste or dictate one the way you'd scribble it on a napkin, or snap a cocktail menu, and Last Word fills in the recipe on your iPhone.
+YOUR OWN RECIPES
+Heart the drinks you like and keep notes on them. Remix a classic to save your own version. To add a recipe, type, paste or dictate it in your own words, or photograph a cocktail menu. Last Word reads it on your iPhone and fills in the recipe for you to check.
 
-SHARE A DRINK
-Send a recipe, or all your favorites, as a link with a preview card. Friends add it to their own recipes in one tap, or read it in any browser.
+SHARING
+Send a recipe, or all your favorites, as a link with a preview card. Friends with the app can add it to their recipes. Anyone else can read it in a browser.
 
-ASK SIRI
-"What can I make with Last Word?" "How do I make a Daiquiri in Last Word?" Your drinks show up in Spotlight too.
+SIRI AND SPOTLIGHT
+"What can I make with Last Word?" "How do I make a Daiquiri in Last Word?" Every recipe is in Spotlight too.
 
-TWO WAYS TO DRAW A DRINK
-Riso prints every drink in bright spot inks; Engraved draws it in fine white lines. The app icon changes with it.
+TWO DRAWING STYLES
+Riso draws each drink in bright spot inks. Engraved draws it in fine white lines. The app icon changes to match.
 
-PRIVATE BY DESIGN
-No account, no ads, no tracking. Your bars, recipes and favorites stay on your iPhone and sync through your own iCloud.
+PRIVACY
+You don't need an account, and there are no ads or tracking. Your bars, recipes and favorites are stored on your iPhone and sync through your own iCloud.
 
-Reading a menu and filling in a recipe from your words work best on an iPhone with Apple Intelligence.
+Reading a menu and filling in a recipe from a description work best on an iPhone with Apple Intelligence.
 
 Last Word is for adults of legal drinking age. Please drink responsibly.
 ```
@@ -98,7 +99,7 @@ Last Word is for adults of legal drinking age. Please drink responsibly.
 App Store Connect doesn't show this field for an app's first version. For the first update:
 
 ```text
-Thanks for making drinks with Last Word. This update fixes bugs and polishes the details. Ideas or a recipe that looks wrong? Write to support@lastwordbar.app.
+Bug fixes. If a recipe looks wrong or you have an idea, write to support@lastwordbar.app.
 ```
 
 ## Category

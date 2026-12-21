@@ -59,7 +59,7 @@ export const appSchema = {
   name: "Last Word",
   alternateName: "Last Word: Cocktail Recipes",
   description:
-    "The cocktail book for your home bar: what you can make tonight with the bottles you have, step by step.",
+    "A cocktail recipe app for your home bar: tick the bottles you own, see which drinks you can make tonight, and make them a step at a time.",
   url: SITE,
   operatingSystem: "iOS",
   applicationCategory: "Food & Drink",
