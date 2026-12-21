@@ -22,6 +22,18 @@ struct RecipeSketch: Equatable, Sendable {
   var ice: Ice?
   /// Parts the reader couldn't place.
   var notes: [String] = []
+
+  /// Whether `source` mentions at least one of the ingredients. False means the reader made the
+  /// whole recipe up.
+  func isGrounded(in source: String) -> Bool {
+    let source = RecipeAssembler.squash(source)
+    let measures: Set<String> = ["oz", "ml", "cl", "tsp", "of", "and", "dash", "dashes"]
+    return ingredients.contains { line in
+      IngredientMatcher.words(line.text).contains { word in
+        word.contains(where: \.isLetter) && !measures.contains(word) && source.contains(word)
+      }
+    }
+  }
 }
 
 // MARK: - Heuristic reader

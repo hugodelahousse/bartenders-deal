@@ -15,6 +15,8 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- Describe It and Siri's Add a Cocktail no longer make up a drink when there's no recipe in what
+  you said.
 - VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
   scanner and the bar switcher.
 - Describe a recipe in ounces and it stays in ounces, if that's what you use.
