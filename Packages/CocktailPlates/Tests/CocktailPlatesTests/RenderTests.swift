@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import RecipeKit
+import Synchronization
 import Testing
 import UniformTypeIdentifiers
 
@@ -34,6 +35,27 @@ import UniformTypeIdentifiers
         }
       }
     }
+  }
+
+  /// Renders that overlap come out the same as one alone: Core Graphics can swap colours between
+  /// threads that paint translucent shapes at once (#235, `SceneRenderer.mixing`).
+  @Test(arguments: PlateArtStyle.allCases)
+  func overlappingRendersMatch(style: PlateArtStyle) throws {
+    let requests = try Seeds.all().prefix(16).enumerated().map {
+      PlateRequest(
+        spec: PlateSpec(recipe: $1.recipe, number: $0 + 1), style: style,
+        layout: Self.layouts[1].1, ground: .black, pixelWidth: 240)
+    }
+    func pixels(_ request: PlateRequest) -> Data? {
+      PlateRenderer.image(request)?.dataProvider?.data as Data?
+    }
+    let alone = try requests.map { try #require(pixels($0)) }
+    let differing = Atomic(0)
+    DispatchQueue.concurrentPerform(iterations: 128) { i in
+      let k = i % requests.count
+      if pixels(requests[k]) != alone[k] { differing.add(1, ordering: .relaxed) }
+    }
+    #expect(differing.load(ordering: .relaxed) == 0)
   }
 
   /// With `PLATE_PROFILE` set, prints how long a plate takes at thumbnail and detail sizes. Run
