@@ -43,7 +43,6 @@ struct BarScanView: View {
         isTakingPhoto = false
         if let image { Task { await model.scan(image) } }
       }
-      .ignoresSafeArea()
     }
   }
 
@@ -282,38 +281,5 @@ private struct ScanThumbnail: View {
       loaded = (art, image)
     }
     .screenshotPending(image == nil && !finished)
-  }
-}
-
-/// The system camera, for one still photo.
-struct CameraPicker: UIViewControllerRepresentable {
-  let onFinish: (UIImage?) -> Void
-
-  func makeUIViewController(context: Context) -> UIImagePickerController {
-    let picker = UIImagePickerController()
-    picker.sourceType = .camera
-    picker.cameraCaptureMode = .photo
-    picker.delegate = context.coordinator
-    return picker
-  }
-
-  func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
-
-  func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-  final class Coordinator: NSObject, UIImagePickerControllerDelegate,
-    UINavigationControllerDelegate
-  {
-    let onFinish: (UIImage?) -> Void
-    init(onFinish: @escaping (UIImage?) -> Void) { self.onFinish = onFinish }
-
-    func imagePickerController(
-      _ picker: UIImagePickerController,
-      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-    ) {
-      onFinish(info[.originalImage] as? UIImage)
-    }
-
-    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { onFinish(nil) }
   }
 }
