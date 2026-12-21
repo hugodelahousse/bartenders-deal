@@ -63,7 +63,7 @@ the usual offenders).
 ```text
 Last Word is a cocktail recipe app for your home bar. Tick the bottles you own and it lists the drinks you can make tonight, then shows the recipe one step at a time.
 
-More than 140 classic cocktails, including the Negroni and the Daiquiri, each with exact measures and its own drawing.
+More than 180 classic cocktails, including the Negroni and the Daiquiri, each with exact measures and its own drawing.
 
 WHAT CAN I MAKE TONIGHT?
 Pick bottles from the list, add a starter kit, or scan your shelf with the camera. Last Word lists the drinks you can make now, closest to your taste first. Below those are the drinks a substitute covers ("Bourbon for rye whiskey"), then the ones that are one bottle away. You can keep more than one bar, say your own and a friend's.
