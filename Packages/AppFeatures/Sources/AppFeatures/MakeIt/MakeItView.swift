@@ -606,6 +606,7 @@ struct StepTimer: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// `makeit/*` routes: the screen over a center with no Live Activity, at a given step.
 struct MakeItRoute: View {
   let recipe: Recipe
@@ -645,3 +646,4 @@ struct MakeItRoute: View {
     return defaults
   }
 }
+#endif

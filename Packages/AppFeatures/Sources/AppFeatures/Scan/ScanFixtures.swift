@@ -1,5 +1,7 @@
 import SwiftUI
 
+#if DEBUG || AUTOMATION
+
 /// A made-up shelf for routes and tests: the simulator has no camera, so scan routes feed this
 /// shelf's label text (as if Vision had read it) or its drawing (`image()`, for a real Vision run
 /// in tests).
@@ -119,3 +121,5 @@ private struct ShelfDrawing: View {
     }
   }
 }
+
+#endif

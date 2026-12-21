@@ -421,6 +421,7 @@ private struct OnboardingFooter: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// An onboarding step over fixture data, for routes: a bar and favorites that save nowhere.
 struct OnboardingRoute: View {
   /// A new user who tapped "Starting out" and a couple of bottles.
@@ -445,3 +446,4 @@ struct OnboardingRoute: View {
     OnboardingView(model: model, step: step) {}
   }
 }
+#endif
