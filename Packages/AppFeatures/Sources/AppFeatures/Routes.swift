@@ -164,6 +164,11 @@ public enum Routes {
     Route("search/alias") {
       navigationFixture(selection: .search, query: .init(text: "aperol spritz"))
     },
+    // A misspelled drink, and a description that names a spirit and a method (#233).
+    Route("search/typo") { navigationFixture(selection: .search, query: .init(text: "margerita")) },
+    Route("search/named") {
+      navigationFixture(selection: .search, query: .init(text: "bitter and stirred with gin"))
+    },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
