@@ -9,6 +9,11 @@ if ! swift_sources | xargs xcrun swift-format lint --strict --parallel; then
   die "lint failed — run scripts/format (or scripts/check --fix)"
 fi
 lap lint
+# Linking PhotosUI loads ~260 system libraries on every launch (#199): the photo picker loads it
+# on first use (PhotoLibraryPicker.swift).
+if grep -rlE '^(@_[a-zA-Z]+ )?import (struct |class |enum )?PhotosUI\b' App Packages/*/Sources; then
+  die "import PhotosUI in app code: use photoLibraryPicker (PhotoLibraryPicker.swift)"
+fi
 "$ROOT/scripts/test"
 # Hidden gestures, with touches a finger must reach (accessibility taps reach anything): seven
 # taps on the Recipes title open the art style (#176).
