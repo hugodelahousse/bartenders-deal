@@ -374,6 +374,9 @@ public enum Routes {
     Route("editor/link/draft/ingredients") {
       EditorRoute(URLImportRoute.draft(), startsAt: .ingredients)
     },
+    // The share extension's own screen (ShareInboxKit).
+    Route("share-extension") { ShareExtensionRoute(state: .saved(host: "example.com")) },
+    Route("share-extension/failed") { ShareExtensionRoute(state: .failed) },
     // Filled in from text after the name and glass were set by hand: those are kept.
     Route("editor/describe/kept") { EditorRoute(FreeformRoute.keptDraft()) },
     Route("editor/freeform/parsed") { EditorRoute(FreeformRoute.parsedDraft()) },

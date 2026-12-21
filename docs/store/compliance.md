@@ -57,7 +57,9 @@ Why:
 - **Importing a recipe from a link isn't "collection"** (#205): the iPhone fetches the page the
   user gives it directly from that site and reads it on device. No server of ours or proxy is
   involved, and we never see the address. The site sees a normal request. The page's images are
-  never imported; the saved recipe credits the page (`sourceURL`).
+  never imported; the saved recipe credits the page (`sourceURL`). The share extension passes
+  Safari's copy of the page to the app through their App Group container, on the device; the app
+  deletes it once the recipe opens.
 - **Photos aren't collected**: menu and shelf scans are read on device (Vision, Apple's
   on-device model) and never uploaded or kept.
 - **Apple Intelligence** (Foundation Models) runs on device. **Siri** requests go to Apple under
@@ -83,7 +85,8 @@ Both are in the Release archive (checked with an unsigned archive build for #183
     date; `AppServices` reads the app binary's date for its seed version. Both inside the app's
     container.
   - Not used: system boot time, disk space, active keyboards.
-- The widget uses none of them and collects nothing.
+- The widget and the share extension (`App/ShareExtension/PrivacyInfo.xcprivacy`) use none of
+  them and collect nothing.
 - The SwiftPM resource bundles (AppFeatures, CatalogKit, CocktailPlates, RecipeKit) are our own
   code linked into the app, covered by the app's manifest. No third-party SDKs ship (the only
   external package, swift-snapshot-testing, is test-only).
