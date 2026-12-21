@@ -22,6 +22,9 @@ How to keep it (AGENTS.md, Releasing):
 - At the largest text sizes, Make it and the finish screen's buttons stay whole and on the screen.
 - Last Word opens faster.
 - Empty pages show a faded cocktail instead of a glowing symbol.
+- Search forgives typos: "margerita" finds the Margarita and "negorni" the Negroni.
+- Describe a drink with a spirit or a method, like "bitter and stirred with gin", and the drinks
+  that have them come first.
 
 ## 0.5.0 (2026-12-20)
 

@@ -93,6 +93,16 @@ struct SearchInterpretation: Hashable, Sendable {
   func score(_ item: BrowseItem) -> Int {
     flavors.intersection(item.recipe.tags.flavors).count
   }
+
+  /// How much of what the text names outright an item has: spirits and ingredients, then the
+  /// method. What it rules out counts against it. Orders taste results, which aren't filtered.
+  func mentionScore(_ item: BrowseItem) -> Int {
+    var score = 3 * ingredients.count(where: item.hasIngredient)
+    if !spirits.isDisjoint(with: item.recipe.tags.baseSpirits) { score += 3 }
+    if techniques.contains(item.recipe.technique) { score += 2 }
+    if avoidedIngredients.contains(where: item.hasIngredient) { score -= 100 }
+    return score
+  }
 }
 
 // MARK: - Building from model output
