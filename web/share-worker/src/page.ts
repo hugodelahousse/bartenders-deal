@@ -2,19 +2,21 @@
 // Whoever opens one was sent a drink, probably on a phone and without the app: the page is the
 // recipe, laid out like the app's own, and only then says how to get it into Last Word.
 import { escape, getTheApp, render } from "./layout.ts";
-import { methodHTML, pourHTML, recipeStyles } from "./recipe.ts";
+import { sharePicture } from "./drawings.ts";
+import { ingredientNames, methodHTML, pourHTML, recipeStyles, splitPour } from "./recipe.ts";
 import { jsonLD, recipeSchema, SITE } from "./seo.ts";
 import type { RecipeText, Section, StoredShare } from "./shares.ts";
 
 const styles = `${recipeStyles}
 .share { padding-bottom: 8px; }
 .from { position: relative; z-index: 1; margin: 4px 0 0; }
-/* The card's left half is the drink on black; the name goes over the foot of the glass, as in the
-   app. The drawing's margins run under the text, so it doesn't leave a hole. */
+/* The name goes over the foot of the glass, as in the app. */
 .art { width: min(100%, 400px); aspect-ratio: 1; margin: -8px auto -26%; overflow: hidden;
   -webkit-mask: linear-gradient(#000 62%, #0004 88%, transparent); mask: linear-gradient(#000 62%, #0004 88%, transparent); }
-.art img { height: 100%; width: auto; max-width: none; }
-.book .art { margin-bottom: -10%; }
+.art img { width: 100%; height: auto; }
+/* A book's link preview, without its headline: the drinks along its foot. */
+.book .art { aspect-ratio: 1200 / 330; margin: 12px auto 0; -webkit-mask: none; mask: none; }
+.book .art img { height: 100%; object-fit: cover; object-position: bottom; }
 .share h1 { position: relative; margin: 20px 0 14px; }
 .share .description { font-size: 18px; margin: 0 0 8px; }
 .share h2 { margin: 40px 0 4px; }
@@ -52,34 +54,6 @@ export function clip(text: string, max = 160): string {
   const cut = clean.slice(0, max - 1);
   const space = cut.lastIndexOf(" ");
   return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[,;:.\s]+$/, "")}…`;
-}
-
-/** The names of a payload recipe's ingredients. The Worker doesn't validate payloads, so anything
- * unexpected just means no names. */
-function ingredientNames(recipe: unknown): string[] {
-  const ingredients = (recipe as { ingredients?: unknown } | null)?.ingredients;
-  if (!Array.isArray(ingredients)) return [];
-  return ingredients.map((i) => i?.name).filter((n): n is string => typeof n === "string" && n !== "");
-}
-
-/** An ingredient line the app formatted ("45 ml White rum (Cuban)"), split where the ingredient's
- * name starts, so the page can set the amount apart. Without a match it's all name. */
-export function splitPour(line: string, names: string[]): { amount: string; name: string; note: string } {
-  const candidates = names
-    .map((name) => ({ name, at: line === name || line.startsWith(`${name} (`) ? 0 : line.indexOf(` ${name}`) + 1 }))
-    .filter(({ name, at }) => {
-      const rest = line.slice(at + name.length);
-      return line.startsWith(name, at) && (rest === "" || (rest.startsWith(" (") && rest.endsWith(")")));
-    })
-    // "Lime juice" also ends "20 ml Fresh lime juice": the longest name is the ingredient's own.
-    .sort((a, b) => b.name.length - a.name.length);
-  const match = candidates[0];
-  if (!match) return { amount: "", name: line, note: "" };
-  return {
-    amount: line.slice(0, match.at).trim().replace(/^Top up with$/, "Top up"),
-    name: match.name,
-    note: line.slice(match.at + match.name.length).trim().slice(1, -1),
-  };
 }
 
 function sectionHTML(section: Section, names: string[], tag: "h2" | "h3"): string {
@@ -127,7 +101,7 @@ ${sectionsHTML(text, byName(text.title), "h3")}</div>
 export function sharePage(share: StoredShare, id: string, appScheme: string, live: boolean): string {
   const { preview, payload } = share;
   const url = `${SITE}/r/${id}`;
-  const card = share.hasCard ? `${url}/card.jpg` : null;
+  const card = SITE + sharePicture(id, "card");
   const isRecipe = payload.kind === "recipe";
   const socialDescription = preview.description || preview.subtitle;
   const ingredients = preview.sections.find((s) => s.heading === "Ingredients")?.lines ?? [];
@@ -145,7 +119,9 @@ export function sharePage(share: StoredShare, id: string, appScheme: string, liv
 <article class="share${isRecipe ? "" : " book"}">
 <div class="drink">
 <p class="from mono">${sharedBy ? `Shared by ${escape(sharedBy)}` : "Shared with you"}</p>
-${card ? `<div class="art"><img src="/r/${id}/card.jpg" alt="" width="1200" height="630"></div>` : ""}
+<div class="art">${isRecipe
+  ? `<img src="${sharePicture(id, "drink")}" alt="" width="800" height="800">`
+  : `<img src="${sharePicture(id, "card")}" alt="" width="1200" height="630">`}</div>
 <h1>${escape(preview.title)}</h1>
 ${isRecipe && preview.description ? `<p class="description">${escape(preview.description)}</p>` : ""}
 <p class="mono">${escape(preview.subtitle)}</p>
@@ -171,7 +147,7 @@ ${getTheApp(live)}
         type: "article",
         title: preview.title,
         description: socialDescription,
-        ...(card ? { image: { url: card, alt: preview.title } } : {}),
+        image: { url: card, alt: preview.title },
       },
       noindex: true,
       banner: { appArgument: url },

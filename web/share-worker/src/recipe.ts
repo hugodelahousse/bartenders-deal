@@ -48,3 +48,31 @@ export function pourHTML({ name, amount, oz, note }: Pour): string {
 
 export const methodHTML = (steps: string[]) =>
   `<ol class="method">${steps.map((step) => `<li>${escape(step)}</li>`).join("")}</ol>`;
+
+/** The names of a payload recipe's ingredients. The Worker doesn't validate payloads, so anything
+ * unexpected just means no names. */
+export function ingredientNames(recipe: unknown): string[] {
+  const ingredients = (recipe as { ingredients?: unknown } | null)?.ingredients;
+  if (!Array.isArray(ingredients)) return [];
+  return ingredients.map((i) => i?.name).filter((n): n is string => typeof n === "string" && n !== "");
+}
+
+/** An ingredient line the app formatted ("45 ml White rum (Cuban)"), split where the ingredient's
+ * name starts, so the page can set the amount apart. Without a match it's all name. */
+export function splitPour(line: string, names: string[]): { amount: string; name: string; note: string } {
+  const candidates = names
+    .map((name) => ({ name, at: line === name || line.startsWith(`${name} (`) ? 0 : line.indexOf(` ${name}`) + 1 }))
+    .filter(({ name, at }) => {
+      const rest = line.slice(at + name.length);
+      return line.startsWith(name, at) && (rest === "" || (rest.startsWith(" (") && rest.endsWith(")")));
+    })
+    // "Lime juice" also ends "20 ml Fresh lime juice": the longest name is the ingredient's own.
+    .sort((a, b) => b.name.length - a.name.length);
+  const match = candidates[0];
+  if (!match) return { amount: "", name: line, note: "" };
+  return {
+    amount: line.slice(0, match.at).trim().replace(/^Top up with$/, "Top up"),
+    name: match.name,
+    note: line.slice(match.at + match.name.length).trim().slice(1, -1),
+  };
+}

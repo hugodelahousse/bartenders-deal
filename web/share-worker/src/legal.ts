@@ -90,7 +90,7 @@ send the link to can open it:</p>
 <li>the recipe, or your favorites with their recipes (name, ingredients, method, description,
 taste; never your notes),</li>
 <li>your sharing name, if you set one,</li>
-<li>a preview picture the app drew of the drink, and the date.</li>
+<li>the date you shared it. The pictures on the page are drawn from the recipe.</li>
 </ul>
 <p>It's stored under a random link on Cloudflare, which hosts the service. Anyone with the link
 can see it, like a photo link; its page asks search engines not to list it. It isn't tied to an account or a device, and it stays until you

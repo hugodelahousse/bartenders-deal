@@ -1,9 +1,9 @@
 import RecipeKit
 import SwiftUI
 
-/// The link preview image (og:image, 1200×630) for a share: the drink's art and its spec at a
-/// glance, or a book's first drinks. The app renders it and uploads it with the share, so link
-/// previews show the same art as the app.
+/// The link preview image (1200×630) the app attaches to a share for Messages and the share sheet:
+/// the drink's art and its spec at a glance, or a book's first drinks. Everywhere else the website
+/// draws its own from the share (web/share-worker, `drawings.ts`).
 struct ShareCardView: View {
   let subject: ShareContent.Subject
   var sharedBy: String?
@@ -142,7 +142,7 @@ struct ShareCardView: View {
 }
 
 extension ShareCardView {
-  /// The card as JPEG bytes for upload (≈100–200 KB).
+  /// The card as JPEG bytes (≈100–200 KB).
   @MainActor func jpegData() -> Data? {
     let renderer = ImageRenderer(content: self)
     renderer.scale = 1
@@ -207,7 +207,7 @@ struct SharingNameRoute: View {
 
 /// A `ShareClient` that never connects (routes).
 struct OfflineShareClient: ShareClient {
-  func create(payload: SharePayload, preview: SharePreviewText, card: Data?) async throws -> URL {
+  func create(payload: SharePayload, preview: SharePreviewText) async throws -> URL {
     throw URLError(.notConnectedToInternet)
   }
 
