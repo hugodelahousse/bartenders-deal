@@ -8,6 +8,10 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   /// app versions and re-imports. User recipes use `user.<uuid>`.
   public var id: RecipeID
   public var name: String
+  /// Other names people know this drink by ("Aperol Spritz" for the IBA's Spritz), best known
+  /// first. `nil` when it has none. Search and Siri match them; the app always shows `name`.
+  /// Curated in the seeds only: user recipes, remixes and shares carry none.
+  public var aliases: [String]?
   /// Where the recipe came from: an IBA official cocktail, a common classic, or the user.
   public var source: RecipeSource
   /// IBA category. `nil` for anything that isn't an IBA official cocktail.
@@ -45,6 +49,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   public init(
     id: RecipeID,
     name: String,
+    aliases: [String]? = nil,
     source: RecipeSource,
     ibaCategory: IBACategory? = nil,
     remixedFrom: RecipeID? = nil,
@@ -63,6 +68,7 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
   ) {
     self.id = id
     self.name = name
+    self.aliases = aliases
     self.source = source
     self.ibaCategory = ibaCategory
     self.remixedFrom = remixedFrom
@@ -79,6 +85,9 @@ public struct Recipe: Codable, Hashable, Sendable, Identifiable {
     self.sourceURL = sourceURL
     self.importedFrom = importedFrom
   }
+
+  /// `name`, then the aliases.
+  public var allNames: [String] { [name] + (aliases ?? []) }
 
   /// Ingredients that go into the drink (everything that isn't a garnish).
   public var mixIngredients: [RecipeIngredient] { ingredients.filter { !$0.isGarnish } }

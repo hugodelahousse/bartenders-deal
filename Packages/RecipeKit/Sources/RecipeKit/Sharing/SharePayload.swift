@@ -79,11 +79,13 @@ public struct SharePayload: Codable, Hashable, Sendable {
     return String(trimmed.prefix(Limits.name))
   }
 
-  /// What leaves the device: no on-device image files, no record of where the sender got it.
+  /// What leaves the device: no on-device image files, no record of where the sender got
+  /// it, no aliases (seed data the receiving app has already, so the format doesn't change).
   private static func shareable(_ recipe: Recipe) -> Recipe {
     var copy = recipe
     if case .file = copy.image { copy.image = nil }
     copy.importedFrom = nil
+    copy.aliases = nil
     return copy
   }
 
