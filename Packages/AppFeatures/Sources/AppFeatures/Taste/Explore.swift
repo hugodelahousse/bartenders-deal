@@ -300,6 +300,9 @@ struct TasteBars: View {
           Text(axis.title)
             .textStyle(.meta)
             .foregroundStyle(.textSecondary)
+            // On the name alone: on the row, VoiceOver would read every taste twice.
+            .accessibilityLabel(axis.title)
+            .accessibilityValue(Self.spoken(taste[axis]))
           GeometryReader { proxy in
             ZStack(alignment: .leading) {
               Capsule().fill(Color.hairline)
@@ -308,17 +311,17 @@ struct TasteBars: View {
             }
           }
           .frame(height: 6)
+          .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(axis.title)
-        .accessibilityValue(Self.spoken(taste[axis]))
       }
     }
   }
 
+  /// The bar in words. "None" only while it's the dot every bar starts from (`max(4, …)` above):
+  /// as soon as it shows some length, there's a little.
   static func spoken(_ value: Double) -> String {
     switch value {
-    case ..<0.17: "None"
+    case ..<0.02: "None"
     case ..<0.5: "A little"
     case ..<0.84: "Clearly"
     default: "A lot"

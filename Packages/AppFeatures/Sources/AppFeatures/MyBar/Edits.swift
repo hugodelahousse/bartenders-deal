@@ -88,7 +88,10 @@ final class Edits {
   }
 
   private func restore(_ state: State) {
-    withAnimation(Theme.Motion.standard) {
+    // Rows come back or leave, so the lists move.
+    let motion = Theme.Motion.unlessReduced(
+      Theme.Motion.standard, reduceMotion: UIAccessibility.isReduceMotionEnabled)
+    withAnimation(motion) {
       list.restore(state.list)
       if bars.bars.contains(where: { $0.id == state.barID }) {
         bars.setIngredients(state.bar, of: state.barID)
@@ -124,6 +127,7 @@ extension Optional where Wrapped == Edits {
 struct UndoToastView: View {
   let edits: Edits
   static let bottomClearance: CGFloat = 64
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     if let toast = edits.toast {
@@ -157,7 +161,7 @@ struct UndoToastView: View {
       // Above the tab bar (or a page's bottom bar), clear of titles and back buttons.
       .padding(.bottom, Self.bottomClearance)
       .id(toast.id)
-      .transition(.move(edge: .bottom).combined(with: .opacity))
+      .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
       .gesture(
         DragGesture(minimumDistance: 10).onEnded { value in
           if value.translation.height > 0 { edits.dismissToast() }
