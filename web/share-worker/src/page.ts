@@ -14,9 +14,7 @@ const styles = `${recipeStyles}
 .art { width: min(100%, 400px); aspect-ratio: 1; margin: -8px auto -26%; overflow: hidden;
   -webkit-mask: linear-gradient(#000 62%, #0004 88%, transparent); mask: linear-gradient(#000 62%, #0004 88%, transparent); }
 .art img { width: 100%; height: auto; }
-/* A book's link preview, without its headline: the drinks along its foot. */
-.book .art { aspect-ratio: 1200 / 330; margin: 12px auto 0; -webkit-mask: none; mask: none; }
-.book .art img { height: 100%; object-fit: cover; object-position: bottom; }
+.book .art { aspect-ratio: auto; margin: 12px auto 0; -webkit-mask: none; mask: none; }
 .share h1 { position: relative; margin: 20px 0 14px; }
 .share .description { font-size: 18px; margin: 0 0 8px; }
 .share h2 { margin: 40px 0 4px; }
@@ -121,7 +119,7 @@ export function sharePage(share: StoredShare, id: string, appScheme: string, liv
 <p class="from mono">${sharedBy ? `Shared by ${escape(sharedBy)}` : "Shared with you"}</p>
 <div class="art">${isRecipe
   ? `<img src="${sharePicture(id, "drink")}" alt="" width="800" height="800">`
-  : `<img src="${sharePicture(id, "card")}" alt="" width="1200" height="630">`}</div>
+  : `<img src="${sharePicture(id, "drinks")}" alt="" width="1000" height="400">`}</div>
 <h1>${escape(preview.title)}</h1>
 ${isRecipe && preview.description ? `<p class="description">${escape(preview.description)}</p>` : ""}
 <p class="mono">${escape(preview.subtitle)}</p>

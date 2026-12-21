@@ -20,18 +20,21 @@ interface Seed {
 const pours = (r: Seed) => r.ingredients.map((i) => ({ name: i.name, amount: i.amount?.value ? `${i.amount.value} ${i.amount.unit}` : undefined }));
 const negroni = seeds.find((r) => r.id === "iba.negroni")!;
 
-/** The picture's size and its pixels, as palette places; the ground is 0. */
+/** The picture's size, whether its ground is clear, and its pixels, as palette places; the ground is 0. */
 function read(png: Uint8Array) {
   const b = Buffer.from(png);
   assert.equal(b.toString("latin1", 1, 4), "PNG");
   const width = b.readUInt32BE(16), height = b.readUInt32BE(20);
+  let clear = false;
   for (let i = 8; ; ) {
     const n = b.readUInt32BE(i);
-    if (b.toString("latin1", i + 4, i + 8) === "IDAT") {
+    const kind = b.toString("latin1", i + 4, i + 8);
+    if (kind === "tRNS") clear = b[i + 8] === 0;
+    if (kind === "IDAT") {
       const rows = inflateSync(b.subarray(i + 8, i + 8 + n));
       assert.equal(rows.length, (width + 1) * height);
       const inked = (x: number, y: number) => rows[y * (width + 1) + 1 + x] !== 0;
-      return { width, height, inked };
+      return { width, height, inked, clear };
     }
     i += 12 + n;
   }
@@ -48,7 +51,8 @@ test("every built-in drink, and the version says when they change", () => {
     hash.update(pictures.portrait(r, 240));
     hash.update(pictures.card(r, r.name, pours(r)));
   }
-  const drawn = hash.update(pictures.lineup("Gin\ncocktails", seeds.slice(0, 6).map((recipe) => ({ recipe, height: 0.8 })))).digest("hex").slice(0, 10);
+  const six = seeds.slice(0, 6).map((recipe) => ({ recipe, height: 0.8 }));
+  const drawn = hash.update(pictures.row(six)).update(pictures.lineup("Gin\ncocktails", six)).digest("hex").slice(0, 10);
   assert.equal(version, drawn, `the pictures changed: set \`version\` in web/plate/pictures.ts to "${drawn}"`);
 });
 
@@ -63,6 +67,14 @@ test("a portrait fills its square and stands on one line", () => {
     assert.ok(Math.abs(bottom - 281) <= 3, `${r.id} stands at ${bottom}`);
     assert.ok(Math.abs(Math.max(bottom - top, right - left) - 264) <= 6, `${r.id} is ${right - left}×${bottom - top}`);
   }
+});
+
+test("drinks alone are on a clear ground, link previews on black", () => {
+  const drinks = [{ recipe: negroni, height: 1 }];
+  assert.ok(read(pictures.portrait(negroni, 240)).clear);
+  assert.ok(read(pictures.row(drinks)).clear);
+  assert.ok(!read(pictures.card(negroni, "Negroni", pours(negroni))).clear);
+  assert.ok(!read(pictures.lineup("Mine", drinks)).clear);
 });
 
 test("a card holds any name and any measures", () => {
@@ -93,6 +105,15 @@ test("a row of drinks fits the card", () => {
       const p = read(pictures.lineup(title, drinks));
       assert.equal(inkIn(p, 0, 20) + inkIn(p, 1180, 1200), 0, `${n} drinks, ${title}`);
     }
+  }
+});
+
+test("a row of drinks without a headline fits its picture", () => {
+  for (const n of [1, 5, 12]) {
+    const p = read(pictures.row(seeds.slice(20, 20 + n).map((recipe) => ({ recipe, height: 1 }))));
+    assert.deepEqual([p.width, p.height], [1000, 400]);
+    assert.equal(inkIn(p, 0, 6) + inkIn(p, 994, 1000), 0, `${n} drinks`);
+    assert.ok(inkIn(p, 400, 600) > 1000);
   }
 });
 

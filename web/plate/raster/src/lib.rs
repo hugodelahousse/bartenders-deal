@@ -36,10 +36,10 @@ mod abi {
             s.words.as_mut_ptr()
         })
     }
-    /// A new black page.
+    /// A new page, clear or black.
     #[unsafe(no_mangle)]
-    pub extern "C" fn raster_start(width: u32, height: u32, grain: f32) -> bool {
-        STATE.with_borrow_mut(|s| done(s.canvas.start(width, height, grain), &mut s.error))
+    pub extern "C" fn raster_start(width: u32, height: u32, grain: f32, clear: bool) -> bool {
+        STATE.with_borrow_mut(|s| done(s.canvas.start(width, height, grain, clear), &mut s.error))
     }
     /// Left, top, right and bottom of the drawing in the words, as four floats.
     #[unsafe(no_mangle)]

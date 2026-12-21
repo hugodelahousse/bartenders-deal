@@ -3,7 +3,7 @@
 //   POST /api/shares             upload { payload, preview } → 201 { id, url }
 //   GET  /api/shares/<id>        the stored SharePayload (what the app imports)
 //   GET  /r/<id>                 web page with Open Graph tags (link previews) + readable recipe
-//   GET  /r/<id>/card-<version>.png, drink-<version>.png   its pictures (drawings.ts)
+//   GET  /r/<id>/card-<version>.png, drink(s)-<version>.png   its pictures (drawings.ts)
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
 //   GET  /                                           the landing page (landing.ts)
 //   GET  /cocktails, /cocktails/<drink or spirit>    the built-in cocktails (cocktails.ts)

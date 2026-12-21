@@ -1,17 +1,17 @@
 //! A PNG writer for these drawings: 256 colours or fewer, no filter, and Huffman codes with runs
 //! only. Grain has no repeats worth searching for, and flat ground is one long run.
 
-/// 5 bits a channel: enough to pick a palette from.
+/// 5 bits a colour and 3 of alpha: enough to pick a palette from.
 #[inline(always)]
-fn bin(p: u32) -> u16 {
-    ((p & 0xF8) << 7 | (p >> 6) & 0x3E0 | (p >> 19) & 0x1F) as u16
+fn bin(p: u32) -> usize {
+    (p >> 14 & 0x38000 | (p & 0xF8) << 7 | p >> 6 & 0x3E0 | p >> 19 & 0x1F) as usize
 }
-const BINS: usize = 1 << 15;
+const BINS: usize = 1 << 18;
 
 #[derive(Clone, Copy)]
 struct Tally {
     n: u32,
-    sum: [u32; 3],
+    sum: [u32; 4],
 }
 
 struct Box_ {
@@ -21,26 +21,29 @@ struct Box_ {
     axis: usize,
 }
 
-fn measure(bins: &[(u16, Tally)], from: usize, to: usize) -> Box_ {
-    let (mut n, mut sum, mut square) = (0f64, [0f64; 3], [0f64; 3]);
+/// How much a difference in each channel shows. Alpha only does off a black page, and less there.
+const WEIGHT: [f64; 4] = [1.0, 1.0, 1.0, 0.25];
+
+fn measure(bins: &[(u32, Tally)], from: usize, to: usize) -> Box_ {
+    let (mut n, mut sum, mut square) = (0f64, [0f64; 4], [0f64; 4]);
     for (_, t) in &bins[from..to] {
         let k = t.n as f64;
         n += k;
-        for c in 0..3 {
+        for c in 0..4 {
             let v = t.sum[c] as f64;
             sum[c] += v;
             square[c] += v * v / k;
         }
     }
-    let spread = [0, 1, 2].map(|c| (square[c] - sum[c] * sum[c] / n).max(0.0));
-    let axis = (0..3).max_by(|a, b| spread[*a].total_cmp(&spread[*b])).unwrap();
+    let spread = [0, 1, 2, 3].map(|c| (square[c] - sum[c] * sum[c] / n).max(0.0) * WEIGHT[c]);
+    let axis = (0..4).max_by(|a, b| spread[*a].total_cmp(&spread[*b])).unwrap();
     Box_ { from, to, spread: if to - from > 1 { spread[axis] as u64 } else { 0 }, axis }
 }
 
 /// Splits the colours in use, widest first, into at most `most` averages. Fills `index` (one
-/// entry per bin) with each one's place in the palette.
-fn palette(tallies: &[Tally], index: &mut [u8], most: usize) -> Vec<[u8; 3]> {
-    let mut bins: Vec<(u16, Tally)> = tallies.iter().enumerate().filter(|(_, t)| t.n > 0).map(|(i, t)| (i as u16, *t)).collect();
+/// entry per tally) with each one's place in the palette.
+fn palette(tallies: &[Tally], index: &mut [u8], most: usize) -> Vec<[u8; 4]> {
+    let mut bins: Vec<(u32, Tally)> = tallies.iter().enumerate().map(|(i, t)| (i as u32, *t)).collect();
     let end = bins.len();
     let mut boxes = vec![measure(&bins, 0, end)];
     while boxes.len() < most {
@@ -68,46 +71,53 @@ fn palette(tallies: &[Tally], index: &mut [u8], most: usize) -> Vec<[u8; 3]> {
         boxes.push(measure(&bins, a, to));
     }
     boxes.iter().enumerate().map(|(i, b)| {
-        let (mut n, mut sum) = (0u64, [0u64; 3]);
+        let (mut n, mut sum) = (0u64, [0u64; 4]);
         for (bin, t) in &bins[b.from..b.to] {
             index[*bin as usize] = i as u8;
             n += t.n as u64;
-            for c in 0..3 { sum[c] += t.sum[c] as u64 }
+            for c in 0..4 { sum[c] += t.sum[c] as u64 }
         }
         sum.map(|s| ((s + n / 2) / n) as u8)
     }).collect()
 }
 
-/// `rgba` is opaque, and plain `ground` outside `bounds` (x0, y0, x1, y1).
-pub fn encode(rgba: &[u8], width: usize, height: usize, bounds: [usize; 4], ground: [u8; 3]) -> Vec<u8> {
+/// `rgba` has its alpha multiplied in, and is plain `ground` outside `bounds` (x0, y0, x1, y1).
+pub fn encode(rgba: &[u8], width: usize, height: usize, bounds: [usize; 4], ground: [u8; 4]) -> Vec<u8> {
     let [x0, y0, x1, y1] = bounds;
     let n = width * height;
-    let mut tallies = vec![Tally { n: 0, sum: [0; 3] }; BINS];
-    let mut bins: Vec<u16> = Vec::with_capacity((x1 - x0) * (y1 - y0));
-    let behind = u32::from_le_bytes([ground[0], ground[1], ground[2], 255]);
+    // Only the bins in use have a tally. The first is the ground's, weighed so heavily that its own
+    // colour stays exact.
+    let mut tallies = vec![Tally { n: 1 << 20, sum: ground.map(|c| (c as u32) << 20) }];
+    let mut places = vec![u32::MAX; BINS];
+    let mut bins: Vec<u32> = Vec::with_capacity((x1 - x0) * (y1 - y0));
+    let behind = u32::from_le_bytes(ground);
+    places[bin(behind)] = 0;
     let rows = || rgba.chunks_exact(width * 4).take(y1).skip(y0).map(|r| &r[x0 * 4..x1 * 4]);
     for row in rows() {
         for p in row.chunks_exact(4) {
             let p = u32::from_le_bytes(p.try_into().unwrap());
-            let b = bin(p);
-            bins.push(b);
             if p == behind {
+                bins.push(0);
                 continue;
             }
-            let t = &mut tallies[b as usize];
+            let place = &mut places[bin(p)];
+            if *place == u32::MAX {
+                *place = tallies.len() as u32;
+                tallies.push(Tally { n: 0, sum: [0; 4] });
+            }
+            bins.push(*place);
+            let t = &mut tallies[*place as usize];
             t.n += 1;
             t.sum[0] += p & 255;
             t.sum[1] += p >> 8 & 255;
             t.sum[2] += p >> 16 & 255;
+            t.sum[3] += p >> 24;
         }
     }
-    // Weighed so heavily that the ground's own colour stays exact.
-    let base = bin(behind) as usize;
-    tallies[base] = Tally { n: 1 << 20, sum: ground.map(|c| (c as u32) << 20) };
-    let mut index = vec![0u8; BINS];
+    let mut index = vec![0u8; tallies.len()];
     let mut colors = palette(&tallies, &mut index, 256);
     // The ground is colour 0, so empty rows are all zeros, filter byte included.
-    let at = index[base];
+    let at = index[0];
     colors.swap(0, at as usize);
     for i in &mut index {
         if *i == at { *i = 0 } else if *i == 0 { *i = at }
@@ -128,7 +138,10 @@ pub fn encode(rgba: &[u8], width: usize, height: usize, bounds: [usize; 4], grou
     head.extend_from_slice(&(height as u32).to_be_bytes());
     head.extend_from_slice(&[8, 3, 0, 0, 0]);
     chunk(&mut out, b"IHDR", |o| o.extend_from_slice(&head));
-    chunk(&mut out, b"PLTE", |o| o.extend(colors.iter().flatten()));
+    chunk(&mut out, b"PLTE", |o| o.extend(colors.iter().flat_map(plain)));
+    if ground[3] != 255 {
+        chunk(&mut out, b"tRNS", |o| o.extend(colors.iter().map(|c| c[3])));
+    }
     chunk(&mut out, b"IDAT", |o| {
         o.extend_from_slice(&[0x78, 0x01]);
         deflate(above, &raw, below, o);
@@ -136,6 +149,12 @@ pub fn encode(rgba: &[u8], width: usize, height: usize, bounds: [usize; 4], grou
     });
     chunk(&mut out, b"IEND", |_| {});
     out
+}
+
+/// The colour without its alpha multiplied in, as PNG has it.
+fn plain(c: &[u8; 4]) -> [u8; 3] {
+    let a = c[3].max(1) as u32;
+    [0, 1, 2].map(|i| ((c[i] as u32 * 255 + a / 2) / a).min(255) as u8)
 }
 
 fn chunk(out: &mut Vec<u8>, name: &[u8; 4], write: impl FnOnce(&mut Vec<u8>)) {
