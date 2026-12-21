@@ -80,7 +80,9 @@ extension RecipeCard where Accessory == EmptyView {
     _ title: String, artwork: Artwork, size: Size = .compact, eyebrow: String? = nil,
     meta: String? = nil
   ) {
-    self.init(title, artwork: artwork, size: size, eyebrow: eyebrow, meta: meta) { EmptyView() }
+    self.init(
+      title, artwork: artwork, size: size, eyebrow: eyebrow, meta: meta
+    ) { EmptyView() }
   }
 }
 
@@ -91,6 +93,8 @@ public struct RecipeHeader: View {
   let artwork: Artwork
   let title: String
   var eyebrow: String?
+  /// The drink's other names, quietly under the title ("Also called Papa Doble").
+  var alsoCalled: String?
   var description: String?
 
   /// How far the text block rides up onto the artwork: a plate's drink stands in the top of its
@@ -103,11 +107,14 @@ public struct RecipeHeader: View {
     Theme.Size.detailHeroHeight - plateOverlap
   }
 
-  public init(_ title: String, artwork: Artwork, eyebrow: String? = nil, description: String? = nil)
-  {
+  public init(
+    _ title: String, artwork: Artwork, eyebrow: String? = nil, alsoCalled: String? = nil,
+    description: String? = nil
+  ) {
     self.title = title
     self.artwork = artwork
     self.eyebrow = eyebrow
+    self.alsoCalled = alsoCalled
     self.description = description
   }
 
@@ -126,11 +133,12 @@ public struct RecipeHeader: View {
         .accessibilityElement()
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isHeader)
-      if eyebrow != nil || description != nil {
+      if eyebrow != nil || alsoCalled != nil || description != nil {
         VStack(alignment: .leading, spacing: Theme.Space.s) {
           if let eyebrow {
             Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
           }
+          alsoCalledLine
           if let description {
             Text(description)
               .textStyle(.lede)
@@ -142,6 +150,15 @@ public struct RecipeHeader: View {
       }
     }
     .padding(.top, Self.plateTopInset)
+  }
+
+  @ViewBuilder private var alsoCalledLine: some View {
+    if let alsoCalled {
+      Text(alsoCalled)
+        .textStyle(.meta)
+        .foregroundStyle(.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
   }
 
   /// Clears the status bar and the navigation bar's buttons: the page scrolls under them.
@@ -168,6 +185,7 @@ public struct RecipeHeader: View {
           .textStyle(.recipeTitle)
           .foregroundStyle(.textPrimary)
           .accessibilityAddTraits(.isHeader)
+        alsoCalledLine
         if let description {
           Text(description)
             .textStyle(.lede)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 3,
+  "seedVersion": 4,
   "attribution": {
     "name": "Bartenders Deal classics",
     "url": "https://github.com/hugodelahousse/bartenders-deal/issues/104",
@@ -11,8 +11,11 @@
     {
       "id": "common.gin-and-tonic",
       "name": "Gin & Tonic",
+      "aliases": [
+        "G&T"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Gin topped with cold tonic over lots of ice. The two-ingredient highball most people order first.",
       "technique": "build",
       "glass": "highball",
@@ -165,8 +168,12 @@
     {
       "id": "common.whisky-highball",
       "name": "Whisky Highball",
+      "aliases": [
+        "Scotch and Soda",
+        "Whiskey Highball"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Scotch and sparkling water, built cold and carefully so the bubbles last. Japan made it an art form.",
       "technique": "build",
       "glass": "highball",
@@ -217,8 +224,11 @@
     {
       "id": "common.whiskey-ginger",
       "name": "Whiskey Ginger",
+      "aliases": [
+        "Whisky Ginger"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Whiskey and ginger ale with a wedge of lime. Easy, sweet and a little spicy.",
       "technique": "build",
       "glass": "highball",
@@ -270,8 +280,11 @@
     {
       "id": "common.screwdriver",
       "name": "Screwdriver",
+      "aliases": [
+        "Vodka Orange"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka and orange juice on ice. Fresh-squeezed juice makes all the difference.",
       "technique": "build",
       "glass": "highball",
@@ -431,8 +444,11 @@
     {
       "id": "common.cape-codder",
       "name": "Cape Codder",
+      "aliases": [
+        "Vodka Cranberry"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka and cranberry with a squeeze of lime. Better known as a vodka cranberry.",
       "technique": "build",
       "glass": "highball",
@@ -483,8 +499,11 @@
     {
       "id": "common.bay-breeze",
       "name": "Bay Breeze",
+      "aliases": [
+        "Hawaiian Sea Breeze"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Vodka with cranberry and pineapple juice. A softer, tropical cousin of the Sea Breeze.",
       "technique": "build",
       "glass": "highball",
@@ -1646,8 +1665,11 @@
     {
       "id": "common.rob-roy",
       "name": "Rob Roy",
+      "aliases": [
+        "Scotch Manhattan"
+      ],
       "source": "classic",
-      "revision": 3,
+      "revision": 4,
       "summary": "A Manhattan made with Scotch. Smooth, a little sweet, with a hint of malt.",
       "technique": "stir",
       "glass": "cocktail",
@@ -1995,8 +2017,11 @@
     {
       "id": "common.oaxaca-old-fashioned",
       "name": "Oaxaca Old Fashioned",
+      "aliases": [
+        "Oaxacan Old Fashioned"
+      ],
       "source": "classic",
-      "revision": 4,
+      "revision": 5,
       "summary": "Reposado tequila and a little mezcal, sweetened with agave and stirred with bitters. Smoky and smooth.",
       "technique": "stir",
       "glass": "rocks",
@@ -2776,8 +2801,11 @@
     {
       "id": "common.spicy-margarita",
       "name": "Spicy Margarita",
+      "aliases": [
+        "Jalapeño Margarita"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Tequila, lime and agave shaken with fresh jalapeño. A Tommy's-style Margarita with a slow, green heat.",
       "technique": "shake",
       "glass": "rocks",
@@ -2851,8 +2879,11 @@
     {
       "id": "common.vodka-martini",
       "name": "Vodka Martini",
+      "aliases": [
+        "Vodkatini"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Ice-cold vodka with a whisper of dry vermouth: cleaner and softer than the gin original.",
       "technique": "stir",
       "glass": "cocktail",
@@ -3159,8 +3190,12 @@
     {
       "id": "common.mulled-wine",
       "name": "Mulled Wine",
+      "aliases": [
+        "Glühwein",
+        "Vin Chaud"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Red wine warmed with orange, sugar and whole spices, finished with a splash of brandy. The winter-market classic.",
       "technique": "build",
       "glass": "irishCoffee",
@@ -3246,8 +3281,11 @@
     {
       "id": "common.eggnog",
       "name": "Eggnog",
+      "aliases": [
+        "Egg Nog"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Bourbon and dark rum shaken with egg yolk, milk, cream and sugar under fresh nutmeg. The Christmas classic, made by the glass.",
       "technique": "shake",
       "glass": "rocks",
@@ -3329,8 +3367,11 @@
     {
       "id": "common.kentucky-mule",
       "name": "Kentucky Mule",
+      "aliases": [
+        "Bourbon Mule"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "The Moscow Mule made with bourbon: spicy ginger and lime with a warm vanilla edge.",
       "technique": "build",
       "glass": "copperMug",
@@ -3565,8 +3606,11 @@
     {
       "id": "common.appletini",
       "name": "Appletini",
+      "aliases": [
+        "Apple Martini"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Vodka and sour apple liqueur, shaken bright green. The sweet-tart star of the 1990s martini menu.",
       "technique": "shake",
       "glass": "cocktail",
@@ -3684,8 +3728,11 @@
     {
       "id": "common.gibson",
       "name": "Gibson",
+      "aliases": [
+        "Gibson Martini"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "A Dry Martini garnished with pickled onions instead of an olive or twist, for a savoury, briny edge.",
       "technique": "stir",
       "glass": "cocktail",
@@ -4318,8 +4365,11 @@
     {
       "id": "common.scorpion",
       "name": "Scorpion",
+      "aliases": [
+        "Scorpion Bowl"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Rum and brandy with orange, lemon and orgeat over crushed ice. A tiki punch usually served by the bowl; this is one serving.",
       "technique": "shake",
       "glass": "tiki",
@@ -4940,8 +4990,11 @@
     {
       "id": "common.twentieth-century",
       "name": "Twentieth Century",
+      "aliases": [
+        "20th Century"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Gin, Lillet, white crème de cacao and lemon: a bright sour with a whisper of chocolate, named for a luxury train.",
       "technique": "shake",
       "glass": "cocktail",
@@ -5004,8 +5057,11 @@
     {
       "id": "common.chilcano",
       "name": "Chilcano",
+      "aliases": [
+        "Chilcano de Pisco"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Pisco, lime and ginger ale with a few dashes of bitters. Peru's other national drink, and the easiest.",
       "technique": "build",
       "glass": "highball",
@@ -5077,8 +5133,11 @@
     {
       "id": "common.ward-eight",
       "name": "Ward Eight",
+      "aliases": [
+        "Ward 8"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Rye, lemon, orange and grenadine: Boston's 1898 whiskey sour, named for a political ward.",
       "technique": "shake",
       "glass": "cocktail",
@@ -5141,8 +5200,11 @@
     {
       "id": "common.death-in-the-afternoon",
       "name": "Death in the Afternoon",
+      "aliases": [
+        "Hemingway Champagne"
+      ],
       "source": "classic",
-      "revision": 1,
+      "revision": 2,
       "summary": "Absinthe topped with Champagne until it clouds. Hemingway's own recipe: anise-sharp, dry and stronger than it looks.",
       "technique": "build",
       "glass": "flute",

@@ -34,6 +34,60 @@ struct BrowseQueryTests {
     #expect(names(query).contains("Mojito"))
   }
 
+  @Test(arguments: [
+    ("Aperol Spritz", "Spritz"), ("Brandy Alexander", "Alexander"),
+    ("Hemingway Daiquiri", "Hemingway Special"), ("Rum and Coke", "Cuba Libre"),
+    ("rum & coke", "Cuba Libre"), ("Vodka Cranberry", "Cape Codder"),
+    ("Southside Fizz", "South Side"), ("gluhwein", "Mulled Wine"),
+  ])
+  func aliasFindsTheDrinkAndNamesTheCard(_ text: String, _ name: String) throws {
+    let model = BrowseModel(recipes: Fixtures.library.recipes, query: .init(text: text))
+    let first = try #require(model.results.first)
+    #expect(first.recipe.name == name)
+    #expect(first.recipe.aliases?.contains(model.shownName(first)) == true)
+  }
+
+  /// Spellings that need no alias, and the card keeps our name.
+  @Test(arguments: [
+    ("bees knees", "Bee's Knees"), ("bee’s knees", "Bee's Knees"),
+    ("gin and tonic", "Gin & Tonic"), ("the last word", "Last Word"),
+    ("vieux carre", "Vieux Carré"), ("daiquirí", "Daiquiri"), ("ti punch", "Ti' Punch"),
+    ("spritz", "Spritz"),
+  ])
+  func ownNameMatchesInAnySpelling(_ text: String, _ name: String) throws {
+    let model = BrowseModel(recipes: Fixtures.library.recipes, query: .init(text: text))
+    let item = try #require(model.results.first { $0.recipe.name == name })
+    #expect(item.match(model.query.searchTerms) == .name)
+    #expect(model.shownName(item) == name)
+  }
+
+  @Test func aliasMatchesRankBetweenNamesAndIngredients() {
+    let query = BrowseQuery(text: "vodka cranberry")
+    #expect(names(query).first == "Cape Codder")
+    #expect(names(query).contains("Cosmopolitan"))
+    #expect(names(.init(text: "hemingway")) == ["Hemingway Special", "Death in the Afternoon"])
+  }
+
+  /// Browsing by ingredient never renames the cards ("Vodka Mule" for the Moscow Mule).
+  @Test(arguments: ["vodka", "rum", "aperol", "passion fruit"])
+  func anIngredientIsNotHalfAnAlias(_ text: String) {
+    let model = BrowseModel(recipes: Fixtures.library.recipes, query: .init(text: text))
+    #expect(!model.results.isEmpty)
+    #expect(model.results.allSatisfy { model.shownName($0) == $0.recipe.name })
+  }
+
+  /// With taste search on (the Search tab), a full name wins over the taste words in it.
+  @Test(arguments: [("Boston Sour", "Whiskey Sour"), ("whiskey sour", "Whiskey Sour")])
+  func fullNamesArentTasteSearches(_ text: String, _ name: String) {
+    let model = BrowseModel(recipes: Fixtures.library.recipes)
+    model.tastes = MyBarModel(recipes: Fixtures.library.recipes, bar: Fixtures.homeBar).tastes
+    model.query.text = text
+    #expect(model.tasteQuery == nil)
+    #expect(model.results.first?.recipe.name == name)
+    model.query.text = "sour"
+    #expect(model.tasteQuery != nil)
+  }
+
   @Test func everySearchWordMustMatch() {
     let results = BrowseQuery(text: "gin campari").apply(to: items)
     #expect(results.map(\.recipe.name).contains("Negroni"))
