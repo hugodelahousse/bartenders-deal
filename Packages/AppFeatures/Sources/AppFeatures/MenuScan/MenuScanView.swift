@@ -1,4 +1,3 @@
-import PhotosUI
 import RecipeKit
 import SwiftUI
 
@@ -27,7 +26,6 @@ struct MenuScanButton<Label: View>: View {
   let onScan: ([MenuScanEntry]) -> Void
   @ViewBuilder let label: () -> Label
   @State private var library = false
-  @State private var pickerItem: PhotosPickerItem?
   @State private var camera = false
   @State private var capture: UIImage?
   @State private var reading: Task<Void, Never>?
@@ -55,14 +53,8 @@ struct MenuScanButton<Label: View>: View {
         }
       }
     }
-    .photosPicker(isPresented: $library, selection: $pickerItem, matching: .images)
-    .onChange(of: pickerItem) { _, item in
-      guard let item else { return }
-      pickerItem = nil
-      read {
-        guard let data = try await item.loadTransferable(type: Data.self) else { return nil }
-        return UIImage(data: data)
-      }
+    .photoLibraryPicker(isPresented: $library) { photo in
+      read { try await photo.image() }
     }
     .fullScreenCover(
       isPresented: $camera,
@@ -179,6 +171,7 @@ struct MenuScanView: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 enum MenuScanRoute {
   static let drinks = [
     MenuDrink(
@@ -194,3 +187,4 @@ enum MenuScanRoute {
 
   static let entries = drinks.enumerated().map { MenuScanEntry($1, id: "user.menu.\($0)") }
 }
+#endif

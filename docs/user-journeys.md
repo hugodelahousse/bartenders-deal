@@ -41,8 +41,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
 - **Design (picked in #123):** the Recipes screen, a "what can I make" list. Sections are Can make (ranked), With
   substitutes, and One ingredient away (grouped by ingredient, adding to a shopping list, never to
-  the bar). Each row has a name, a line ("Stirred · 3 min · Bitter · Boozy" or the substitute)
-  and a strength meter.
+  the bar). Each row has a name and a line ("Stirred · 3 min · Bitter · Boozy" or the substitute).
+  No strength meter (dropped in #203: the three ticks didn't read); strength shows as words on
+  the detail screen and in filters.
   - Built in #123. The screen keeps the name Recipes (Hugo, on #131). **One bar switcher
     pattern, used everywhere:** under the title of Recipes and of Ingredients, the same quiet line
     "Home ⌄ · 21 ingredients · can make 25" (`BarLine`). The bar's name opens the bar menu
@@ -103,6 +104,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     to list" at the end of the bars line. ml/oz moved to the "…" menu ("Show in oz"): you set it
     once, so it no longer takes a row; make mode keeps its own servings · units menu.
 
+  - Other names (#207): people know our drinks by other names, so search, Siri and Spotlight also
+    match a drink's aliases ("Aperol Spritz", "Rum and Coke"). The result's card then shows the
+    name you searched for, with no extra line; searching an ingredient ("vodka") never renames a
+    card. The recipe page is titled with our name and lists the others in one quiet line under
+    it ("Also called Aperol Spritz"), so you know you landed on the right drink.
+
 ### 3. Making it
 
 - **Goal:** make the drink right, without fiddling, scrolling back or reading twice.
@@ -116,7 +123,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   3. Servings and ml/oz, changeable mid-way without leaving.
   4. A timer only where you'd otherwise count (stir, shake).
 - **Finish:** the drink, "made", and one tap of feedback (again / fine / not for me) that feeds
-  journey 6. A note is optional, never required.
+  journey 6. A note is optional, never required. "Again" on a third drink or later is the one
+  place the app asks for an App Store rating, once per version (`ReviewPrompt`, #186).
 - **Live Activity:** the same step text with inline quantities and a Next button on the Lock
   Screen; what to pour now in the compact island.
 - **Leave out:** tick-every-ingredient chores, scrolling lists of finished steps, anything that
@@ -201,7 +209,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     (`taste.json`); the estimate blends a drink's ingredients by volume, watered down by its
     technique. It stays internal: the app never presents it as fact.
   - In a row, a drink's taste words are its clear profiles, strongest first, two at most
-    ("Bitter · Sweet"). "Boozy" only when it's clearly strong; the strength meter covers the rest.
+    ("Bitter · Sweet"). "Boozy" only when it's clearly strong.
   - The profile learns from what you did: your favorites, drinks made, the after-making feedback,
     and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
   - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".
@@ -217,6 +225,17 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   and a line says which parts were kept. Siri's "Add a cocktail" lands in the same editor,
   already filled in. The method's step numbers match the recipe page's. The drink's art (current
   style) and name close the form, like make mode's finish screen.
+- **From a link (#205).** Describe It also takes a link: paste it (Paste reads a link right away)
+  or type it and tap Import. The phone opens the page itself, with no server of ours, and reads
+  its recipe data, or its ingredient list when it has none. An untouched form becomes the page's
+  recipe with the guesses highlighted, as with a menu; a form you started keeps what you filled
+  in. A line names the site, and the saved recipe links to it. Pictures are never imported. When
+  a site refuses apps or has no recipe we can read, the sheet says so and asks for the text.
+  Three taps from "+" to review: Describe It, Paste, done.
+- **From Safari (#205).** Share › Last Word on a recipe's page opens the app with the
+  recipe ready to review (two taps). If iOS won't switch apps, it says so and the recipe opens
+  the next time the app does. The app reads the page as Safari shows it, so this also works on sites that refuse apps.
+  It never opens over a recipe being edited or made.
 - **From a menu.** In a blank editor, Scan Menu sits beside Describe It in the top bar.
   It offers Take Photo and Choose from Library directly. Without a camera it opens the photo
   picker. The phone reads the menu locally and shows the same illustrated rows as Recipes,

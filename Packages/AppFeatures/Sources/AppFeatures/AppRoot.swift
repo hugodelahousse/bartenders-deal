@@ -4,6 +4,7 @@ import SwiftUI
 /// (`AppServices.shared`, opened on first use); scripts/shot and scripts/perf pass `-route <id>` to
 /// open a registered route (fixture data) instead, which never opens the on-disk store.
 public struct AppRoot: View {
+  #if DEBUG || AUTOMATION
   private let options: LaunchOptions
 
   public init(options: LaunchOptions = .current) {
@@ -23,14 +24,25 @@ public struct AppRoot: View {
           )
         }
       } else {
-        LiveHome()
-          .environment(\.preparationPlanner, .live)
-          .environment(\.recipeBook, AppServices.shared.library.book)
-          .appIconFollowsArtStyle()
+        live
       }
     }
     .lowLightTheme()
     .automationHarness(options)
+  }
+  #else
+  public init() {}
+
+  public var body: some View {
+    live.lowLightTheme()
+  }
+  #endif
+
+  private var live: some View {
+    LiveHome()
+      .environment(\.preparationPlanner, .live)
+      .environment(\.recipeBook, AppServices.shared.library.book)
+      .appIconFollowsArtStyle()
   }
 }
 

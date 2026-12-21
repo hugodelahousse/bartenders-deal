@@ -362,6 +362,7 @@ struct CatalogItemDetailView: View {
 
 }
 
+#if DEBUG || AUTOMATION
 struct CatalogItemRoute: View {
   let id: CatalogItemID
   /// For the "At Home" section: what the item would unlock.
@@ -383,3 +384,4 @@ struct CatalogItemRoute: View {
     .defaultAppStorage(DetailRoute.defaults(unit: .ml))
   }
 }
+#endif

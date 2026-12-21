@@ -35,7 +35,7 @@ import Testing
       "iba.moscow-mule": [.herbal, .sweet],
       "iba.paloma": [.sour, .fruity],
       "iba.cuba-libre": [.sweet, .sour],
-      "iba.negroni": [.bitter, .sweet],
+      "iba.negroni": [.bitter, .boozy],
       "iba.daiquiri": [.sour, .boozy],
       "iba.dry-martini": [.boozy, .herbal],
       "iba.pina-colada": [.fruity, .sweet],
@@ -69,7 +69,8 @@ import Testing
   }
 
   @Test func likeANegroniButLighter() throws {
-    let names = Dictionary(uniqueKeysWithValues: Fixtures.library.recipes.map { ($0.id, $0.name) })
+    let names = Dictionary(
+      uniqueKeysWithValues: Fixtures.library.recipes.map { ($0.id, $0.allNames) })
     let query = try #require(
       TasteQuery.parse("Something like a Negroni, but lighter", names: names))
     #expect(query.anchor == "iba.negroni")

@@ -1,5 +1,4 @@
 import CatalogKit
-import PhotosUI
 import SwiftUI
 
 /// Scan your bar (#107): photograph the shelf (or pick a photo), the labels are read on this
@@ -7,7 +6,7 @@ import SwiftUI
 /// bar.
 struct BarScanView: View {
   @State private var model: BarScanModel
-  @State private var pickerItem: PhotosPickerItem?
+  @State private var isChoosingPhoto = false
   @State private var isTakingPhoto = false
   @Environment(\.dismiss) private var dismiss
 
@@ -33,13 +32,9 @@ struct BarScanView: View {
           }
         }
     }
-    .onChange(of: pickerItem) { _, item in
-      guard let item else { return }
-      pickerItem = nil
+    .photoLibraryPicker(isPresented: $isChoosingPhoto) { photo in
       Task {
-        guard let data = try? await item.loadTransferable(type: Data.self),
-          let image = UIImage(data: data)
-        else { return }
+        guard let image = try? await photo.image() else { return }
         await model.scan(image)
       }
     }
@@ -83,7 +78,9 @@ struct BarScanView: View {
             .buttonStyle(.primaryAction)
             .accessibilityIdentifier("scan.camera")
           }
-          PhotosPicker(selection: $pickerItem, matching: .images) {
+          Button {
+            isChoosingPhoto = true
+          } label: {
             Label("Choose from Library", systemImage: "photo.on.rectangle")
               .frame(maxWidth: .infinity)
           }

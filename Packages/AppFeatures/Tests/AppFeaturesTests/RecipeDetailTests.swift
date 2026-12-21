@@ -70,6 +70,9 @@ struct RecipeDetailTests {
     ("iba.monkey-gland", "Grenadine", "15 ml", "½ oz"),
     ("iba.sherry-cobbler", "Sugar", "1 tsp", "1 tsp"),
     ("iba.zombie", "Grenadine", "5 ml", "1 tsp"),
+    ("common.sangria", "Sugar", "1 tsp", "1 tsp"),
+    ("common.mulled-wine", "Sugar", "2 tsp", "2 tsp"),
+    ("common.hot-buttered-rum", "Butter", "2 tsp", "2 tsp"),
   ])
   func seedSpoons(recipe: String, ingredient: String, ml: String, oz: String) throws {
     let drink = Fixtures.recipe(recipe)
@@ -87,7 +90,7 @@ struct RecipeDetailTests {
         return "\(recipe.id)/\(ingredient.name)"
       }
     }
-    #expect(spoons.count == 11, "New tsp/tbsp in the seed: add them to seedSpoons \(spoons)")
+    #expect(spoons.count == 14, "New tsp/tbsp in the seed: add them to seedSpoons \(spoons)")
   }
 
   @Test func rangesScaleBothEnds() {

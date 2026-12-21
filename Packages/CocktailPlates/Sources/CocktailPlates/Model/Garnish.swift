@@ -1006,6 +1006,10 @@ func buildGarnish(_ m: DrinkModel, _ name: PlateGarnish) -> [GarnishPrim] {
             col: "olive", pimento: !refined || index == 0)
         )
       })
+  case .onions:
+    // Pearl onions: rounder and paler than olives, no pimento.
+    let positions = refined ? [0.5, 0.66, 0.82] : [0.48, 0.65, 0.82]
+    pickWith(positions.map { ($0, BallOptions(c: .zero, b: refined ? 0.03 : 0.035, col: "onion")) })
   case .berry:
     let rest = max(m.fillY, m.iceTop ?? 0)
     // On foam the fruit rests above the liquid. Among chips it settles into the ice.

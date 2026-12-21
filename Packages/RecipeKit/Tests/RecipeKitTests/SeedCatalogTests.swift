@@ -168,6 +168,25 @@ struct SeedCatalogTests {
     }
   }
 
+  /// An alias leads to one drink: it's never another drink's name or alias, nor a repeat of its own.
+  @Test func aliasesDontCollide() throws {
+    let recipes = try BundledSeed.allCases.flatMap { try Self.load($0).recipes }
+    var owners: [String: RecipeID] = [:]
+    for recipe in recipes { owners[Self.comparableName(recipe.name)] = recipe.id }
+    for recipe in recipes {
+      guard let aliases = recipe.aliases else { continue }
+      #expect(!aliases.isEmpty, "\(recipe.id): leave the key out instead")
+      for alias in aliases {
+        #expect(alias == alias.trimmingCharacters(in: .whitespaces) && !alias.isEmpty)
+        let key = Self.comparableName(alias)
+        // Same letters as its own name ("Pornstar Martini"): a spelling search can't fold.
+        if owners[key] == recipe.id, key == Self.comparableName(recipe.name) { continue }
+        #expect(owners[key] == nil, "\(alias) (\(recipe.id)) is also \(owners[key] ?? "")")
+        owners[key] = recipe.id
+      }
+    }
+  }
+
   /// Lowercased, diacritics folded, "&" read as "and", punctuation and spaces dropped.
   static func comparableName(_ name: String) -> String {
     name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
@@ -237,7 +256,7 @@ struct CommonSeedTests {
 
   /// A curated list (#104): everyday drinks that aren't on the IBA list.
   @Test func isACuratedList() {
-    #expect((40...60).contains(catalog.recipes.count))
+    #expect((70...100).contains(catalog.recipes.count))
   }
 
   @Test func classicsHaveNoIBAMetadata() {

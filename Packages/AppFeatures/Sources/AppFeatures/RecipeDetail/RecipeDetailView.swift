@@ -75,7 +75,9 @@ public struct RecipeDetailView: View {
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
-        RecipeHeader(recipe.name, artwork: .recipeHero(recipe), description: recipe.summary)
+        RecipeHeader(
+          recipe.name, artwork: .recipeHero(recipe),
+          alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.summary)
         if let name = recipe.importedFrom?.sharedBy {
           SharedByLine(name: name)
         }
@@ -126,6 +128,7 @@ public struct RecipeDetailView: View {
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
     .navigationTitle(recipe.name)
+    .recipeActivity(recipe)
     .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -445,7 +448,8 @@ public struct RecipeDetailView: View {
         if let url = recipe.sourceURL {
           Link(destination: url) {
             HStack(spacing: 2) {
-              Text("Source")
+              // A recipe you imported credits its page.
+              Text(recipe.isUserRecipe ? RecipeURLImporter.displayHost(url) : "Source")
               Image(systemName: "arrow.up.right").imageScale(.small)
             }
           }
@@ -459,6 +463,7 @@ public struct RecipeDetailView: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 #Preview {
   DetailRoute("iba.mai-tai", book: Fixtures.makeBook()).lowLightTheme()
 }
@@ -514,3 +519,4 @@ struct DetailRoute: View {
     return defaults
   }
 }
+#endif

@@ -51,6 +51,8 @@ struct RecipeEditorView: View {
   /// The "describe it" sheet's starting state.
   struct DescribeStart: Identifiable {
     var text = ""
+    /// Routes: open showing this problem.
+    var problem: String?
     var id: String { "describe" }
   }
 
@@ -146,7 +148,8 @@ struct RecipeEditorView: View {
               Label("Describe It", systemImage: "text.bubble")
             }
             .accessibilityIdentifier("editor.describe")
-            .accessibilityHint("Type, paste or dictate the recipe to fill in the empty fields")
+            .accessibilityHint(
+              "Type, dictate or paste the recipe, or a link to it, to fill in the empty fields")
           }
         }
         ToolbarItem(placement: .confirmationAction) {
@@ -171,9 +174,16 @@ struct RecipeEditorView: View {
       }
       .sheet(item: $describing) { start in
         if let describeParser {
-          DescribeRecipeSheet(parser: describeParser, text: start.text) {
-            parsed in
-            draft.fill(fromText: parsed, keeping: editedServing)
+          DescribeRecipeSheet(
+            parser: describeParser,
+            importer: RecipeURLImporter(
+              parser: describeParser, knownNames: library?.recipes.map(\.name) ?? []),
+            start: start
+          ) { result in
+            switch result {
+            case .text(let parsed): draft.fill(fromText: parsed, keeping: editedServing)
+            case .page(let imported): fill(from: imported)
+            }
           }
           .presentationDetents([.medium, .large])
         }
@@ -187,17 +197,51 @@ struct RecipeEditorView: View {
       }
     }
     .interactiveDismissDisabled(shouldConfirmDiscard)
-    .onChange(of: draft.name) { draft.uncertain.remove(.name) }
-    .onChange(of: draft.technique) { draft.uncertain.remove(.technique) }
-    .onChange(of: draft.glass) { draft.uncertain.remove(.glass) }
-    .onChange(of: draft.ice) { draft.uncertain.remove(.ice) }
-    .onChange(of: draft.steps) { draft.uncertain.remove(.steps) }
+    .onChange(of: Reviewed(draft)) { old, new in
+      // A page was just read in: those values are its guesses, not the user's answers.
+      guard old.sourceURL == new.sourceURL else { return }
+      if old.name != new.name { draft.uncertain.remove(.name) }
+      if old.technique != new.technique { draft.uncertain.remove(.technique) }
+      if old.glass != new.glass { draft.uncertain.remove(.glass) }
+      if old.ice != new.ice { draft.uncertain.remove(.ice) }
+      if old.steps != new.steps { draft.uncertain.remove(.steps) }
+    }
     .onChange(of: draft.ingredients + draft.garnishes) { old, new in
       // A line the user touched has been reviewed.
       let before = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
       for line in new where before[line.id].map({ $0 != line }) ?? false {
         draft.uncertain.remove(.line(line.id))
       }
+    }
+  }
+
+  /// The fields whose highlight goes once the user changes them.
+  private struct Reviewed: Equatable {
+    var name: String
+    var technique: Technique
+    var glass: RecipeKit.Glass
+    var ice: Ice
+    var steps: [RecipeDraft.Step]
+    var sourceURL: URL?
+
+    init(_ draft: RecipeDraft) {
+      name = draft.name
+      technique = draft.technique
+      glass = draft.glass
+      ice = draft.ice
+      steps = draft.steps
+      sourceURL = draft.sourceURL
+    }
+  }
+
+  /// An untouched form becomes the page's recipe, guesses included, like a menu draft. One the
+  /// user started keeps what they filled in.
+  private func fill(from page: RecipeURLImporter.Imported) {
+    if draft == initial, editedServing.isEmpty {
+      draft = RecipeDraft(imported: page, id: draft.id)
+    } else {
+      draft.fill(fromText: page.recipe, keeping: editedServing)
+      draft.sourceURL = page.url
     }
   }
 
@@ -224,12 +268,15 @@ struct RecipeEditorView: View {
           .foregroundStyle(.textSecondary)
           .accessibilityIdentifier("editor.notice")
       }
-    } else if !draft.uncertain.isEmpty {
+    } else if !draft.uncertain.isEmpty || (draft.mode == .new && draft.sourceURL != nil) {
       Section {
         Label {
-          Text("Filled in from your text. Check the highlighted fields before saving.")
+          let origin = draft.sourceURL.map(RecipeURLImporter.displayHost) ?? "your text"
+          Text(
+            "Filled in from \(origin). Check \(draft.uncertain.isEmpty ? "it" : "the highlighted fields") before saving."
+          )
         } icon: {
-          Image(systemName: "sparkles").foregroundStyle(.accent)
+          Image(systemName: draft.sourceURL == nil ? "sparkles" : "link").foregroundStyle(.accent)
         }
         .textStyle(.meta)
         .foregroundStyle(.textSecondary)
@@ -246,7 +293,7 @@ struct RecipeEditorView: View {
           "Note", text: Binding(get: { note }, set: { draft.pendingNote = $0 }),
           axis: .vertical)
       } header: {
-        Text("From your text")
+        Text(draft.sourceURL == nil ? "From your text" : "From the page")
       } footer: {
         Text("Didn't fit a field. Saved as a note with the recipe; clear it to drop it.")
       }
@@ -503,8 +550,9 @@ private struct IngredientLineRow: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// The editor for `Routes`, over `Fixtures.myLibrary` (Save would write to that in-memory store).
-/// Drafts get fixed IDs so the procedural art is the same every run.
+/// Drafts get fixed IDs so the plate art is the same every run.
 struct EditorRoute: View {
   let draft: RecipeDraft
   var startsAt: RecipeEditorView.StartSection?
@@ -526,6 +574,7 @@ struct EditorRoute: View {
     .environment(Fixtures.myLibrary)
   }
 }
+#endif
 
 extension View {
   /// Tints a form row that the free-text parser guessed, until the user edits it. Not the

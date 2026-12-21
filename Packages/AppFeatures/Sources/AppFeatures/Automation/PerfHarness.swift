@@ -2,6 +2,8 @@ import Darwin
 import Foundation
 import UIKit
 
+#if DEBUG || AUTOMATION
+
 /// Measures launch time and scroll hitches in-process for scripts/perf.
 ///
 /// - launch: wall time from process start (kernel) to the first display refresh after the root
@@ -72,7 +74,7 @@ enum PerfHarness {
   }
 
   /// User + system CPU time of the whole process so far.
-  private static func cpuMs() -> Double {
+  static func cpuMs() -> Double {
     var usage = rusage()
     guard getrusage(RUSAGE_SELF, &usage) == 0 else { return 0 }
     func ms(_ t: timeval) -> Double { Double(t.tv_sec) * 1000 + Double(t.tv_usec) / 1000 }
@@ -114,6 +116,9 @@ enum LaunchTrace {
   struct Phase: Codable {
     var name: String
     var ms: Double
+    /// CPU time the process had used (all threads) by then: close to `ms` means the launch was
+    /// computing, not waiting. A busy machine inflates both.
+    var cpuMs: Double
   }
 
   private(set) static var phases: [Phase] = []
@@ -122,7 +127,7 @@ enum LaunchTrace {
 
   static func mark(_ name: String) {
     guard isOn else { return }
-    phases.append(Phase(name: name, ms: msSinceProcessStart()))
+    phases.append(Phase(name: name, ms: msSinceProcessStart(), cpuMs: PerfHarness.cpuMs()))
   }
 
   static func msSinceProcessStart() -> Double {
@@ -186,3 +191,12 @@ private final class ScrollProbe {
     return false
   }
 }
+
+#else
+
+/// App Store builds: launch phases aren't recorded.
+enum LaunchTrace {
+  @inline(__always) static func mark(_ name: String) {}
+}
+
+#endif

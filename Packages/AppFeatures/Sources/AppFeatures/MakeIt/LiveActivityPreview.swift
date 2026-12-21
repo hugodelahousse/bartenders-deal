@@ -2,6 +2,8 @@ import MakeItKit
 import RecipeKit
 import SwiftUI
 
+#if DEBUG || AUTOMATION
+
 /// Routes for the Live Activity's layouts. WidgetKit draws the real thing in SpringBoard, which
 /// snapshot tests can't capture, so these render MakeItKit's views directly inside a mock Lock
 /// Screen card and Dynamic Island at the system's sizes.
@@ -108,3 +110,5 @@ struct LiveActivityPreview: View {
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
+
+#endif

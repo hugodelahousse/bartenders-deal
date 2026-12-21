@@ -76,6 +76,15 @@ final class BrowseModel {
 
   func isFavorite(_ id: RecipeID) -> Bool { favoriteIDs.contains(id) }
 
+  /// The name a result's card shows: the one searched for when it's another name for the drink
+  /// ("Aperol Spritz" for the Spritz), else its own.
+  func shownName(_ item: BrowseItem) -> String {
+    guard tasteQuery == nil, case .alias(let alias) = item.match(query.searchTerms) else {
+      return item.recipe.name
+    }
+    return alias
+  }
+
   /// A card appeared: prepare the art of the next few results in the background, so scrolling
   /// to them doesn't wait for it.
   func prefetchArt(after id: RecipeID) {
@@ -227,7 +236,10 @@ final class BrowseModel {
   /// The text as a taste search, if it is one and taste searches are on.
   private func readTaste(_ text: String) -> TasteQuery? {
     guard !tastes.isEmpty, text != keywordText else { return nil }
-    let names = Dictionary(items.map { ($0.id, $0.recipe.name) }) { first, _ in first }
+    // A drink's full name stays a name search, taste words and all ("Whiskey Sour").
+    let terms = BrowseQuery(text: text).searchTerms
+    if items.contains(where: { $0.isNamed(terms) }) { return nil }
+    let names = Dictionary(items.map { ($0.id, $0.recipe.allNames) }) { first, _ in first }
     return TasteQuery.parse(text, names: names)
   }
 
@@ -241,7 +253,13 @@ final class BrowseModel {
     else { return false }
     // A recipe name that happens to read like a sentence ("Between the Sheets") stays a search.
     let terms = BrowseQuery(text: text).searchTerms
-    return !items.contains { $0.match(terms) == .name }
+    // So does another name for a drink ("Rum and Coke").
+    return !items.contains {
+      switch $0.match(terms) {
+      case .name, .alias: true
+      case .ingredient, nil: false
+      }
+    }
   }
 }
 
@@ -429,7 +447,7 @@ private struct BrowseContent: View {
     let isFavorite = model.isFavorite(item.id)
     return CardNavigationLink(value: item.recipe, namespace: cardNamespace) {
       RecipeCard(
-        item.recipe.name, artwork: item.artwork,
+        model.shownName(item), artwork: item.artwork,
         meta: model.tasteNotes[item.id] ?? availability?(item.id)
       ) {
         if item.recipe.isUserRecipe { MineMarker() }
