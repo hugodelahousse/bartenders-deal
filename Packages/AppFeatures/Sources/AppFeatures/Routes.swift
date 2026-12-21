@@ -57,6 +57,11 @@ public enum Routes {
         .environment(Fixtures.library)
         .environment(AppNavigator())
     },
+    Route("recipes/first-bottle") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: ["basil"]))
+        .environment(Fixtures.library)
+    },
     Route("recipes/substitutes") {
       let recipes = Fixtures.substitutesRecipes
       RecipesView(

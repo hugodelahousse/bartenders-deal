@@ -23,6 +23,7 @@ How to keep it (AGENTS.md, Releasing):
 - Without camera access, scanning a menu or your shelf says how to turn it on.
 - At the largest text sizes, Make it and the finish screen's buttons stay whole and on the screen.
 - Last Word opens faster.
+- With only an ingredient or two in your bar, Recipes shows popular drinks to aim for.
 - Empty pages show a faded cocktail instead of a glowing symbol.
 
 ## 0.5.0 (2026-12-20)
