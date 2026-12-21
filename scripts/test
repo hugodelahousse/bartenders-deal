@@ -91,6 +91,13 @@ logic_tests() {
     else
       grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
     fi
+    # The website's drawings of drinks.
+    log="$ARTIFACTS/logs/plate-test.log"
+    if (cd "$ROOT/web/plate" && node --test ./*.test.ts) >"$log" 2>&1; then
+      echo "website pictures: $(grep -E '^ℹ pass' "$log" | sed 's/ℹ //') tests"
+    else
+      grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
+    fi
     # The App Store listing's limits and keyword rules (docs/store/app-store.md, store/frames.json).
     log="$ARTIFACTS/logs/store-listing-test.log"
     if (cd "$ROOT" && node --test store/*.test.ts) >"$log" 2>&1; then

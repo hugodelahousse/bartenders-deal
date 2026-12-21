@@ -2,7 +2,7 @@
 
 The app's plate renderer as a WebAssembly module, for the website.
 
-    scripts/plate-wasm             # builds web/plate/plate.wasm (first time: --install)
+    scripts/plate-wasm             # builds web/plate/*.wasm (first time: --install)
 
 There is one copy of the drawing. The folders under `Sources/` link to the app's files in
 `Packages/RecipeKit` and `Packages/CocktailPlates`, and `Sources/Foundation` and
