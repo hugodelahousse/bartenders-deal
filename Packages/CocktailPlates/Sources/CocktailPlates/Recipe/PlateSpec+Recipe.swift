@@ -38,10 +38,14 @@ private let clearColor = PlateColor("#f1eee4")
 private let colourTable: [(String, String?, Double, Double)] = [
   ("tomato", "#b0261c", 1, 1), ("espresso|hot coffee", "#2a160d", 1.3, 0.95),
   ("coffee liqueur", "#2b140c", 1, 0.6),
-  ("cola", "#3b1a10", 1, 0.75), ("coconut|cream|egg yolk", "#f1e9d6", 0.9, 1),
+  ("cola", "#3b1a10", 1, 0.75), ("irish cream", "#c9a27a", 0.9, 1),
+  ("coconut|cream|egg yolk|milk", "#f1e9d6", 0.9, 1), ("butter", "#e8b84a", 0.5, 0.5),
   ("egg white", "#f5f0e2", 0.1, 0.2),
   ("green crème de menthe", "#2f9e57", 1, 0), ("white crème|vanilla vodka", "#f1eee4", 0.05, 0),
   ("crème de cacao", "#5a2f17", 0.8, 0), ("violette", "#8a7bb5", 0.7, 0),
+  ("blue curaçao", "#1f8fd8", 3, 0), ("sour apple", "#8fd14a", 1.2, 0),
+  ("limoncello", "#f2e04a", 1, 0.5), ("sloe gin", "#8a1838", 1.2, 0),
+  ("strawberr", "#d8344a", 1.2, 0.6),
   ("campari", "#c0141f", 1, 0.05),
   ("aperol", "#f0561c", 1, 0.05), ("suze|yellow chartreuse|galliano", "#e9cf3c", 0.6, 0),
   ("green chartreuse", "#9cb33a", 0.7, 0),
@@ -71,11 +75,11 @@ private let colourTable: [(String, String?, Double, Double)] = [
   ("dry vermouth|lillet|elderflower|chamomile", "#efe6b8", 0.2, 0),
   ("absinthe|pernod", "#b9c97a", 0.5, 0.2),
   (
-    "whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky|agricole",
+    "whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky",
     "#b0621e", 0.55, 0
   ),
   (
-    "mint|basil|pepper|salt|tabasco|hot sauce|worcestershire|sugar|ginger|vanilla extract|clove|olive brine",
+    "mint|basil|pepper|jalapeño|salt|tabasco|hot sauce|worcestershire|sugar|ginger|vanilla extract|clove|cinnamon|star anise|olive brine",
     nil, 0, 0
   ),
   (".", "#f1eee4", 0.12, 0),
@@ -256,6 +260,8 @@ extension PlateSpec {
         extra.append(.celery)
       } else if has("olive") {
         pick = pick ?? .olives
+      } else if has("onion") {
+        pick = pick ?? .onions
       } else if has("coffee bean") {
         extra.append(.beans)
       } else if has("mint") {

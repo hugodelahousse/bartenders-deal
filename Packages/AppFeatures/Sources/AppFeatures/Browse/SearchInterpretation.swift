@@ -275,7 +275,7 @@ struct IngredientVocabulary: Sendable {
     "cube", "cubes", "powder", "bitters", "liqueur", "light", "dark", "gold", "aged", "old",
     "london", "de", "of", "the", "and", "a", "cane", "superfine", "crushed", "ice", "top",
     "drops", "dash", "fruit", "cocktail", "drink", "spiced", "superior", "premium", "hot",
-    "cold", "strong", "classic", "good", "cuban", "rich", "extra", "fine", "plain", "pure",
+    "cold", "strong", "sour", "classic", "good", "cuban", "rich", "extra", "fine", "plain", "pure",
     "brewed", "made", "house", "homemade", "chilled", "large", "small", "whole", "ground",
   ]
 }

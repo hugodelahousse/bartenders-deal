@@ -23,7 +23,6 @@ struct RelationshipDataTests {
   /// Keys the seeds use that honestly have no relationship, and why. Keep it short: anything
   /// else a recipe uses must derive, be derived, or stand in for something.
   static let standalone: [IngredientKey: String] = [
-    "orange-liqueur": "already groups Cointreau, triple sec, curaçao and Grand Marnier",
     "creme-de-menthe": "nothing else tastes like it",
     "pimms": "a branded gin cup with no stand-in",
     "tomato-juice": "nothing stands in for it",
@@ -43,6 +42,11 @@ struct RelationshipDataTests {
     "orange-marmalade": "the marmalade is the drink",
     "sugar-cane-juice": "rum isn't cane juice",
     "white-peach-puree": "peach liqueur makes a different Bellini",
+    "sloe-gin": "nothing else tastes of sloes",
+    "sour-apple-liqueur": "the green apple is the drink",
+    "limoncello": "the limoncello is the drink",
+    "irish-cream": "cream and whiskey aren't the liqueur",
+    "butter": "nothing stands in for it",
   ]
 
   // MARK: Vocabulary

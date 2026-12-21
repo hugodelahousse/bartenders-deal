@@ -117,12 +117,18 @@
     {"use": "lemon-lime-soda", "for": "grapefruit-soda", "fit": "lastResort", "symmetric": true, "note": "a different citrus soda"},
 
     {"use": "coconut-cream", "for": "cream", "fit": "lastResort", "note": "coconut flavour"},
+    {"use": "cream", "for": "milk", "fit": "works", "note": "richer: cut it with a little water"},
+    {"use": "orange-liqueur", "for": "blue-curacao", "fit": "close", "note": "same orange flavour, not blue"},
+    {"use": "blue-curacao", "for": "orange-liqueur", "fit": "works", "note": "sweeter, and turns the drink blue"},
     {"use": "salt", "for": "celery-salt", "fit": "works", "score": 0.6, "note": "plain salt"},
     {"use": "celery-salt", "for": "salt", "fit": "works", "note": "a little celery"},
     {"use": "cloves", "for": "nutmeg", "fit": "lastResort", "symmetric": true, "note": "a different spice"},
+    {"use": "cloves", "for": "star-anise", "fit": "lastResort", "symmetric": true, "note": "a different spice"},
+    {"use": "nutmeg", "for": "cinnamon", "fit": "lastResort", "symmetric": true, "note": "a different spice"},
     {"use": "orange-bitters", "for": "orange-flower-water", "fit": "lastResort", "note": "orange, but bitter"},
     {"use": "vanilla-sugar", "for": "vanilla-extract", "fit": "works", "note": "sweetens too"},
     {"use": "worcestershire", "for": "tabasco", "fit": "lastResort", "note": "savoury, no heat"},
+    {"use": "olives", "for": "cocktail-onions", "fit": "lastResort", "note": "makes it a Dry Martini"},
     {"use": "olives", "for": "celery", "fit": "lastResort", "note": "a briny garnish"}
   ]
 }
