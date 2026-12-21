@@ -202,3 +202,11 @@ extension Measure {
       || ((unit == .teaspoon || unit == .tablespoon) && !IngredientQuantity.isDry(name))
   }
 }
+
+extension RecipeIngredient {
+  /// Whether its amount reads differently in ml and oz. Dashes, leaves and "top up" don't.
+  var followsVolumeUnit: Bool {
+    guard case .measured(let measure)? = amount else { return false }
+    return measure.followsVolumeUnit(for: name)
+  }
+}

@@ -52,11 +52,7 @@ extension RecipeDraft {
     serve(\.ice, parsed.ice, default: base.ice, .ice, .ice, parsedField: .ice)
 
     if !parsed.ingredients.isEmpty {
-      if ingredients.allSatisfy({
-        $0.trimmedName.isEmpty
-          && $0.quantity.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-          && $0.unit == .measure(.ml) && $0.note == nil && !$0.isOptional
-      }) {
+      if ingredients.allSatisfy(isUntouched) {
         ingredients = filledLines(parsed.ingredients.prefix(24), garnish: false, parsed: parsed)
       } else {
         kept.insert(.ingredients)

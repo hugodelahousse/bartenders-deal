@@ -105,7 +105,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     the status line and the "You can make this at …" line under the ingredients, and is absent
     when no bar makes it. What's missing is on its ingredient line ("Not in your bar"), with "Add
     to list" at the end of the bars line. ml/oz moved to the "…" menu ("Show in oz"): you set it
-    once, so it no longer takes a row; make mode keeps its own servings · units menu.
+    once, so it no longer takes a row; make mode keeps its own servings · units menu. It was
+    too hard to find there, so a small "ml | oz" is back at the end of the "Can make it" line, over
+    the amounts, without a row of its own. Tapping an ingredient's amount switches it too, and new
+    lines in the recipe editor start in the unit you use.
 
   - Other names (#207): people know our drinks by other names, so search, Siri and Spotlight also
     match a drink's aliases ("Aperol Spritz", "Rum and Coke"). The result's card then shows the
