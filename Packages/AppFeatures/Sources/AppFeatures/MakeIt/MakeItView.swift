@@ -1,7 +1,6 @@
 import CocktailPlates
 import MakeItKit
 import RecipeKit
-import StoreKit
 import SwiftUI
 
 /// "Make it" mode, journey 3 in `docs/user-journeys.md`: one step per screen, read from across
@@ -49,7 +48,6 @@ struct MakeItView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.reviewPrompt) private var reviewPrompt
-  @Environment(\.requestReview) private var requestReview
 
   init(
     recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit = .ml, center: MakeItCenter,
@@ -355,7 +353,7 @@ struct MakeItView: View {
     reviewPrompt?.askIfReady(after: option, drinksMade: madeDrinks.totalMade) {
       Task {
         try? await Task.sleep(for: .seconds(1))
-        requestReview()
+        await ReviewRequest.show()
       }
     }
     guard let favorites else { return }
