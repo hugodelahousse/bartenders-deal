@@ -165,8 +165,10 @@ struct OnboardingBar: View {
             Label(kit.name, systemImage: on ? "checkmark" : "plus")
               .textStyle(.label)
               .foregroundStyle(on ? Color.onSelection : Color.textPrimary)
+              .lineLimit(1)
+              .fixedSize()
               .padding(.horizontal, Theme.Space.l)
-              .frame(height: Theme.Size.control)
+              .frame(minHeight: Theme.Size.control)
               .background { if on { Capsule().fill(Color.selection) } }
               .glassControl()
           }

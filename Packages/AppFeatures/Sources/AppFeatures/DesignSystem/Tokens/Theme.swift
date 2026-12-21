@@ -142,6 +142,12 @@ public enum Theme {
     public static func resolve(_ animation: Animation, reduceMotion: Bool) -> Animation {
       reduceMotion ? reduced : animation
     }
+
+    /// For changes that move things (rows sliding, digits rolling, a pill gliding across): with
+    /// Reduce Motion on, `nil`, so they just change in place.
+    public static func unlessReduced(_ animation: Animation, reduceMotion: Bool) -> Animation? {
+      reduceMotion ? nil : animation
+    }
   }
 }
 

@@ -64,6 +64,12 @@ struct DesignSystemTests {
     #expect(abs(RGBA(hex: 0x777777).contrast(on: RGBA(hex: 0xFFFFFF)) - 4.48) < 0.01)
   }
 
+  @Test func movementStopsWithReduceMotion() {
+    let snappy = Theme.Motion.snappy
+    #expect(Theme.Motion.unlessReduced(snappy, reduceMotion: true) == nil)
+    #expect(Theme.Motion.unlessReduced(snappy, reduceMotion: false) == snappy)
+  }
+
   @Test func placeholderArtIsStablePerSeed() {
     #expect(PlaceholderArt(seed: "Negroni") == PlaceholderArt(seed: "Negroni"))
     let names = ["Negroni", "Daiquiri", "Last Word", "Paloma", "Sazerac", "Martini"]
