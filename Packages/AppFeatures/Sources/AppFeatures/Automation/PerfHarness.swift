@@ -116,8 +116,8 @@ enum LaunchTrace {
   struct Phase: Codable {
     var name: String
     var ms: Double
-    /// CPU time the process had used (all threads) by then. Unlike `ms`, barely moves when the
-    /// machine is busy, so it shows where the work is even when wall times are noisy.
+    /// CPU time the process had used (all threads) by then: close to `ms` means the launch was
+    /// computing, not waiting. A busy machine inflates both.
     var cpuMs: Double
   }
 
