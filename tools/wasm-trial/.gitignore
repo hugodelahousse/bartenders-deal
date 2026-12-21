@@ -1,0 +1,6 @@
+build/
+node_modules/
+Sources/PlateWasm/Generated/
+raster/target/
+.build/
+.wrangler/

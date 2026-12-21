@@ -1,0 +1,2 @@
+{ "name": "wasm-trial", "private": true, "type": "module",
+  "devDependencies": { "binaryen": "132.0.0", "wrangler": "4.172.1", "playwright": "1.66.1" } }
