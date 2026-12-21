@@ -158,7 +158,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   // Liquid
   for (li, layer) in layers.enumerated() {
     let (y0, y1, col) = layer
-    let poly = liquidPoly(v, g, y0, y1)
+    let poly = liquidPoly(v, g, y0, y1, turned: m.isNative)
     let lp = native ? liquidWall(g, y0, y1) : g.innerBetween(y0, y1, inset: 0)
     let gradient = m.gradient != nil && (!native || li == 0)
     let density = native && li > 0 && m.opaqueFloatY != nil ? 1 : m.opacity
@@ -200,7 +200,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   }
   var surfY = m.fillY
   if let foam = m.foam {
-    let fp = liquidPoly(v, g, foam.y0, foam.y1), fr = g.rAt(foam.y1)
+    let fp = liquidPoly(v, g, foam.y0, foam.y1, turned: m.isNative), fr = g.rAt(foam.y1)
     surfY = foam.y1
     let fc = spec.foamColor ?? PlateColor("#f3ecd9")
     let fSide = fc.mix(PlateColor("#a88a58"), 0.3), fTop = fc.mix(PlateColor("#c4ad80"), 0.14)

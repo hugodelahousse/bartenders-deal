@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import RecipeKit
 import Testing
@@ -33,6 +34,22 @@ import Testing
       if let layer = m.layer {
         #expect(layer.y > m.glass.floorY && layer.y < m.fillY)
       }
+    }
+  }
+
+  /// The front of the foam's surface stays inside the foam's side, so the two read as one layer.
+  @Test(arguments: ["iba.espresso-martini", "iba.clover-club", "iba.pisco-sour", "iba.ramos-fizz"])
+  func foamIsOneLayer(id: String) throws {
+    let recipe = try #require(try Seeds.all().first { $0.recipe.id == id }).recipe
+    let m = render(recipe), foam = try #require(m.foam)
+    let v = PlateView(m, x: 0, y: 0, w: 1000, h: 1000)
+    let side = CGMutablePath()
+    side.addLines(
+      between: liquidPoly(v, m.glass, foam.y0, foam.y1, turned: true)
+        .map { CGPoint(x: $0.x, y: $0.y) })
+    side.closeSubpath()
+    for p in v.ring(m.glass.rAt(foam.y1) * 0.998, foam.y1, 0, .pi) {
+      #expect(side.contains(CGPoint(x: p.x, y: p.y)), "\(id): the surface pokes out at \(p)")
     }
   }
 
