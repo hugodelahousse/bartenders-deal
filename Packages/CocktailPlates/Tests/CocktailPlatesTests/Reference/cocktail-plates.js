@@ -1063,7 +1063,7 @@ const INGREDIENT_COLOURS = [
   [/bénédictine|drambuie|frangelico|amaretto|grand marnier|apricot|orange curaçao|allspice/, '#c27a2a', .6, 0],
   [/fino|amontillado/, '#d9b360', .4, 0], [/dry vermouth|lillet|elderflower|chamomile/, '#efe6b8', .2, 0],
   [/absinthe|pernod/, '#b9c97a', .5, .2],
-  [/whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky|agricole/, '#b0621e', .55, 0],
+  [/whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky/, '#b0621e', .55, 0],
   [/mint|basil|pepper|jalapeño|salt|tabasco|hot sauce|worcestershire|sugar|ginger|vanilla extract|clove|cinnamon|star anise|olive brine/, null, 0, 0],
   [/./, CLEAR, .12, 0],
 ];
