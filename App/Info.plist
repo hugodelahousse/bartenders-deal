@@ -33,6 +33,10 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Photograph a menu to draft recipes or a shelf to identify bottles. The photo stays on this iPhone.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.hugodelahousse.BartendersDeal.recipe</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

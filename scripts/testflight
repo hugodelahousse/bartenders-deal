@@ -1,5 +1,5 @@
 #!/bin/bash
-# Put the app (with the MakeItWidget Live Activity extension) on TestFlight: archive Release,
+# Put the app (with the MakeItWidget and ShareExtension extensions) on TestFlight: archive Release,
 # sign for the App Store, upload to App Store Connect. Runs the same on a Mac and in CI
 # (.github/workflows/testflight.yml, on a v* tag).
 #   scripts/testflight [version] [--allow-dirty] [--no-upload]
@@ -9,6 +9,7 @@
 # BUILD_NUMBER overrides it (App Store Connect refuses a build number it has seen for a version).
 # Archives HEAD, so a tree with uncommitted changes is refused unless --allow-dirty.
 # --no-upload stops after the signed archive (checks signing without sending a build).
+# The version needs a section in CHANGELOG.md (its What to Test / What's New, printed at the end).
 #
 # Signing is automatic and cloud-managed: with an App Store Connect API key (role Admin, Users and
 # Access › Integrations › Team Keys), xcodebuild registers the bundle ids, makes the certificates
@@ -42,6 +43,11 @@ if [ -z "$version" ]; then
 fi
 echo "$version" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ||
   die "version '$version' isn't like 0.2.0 (usage: scripts/testflight [version])"
+# What's New / What to Test comes from CHANGELOG.md (#186): no section, no upload.
+if ! notes="$(changelog_section "$ROOT/CHANGELOG.md" "$version")"; then
+  msg="CHANGELOG.md has no '## $version' section: rename '## Unreleased' to '## $version (<date>)' and commit"
+  if [ -n "$upload" ]; then die "$msg"; else echo "warning: $msg" >&2; fi
+fi
 build="${BUILD_NUMBER:-$(git -C "$ROOT" rev-list --count HEAD)}"
 sha="$(git -C "$ROOT" rev-parse --short HEAD)"
 team="${TEAM_ID:-$(project_setting DEVELOPMENT_TEAM)}"
@@ -123,3 +129,6 @@ lap upload
 report
 echo "Uploaded $APP_NAME $version ($build, $sha). It shows in TestFlight once App Store Connect"
 echo "has processed it (a few minutes); internal testers get it then."
+if [ -n "${notes:-}" ]; then
+  printf '\nWhat to Test (and the App Store'"'"'s What'"'"'s New), from CHANGELOG.md:\n%s\n' "$notes"
+fi
