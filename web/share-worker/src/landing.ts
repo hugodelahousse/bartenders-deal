@@ -1,6 +1,7 @@
 // The landing page (#215): the app in the order of its user journeys (docs/user-journeys.md), with
 // the App Store screenshots (`scripts/site-assets`). Its copy follows the store listing
 // (docs/store/app-store.md): when a feature goes or changes there, change it here too.
+import { spiritPages } from "./catalog.ts";
 import { getTheApp, render } from "./layout.ts";
 import { appSchema, jsonLD, SITE } from "./seo.ts";
 
@@ -121,6 +122,11 @@ to their recipes. Anyone else can read it in a browser.</p>`,
     phone({ file: "share", alt: "Sam’s favorites, five shared cocktails ready to add" }),
 )}
 <section class="wrap more">
+<h2>Read the recipes here</h2>
+<p>Every classic in the app also has a page on this site, with its measures in ml and oz.</p>
+<nav class="shelf" aria-label="Cocktails"><a href="/cocktails">All cocktails</a>${spiritPages.map((s) => `<a href="/cocktails/${s.slug}">${s.short}</a>`).join("")}</nav>
+</section>
+<section class="wrap more">
 <h2>Good to know</h2>
 <dl>
 <div><dt>No accounts, no ads, no tracking</dt>
@@ -150,6 +156,7 @@ ${getTheApp(live)}
       },
       banner: {},
       schema: jsonLD(appSchema(live)),
+      action: `<a class="pill" href="/cocktails">Cocktails</a>`,
       styles,
       body,
     },

@@ -2,10 +2,11 @@
 // Whoever opens one was sent a drink, probably on a phone and without the app: the page is the
 // recipe, laid out like the app's own, and only then says how to get it into Last Word.
 import { escape, getTheApp, render } from "./layout.ts";
+import { methodHTML, pourHTML, recipeStyles } from "./recipe.ts";
 import { jsonLD, recipeSchema, SITE } from "./seo.ts";
 import type { RecipeText, Section, StoredShare } from "./shares.ts";
 
-const styles = `
+const styles = `${recipeStyles}
 .share { padding-bottom: 8px; }
 .from { position: relative; z-index: 1; margin: 4px 0 0; }
 /* The card's left half is the drink on black; the name goes over the foot of the glass, as in the
@@ -17,18 +18,10 @@ const styles = `
 .share h1 { position: relative; margin: 20px 0 14px; }
 .share .description { font-size: 18px; margin: 0 0 8px; }
 .share h2 { margin: 40px 0 4px; }
-.pours, .method, .names { list-style: none; padding: 0; margin: 0; }
-.pours li, .names li { display: flex; flex-direction: row-reverse; justify-content: space-between;
-  align-items: baseline; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.pours li:last-child, .names li:last-child { border-bottom: 0; }
-.pours .name { flex: 1; font-size: 18px; }
-.pours .note { display: block; }
-.amount { font: 800 30px/1 var(--title); color: var(--yellow); white-space: nowrap; }
-.amount small { font: 14px/1 var(--mono); color: var(--muted); margin-left: 5px; }
-.method { counter-reset: step; }
-.method li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; padding: 10px 0;
-  font-size: 19px; line-height: 1.45; }
-.method li::before { content: counter(step); font: 800 30px/.95 var(--title); color: var(--yellow); }
+.names { list-style: none; padding: 0; margin: 0; }
+.names li { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline;
+  gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.names li:last-child { border-bottom: 0; }
 .share .names h2 { margin: 6px 0; }
 .drinks { border-top: 1px solid var(--line); margin-top: 28px; }
 .drinks details { border-bottom: 1px solid var(--line); }
@@ -40,10 +33,6 @@ const styles = `
 .drinks details[open] summary::after { content: "\\2013"; }
 .drinks .recipe { padding: 0 0 28px; }
 .drinks h3 { margin: 24px 0 0; }
-.keep { margin-top: 56px; background: var(--stock); border-radius: 20px; padding: 28px 24px; }
-.keep h2 { margin: 0 0 10px; }
-.keep > p:not(.soon) { margin: 0 0 20px; }
-.keep .have { margin: 20px 0 0 !important; font-size: 15px; color: var(--muted); }
 .nowhere .glass { width: min(52%, 220px); margin: 24px 0 32px; }
 .nowhere p { font-size: 18px; max-width: 32em; margin-top: 16px; }
 @media (min-width: 900px) {
@@ -93,23 +82,12 @@ export function splitPour(line: string, names: string[]): { amount: string; name
   };
 }
 
-function amountHTML(amount: string): string {
-  // "22.5 ml", "1½ oz": the number is what you read at the counter; the unit is small print.
-  const measure = amount.match(/^([\d.,/½¼¾⅓⅔⅛⅜⅝⅞–-]+(?: [½¼¾⅓⅔⅛⅜⅝⅞])?) (.+)$/);
-  return `<span class="amount">${measure ? `${escape(measure[1])} <small>${escape(measure[2])}</small>` : escape(amount)}</span> `;
-}
-
 function sectionHTML(section: Section, names: string[], tag: "h2" | "h3"): string {
   let list: string;
   if (section.numbered) {
-    list = `<ol class="method">${section.lines.map((line) => `<li>${escape(line)}</li>`).join("")}</ol>`;
+    list = methodHTML(section.lines);
   } else {
-    const items = section.lines.map((line) => {
-      const { amount, name, note } = splitPour(line, names);
-      const small = note ? ` <span class="note mono">${escape(note)}</span>` : "";
-      return `<li>${amount ? amountHTML(amount) : ""}<span class="name">${escape(name)}${small}</span></li>`;
-    });
-    list = `<ul class="pours">${items.join("")}</ul>`;
+    list = `<ul class="pours">${section.lines.map((line) => pourHTML(splitPour(line, names))).join("")}</ul>`;
   }
   return `<section><${tag}>${escape(section.heading)}</${tag}>${list}</section>`;
 }
@@ -214,12 +192,12 @@ export function notFoundPage(kind: "share" | "page", live: boolean): Response {
           "Nothing in this glass",
           "This link doesn’t lead to a recipe. It may have been removed, or part of the address got lost on the way. Ask whoever sent it for a new link.",
         ]
-      : ["Nothing in this glass", "There’s no page at this address."];
+      : ["Nothing in this glass", "There’s no page at this address. If you were after a drink, it may be in the list."];
   const body = `<main class="wrap nowhere">
 <img class="glass" src="/empty.webp" width="622" height="560" alt="">
 <h1>${title}</h1>
 <p>${message}</p>
-<p><a href="/">See what Last Word does</a></p>
+<p>${kind === "share" ? "" : `<a href="/cocktails">All cocktails</a><br>`}<a href="/">See what Last Word does</a></p>
 </main>`;
   const html = render({ title: "Not found · Last Word", description: message, noindex: true, styles, body }, live);
   return new Response(html, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
