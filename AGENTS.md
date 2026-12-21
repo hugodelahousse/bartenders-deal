@@ -33,7 +33,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/store-shots [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
-| `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style (Painted is `App/AppIcon-Painted.icon`) | ~20s |
+| `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
@@ -54,6 +54,10 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
   `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
+- Dev-only code stays out of the App Store build: `Routes`, `Fixtures`, the `Automation/` harness and
+  every route-only view or fixture helper sit in `#if DEBUG || AUTOMATION`. The scripts build with
+  `AUTOMATION` (so `scripts/perf`'s Release build has routes); `scripts/testflight` doesn't, and
+  refuses an archive that has them. A new route helper next to its screen goes in such a block too.
 - Menus, keyboards and other interaction states: `scripts/shot <route> --do ACTION`, repeatable, run
   in order in the app (`Automation/UIDriver.swift`) before the capture. A target is an accessibility
   identifier, else an exact accessibility label. On a miss, it lists what's on screen.
@@ -123,9 +127,11 @@ specific drink, make it step by step, explore by taste. They live in
   `"ground": "paper"` in the manifest, or `--ground paper`, prints it on the plates' paper instead.
 
 ## Releasing
-- `git tag v0.x.y && git push origin v0.x.y` sends that commit to TestFlight:
-  `.github/workflows/testflight.yml` runs `scripts/testflight 0.x.y` on the `xcode-27` macOS runner.
-  The version comes from the tag. The build number is the commit count (`git rev-list --count HEAD`).
+- `git tag v1.x.y && git push origin v1.x.y` sends that commit to TestFlight:
+  `.github/workflows/testflight.yml` runs `scripts/testflight 1.x.y` on the `xcode-27` macOS runner.
+  The version comes from the tag (1.0.0 is the App Store launch; project.yml's `MARKETING_VERSION`
+  is the default for local runs). The build number is the commit count on that commit
+  (`git rev-list --count HEAD`): it only grows along main, so every upload gets a new one.
 - Actions › TestFlight › Run workflow on `main` does the same without a tag, with the version you type.
 - Signing is automatic and cloud-managed through an App Store Connect API key, stored as the
   `testflight` environment's secrets (`ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`). Only `main` and

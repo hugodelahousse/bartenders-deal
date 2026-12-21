@@ -115,7 +115,7 @@ struct BrowseItem: Identifiable, Sendable {
   private let foldedIngredients: [String]
 
   var id: RecipeID { recipe.id }
-  /// Made when a card shows, not for every row up front: it builds the procedural drink too.
+  /// Made when a card shows, not for every row up front.
   var artwork: Artwork { .recipe(recipe) }
 
   init(_ recipe: Recipe) {

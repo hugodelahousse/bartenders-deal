@@ -1,9 +1,19 @@
 import SwiftUI
 import UIKit
 
+// scripts/shot, scripts/test and scripts/perf drive the app through this file, `Routes` and
+// `Fixtures`. They compile into Debug builds and builds with the `AUTOMATION` condition (the
+// scripts' Release build for perf), never into the App Store archive (scripts/testflight).
+#if DEBUG || AUTOMATION
+
 /// Hooks for scripts/shot and scripts/perf. Inert unless launched with their arguments.
 @MainActor
 public enum AutomationHarness {
+  /// Launched into a route (`-route <id>`): fixture data, never the live services.
+  public static var isRouteLaunch: Bool { LaunchOptions.current.route != nil }
+  /// Launched by scripts/shot: animations off.
+  static var isScreenshot: Bool { LaunchOptions.current.isScreenshot }
+
   /// Call from `App.init`.
   public static func prepare(_ options: LaunchOptions = .current) {
     LaunchTrace.mark("app init")
@@ -98,18 +108,18 @@ final class ScreenshotReadiness {
   }
 }
 
-/// Calls `onFrame` on every display refresh until it returns false.
+#else
+
+/// App Store builds (no `AUTOMATION`): no launch arguments, nothing to wait for.
 @MainActor
-final class FrameTicker: NSObject {
-  private let onFrame: @MainActor (CADisplayLink) -> Bool
-
-  init(onFrame: @escaping @MainActor (CADisplayLink) -> Bool) {
-    self.onFrame = onFrame
-    super.init()
-    CADisplayLink(target: self, selector: #selector(tick)).add(to: .main, forMode: .common)
-  }
-
-  @objc private func tick(_ link: CADisplayLink) {
-    if !onFrame(link) { link.invalidate() }
-  }
+public enum AutomationHarness {
+  public static func prepare() {}
+  public static var isRouteLaunch: Bool { false }
+  static var isScreenshot: Bool { false }
 }
+
+extension View {
+  @inline(__always) public func screenshotPending(_ pending: Bool) -> some View { self }
+}
+
+#endif

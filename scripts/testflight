@@ -4,8 +4,8 @@
 # (.github/workflows/testflight.yml, on a v* tag).
 #   scripts/testflight [version] [--allow-dirty] [--no-upload]
 #
-# version: e.g. 0.2.0 (a leading v is dropped). Default: the newest v* tag, else project.yml's
-# MARKETING_VERSION. The build number is the commit count (`git rev-list --count HEAD`);
+# version: e.g. 1.0.1 (a leading v is dropped). Default: the newest v* tag or project.yml's
+# MARKETING_VERSION, whichever is higher (so project.yml's 1.0.0 wins over the 0.x beta tags). The build number is the commit count (`git rev-list --count HEAD`);
 # BUILD_NUMBER overrides it (App Store Connect refuses a build number it has seen for a version).
 # Archives HEAD, so a tree with uncommitted changes is refused unless --allow-dirty.
 # --no-upload stops after the signed archive (checks signing without sending a build).
@@ -36,8 +36,10 @@ project_setting() { # <key> -> first value of `key:` in project.yml
   sed -n "s/^ *$1: *\"\{0,1\}\([A-Za-z0-9.]*\)\"\{0,1\}.*/\1/p" "$ROOT/project.yml" | head -1
 }
 
-[ -n "$version" ] || version="$(git -C "$ROOT" tag --list 'v*' --sort=-v:refname | head -1 | sed 's/^v//')"
-[ -n "$version" ] || version="$(project_setting MARKETING_VERSION)"
+if [ -z "$version" ]; then
+  version="$({ git -C "$ROOT" tag --list 'v*' | sed 's/^v//'; project_setting MARKETING_VERSION; } |
+    grep -E '^[0-9]+(\.[0-9]+)*$' | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)"
+fi
 echo "$version" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ||
   die "version '$version' isn't like 0.2.0 (usage: scripts/testflight [version])"
 build="${BUILD_NUMBER:-$(git -C "$ROOT" rev-list --count HEAD)}"
@@ -87,6 +89,12 @@ xcodebuild archive -project "$PROJECT" -scheme "$SCHEME" -configuration Release 
   INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO \
   "${auth[@]}" >>"$log" 2>&1 || fail archive
 lap archive
+
+# The automation harness, routes and fixtures compile only with DEBUG or AUTOMATION (scripts/lib.sh
+# sets it for every other build). Refuse an archive that has them.
+binary="$archive/Products/Applications/$APP_NAME.app/$APP_NAME"
+leaked="$(strings -a "$binary" | grep -E '^(UIDriver|PerfHarness|LaunchOptions|Fixtures)$' | sort -u || true)"
+[ -z "$leaked" ] || die "the archive contains dev automation code ($(echo $leaked)): built with AUTOMATION?"
 if [ -z "$upload" ]; then
   report; echo "Archived $APP_NAME $version ($build, $sha): $archive (not uploaded)"; exit 0
 fi

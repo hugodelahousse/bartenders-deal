@@ -204,12 +204,11 @@ struct LineAmount: Equatable {
 
   private static func measured(_ value: Double, upTo: Double?, _ found: FoundUnit) -> Found {
     let factor = found.factor
-    let unit = found.unit
-    if unit == nil {  // splash-like units with a count
+    guard let unit = found.unit else {  // splash-like units with a count
       return (.approximate(.splash, nil), false)
     }
     return (
-      .measured(value * factor, upTo: upTo.map { $0 * factor }, unit!), found.uncertain
+      .measured(value * factor, upTo: upTo.map { $0 * factor }, unit), found.uncertain
     )
   }
 
