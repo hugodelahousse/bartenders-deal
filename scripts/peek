@@ -1,0 +1,61 @@
+#!/bin/bash
+# Check a screen without a simulator: hot-reload your edits into this worktree's simless host (the
+# app running natively and hidden on the Mac) and print the route's accessibility tree. The
+# default while iterating on UI; use scripts/shot for final screenshots.
+#   scripts/peek <route> [--png] [--dark] [--text-size ax1] [--device iphone-small|iphone-max] [-- STEP...]
+#   scripts/peek --all     render every route (finds crashes), one line each
+#   scripts/peek --list | --stop
+# --png also saves artifacts/peek/<route>-<appearance>.png. Steps drive the UI first, in order:
+#   scripts/peek recipes -- tap "#recipes.mood.sour" wait 300
+#   tap "<#id|label>" · longpress "<#id|label>" · type "<#id|label>" "<text>" · wait <ms> ·
+#   swipe up|down|left|right [on "<#id|label>"] · wait-for "<#id|label>"
+source "$(dirname "$0")/lib.sh"
+
+route=""; appearance=light; png=""; all=""; opts=(); steps=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --list) list_routes; exit 0 ;;
+    --stop) ensure_simless; cd "$ROOT"; "$SIMLESS" down; exit 0 ;;
+    --all) all=1; shift ;;
+    --png) png=1; shift ;;
+    --dark) appearance=dark; opts+=(--dark); shift ;;
+    --text-size|--device) [ $# -ge 2 ] || die "$1 needs a value"; opts+=("$1" "$2"); shift 2 ;;
+    --) shift; steps=("$@"); break ;;
+    -*) die "unknown argument $1" ;;
+    *) route="$1"; shift ;;
+  esac
+done
+if [ -z "$all" ]; then
+  [ -n "$route" ] || die "usage: scripts/peek <route> [--png] [--dark] [-- STEP...] (scripts/peek --list for routes)"
+  list_routes | grep -qxF "$route" || die "unknown route '$route'; see scripts/peek --list"
+fi
+
+ensure_simless; lap simless
+cd "$ROOT"; generate_project
+mkdir -p "$ARTIFACTS/logs"; log="$ARTIFACTS/logs/peek.log"
+# Hot reload what changed. The first run in a worktree, or after a stop, builds or starts the host.
+if ! "$SIMLESS" reload >"$log" 2>&1; then
+  if ! "$SIMLESS" up --no-tests >"$log" 2>&1; then
+    grep -E "error" "$log" | head -40 >&2 || tail -30 "$log" >&2
+    die "build failed; full log: $log"
+  fi
+fi
+lap reload
+
+if [ -n "$all" ]; then
+  status=0; "$SIMLESS" render all ${opts[@]+"${opts[@]}"} >"$ARTIFACTS/logs/peek-all.log" 2>&1 || status=$?
+  grep -E "^[a-z][^ ]* · |^error|crashed|renders \(" "$ARTIFACTS/logs/peek-all.log" || true
+  lap render; report; echo "full trees: $ARTIFACTS/logs/peek-all.log"
+  exit $status
+fi
+
+if [ -n "$png" ]; then
+  out="$ARTIFACTS/peek/$route-$appearance.png"; mkdir -p "$(dirname "$out")"
+  opts+=(--png "$out")
+fi
+if [ ${#steps[@]} -gt 0 ]; then
+  "$SIMLESS" act "$route" "${steps[@]}" ${opts[@]+"${opts[@]}"}
+else
+  "$SIMLESS" render "$route" ${opts[@]+"${opts[@]}"}
+fi
+lap render; report
