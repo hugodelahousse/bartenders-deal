@@ -4758,7 +4758,8 @@
           "amount": {
             "value": 50,
             "unit": "ml"
-          }
+          },
+          "note": "blanc (unaged)"
         },
         {
           "name": "Simple syrup",
