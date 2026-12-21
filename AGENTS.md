@@ -185,11 +185,16 @@ specific drink, make it step by step, explore by taste. They live in
   is the default for local runs). The build number is the commit count on that commit
   (`git rev-list --count HEAD`): it only grows along main, so every upload gets a new one.
 - Actions › TestFlight › Run workflow on `main` does the same without a tag, with the version you type.
-- Signing is automatic and cloud-managed through an App Store Connect API key, stored as the
+- Signing is cloud-managed through an App Store Connect API key, stored as the
   `testflight` environment's secrets (`ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`). Only `main` and
   `v*` tags can use that environment.
+- Only the export signs. The archive is unsigned, then signed ad hoc with project.yml's entitlements
+  (the export copies them from there), so no run needs an Apple Development certificate (#232). The
+  script stops before uploading if the exported app or an extension is missing one. Fallback:
+  `--development-signing`, also a checkbox on Run workflow; each CI run then makes a certificate.
 - Locally: export the three `ASC_*` variables and run `scripts/testflight [version]` from a clean
-  checkout. Add `--no-upload` to check the signed archive without sending it.
+  checkout. Add `--no-upload` to sign and check the App Store build without sending it, or
+  `--archive-only` to check the archive without a key or the developer account.
 - Only push a release tag when Hugo asks for a release.
 
 ## Conventions
