@@ -1,0 +1,7 @@
+// A throwaway Worker for local measurements (#218). Never deployed.
+{
+  "name": "plate-trial",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-01",
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }]
+}

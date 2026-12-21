@@ -4,3 +4,4 @@ Sources/PlateWasm/Generated/
 raster/target/
 .build/
 .wrangler/
+raster/fonts/

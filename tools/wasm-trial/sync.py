@@ -86,7 +86,33 @@ for f in files:
     if n == "RisoPreparation.swift" and small:
         s = s.replace("public ", "")
     if n == "SVGWriter.swift" and small:  # CGFloat is Double's overload here
+        s = cut(s, "    var o = \"\"\n    o.reserveCapacity(d.commands.count * 14)", "  /// Two decimals, like", n)
+        s = once(s, "static func pathData(_ d: PathData) -> String {\n",
+                 "static func pathData(_ d: PathData) -> String {\n    fastPathData(d.commands)\n  }\n\n", n)
+        s = once(s, """return scene.screen
+      ? o.replacingOccurrences(of: "mix-blend-mode:multiply", with: "mix-blend-mode:screen") : o""", "return o", n)
+        s = once(s, '    var o = ""\n    o.reserveCapacity(64 * 1024)', '    screenInk = scene.screen\n    var o = ""\n    o.reserveCapacity(64 * 1024)', n)
+        s = once(s, """o += " style=\\"mix-blend-mode:multiply\\"\"""",
+                 """o += screenInk ? " style=\\"mix-blend-mode:screen\\"" : " style=\\"mix-blend-mode:multiply\\"\"""", n)
         s = re.sub(r"\n  static func (f2|num)\(_ v: CGFloat\).*\n", "\n", s)
+    if n in ("RisoStyle.swift", "EngravedStyle.swift"):  # the trimmed card (Shims/Common/WebCard.swift)
+        s = once(s, "case .card: CGRect(x: 0, y: 0, width: w, height: h)",
+                 "case .card: CGRect(x: 0, y: cut, width: w, height: h - cut)", n)
+        if n == "RisoStyle.swift":
+            s = once(s, "  let sil = silhouette(v, g), rs", "  let cut = webCardCut(m, v, margin: 22)\n  let sil = silhouette(v, g), rs", n)
+            s = once(s, """  if card {
+    o.append(
+      .group(
+        [
+          .text("Nº \"""", """  if card && !webCard {
+    o.append(
+      .group(
+        [
+          .text("Nº \"""", n)
+        else:
+            s = once(s, "h: 286 - inset)\n", "h: 286 - inset)\n  let cut = webCardCut(m, v, margin: 28)\n", n)
+            s = once(s, "y: 10.5, width: w - 21, height: h - 21)", "y: 10.5 + cut, width: w - 21, height: h - 21 - cut)", n)
+            s = once(s, "y: 13.5, width: w - 27, height: h - 27)", "y: 13.5 + cut, width: w - 27, height: h - 27 - cut)", n)
     s = re.sub(r"^import (CoreGraphics|RecipeKit)\n", "", s, flags=re.M)
     if small:
         libs = "import WASILibc\n" if bare else "import FoundationEssentials\nimport WASILibc\n"
