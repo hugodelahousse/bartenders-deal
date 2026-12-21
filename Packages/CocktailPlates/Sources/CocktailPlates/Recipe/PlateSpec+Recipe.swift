@@ -75,7 +75,7 @@ private let colourTable: [(String, String?, Double, Double)] = [
   ("dry vermouth|lillet|elderflower|chamomile", "#efe6b8", 0.2, 0),
   ("absinthe|pernod", "#b9c97a", 0.5, 0.2),
   (
-    "whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky|agricole",
+    "whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky",
     "#b0621e", 0.55, 0
   ),
   (
