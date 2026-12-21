@@ -383,6 +383,13 @@ public enum Routes {
     Route("editor/remix/iba.negroni") {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
     },
+    // Remixed by someone who pours in ounces: the page's measures, not converted ml.
+    Route("editor/remix/iba.daiquiri/oz") {
+      EditorRoute(.remix(of: Fixtures.recipe("iba.daiquiri"), id: "user.remix", in: .oz))
+    },
+    Route("editor/remix/common.gin-and-tonic/oz") {
+      EditorRoute(.remix(of: Fixtures.recipe("common.gin-and-tonic"), id: "user.remix", in: .oz))
+    },
     // "+" → the editor; its "describe it" sheet reads free text or dictation into the form.
     Route("editor/menu/results") {
       NavigationStack { MenuScanView(entries: MenuScanRoute.entries) }
