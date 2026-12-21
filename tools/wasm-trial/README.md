@@ -12,6 +12,21 @@ and compiles them with the Swift 6.4.4 WebAssembly SDK in `~/.swift-wasm`.
     "$(cd native && swift build -c release --scratch-path ../build/.native --show-bin-path)/native" build/native
     node js/parity.mjs build/embedded.wasm
 
+Then, all from this folder (results are on the issue):
+
+| Command | What it does |
+|---|---|
+| `node js/parity.mjs build/embedded.wasm` | every seed drink against the app's SVG |
+| `node js/bench.mjs build/embedded.wasm` | load, cold and warm drawing times |
+| `./profile.sh` | time per stage and the hottest functions, both modules |
+| `node js/shots.mjs`, `js/sheet.sh`, `js/diff.sh` | Chrome and WebKit renders, side by side with the app's, and how far off |
+| `node js/grain.mjs` | what the riso grain costs a page |
+| `node js/web-card.mjs` | the trimmed card: no top line on riso, no gap above the drink |
+| `raster/build.sh` | SVG to PNG (resvg, Rust). First: `uv run --with fonttools --with brotli tools/fonts.py ../../Packages/CocktailPlates/Sources/CocktailPlates/Resources/Fonts raster/fonts` |
+| `node js/raster-bench.mjs`, `node js/all-drinks.mjs`, `node worker/bench.mjs` | PNG times and sizes: one drink, all of them, and as Worker requests |
+
+`worker/` is a throwaway Worker for local runs only. Never deploy it.
+
 ## Toolchain
 
     ~/.swift-wasm/toolchain    swift.org Swift 6.4.4, unpacked from the signed .pkg

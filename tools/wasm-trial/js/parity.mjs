@@ -12,7 +12,7 @@ order.forEach((id, i) => {
   for (const style of ['engraved', 'riso']) for (const layout of ['card', 'list', 'square', 'paper']) {
     const name = `${id}.${style}.${layout}`;
     const want = fs.readFileSync(`${dir}svg/${name}.svg`, 'utf8');
-    const got = plate.svg(json, { style, layout, number: i + 1 });
+    const got = plate.svg(json, { style, layout, number: i + 1, raw: true });
     if (got === want) { same++; continue; }
     const shape = (s) => s.replace(NUM, '#');
     if (shape(got) !== shape(want)) { bad.push(name); continue; }

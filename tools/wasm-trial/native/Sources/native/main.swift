@@ -21,7 +21,7 @@ let layouts: [(String, PlateLayout, PlateGround)] = [
 ]
 let shown: Set<String> = [
   "iba.cosmopolitan", "iba.old-fashioned", "iba.mojito", "iba.irish-coffee", "iba.mint-julep",
-  "iba.negroni",
+  "iba.negroni", "iba.french-75",
 ]
 let recipes = try BundledSeed.allCases.flatMap { try SeedCatalog.bundled($0).recipes }
 let encoder = JSONEncoder()
