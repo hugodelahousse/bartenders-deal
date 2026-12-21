@@ -1,8 +1,9 @@
 // What every page shares: the document around it, the riso look, and how it offers the app (#215).
 //
 // The look is the app's: black ground, condensed caps in paper over a pink offset ink, measures in
-// yellow, small print in mono. Everything a page loads is ours (public/: fonts, images, icons), and
-// pages have no scripts; the privacy policy promises both. Links and images are relative, so the
+// yellow, small print in mono. Everything a page loads is ours (public/: fonts, images, icons).
+// Only the cocktail pages have scripts (search, ml or oz, and the drawing that grows from a list into its page),
+// also ours, and every page works without them. Links and images are relative, so the
 // pages work on any host that serves the Worker.
 import { APP_STORE_URL, SITE, smartAppBanner } from "./seo.ts";
 
@@ -31,6 +32,8 @@ ${face("Plex Mono", 400, "IBMPlexMono-400")}
   --mono: "Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 * { box-sizing: border-box; }
+/* Pages fade into each other; a drink's drawing moves (cocktails.ts). */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--black); color: var(--paper); font: 17px/1.55 var(--body);
   -webkit-font-smoothing: antialiased; }
@@ -54,6 +57,12 @@ h3 { font-size: 22px; line-height: 1.1; letter-spacing: .01em; }
 .top a:not(.mark) { font-size: 15px; color: var(--paper); text-decoration: none; padding: 10px 0; }
 .top a.pill { border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; }
 a:hover { text-decoration: underline; }
+/* Links to the pages of drinks by spirit. */
+.shelf { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+.shelf a { font: 800 21px/1 var(--title); text-transform: uppercase; letter-spacing: .01em; color: var(--paper);
+  text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 12px 18px; }
+.shelf a:hover { border-color: var(--yellow); }
+.shelf [aria-current] { background: var(--paper); color: #000; }
 .foot { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 15px;
   color: var(--muted); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
@@ -86,6 +95,8 @@ export interface Page {
   banner?: { appArgument?: string };
   /** JSON-LD blocks. */
   schema?: string;
+  /** A script that must run before the first paint. Ours, never with anyone's text in it. */
+  script?: string;
   /** Styles only this page needs. */
   styles?: string;
   /** Right side of the header. */
@@ -126,6 +137,7 @@ export function render(page: Page, live: boolean): string {
 <meta property="og:image:alt" content="${escape(image.alt)}">
 <meta name="twitter:image" content="${image.url}">`,
     page.schema,
+    page.script && `<script>${page.script}</script>`,
     `<style>${styles}${page.styles ?? ""}</style>`,
   ].filter(Boolean);
   return `<!doctype html>
@@ -139,7 +151,7 @@ ${head.join("\n")}
 <header class="wrap top"><a class="mark" href="/">Last Word</a>${page.action ?? ""}</header>
 ${page.body}
 <footer class="wrap"><div class="foot">
-<nav aria-label="Last Word"><a href="/">About the app</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+<nav aria-label="Last Word"><a href="/cocktails">Cocktails</a><a href="/">About the app</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 <p>Please drink responsibly.</p>
 </div></footer>
 </body>
