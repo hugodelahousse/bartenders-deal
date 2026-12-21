@@ -21,6 +21,7 @@ extension View {
       }
       .ignoresSafeArea()
     }
+    .task { await PhotosUILoader.preload() }
   }
 }
 
@@ -76,8 +77,12 @@ struct PhotoLibraryPicker: UIViewControllerRepresentable {
 /// Builds PhotosUI's picker through the Objective-C runtime after loading the framework.
 @MainActor
 enum PhotosUILoader {
-  private static let isLoaded =
+  private nonisolated static let isLoaded =
     dlopen("/System/Library/Frameworks/PhotosUI.framework/PhotosUI", RTLD_NOW) != nil
+
+  /// Loads PhotosUI off the main actor, so the first tap doesn't wait for it. Called when a screen
+  /// that offers the picker appears.
+  @concurrent nonisolated static func preload() async { _ = isLoaded }
 
   /// A `PHPickerViewController` for one image, or nil if PhotosUI couldn't be loaded.
   static func makePicker(delegate: PhotoLibraryPicker.Coordinator) -> UIViewController? {
