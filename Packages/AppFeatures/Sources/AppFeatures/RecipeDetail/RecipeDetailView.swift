@@ -316,11 +316,14 @@ public struct RecipeDetailView: View {
       Button {
         isMaking = true
       } label: {
-        Label("Make it", systemImage: "play.fill")
+        Label("Make it", systemImage: "play.fill").lineLimit(1).minimumScaleFactor(0.6)
       }
       .buttonStyle(.primaryAction)
       .accessibilityIdentifier("detail.make-it")
     }
+    // One row over the recipe, like the tab bar under it: at the largest sizes it would wrap letter
+    // by letter and cover the page.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.l)
     .padding(.bottom, Theme.Space.s)

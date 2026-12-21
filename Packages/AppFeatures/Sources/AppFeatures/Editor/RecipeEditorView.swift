@@ -93,10 +93,12 @@ struct RecipeEditorView: View {
               .textStyle(.ingredient)
               .focused($focus, equals: .name)
               .submitLabel(.next)
+              .accessibilityLabel("Name")
               .accessibilityIdentifier("editor.name")
               .reviewHighlight(draft.uncertain.contains(.name))
             TextField("Short description (optional)", text: $draft.summary, axis: .vertical)
               .lineLimit(1...4)
+              .accessibilityLabel("Short description")
               .accessibilityIdentifier("editor.summary")
           }
           drinkSection

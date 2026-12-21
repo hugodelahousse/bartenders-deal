@@ -78,6 +78,7 @@ struct OnboardingWelcome: View {
       VStack(alignment: .leading, spacing: Theme.Space.l) {
         Text("What can I make tonight?")
           .textStyle(.displayLarge)
+          .minimumScaleFactor(0.6)
           .foregroundStyle(.textPrimary)
           .accessibilityAddTraits(.isHeader)
         Text("Tell us what's on your shelf. We'll show you what to pour.")
@@ -87,6 +88,8 @@ struct OnboardingWelcome: View {
       .padding(.horizontal, Theme.Space.textInset)
       OnboardingFooter(title: "Stock my bar", id: "onboarding.start", action: start)
     }
+    // One screen that doesn't scroll: larger than this, the words get cut off.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .background(Color.dsBackground)
   }
 }
