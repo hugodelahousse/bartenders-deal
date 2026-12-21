@@ -30,13 +30,19 @@ struct MakeItView: View {
   /// Before you start (a fresh start); `false` when resuming or for step routes.
   @State private var isGathering: Bool
   @Environment(\.displayScale) private var displayScale
+  @Environment(\.horizontalSizeClass) private var widthClass
   @Environment(\.plateRendersSynchronously) private var synchronous
   @Namespace private var serving
   @Environment(\.preparationPlanner) private var planner
   @State private var plan: MakeItPlan?
   @State private var nextPlan: (MakeItPlan, DrinkPreparation)?
   @State private var preparation: DrinkPreparation?
+  /// The `artZoom` `preparation` was drawn for.
+  @State private var preparedZoom: CGFloat = 0
   @State private var question: MadeDrinks.Question
+  /// The running timer and its step. Here, not in the step, so it keeps counting while iPhone Duo
+  /// opens or closes and the page is laid out again.
+  @State private var timer: (step: Int, end: Date)?
   /// The note being written on the finish screen; `nil` until "Add a note".
   @State private var note: String?
   @FocusState private var isNoteFocused: Bool
@@ -85,44 +91,59 @@ struct MakeItView: View {
       animate
       ? RecipePlates.request(
         plan?.plate ?? RecipePlates.spec(recipe), slot: .centered, style: style,
-        size: MakeItScene.plateSize, scale: displayScale) : nil
+        size: MakeItScene.plateSize, scale: displayScale * artZoom) : nil
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     let steps = StepText.parts(recipe, quantities: quantities)
-    VStack(spacing: 0) {
-      if !session.isFinished { topBar(session) }
-      Group {
-        if session.isFinished {
-          finish
-        } else if isGathering {
-          beforeYouStart(quantities)
-        } else if let step = session.currentStep {
-          MakeItStep(
-            recipe: recipe, index: step, parts: steps[step], plan: plan,
-            serving: serving,
-            preparation: synchronous ? request.flatMap(DrinkPreparation.init) : preparation,
-            next: steps.indices.contains(step + 1) ? StepText.plain(steps[step + 1]) : nil,
-            quantities: quantities
-          )
-          .id(step)
-          .transition(animate ? .identity : .opacity)
-          .contentShape(.rect)
-          .onTapGesture { advance(session) }
+    let art = synchronous ? request.flatMap(DrinkPreparation.init) : preparation
+    GeometryReader { proxy in
+      let spread = Spread(
+        size: proxy.size, crease: proxy.crease, fraction: 0.48, stacksWhenTall: true)
+      // The drink on one page, the words and every control on the other. On an iPhone Duo stood on
+      // the counter: the drink on the upright half, Next on the half lying flat.
+      SpreadView(spread: spread) {
+        stage(session, art: art)
+      } second: {
+        VStack(spacing: 0) {
+          if !session.isFinished { topBar(session) }
+          Group {
+            if session.isFinished {
+              if spread == .single { finish } else { facingPage { verdict } }
+            } else if isGathering {
+              beforeYouStart(quantities, showsDrink: spread == .single)
+            } else if let step = session.currentStep {
+              MakeItStep(
+                recipe: recipe, index: step, parts: steps[step], plan: plan,
+                serving: serving, preparation: art,
+                next: steps.indices.contains(step + 1) ? StepText.plain(steps[step + 1]) : nil,
+                quantities: quantities, timerEnd: timerEnd(step), showsScene: spread == .single
+              )
+              .id(step)
+              .transition(animate ? .identity : .opacity)
+              .contentShape(.rect)
+              .onTapGesture { advance(session) }
+            }
+          }
+          .frame(maxHeight: .infinity)
+          bottomBar(session)
         }
+        .frame(maxWidth: spread == .single ? .infinity : Self.pageWidth)
       }
-      .frame(maxHeight: .infinity)
-      bottomBar(session)
     }
     .background(Color.dsBackground)
     // Prepare once while gathering. Back, replay and step changes reuse the same print.
     .task(id: request) {
-      guard !synchronous, let request, preparation?.style != style else { return }
+      // Redrawn for a new style, or larger once there's a page for it.
+      guard !synchronous, let request, preparation?.style != style || preparedZoom < artZoom
+      else { return }
+      let zoom = artZoom
       let art = await Task.detached {
         // Rasterize the tool set off the main thread before the first moving frame.
         _ = style.tools
         return DrinkPreparation(request)
       }.value
-      guard !Task.isCancelled, preparation?.style != style else { return }
+      guard !Task.isCancelled else { return }
       preparation = art
+      preparedZoom = zoom
     }
     .task(id: animate ? PlanKey(recipe: recipe, style: style) : nil) {
       guard animate, !synchronous, plan == nil, let planner,
@@ -131,7 +152,7 @@ struct MakeItView: View {
       else { return }
       let request = RecipePlates.request(
         resolved.plate, slot: .centered, style: style,
-        size: MakeItScene.plateSize, scale: displayScale)
+        size: MakeItScene.plateSize, scale: displayScale * artZoom)
       guard let art = await Task.detached(operation: { DrinkPreparation(request) }).value,
         !Task.isCancelled
       else { return }
@@ -165,6 +186,67 @@ struct MakeItView: View {
     }
     .sensoryFeedback(.success, trigger: session.isFinished) { _, finished in finished }
     .sensoryFeedback(.selection, trigger: session.completedSteps)
+  }
+
+  // MARK: Two pages
+
+  /// The widest a page of words and buttons gets.
+  private static let pageWidth: CGFloat = 640
+
+  /// How much larger the drink's art is drawn than on a phone.
+  private var artZoom: CGFloat { widthClass == .regular ? 2 : 1 }
+
+  private func timerEnd(_ step: Int) -> Binding<Date?> {
+    Binding {
+      timer?.step == step ? timer?.end : nil
+    } set: { end in
+      timer = end.map { (step, $0) }
+    }
+  }
+
+  /// The drink's page: its glass before you start, then each step's action, then the drink made,
+  /// as large as the page allows.
+  private func stage(_ session: MakeItSession, art: DrinkPreparation?) -> some View {
+    GeometryReader { page in
+      let size = MakeItScene.plateSize
+      let zoom = min(
+        2.6,
+        max(
+          0.5, min(page.size.width / (size.width * 1.35), page.size.height / (size.height * 1.12))))
+      Group {
+        if let step = session.currentStep, !isGathering, !session.isFinished {
+          MakeItScene(
+            recipe: recipe, index: step, timerEnd: timerEnd(step).wrappedValue, preparation: art,
+            plan: plan, zoom: zoom
+          )
+          .id(step)
+          .transition(.identity)
+        } else {
+          drinkArtwork
+            .frame(width: size.width * zoom, height: size.height * zoom)
+            // Before you start, the bottles behind it are the point.
+            .scaleEffect(session.isFinished ? 1 : 0.72, anchor: .bottom)
+            .background(alignment: .top) {
+              if !session.isFinished {
+                MakeItShelf(recipe: recipe, zoom: zoom)
+                  .frame(width: page.size.width)
+                  .padding(.top, 35 * zoom)
+              }
+            }
+            .accessibilityHidden(true)
+        }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+  }
+
+  /// Centred in its page, scrolling once it doesn't fit (a flat half of iPhone Duo, large text).
+  private func facingPage(@ViewBuilder _ content: () -> some View) -> some View {
+    let content = content()
+    return ViewThatFits(in: .vertical) {
+      content.frame(maxHeight: .infinity)
+      ScrollView { content }.scrollIndicators(.hidden)
+    }
   }
 
   private var animation: Animation {
@@ -255,28 +337,44 @@ struct MakeItView: View {
     }
   }
 
-  private func beforeYouStart(_ quantities: RecipeQuantities) -> some View {
-    ScrollView {
-      VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-        drinkArtwork
-          .frame(width: 158, height: 156)
-          .frame(maxWidth: .infinity)
-          .padding(.top, 48)
-          .background(alignment: .top) { MakeItShelf(recipe: recipe) }
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-          Text(RecipeDetailText.glass(recipe.glass))
-            .textStyle(.ingredient).foregroundStyle(.textPrimary)
-          Text(RecipeDetailText.ice(recipe.ice))
-            .textStyle(.meta).foregroundStyle(.textSecondary)
+  @ViewBuilder private func beforeYouStart(
+    _ quantities: RecipeQuantities, showsDrink: Bool
+  ) -> some View {
+    if showsDrink {
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          drinkArtwork
+            .frame(width: 158, height: 156)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 48)
+            .background(alignment: .top) { MakeItShelf(recipe: recipe) }
+            .accessibilityHidden(true)
+            .padding(.horizontal, Theme.Space.textInset)
+            .padding(.top, Theme.Space.xl)
+          checklist(quantities)
         }
-        group("Pour", recipe.mixIngredients, quantities)
-        if !recipe.garnishes.isEmpty { group("Garnish", recipe.garnishes, quantities) }
       }
-      .padding(.horizontal, Theme.Space.textInset)
-      .padding(.vertical, Theme.Space.xl)
+      .scrollIndicators(.hidden)
+    } else {
+      facingPage { checklist(quantities) }
     }
-    .scrollIndicators(.hidden)
+  }
+
+  /// The glass, the ice and everything to put on the counter.
+  private func checklist(_ quantities: RecipeQuantities) -> some View {
+    VStack(alignment: .leading, spacing: Theme.Space.xxl) {
+      VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+        Text(RecipeDetailText.glass(recipe.glass))
+          .textStyle(.ingredient).foregroundStyle(.textPrimary)
+        Text(RecipeDetailText.ice(recipe.ice))
+          .textStyle(.meta).foregroundStyle(.textSecondary)
+      }
+      group("Pour", recipe.mixIngredients, quantities)
+      if !recipe.garnishes.isEmpty { group("Garnish", recipe.garnishes, quantities) }
+    }
+    .padding(.horizontal, Theme.Space.textInset)
+    .padding(.top, Theme.Space.xxl)
+    .padding(.bottom, Theme.Space.xl)
   }
 
   private func group(
@@ -308,6 +406,16 @@ struct MakeItView: View {
         )
         .matchedGeometryEffect(id: recipe.steps.count - 1, in: serving, properties: .position)
         .accessibilityHidden(true)
+      verdict
+      Spacer(minLength: Theme.Space.l)
+    }
+    .frame(maxWidth: .infinity)
+    .transition(.opacity)
+  }
+
+  /// The drink's name, how it was, and a note.
+  private var verdict: some View {
+    VStack(spacing: Theme.Space.xl) {
       VStack(spacing: Theme.Space.s) {
         Text(recipe.name).textStyle(.display).foregroundStyle(.textPrimary)
           .multilineTextAlignment(.center)
@@ -340,7 +448,6 @@ struct MakeItView: View {
       }
       .padding(.top, Theme.Space.l)
       if note != nil { noteField }
-      Spacer(minLength: Theme.Space.l)
     }
     .frame(maxWidth: .infinity)
     .padding(.horizontal, Theme.Space.gutter)
@@ -411,6 +518,7 @@ struct MakeItView: View {
             if session.completedSteps == 0 { isGathering = true } else { center.back() }
           }
         }
+        .keyboardShortcut(.leftArrow, modifiers: [])
         .accessibilityIdentifier("makeit.back")
       }
       if session.isFinished && library != nil && note == nil {
@@ -426,6 +534,7 @@ struct MakeItView: View {
         Label(primaryTitle(session), systemImage: primaryIcon(session))
       }
       .buttonStyle(.primaryAction)
+      .keyboardShortcut(note == nil ? KeyboardShortcut(.rightArrow, modifiers: []) : nil)
       .accessibilityIdentifier("makeit.primary")
     }
     // Two buttons on one row: at the largest sizes they'd wrap letter by letter, off the screen.
@@ -472,32 +581,53 @@ struct MakeItStep: View {
   /// The next step in plain words, shown dimmed.
   let next: String?
   let quantities: RecipeQuantities
-
-  @State private var timerEnd: Date?
+  @Binding var timerEnd: Date?
+  /// `false` when the drink has a page of its own opposite this one.
+  var showsScene = true
+  /// The step's page is wide enough to read from across the kitchen.
+  @State private var isWide = false
 
   var body: some View {
-    ViewThatFits(in: .vertical) {
-      VStack(spacing: 0) {
-        // Give the instructions their full height. A long step can still fit a smaller
-        // demonstration before moving it beside the step number.
-        GeometryReader { space in
-          MakeItScene(
-            recipe: recipe, index: index, timerEnd: timerEnd, preparation: preparation, plan: plan
-          )
-          .scaleEffect(space.size.height / MakeItScene.plateSize.height, anchor: .top)
+    Group {
+      if showsScene {
+        withScene
+      } else {
+        ViewThatFits(in: .vertical) {
+          content().frame(maxHeight: .infinity)
+          // A short page (the flat half of iPhone Duo): the step first, then what's next.
+          content(showsNext: false).frame(maxHeight: .infinity)
+          ScrollView { content(showsNext: false) }.scrollIndicators(.hidden)
         }
-        .frame(minHeight: 144, idealHeight: 144, maxHeight: MakeItScene.plateSize.height)
-        .layoutPriority(1)
-        .matchedGeometryEffect(id: index, in: serving, properties: .position)
-        .padding(.top, Theme.Space.m)
-        content()
+        .onGeometryChange(for: Bool.self) {
+          $0.size.width > 480 && $0.size.height > 520
+        } action: {
+          isWide = $0
+        }
+      }
+    }
+    .accessibilityElement(children: .contain)
+  }
+
+  private var withScene: some View {
+    ViewThatFits(in: .vertical) {
+      // Give the instructions their full height. A long step can still fit a smaller
+      // demonstration before moving it beside the step number.
+      ForEach([1, 0.9, 0.8, 0.7, 0.57], id: \.self) { (zoom: CGFloat) in
+        VStack(spacing: 0) {
+          MakeItScene(
+            recipe: recipe, index: index, timerEnd: timerEnd, preparation: preparation, plan: plan,
+            zoom: zoom
+          )
+          .matchedGeometryEffect(id: index, in: serving, properties: .position)
+          .padding(.top, Theme.Space.m)
+          content()
+        }
       }
       // A long pour list can already need scrolling. Keep the demonstration
       // beside the number so the first quantities stay above the fold.
       content(compactScene: true).frame(maxHeight: .infinity)
       ScrollView { content(compactScene: true) }.scrollIndicators(.hidden)
     }
-    .accessibilityElement(children: .contain)
   }
 
   /// The ingredients this step pours, first mentions only.
@@ -508,7 +638,7 @@ struct MakeItStep: View {
   /// More than three pours read better as a list than as one long sentence (Zombie, step 1).
   private var listsPours: Bool { pours.count > 3 }
 
-  private func content(compactScene: Bool = false) -> some View {
+  private func content(compactScene: Bool = false, showsNext: Bool = true) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       Spacer(minLength: compactScene ? 0 : Theme.Space.l)
       HStack(alignment: .bottom, spacing: 0) {
@@ -539,8 +669,8 @@ struct MakeItStep: View {
       if let seconds = StepTimer.seconds(recipe, step: index, method: plan?.method) {
         StepTimer(seconds: seconds, end: $timerEnd).padding(.top, Theme.Space.xl)
       }
-      Spacer(minLength: Theme.Space.xxl)
-      if let next {
+      Spacer(minLength: showsNext ? Theme.Space.xxl : 0)
+      if let next, showsNext {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
           Text("Next").textStyle(.eyebrow).foregroundStyle(.textTertiary)
           Text(next).textStyle(.body).foregroundStyle(.textTertiary).lineLimit(2)
@@ -567,7 +697,8 @@ struct MakeItStep: View {
   /// Short steps get bigger: "Stir gently." fills the space a long step would.
   private var textSize: CGFloat {
     let length = StepText.plain(parts).count
-    return length < 40 ? 38 : length < 90 ? 32 : 26
+    let size: CGFloat = length < 40 ? 38 : length < 90 ? 32 : 26
+    return isWide ? size * 1.4 : size
   }
 }
 

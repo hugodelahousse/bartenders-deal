@@ -45,6 +45,16 @@ wait_for_file "$ready" 20 || die "app never reported ready (route '$route'); see
 if grep -q '^error:' "$ready"; then cat "$ready" >&2; rm -f "$ready"; exit 1; fi
 rm -f "$ready"; lap launch+idle
 
-xcrun simctl io "$SIM_UDID" screenshot --type=png "$out" >/dev/null 2>&1; lap capture
+if [ "$device" = "iPhone Duo" ]; then
+  # Two panels, and simctl won't pick: take both (1 outside, 3 inside). The dark one is a blank
+  # PNG, so the larger file is the one that's lit.
+  other="$ARTIFACTS/tmp/panel-$$.png"
+  xcrun simctl io "$SIM_UDID" screenshot --display=1 --type=png "$out" >/dev/null 2>&1
+  xcrun simctl io "$SIM_UDID" screenshot --display=3 --type=png "$other" >/dev/null 2>&1
+  if [ "$(wc -c < "$other")" -gt "$(wc -c < "$out")" ]; then mv "$other" "$out"; else rm -f "$other"; fi
+else
+  xcrun simctl io "$SIM_UDID" screenshot --type=png "$out" >/dev/null 2>&1
+fi
+lap capture
 report
 echo "$out"

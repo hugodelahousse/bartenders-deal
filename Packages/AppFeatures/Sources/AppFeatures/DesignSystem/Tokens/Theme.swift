@@ -111,6 +111,8 @@ public enum Theme {
     public static let heroCardHeight: CGFloat = 372
     public static let compactCardHeight: CGFloat = 178
     public static let detailHeroHeight: CGFloat = 520
+    /// The widest a column of text or a full-width button gets on a wide screen.
+    public static let readableWidth: CGFloat = 560
   }
 
   /// Shadows and glow. Light comes from the art, so the UI barely casts shadows.

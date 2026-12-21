@@ -114,13 +114,22 @@ struct ExploreSections: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// "You'd like" cards zoom into the drink, as Search's do.
   @Namespace private var cardNamespace
+  @Environment(\.horizontalSizeClass) private var widthClass
 
   var body: some View {
     VStack(alignment: .leading, spacing: Theme.Space.section) {
-      yourTaste
+      if widthClass == .regular, !explore.buyNext.isEmpty {
+        // What you like, and beside it the bottles that get you more of it.
+        HStack(alignment: .top, spacing: 0) {
+          yourTaste.frame(maxWidth: .infinity)
+          buyNext.frame(maxWidth: .infinity)
+        }
+      } else {
+        yourTaste
+      }
       if let favorites, explore.showsStarters(favorites: favorites.ids) { starters }
       if !explore.youdLike.isEmpty { youdLike }
-      if !explore.buyNext.isEmpty { buyNext }
+      if widthClass != .regular, !explore.buyNext.isEmpty { buyNext }
     }
   }
 

@@ -21,13 +21,25 @@ struct CardNavigationLink<Value: Hashable & Identifiable, Label: View>: View {
   let value: Value
   let namespace: Namespace.ID
   @ViewBuilder let label: () -> Label
+  @Environment(\.opensInPane) private var pane
 
   var body: some View {
-    NavigationLink(value: CardRoute(value: value, sourceID: value.id, namespace: namespace)) {
-      label()
+    if let pane {
+      // The page is beside the list: nothing to zoom from, it just changes.
+      Button {
+        pane.open(value)
+      } label: {
+        label()
+      }
+      .buttonStyle(.plain)
+      .accessibilityAddTraits(pane.shown == AnyHashable(value.id) ? .isSelected : [])
+    } else {
+      NavigationLink(value: CardRoute(value: value, sourceID: value.id, namespace: namespace)) {
+        label()
+      }
+      // No chevron in a List row: the row is the affordance.
+      .navigationLinkIndicatorVisibility(.hidden)
     }
-    // No chevron in a List row: the row is the affordance.
-    .navigationLinkIndicatorVisibility(.hidden)
   }
 }
 
@@ -60,8 +72,20 @@ private struct CardDestination<Value: Hashable & Identifiable, Detail: View>: Vi
   let route: CardRoute<Value>?
   let detail: Detail
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.detailPane) private var pane
+  @Environment(\.isDetailRoot) private var isDetailRoot
 
   var body: some View {
+    page
+      // Another drink in the same place is another page: it starts at the top, for one.
+      .id(value.id)
+      .navigationBarBackButtonHidden(isDetailRoot)
+      .onAppear { pane?.shown = AnyHashable(value.id) }
+      // One page replacing another needn't appear again.
+      .onChange(of: value.id) { pane?.shown = AnyHashable($1) }
+  }
+
+  @ViewBuilder private var page: some View {
     if let sourceID = CardZoom.sourceID(
       matching: value.id, sourceID: route?.sourceID, reduceMotion: reduceMotion),
       let namespace = route?.namespace

@@ -66,7 +66,7 @@ struct BarScanView: View {
         EmptyState(
           "Photograph your shelf",
           message:
-            "Line the bottles up with their labels facing you. They're read on this iPhone and "
+            "Line the bottles up with their labels facing you. They're read on this device and "
             + "matched to the catalog; you choose what goes into \(model.barName).")
         VStack(spacing: Theme.Space.m) {
           if model.isCameraAvailable {

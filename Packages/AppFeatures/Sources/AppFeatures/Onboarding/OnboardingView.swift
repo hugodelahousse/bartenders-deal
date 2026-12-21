@@ -44,6 +44,13 @@ struct OnboardingView: View {
   }
 
   private func back() { _ = path.popLast() }
+
+  /// Three tiles across on a phone; as many as fit with more room.
+  static func columns(_ widthClass: UserInterfaceSizeClass?) -> [GridItem] {
+    widthClass == .regular
+      ? [GridItem(.adaptive(minimum: 132), spacing: Theme.Space.s)]
+      : Array(repeating: GridItem(.flexible(), spacing: Theme.Space.s), count: 3)
+  }
 }
 
 // MARK: - Welcome
@@ -55,42 +62,68 @@ struct OnboardingWelcome: View {
   private let trio: [RecipeID] = ["iba.daiquiri", "common.gin-and-tonic", "iba.old-fashioned"]
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      OnboardingHeader(skip: skip)
-      // Three drinks, two behind and a Gin & Tonic lower in front of them (a "vv / v"): what the
-      // app is about, before a word of it.
-      ZStack {
-        ForEach(Array(trio.enumerated()), id: \.offset) { index, id in
-          if let recipe = model.recipe(id) {
-            let front = index == 1
-            ArtworkView(.recipeCentered(recipe))
-              .frame(width: front ? 150 : 140, height: front ? 250 : 200)
-              .offset(x: front ? 0 : (index == 0 ? -80 : 80), y: front ? 30 : -40)
-              .zIndex(front ? 1 : 0)
+    GeometryReader { proxy in
+      let spread = Spread(
+        size: proxy.size, crease: proxy.crease, fraction: 0.5, stacksWhenTall: true)
+      SpreadView(spread: spread) {
+        GeometryReader { page in
+          drinks
+            .scaleEffect(min(1.9, page.size.width / 340, page.size.height / 360))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+      } second: {
+        VStack(alignment: .leading, spacing: 0) {
+          if spread == .single { OnboardingHeader(skip: skip) }
+          if spread == .single { drinks.padding(.top, Theme.Space.xl) }
+          Spacer(minLength: Theme.Space.xl)
+          VStack(alignment: .leading, spacing: 0) {
+            words
+            OnboardingFooter(title: "Stock my bar", id: "onboarding.start", action: start)
           }
+          .frame(maxWidth: spread == .single ? .infinity : Theme.Size.readableWidth)
+          if spread != .single { Spacer(minLength: Theme.Space.xl) }
         }
       }
-      .frame(maxWidth: .infinity)
-      .frame(height: 330)
-      .padding(.top, Theme.Space.xl)
-      .accessibilityHidden(true)
-      Spacer(minLength: Theme.Space.xl)
-      VStack(alignment: .leading, spacing: Theme.Space.l) {
-        Text("What can I make tonight?")
-          .textStyle(.displayLarge)
-          .minimumScaleFactor(0.6)
-          .foregroundStyle(.textPrimary)
-          .accessibilityAddTraits(.isHeader)
-        Text("Tell us what's on your shelf. We'll show you what to pour.")
-          .textStyle(.body)
-          .foregroundStyle(.textSecondary)
+      .overlay(alignment: .top) {
+        if spread != .single { OnboardingHeader(skip: skip) }
       }
-      .padding(.horizontal, Theme.Space.textInset)
-      OnboardingFooter(title: "Stock my bar", id: "onboarding.start", action: start)
     }
     // One screen that doesn't scroll: larger than this, the words get cut off.
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .background(Color.dsBackground)
+  }
+
+  /// Three drinks, two behind and a Gin & Tonic lower in front of them (a "vv / v"): what the app
+  /// is about, before a word of it.
+  private var drinks: some View {
+    ZStack {
+      ForEach(Array(trio.enumerated()), id: \.offset) { index, id in
+        if let recipe = model.recipe(id) {
+          let front = index == 1
+          ArtworkView(.recipeCentered(recipe))
+            .frame(width: front ? 150 : 140, height: front ? 250 : 200)
+            .offset(x: front ? 0 : (index == 0 ? -80 : 80), y: front ? 30 : -40)
+            .zIndex(front ? 1 : 0)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .frame(height: 330)
+    .accessibilityHidden(true)
+  }
+
+  private var words: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.l) {
+      Text("What can I make tonight?")
+        .textStyle(.displayLarge)
+        .minimumScaleFactor(0.6)
+        .foregroundStyle(.textPrimary)
+        .accessibilityAddTraits(.isHeader)
+      Text("Tell us what's on your shelf. We'll show you what to pour.")
+        .textStyle(.body)
+        .foregroundStyle(.textSecondary)
+    }
+    .padding(.horizontal, Theme.Space.textInset)
   }
 }
 
@@ -102,8 +135,8 @@ struct OnboardingBar: View {
   var next: () -> Void = {}
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private let columns = Array(
-    repeating: GridItem(.flexible(), spacing: Theme.Space.s), count: 3)
+  @Environment(\.horizontalSizeClass) private var widthClass
+  private var columns: [GridItem] { OnboardingView.columns(widthClass) }
 
   var body: some View {
     ScrollView {
@@ -251,8 +284,8 @@ struct OnboardingTaste: View {
   var done: () -> Void = {}
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private let columns = Array(
-    repeating: GridItem(.flexible(), spacing: Theme.Space.s), count: 3)
+  @Environment(\.horizontalSizeClass) private var widthClass
+  private var columns: [GridItem] { OnboardingView.columns(widthClass) }
 
   var body: some View {
     ScrollView {
@@ -409,6 +442,8 @@ private struct OnboardingFooter: View {
         MakeCount(count: count).padding(.horizontal, Theme.Space.xs)
       }
       Button(title, action: action).buttonStyle(.primaryAction).accessibilityIdentifier(id)
+        .frame(maxWidth: Theme.Size.readableWidth)
+        .frame(maxWidth: .infinity)
     }
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.xxl)

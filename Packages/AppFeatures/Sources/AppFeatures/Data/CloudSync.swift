@@ -35,7 +35,7 @@ public final class CloudSync {
     public var detail: String? {
       switch self {
       case .checking, .syncing: nil
-      case .off, .unavailable: "Saved on this iPhone"
+      case .off, .unavailable: "Saved on this device"
       }
     }
 

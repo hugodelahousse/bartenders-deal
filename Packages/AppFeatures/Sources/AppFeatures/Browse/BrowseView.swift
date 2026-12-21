@@ -418,8 +418,15 @@ private struct BrowseContent: View {
   @Namespace private var cardNamespace
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private let columns = Array(
-    repeating: GridItem(.flexible(), spacing: Theme.Space.cardGap, alignment: .top), count: 2)
+  @Environment(\.horizontalSizeClass) private var widthClass
+
+  /// Two cards across on a phone; as many as fit on iPad and an open iPhone Duo.
+  private var columns: [GridItem] {
+    widthClass == .regular
+      ? [GridItem(.adaptive(minimum: 190), spacing: Theme.Space.cardGap, alignment: .top)]
+      : Array(
+        repeating: GridItem(.flexible(), spacing: Theme.Space.cardGap, alignment: .top), count: 2)
+  }
 
   var body: some View {
     ScrollView {
@@ -507,6 +514,7 @@ private struct BrowseContent: View {
         if item.recipe.isUserRecipe { MineMarker() }
       }
       .cardZoomSource(item.recipe.id, in: cardNamespace)
+      .hoverEffect(.lift)
     }
     .buttonStyle(.plain)
     .overlay(alignment: .topTrailing) {

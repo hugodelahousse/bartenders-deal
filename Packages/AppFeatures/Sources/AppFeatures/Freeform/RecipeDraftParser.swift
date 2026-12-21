@@ -96,7 +96,7 @@ public final class RecipeDraftParser {
       return model.supportsLocale()
         ? .available : .unavailable("Apple Intelligence doesn't support your language yet.")
     case .unavailable(.deviceNotEligible):
-      return .unavailable("This iPhone doesn't support Apple Intelligence.")
+      return .unavailable("This device doesn't support Apple Intelligence.")
     case .unavailable(.appleIntelligenceNotEnabled):
       return .unavailable("Apple Intelligence is turned off in Settings.")
     case .unavailable(.modelNotReady):

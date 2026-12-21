@@ -9,6 +9,8 @@ struct MakeItScene: View {
   let timerEnd: Date?
   let preparation: DrinkPreparation?
   let plan: MakeItPlan?
+  /// Drawn this much larger (iPad, an open iPhone Duo): redrawn at that size, not stretched.
+  var zoom: CGFloat = 1
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.plateRendersSynchronously) private var synchronous
@@ -23,7 +25,7 @@ struct MakeItScene: View {
       if let preparation {
         DrinkMotion(
           recipe: recipe, plate: plan?.plate ?? RecipePlates.spec(recipe), step: step,
-          art: preparation, timerEnd: timerEnd, still: still
+          art: preparation, timerEnd: timerEnd, still: still, zoom: zoom
         )
         .id(replay)
         .id(plan != nil)
@@ -34,16 +36,16 @@ struct MakeItScene: View {
         Button {
           replay += 1
         } label: {
-          Color.clear.frame(width: 174, height: 205).contentShape(.rect)
+          Color.clear.frame(width: 174 * zoom, height: 205 * zoom).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Replay step animation")
         .accessibilityIdentifier("makeit.replay")
-        .padding(.top, 35)
+        .padding(.top, 35 * zoom)
       }
     }
     .frame(maxWidth: .infinity)
-    .frame(height: Self.plateSize.height)
+    .frame(height: Self.plateSize.height * zoom)
     .screenshotPending(preparation == nil)
     .clipped()
   }
@@ -58,13 +60,15 @@ private struct DrinkMotion: View {
   let art: DrinkPreparation
   let timerEnd: Date?
   let still: Bool
+  let zoom: CGFloat
   @State private var elapsed = 0.0
 
   var body: some View {
     AnimatedDrink(
-      shelf: MakeItShelf(recipe: recipe),
+      shelf: MakeItShelf(recipe: recipe, zoom: zoom),
       plate: PlateArtView(spec: plate, slot: .centered, style: art.style), step: step,
-      art: art, time: still ? step.duration + 0.2 : elapsed, timing: timerEnd != nil && !still
+      art: art, time: still ? step.duration + 0.2 : elapsed, timing: timerEnd != nil && !still,
+      zoom: zoom
     )
     .task(id: timerEnd) {
       guard !still else { return }
@@ -87,6 +91,7 @@ nonisolated private struct AnimatedDrink: View, Animatable {
   let art: DrinkPreparation
   var time: Double
   let timing: Bool
+  let zoom: CGFloat
 
   var animatableData: Double {
     get { time }
@@ -99,11 +104,14 @@ nonisolated private struct AnimatedDrink: View, Animatable {
     let finish = t * t * (3 - 2 * t)
     let scale = 0.76 + 0.24 * finish
     let offset = 27 * (1 - finish)
+    let plateSize = MakeItScene.plateSize
     ZStack(alignment: .top) {
       shelf.opacity(1 - finish)
       Canvas { context, size in
+        context.scaleBy(x: zoom, y: zoom)
         DrinkFrame(
-          step: step, art: art, time: elapsed, timing: timing, size: size, scale: scale,
+          step: step, art: art, time: elapsed, timing: timing,
+          size: CGSize(width: size.width / zoom, height: size.height / zoom), scale: scale,
           offset: offset
         )
         .paint(&context)
@@ -111,9 +119,9 @@ nonisolated private struct AnimatedDrink: View, Animatable {
       .opacity(1 - finish)
       if step.isLast {
         plate
-          .frame(width: MakeItScene.plateSize.width, height: MakeItScene.plateSize.height)
+          .frame(width: plateSize.width * zoom, height: plateSize.height * zoom)
           .scaleEffect(scale)
-          .offset(y: offset)
+          .offset(y: offset * zoom)
           .blendMode(.plusLighter)
           .opacity(finish)
       }
