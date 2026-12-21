@@ -1,61 +1,46 @@
 #!/bin/bash
 # Redraws the plate app icons from the plate renderer: App/AppIcon.icon (Riso, the primary icon)
-# and App/AppIcon-Engraved.icon, Icon Composer documents. Each has three layers, drawn light (on the
-# style's paper) and dark (on black): the drink, the glass in front of it (Liquid Glass), and the
-# ground. The app switches to the one matching the art style (`AppIcon.swift`). Check the
+# and App/AppIcon-Engraved.icon, Icon Composer documents. Each has three layers, drawn on the app's
+# dark ground in every appearance (the app is dark-only): the drink, the glass in front of it
+# (Liquid Glass), and the ground. The app switches to the one matching the art style (`AppIcon.swift`). Check the
 # renditions with ictool (see below) after changing the plates or this file.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
-# The house icon's drink: an orange coupe.
-RECIPE=iba.paper-plane
+# The house icon's drink: a Cosmopolitan, pink in a cocktail glass.
+RECIPE=iba.cosmopolitan
 
 swift build -c release --package-path Packages/CocktailPlates --product plate-icon \
   >"$ROOT/artifacts/logs/app-icons.log" 2>&1 || { tail -20 "$ROOT/artifacts/logs/app-icons.log"; exit 1; }
 BIN="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/plate-icon"
 
-# An image layer, light and dark: both images are in the document, each hidden in the other
-# appearance (Icon Composer swaps images per platform, not per appearance). Tinted icons use the
-# dark drawing (light ink reads on the system's dark tinted ground) and no ground of their own.
+# An image layer, drawn dark (the app's soy-black ground), in every appearance: the app is dark-only,
+# so the icon is too. Tinted icons keep the drawing but drop the ground (the system tints its own).
 # layer <name> <glass: true|false> [ground]
 layer() {
-  local tinted_dark=false
-  [ "${3:-}" = ground ] && tinted_dark=true
+  local hidden=""
+  [ "${3:-}" = ground ] && hidden='
+          "hidden-specializations" : [ { "appearance" : "tinted", "value" : true } ],'
   cat <<JSON
         {
-          "glass" : $2,
-          "hidden-specializations" : [
-            { "appearance" : "dark", "value" : true },
-            { "appearance" : "tinted", "value" : true }
-          ],
-          "image-name" : "$1-light.png",
-          "name" : "$1-light"
-        },
-        {
-          "glass" : $2,
-          "hidden-specializations" : [
-            { "value" : true },
-            { "appearance" : "dark", "value" : false },
-            { "appearance" : "tinted", "value" : $tinted_dark }
-          ],
+          "glass" : $2,$hidden
           "image-name" : "$1-dark.png",
-          "name" : "$1-dark"
+          "name" : "$1"
         }
 JSON
 }
 
-# make_icon <name> <style> <paper colour as srgb:r,g,b,a>
+# make_icon <name> <style>
 make_icon() {
   local dir="App/$1.icon"
   mkdir -p "$dir/Assets"
-  "$BIN" "$dir/Assets" "$2" "$RECIPE" light || exit 1
+  rm -f "$dir"/Assets/*-light.png
   "$BIN" "$dir/Assets" "$2" "$RECIPE" dark || exit 1
   {
     cat <<JSON
 {
   "fill-specializations" : [
-    { "value" : { "solid" : "$3" } },
-    { "appearance" : "dark", "value" : { "solid" : "srgb:0.00000,0.00000,0.00000,1.00000" } }
+    { "value" : { "solid" : "srgb:0.00000,0.00000,0.00000,1.00000" } }
   ],
   "groups" : [
     {
@@ -88,8 +73,9 @@ JSON
   echo "$dir"
 }
 
-make_icon AppIcon-Engraved engraved "srgb:0.94510,0.92549,0.88235,1.00000"
-make_icon AppIcon riso "srgb:0.93725,0.90588,0.85098,1.00000"
+make_icon AppIcon-Engraved engraved
+make_icon AppIcon riso
 
-# Preview: ictool App/AppIcon.icon --export-image --output-file riso-dark.png \
+# Preview (Icon Composer's ictool, not Xcode's): ICTOOL="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
+#   "$ICTOOL" App/AppIcon.icon --export-image --output-file riso-dark.png \
 #   --platform iOS --rendition Dark --width 1024 --height 1024 --scale 1
