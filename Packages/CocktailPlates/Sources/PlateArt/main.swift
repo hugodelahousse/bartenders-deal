@@ -8,9 +8,9 @@
 //   plate-art icon <out.png> <pixels> <layer.png>...
 //       the app icon's layers (`App/AppIcon.icon/Assets`), back to front, flat on black: the
 //       site's touch icon. The system rounds its corners.
-//   plate-art favicon <out.png> <pixels> <layer.png>...
-//       the same drawing for a browser tab: framed closer and lit brighter, so the rim and stem
-//       hold at 16 and 32 px, with its corners rounded.
+//   plate-art favicon <out.png> <pixels> <drink>
+//       a drink for a browser tab, on a black square with rounded corners: filling it, and lit
+//       brighter, so it holds at 16 and 32 px.
 //
 // A <drink> is `<recipe id>[:<height>]`, its height (garnish included) as a fraction of the
 // tallest, or `empty` for a coupe with nothing in it. A `|` breaks the headline.
@@ -167,40 +167,46 @@ case "card" where arguments.count >= 5:
     tallest: tallest, gap: gap)
   write(context, to: arguments[2])
 
-case "icon" where arguments.count >= 5, "favicon" where arguments.count >= 5:
+case "icon" where arguments.count >= 5:
   guard let pixels = Int(arguments[3]) else { fail("bad size") }
-  let isTab = arguments[1] == "favicon"
-  let drawing = 1024
-  // A tab icon keeps the glass and little of the ground around it (in the 1024 px layers).
-  let frame = isTab ? CGRect(x: 72, y: 8, width: 880, height: 880) : nil
-  let context = canvas(drawing, drawing, opaque: true)
-  let square = CGRect(x: 0, y: 0, width: drawing, height: drawing)
+  let context = canvas(pixels, pixels, opaque: true)
+  let square = CGRect(x: 0, y: 0, width: pixels, height: pixels)
   context.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
   context.fill(square)
-  if let frame {
-    context.scaleBy(x: square.width / frame.width, y: square.height / frame.height)
-    context.translateBy(x: -frame.minX, y: -frame.minY)
-  }
   for path in arguments[4...] {
     guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
       let layer = CGImageSourceCreateImageAtIndex(source, 0, nil)
     else { fail("no layer \(path)") }
     context.draw(layer, in: square)
   }
-  if isTab, let data = context.data {
-    let count = context.bytesPerRow * drawing
+  write(context, to: arguments[2])
+
+case "favicon" where arguments.count == 5:
+  guard let pixels = Int(arguments[3]) else { fail("bad size") }
+  let side = 1024.0, padding = 110.0, light = 1.45
+  let context = canvas(Int(side), Int(side), opaque: true)
+  context.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
+  context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+  let drink = Drink(arguments[4], pixels: side)
+  let shape = drink.size(tallest: 1)
+  let scale = (side - 2 * padding) / max(shape.width, shape.height)
+  let size = CGSize(width: shape.width * scale, height: shape.height * scale)
+  context.draw(
+    drink.image,
+    in: CGRect(
+      origin: CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2), size: size))
+  if let data = context.data {
+    let count = context.bytesPerRow * Int(side)
     let bytes = data.bindMemory(to: UInt8.self, capacity: count)
-    for i in 0..<count { bytes[i] = UInt8(min(255, Double(bytes[i]) * 1.6)) }
+    for i in 0..<count { bytes[i] = UInt8(min(255, Double(bytes[i]) * light)) }
   }
   guard let icon = context.makeImage() else { fail("no icon") }
-  let small = canvas(pixels, pixels, opaque: !isTab)
+  let small = canvas(pixels, pixels, opaque: false)
   let bounds = CGRect(x: 0, y: 0, width: pixels, height: pixels)
-  if isTab {
-    let radius = Double(pixels) * 0.22
-    small.addPath(
-      CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
-    small.clip()
-  }
+  let radius = Double(pixels) * 0.22
+  small.addPath(
+    CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
+  small.clip()
   small.draw(icon, in: bounds)
   write(small, to: arguments[2])
 

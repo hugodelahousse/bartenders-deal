@@ -3,7 +3,7 @@
 #   screens/*.webp      the App Store shots (store/frames.json), without captions: the page has those
 #   drinks*.webp        the landing page's riso glasses, wide and narrow; empty.webp for "not found"
 #   landing.jpg         the landing page's link preview (og:image)
-#   favicon.*, apple-touch-icon.png   the app icon; closer and brighter for browser tabs
+#   favicon.*, apple-touch-icon.png   a Negroni for browser tabs, the app icon for home screens
 #   app-store-badge.svg   Apple's badge, downloaded once
 #   fonts/              the plates' condensed and mono faces, with their licences (OFL)
 #
@@ -66,9 +66,10 @@ webp "$tmp/empty.png" "$OUT/empty.webp" -q 78 -blend_alpha 0x000000
 # JPEG: some chat apps don't preview WebP.
 sips -s format jpeg -s formatOptions 88 "$tmp/landing.png" --out "$OUT/landing.jpg" >/dev/null
 
-# Tab icons: a large PNG for browsers that scale it, and an .ico (PNGs in it) for the rest.
+# Tab icons: a Negroni, since its rocks glass fills the square where the app icon's coupe leaves it
+# mostly black. A large PNG for browsers that scale it, and an .ico (PNGs in it) for the rest.
 for px in 16 32 48 192; do
-  "$ART" favicon "$tmp/$px.png" $px "$ICON/contents-dark.png" "$ICON/glass-dark.png" ||
+  "$ART" favicon "$tmp/$px.png" $px iba.negroni ||
     die "plate-art failed"
 done
 cp "$tmp/192.png" "$OUT/favicon.png"
