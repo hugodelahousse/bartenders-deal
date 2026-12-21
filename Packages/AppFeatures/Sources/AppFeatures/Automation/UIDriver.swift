@@ -1,5 +1,7 @@
 import UIKit
 
+#if DEBUG || AUTOMATION
+
 /// Drives the UI in-process before `scripts/shot` captures: `--do "tap:Gin"`,
 /// `--do "type:search=lime"`, `--do "wait:0.5"`, `--do dismiss` (close menus and the keyboard),
 /// `--do "scroll:catalog.owned"` (scroll the target to the top of its scroll view),
@@ -350,3 +352,5 @@ enum UIDriver {
     return "Identifiers: \(list(ids)). Labels: \(list(labels))."
   }
 }
+
+#endif

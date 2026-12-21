@@ -1,5 +1,7 @@
 import RecipeKit
 
+#if DEBUG || AUTOMATION
+
 extension Fixtures {
   /// A long-form Make It example, entered exactly like a blank editor draft.
   public static var wholeShebang: Recipe {
@@ -55,3 +57,5 @@ extension Fixtures {
     return draft.recipe()
   }
 }
+
+#endif

@@ -126,6 +126,7 @@ public struct RecipeDetailView: View {
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
     .navigationTitle(recipe.name)
+    .recipeActivity(recipe)
     .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -460,6 +461,7 @@ public struct RecipeDetailView: View {
   }
 }
 
+#if DEBUG || AUTOMATION
 #Preview {
   DetailRoute("iba.mai-tai", book: Fixtures.makeBook()).lowLightTheme()
 }
@@ -515,3 +517,4 @@ struct DetailRoute: View {
     return defaults
   }
 }
+#endif
