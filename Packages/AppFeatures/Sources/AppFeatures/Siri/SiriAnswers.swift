@@ -16,18 +16,28 @@ enum SiriAnswers {}
 enum SpokenName {
   /// The candidates matching `query`, best first (stable within a rank). Empty query: none.
   static func rank<T>(_ candidates: [T], _ query: String, name: (T) -> String) -> [T] {
+    rank(candidates, query, names: { [name($0)] })
+  }
+
+  /// Same, for candidates with several names: each counts by its best-matching one, and at equal
+  /// rank the main name (the first) beats the others.
+  static func rank<T>(_ candidates: [T], _ query: String, names: (T) -> [String]) -> [T] {
     let spoken = fold(query)
     guard !spoken.isEmpty else { return [] }
     let words = spoken.split(separator: " ")
     var scored: [(Int, Int, T)] = []
     for (index, candidate) in candidates.enumerated() {
-      let folded = fold(name(candidate))
-      let score: Int? =
-        if folded == spoken { 3 } else if folded.hasPrefix(spoken + " ") || folded.hasPrefix(spoken)
-        {
-          2
-        } else if words.allSatisfy({ (" " + folded + " ").contains(" \($0)") }) { 1 } else { nil }
-      if let score { scored.append((score, index, candidate)) }
+      let best = names(candidate).enumerated().compactMap { position, name -> Int? in
+        let folded = fold(name)
+        let score: Int? =
+          if folded == spoken { 3 } else if folded.hasPrefix(spoken) {
+            2
+          } else if words.allSatisfy(
+            { (" " + folded + " ").contains(" \($0)") })
+          { 1 } else { nil }
+        return score.map { $0 * 2 + (position == 0 ? 1 : 0) }
+      }.max()
+      if let best { scored.append((best, index, candidate)) }
     }
     return scored.sorted { $0.0 != $1.0 ? $0.0 > $1.0 : $0.1 < $1.1 }.map(\.2)
   }

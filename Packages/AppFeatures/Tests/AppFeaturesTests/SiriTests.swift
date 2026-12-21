@@ -25,6 +25,22 @@ import Testing
     #expect(match?.id == id)
   }
 
+  @Test(arguments: [
+    ("an Aperol Spritz", "iba.spritz"), ("rum and coke", "iba.cuba-libre"),
+    ("martini", "iba.dry-martini"), ("Hemingway Daiquiri", "iba.hemingway-special"),
+    ("daiquiri", "iba.daiquiri"),
+  ])
+  func recipeResolvesByAlias(_ spoken: String, _ id: RecipeID) {
+    #expect(RecipeEntityQuery.entities(matching: spoken, in: recipes).first?.id == id)
+  }
+
+  @Test func entityCarriesItsAliases() throws {
+    let spritz = try #require(recipes.first { $0.id == "iba.spritz" })
+    let entity = RecipeEntity(spritz)
+    #expect(entity.displayRepresentation.synonyms.count == spritz.aliases?.count)
+    #expect(entity.attributeSet.alternateNames == spritz.aliases)
+  }
+
   @Test func exactNameRanksBeforeLongerNames() {
     let ids = RecipeEntityQuery.entities(matching: "negroni", in: recipes).map(\.id)
     #expect(ids.first == "iba.negroni")
@@ -191,6 +207,15 @@ import Testing
     #expect(
       EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
         != EntityFingerprint.shortcuts(recipes, bars: [bar], currentBar: home.id))
+  }
+
+  @Test func aliasesChangeThem() {
+    var changed = recipes
+    changed[0].aliases = ["Another Name"]
+    #expect(EntityFingerprint.spotlight(recipes) != EntityFingerprint.spotlight(changed))
+    #expect(
+      EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
+        != EntityFingerprint.shortcuts(changed, bars: [home], currentBar: home.id))
   }
 
   @Test func aNewBuildChangesThem() {

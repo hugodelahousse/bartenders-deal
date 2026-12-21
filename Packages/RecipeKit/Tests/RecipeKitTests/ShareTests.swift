@@ -53,6 +53,19 @@ struct ShareTests {
     #expect(shared.taste == recipe.taste)
   }
 
+  /// Aliases are seed data: they don't travel, a forged one isn't imported, and a remix has none.
+  @Test func aliasesStayInTheSeed() throws {
+    let spritz = try #require(try stored("iba.spritz"))
+    #expect(spritz.aliases?.contains("Aperol Spritz") == true)
+    #expect(try roundTrip(.recipe(spritz)).recipes[0].aliases == nil)
+    #expect(spritz.remix().aliases == nil)
+
+    var payload = SharePayload.recipe(try friendsRecipe())
+    payload.recipes[0].aliases = ["Negroni"]
+    let ids = try ShareImporter.apply(try ShareImporter.plan(payload, in: context), in: context)
+    #expect(try stored(#require(ids["user.friend-1"]))?.aliases == nil)
+  }
+
   /// Version 1 links (before tastes) still open; their recipes just have no taste.
   @Test func readsVersionOnePayloads() throws {
     var recipe = try friendsRecipe()

@@ -147,13 +147,19 @@ import Testing
 
 @Suite struct TasteQueryTests {
   let names = [
-    "iba.negroni": "Negroni", "iba.daiquiri": "Daiquiri", "iba.dry-martini": "Dry Martini",
-    "iba.spritz": "Spritz", "common.negroni-sbagliato": "Negroni Sbagliato",
+    "iba.negroni": ["Negroni"], "iba.daiquiri": ["Daiquiri"], "iba.dry-martini": ["Dry Martini"],
+    "iba.spritz": ["Spritz", "Aperol Spritz"], "common.negroni-sbagliato": ["Negroni Sbagliato"],
   ]
 
   @Test func likeADrinkButLighter() {
     let query = TasteQuery.parse("Something like a Negroni, but lighter", names: names)
     #expect(query == TasteQuery(anchor: "iba.negroni", shifts: [.boozy: .less]))
+  }
+
+  @Test func aDrinksOtherNamesCount() {
+    #expect(
+      TasteQuery.parse("like an aperol spritz but sweeter", names: names)
+        == TasteQuery(anchor: "iba.spritz", shifts: [.sweet: .more]))
   }
 
   @Test func longestNameWins() {

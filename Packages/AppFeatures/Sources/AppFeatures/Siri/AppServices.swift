@@ -70,7 +70,7 @@ enum EntityFingerprint {
     hash(
       recipes.map {
         [
-          $0.id, $0.name, $0.summary, RecipeFormatting.subtitle($0),
+          $0.id, $0.allNames.joined(separator: ","), $0.summary, RecipeFormatting.subtitle($0),
           $0.mixIngredients.map(\.name).joined(separator: ","), $0.isUserRecipe ? "mine" : "",
         ]
       })
@@ -80,7 +80,7 @@ enum EntityFingerprint {
   /// bars by name. Not what's in a bar.
   static func shortcuts(_ recipes: [Recipe], bars: [Bar], currentBar: UUID) -> String {
     hash(
-      recipes.map { [$0.id, $0.name] + $0.ingredients.map(\.name) }
+      recipes.map { [$0.id] + $0.allNames + [""] + $0.ingredients.map(\.name) }
         + bars.map { [$0.id.uuidString, $0.name, $0.emoji ?? "", $0.id == currentBar ? "*" : ""] })
   }
 
