@@ -16,6 +16,8 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
   CocktailPlates' and RecipeKit's own files. After changing how a drink is drawn, run
   `scripts/plate-wasm` and commit `web/plate/plate.wasm`: a CocktailPlates test fails until you do.
   Its README lists what those shared files can't use (key paths, regular expressions…).
+- `web/plate`: the website's pictures of drinks, drawn on request: `pictures.ts` lays them out, and
+  `raster/` (Rust) turns the renderer's drawing into a PNG. See its README.
 - `web/share-worker`: the website, https://lastwordbar.app, and the share-link service (Cloudflare
   Worker + KV, TypeScript), see its README.
   `scripts/test` runs its tests with Node 24+; `npm run deploy` there deploys it.
@@ -59,7 +61,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/site-assets [--no-screens]` | the website's images and icons (`web/share-worker/public`): the last `store-shots`' screenshots, riso drinks, favicon, fonts | ~10s |
 | `scripts/site-cocktails [--images]` | the website's cocktail pages: exports the built-in recipes to `web/share-worker/src/cocktails.json` (commit it; `SiteCocktailsTests` fails while it's stale) and draws their pictures. Run after changing a seed recipe | ~2min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
-| `scripts/plate-wasm [--install]` | build the website's drink renderer into `web/plate/plate.wasm`; `--install` first puts the WebAssembly toolchain in `~/.swift-wasm` | ~25s |
+| `scripts/plate-wasm [--install]` | build the website's drink renderer and rasteriser into `web/plate/*.wasm` (needs Rust); `--install` first puts the WebAssembly toolchain in `~/.swift-wasm` | ~25s |
 | `scripts/whats-new [version\|Unreleased]` | print a version's `CHANGELOG.md` section as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 

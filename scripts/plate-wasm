@@ -1,6 +1,7 @@
 #!/bin/bash
-# Build the plate renderer for the website: Packages/PlateWasm (the app's own drawing files) into
-# web/plate/plate.wasm, which is committed so nothing else needs the WebAssembly toolchain.
+# Build what draws the website's pictures. Packages/PlateWasm (the app's own drawing files) goes
+# into web/plate/plate.wasm, and web/plate/raster (Rust: drawing to PNG) into web/plate/raster.wasm.
+# Both are committed, so nothing else needs these toolchains.
 #   scripts/plate-wasm            build it. Run after any change to how a drink is drawn; the
 #                                 CocktailPlates tests fail while the file is out of date.
 #   scripts/plate-wasm --install  first download the toolchain (5 GB) into ~/.swift-wasm. Nothing
@@ -11,7 +12,6 @@ VERSION=6.4.4
 SDK_SHA=01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
 HOME_DIR="${SWIFT_WASM_HOME:-$HOME/.swift-wasm}"
 SWIFT="$HOME_DIR/toolchain/usr/bin/swift"
-OUT="$ROOT/web/plate/plate.wasm"
 
 install_toolchain() {
   local release="swift-$VERSION-RELEASE" base="https://download.swift.org/swift-$VERSION-release" tmp
@@ -35,16 +35,25 @@ case "${1:-}" in
   *) die "unknown argument $1" ;;
 esac
 [ -x "$SWIFT" ] || die "no WebAssembly toolchain in $HOME_DIR: run scripts/plate-wasm --install"
+command -v cargo >/dev/null || die "no Rust: see https://rustup.rs, then rustup target add wasm32-unknown-unknown"
 
 log="$ARTIFACTS/logs/plate-wasm.log"; mkdir -p "$ARTIFACTS/logs"
 "$SWIFT" build -c release --package-path "$ROOT/Packages/PlateWasm" \
   --swift-sdks-path "$HOME_DIR/sdks" --swift-sdk "swift-$VERSION-RELEASE_wasm-embedded" \
   >"$log" 2>&1 || { grep -E "error:" "$log" | sort -u | head -40; die "build failed, full log: $log"; }
 lap build
-npx --yes --ignore-scripts --package binaryen@132.0.0 wasm-opt -Oz --strip-debug --strip-producers \
-  --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int \
-  --enable-mutable-globals --enable-multivalue --enable-reference-types \
-  "$ROOT/Packages/PlateWasm/.build/release/PlateWasm.wasm" -o "$OUT"
-lap wasm-opt
-echo "web/plate/plate.wasm: $(($(wc -c <"$OUT") / 1000)) KB, $(($(gzip -9c "$OUT" | wc -c) / 1000)) KB gzipped"
+optimize() { # optimize <from> <to> <option>...
+  npx --yes --ignore-scripts --package binaryen@132.0.0 wasm-opt "${@:3}" --strip-debug \
+    --strip-producers --enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int \
+    --enable-mutable-globals --enable-multivalue --enable-reference-types "$1" -o "$2"
+  echo "web/plate/$(basename "$2"): $(($(wc -c <"$2") / 1000)) KB, $(($(gzip -9c "$2" | wc -c) / 1000)) KB gzipped"
+}
+optimize "$ROOT/Packages/PlateWasm/.build/release/PlateWasm.wasm" "$ROOT/web/plate/plate.wasm" -Oz
+
+# No paths of this Mac in the file.
+remap="--remap-path-prefix=$HOME=~ -C target-feature=+simd128"
+(cd "$ROOT/web/plate/raster" && RUSTFLAGS="$remap" cargo build --release --target wasm32-unknown-unknown) >"$log" 2>&1 \
+  || { grep -A5 -E "^error" "$log" | head -40; die "the rasteriser's build failed, full log: $log"; }
+optimize "$ROOT/web/plate/raster/target/wasm32-unknown-unknown/release/plate_raster.wasm" \
+  "$ROOT/web/plate/raster.wasm" -O3 --enable-simd
 report
