@@ -153,14 +153,10 @@ enum SVGWriter {
     return (v < 0 && r != 0 ? "-" : "") + "\(whole).\(digits)"
   }
 
-  static func f2(_ v: CGFloat) -> String { f2(Double(v)) }
-
   /// A plain number: "0.75", "1".
   static func num(_ v: Double) -> String {
     v == v.rounded() && abs(v) < 1e15 ? String(Int(v)) : String(v)
   }
-
-  static func num(_ v: CGFloat) -> String { num(Double(v)) }
 
   private static func escape(_ s: String) -> String {
     var o = ""

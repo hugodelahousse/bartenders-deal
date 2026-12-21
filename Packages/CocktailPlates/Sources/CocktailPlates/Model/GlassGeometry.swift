@@ -59,7 +59,7 @@ struct GlassGeometry {
   let maxR: Double
   /// Side-on outline of a loop handle, outside the rotationally symmetric bowl.
   private(set) var handle: [P2] = []
-  var rightRadius: Double { max(maxR, handle.map(\.x).max() ?? 0) }
+  var rightRadius: Double { max(maxR, handle.map { $0.x }.max() ?? 0) }
 
   // swift-format-ignore
   static func definition(_ kind: PlateGlass) -> GlassDefinition {
@@ -253,7 +253,7 @@ struct GlassGeometry {
     self.rimY = rimY
     self.floorY = floorY
     self.r0 = side[0].x
-    self.maxR = side.map(\.x).max()! + (g.flutes?.amp ?? 0)
+    self.maxR = side.map { $0.x }.max()! + (g.flutes?.amp ?? 0)
   }
 
   /// Interior radius at height y.

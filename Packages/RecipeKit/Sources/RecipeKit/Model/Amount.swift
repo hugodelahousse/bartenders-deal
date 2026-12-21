@@ -101,6 +101,7 @@ public enum MeasureUnit: String, Codable, Hashable, Sendable, CaseIterable {
   public var isVolume: Bool { millilitres != nil }
 }
 
+#if !hasFeature(Embedded)  // no Codable in the website's build (Packages/PlateWasm)
 extension Amount: Codable {
   private enum CodingKeys: String, CodingKey { case value, upTo, unit, approx }
 
@@ -134,3 +135,4 @@ extension Amount: Codable {
     }
   }
 }
+#endif
