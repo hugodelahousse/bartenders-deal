@@ -15,6 +15,8 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+## 1.0.0 (2026-12-21)
+
 - Search on your Home Screen shows each cocktail with its own drawing, and tapping one opens its
   recipe.
 - Siri shortcuts are gone, so searching for Last Word on your Home Screen stays tidy. Every
