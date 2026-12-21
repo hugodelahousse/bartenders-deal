@@ -1,4 +1,4 @@
-# Pushing a tag like v0.2.0 sends the app (with the MakeItWidget extension) to TestFlight through
+# Pushing a tag like v1.0.0 sends the app (with the MakeItWidget extension) to TestFlight through
 # scripts/testflight, which runs the same way on a Mac (AGENTS.md, "Releasing").
 # Actions › TestFlight › Run workflow sends the chosen branch (main) with the version you type.
 #
@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version (e.g. 0.2.0)
+        description: Version (e.g. 1.0.0)
         required: true
 permissions:
   contents: read

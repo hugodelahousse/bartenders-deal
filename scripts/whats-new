@@ -1,0 +1,11 @@
+#!/bin/bash
+# Print a version's CHANGELOG.md section as plain text for App Store Connect: the App Store's
+# "What's New" and TestFlight's "What to Test". Wrapped bullet lines are joined, markdown is
+# dropped, so the output pastes as is.
+#   scripts/whats-new [version|Unreleased]
+#
+# version: e.g. 1.0.1 (a leading v is dropped). Default: the newest released version.
+# Exits 1 if CHANGELOG.md has no section for it.
+source "$(dirname "$0")/lib.sh"
+
+changelog_section "$ROOT/CHANGELOG.md" "${1:-}"

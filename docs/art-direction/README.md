@@ -222,15 +222,17 @@ The light comes from the art, so the UI barely casts shadows.
 
 #### Art styles and the riso skin
 
-The app draws its cocktails in one of three **art styles**, picked app-wide: seven quick taps on the
+The app draws its cocktails in one of two **art styles**, picked app-wide: seven quick taps on the
 Recipes title (a hidden sheet), or a long-press on a recipe's art (`ArtStylePicker`). The choice persists
 (`Appearance.shared.artStyle`, `UserDefaults` key `artStyle`).
 
 | Art style | Cocktail art | Interface skin |
 |---|---|---|
-| Painted | The painted illustrations (`Cocktails.xcassets`), procedural art where none | Low Light |
 | Engraved | `CocktailPlates` engraved plates, white-line on black | Low Light |
 | Riso (default) | `CocktailPlates` riso plates, screened spot inks on black | **Riso** |
+
+A third style, Painted (bundled illustrations), was dropped before 1.0 (#184); a stored `painted`
+opens in the default style.
 
 **How skins work.** Tokens stay the API: `Theme.Colors`, `Theme.Radius`, `Theme.Elevation`
 and `.textStyle(_:)` return the current skin's values (`Theme.ColorRoles.lowLight` / `.riso`,

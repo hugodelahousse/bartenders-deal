@@ -16,7 +16,7 @@ struct MakeItScene: View {
 
   var body: some View {
     let step = DrinkStep(recipe, index: index, preparation: plan?.method)
-    let still = !step.hasAction || reduceMotion || synchronous || LaunchOptions.current.isScreenshot
+    let still = !step.hasAction || reduceMotion || synchronous || AutomationHarness.isScreenshot
     ZStack(alignment: .top) {
       if let preparation {
         DrinkMotion(

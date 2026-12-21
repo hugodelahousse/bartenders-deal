@@ -2,6 +2,8 @@ import CatalogKit
 import Foundation
 import RecipeKit
 
+#if DEBUG || AUTOMATION
+
 /// Deterministic data for routes, tests and previews: the bundled seeds (IBA + common classics)
 /// in an in-memory store.
 ///
@@ -217,3 +219,5 @@ extension Fixtures {
     return recipe
   }
 }
+
+#endif

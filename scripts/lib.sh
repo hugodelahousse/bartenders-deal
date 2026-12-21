@@ -181,6 +181,9 @@ generate_project() { # regenerate the .xcodeproj only when project.yml or the Ap
 # xcb <log-name> <xcodebuild args...>: run xcodebuild against this worktree's DerivedData and
 # simulator, full log in artifacts/logs/<log-name>.log, only errors printed on failure.
 # Holds the worktree build lock (parallel xcodebuilds on one DerivedData corrupt each other).
+# Every build here sets the AUTOMATION condition: routes, fixtures and the shot/perf harness
+# (`#if DEBUG || AUTOMATION`) compile into the Release build scripts/perf measures too. Only
+# scripts/testflight builds without it, so the App Store archive has none of them.
 xcb() {
   local name="$1"; shift
   local log="$ARTIFACTS/logs/$name.log" status=0
@@ -188,7 +191,8 @@ xcb() {
   lock "$ARTIFACTS/.build.lock"
   xcodebuild -project "$PROJECT" -scheme "$SCHEME" -derivedDataPath "$DERIVED" \
     -destination "id=$SIM_UDID" -skipPackagePluginValidation -skipMacroValidation \
-    COMPILER_INDEX_STORE_ENABLE=NO "$@" >"$log" 2>&1 || status=$?
+    COMPILER_INDEX_STORE_ENABLE=NO 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) AUTOMATION' \
+    "$@" >"$log" 2>&1 || status=$?
   unlock "$ARTIFACTS/.build.lock"
   if [ $status -ne 0 ]; then
     local errors
@@ -230,4 +234,24 @@ wait_for_file() { # <path> <timeout seconds>
     [ "$(date +%s)" -lt "$deadline" ] || return 1
     sleep 0.05
   done
+}
+
+# changelog_section <CHANGELOG.md> [version|Unreleased] -> the section's text, plain (#186).
+# Sections are `## <version> (<date>)` or `## Unreleased`; no version means the newest released.
+# A bullet wrapped over several lines comes out as one line. Returns 1 when there's no such
+# section or it has no text.
+changelog_section() {
+  awk -v want="${2#v}" '
+    function flush() { if (line != "") { print line; printed = 1 }; line = "" }
+    /^## / {
+      if (inside) exit
+      if (want == "" ? $2 != "Unreleased" : $2 == want) inside = 1
+      next
+    }
+    !inside { next }
+    /^$/ { flush(); next }
+    /^  +[^ ]/ && line != "" { sub(/^ +/, ""); line = line " " $0; next }
+    { flush(); line = $0 }
+    END { flush(); exit printed ? 0 : 1 }
+  ' "$1"
 }

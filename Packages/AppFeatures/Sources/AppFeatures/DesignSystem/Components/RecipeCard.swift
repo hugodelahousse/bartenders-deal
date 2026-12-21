@@ -93,17 +93,14 @@ public struct RecipeHeader: View {
   var eyebrow: String?
   var description: String?
 
-  /// How far the text block rides up onto the artwork: a painting runs to its bottom edge; a
-  /// plate's drink stands in the top of its hero (`PlateSlot.hero`), and the name is set over
-  /// the foot of the glass, so the ingredients start higher on the page.
-  static let overlap: CGFloat = 90
+  /// How far the text block rides up onto the artwork: a plate's drink stands in the top of its
+  /// hero (`PlateSlot.hero`), and the name is set over the foot of the glass.
   static let plateOverlap: CGFloat = 250
 
   /// Where the text block starts, from the top of the header: the page shows the name in the
   /// navigation bar once it has scrolled under it.
   @MainActor static var textTop: CGFloat {
-    Theme.Size.detailHeroHeight
-      - (Appearance.shared.current.plateStyle == nil ? overlap : plateOverlap)
+    Theme.Size.detailHeroHeight - plateOverlap
   }
 
   public init(_ title: String, artwork: Artwork, eyebrow: String? = nil, description: String? = nil)
