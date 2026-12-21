@@ -1,6 +1,7 @@
 import Foundation
 import RecipeKit
 import Testing
+import UIKit
 
 @testable import AppFeatures
 
@@ -17,6 +18,21 @@ import Testing
     #expect(keywords.contains("campari"))
     #expect(Set(keywords).count == keywords.count)
     #expect(attributes.contentDescription == entity.summary)
+  }
+
+  @Test func spotlightShowsTheDrinksDrawing() throws {
+    let recipe = Fixtures.recipe("iba.bramble")
+    var entity = RecipeEntity(recipe)
+    #expect(entity.attributeSet.thumbnailData == nil)
+    let drawing = try #require(RecipeEntity.drawing(of: recipe, style: .riso))
+    entity.drawing = drawing
+    #expect(entity.attributeSet.thumbnailData == drawing)
+    #expect(UIImage(data: drawing)?.size == CGSize(width: 180, height: 180))
+    // The other art style draws it differently, so changing style sends the drinks again.
+    #expect(RecipeEntity.drawing(of: recipe, style: .engraved) != drawing)
+    #expect(
+      EntityFingerprint.spotlight([recipe], style: .riso)
+        != EntityFingerprint.spotlight([recipe], style: .engraved))
   }
 
   // MARK: The recipe on screen
