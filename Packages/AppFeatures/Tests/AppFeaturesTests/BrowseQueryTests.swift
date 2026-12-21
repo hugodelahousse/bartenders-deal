@@ -40,15 +40,14 @@ struct BrowseQueryTests {
     ("rum & coke", "Cuba Libre"), ("Vodka Cranberry", "Cape Codder"),
     ("Southside Fizz", "South Side"), ("gluhwein", "Mulled Wine"),
   ])
-  func aliasFindsTheDrinkAndSaysWhy(_ text: String, _ name: String) throws {
+  func aliasFindsTheDrinkAndNamesTheCard(_ text: String, _ name: String) throws {
     let model = BrowseModel(recipes: Fixtures.library.recipes, query: .init(text: text))
     let first = try #require(model.results.first)
     #expect(first.recipe.name == name)
-    let alias = try #require(model.matchedAlias(first))
-    #expect(first.recipe.aliases?.contains(alias) == true)
+    #expect(first.recipe.aliases?.contains(model.shownName(first)) == true)
   }
 
-  /// Spellings that need no alias, and no "Also called" line.
+  /// Spellings that need no alias, and the card keeps our name.
   @Test(arguments: [
     ("bees knees", "Bee's Knees"), ("bee’s knees", "Bee's Knees"),
     ("gin and tonic", "Gin & Tonic"), ("the last word", "Last Word"),
@@ -59,20 +58,22 @@ struct BrowseQueryTests {
     let model = BrowseModel(recipes: Fixtures.library.recipes, query: .init(text: text))
     let item = try #require(model.results.first { $0.recipe.name == name })
     #expect(item.match(model.query.searchTerms) == .name)
-    #expect(model.matchedAlias(item) == nil)
+    #expect(model.shownName(item) == name)
   }
 
   @Test func aliasMatchesRankBetweenNamesAndIngredients() {
-    let query = BrowseQuery(text: "vodka")
-    let ranks = query.apply(to: items).map { item in
-      switch item.match(query.searchTerms) {
-      case .name: 0
-      case .alias: 1
-      case .ingredient, nil: 2
-      }
-    }
-    #expect(ranks == ranks.sorted())
-    #expect(Set(ranks) == [0, 1, 2])
+    let query = BrowseQuery(text: "vodka cranberry")
+    #expect(names(query).first == "Cape Codder")
+    #expect(names(query).contains("Cosmopolitan"))
+    #expect(names(.init(text: "hemingway")) == ["Hemingway Special", "Death in the Afternoon"])
+  }
+
+  /// Browsing by ingredient never renames the cards ("Vodka Mule" for the Moscow Mule).
+  @Test(arguments: ["vodka", "rum", "aperol", "passion fruit"])
+  func anIngredientIsNotHalfAnAlias(_ text: String) {
+    let model = BrowseModel(recipes: Fixtures.library.recipes, query: .init(text: text))
+    #expect(!model.results.isEmpty)
+    #expect(model.results.allSatisfy { model.shownName($0) == $0.recipe.name })
   }
 
   /// With taste search on (the Search tab), a full name wins over the taste words in it.

@@ -160,7 +160,7 @@ public enum Routes {
     Route("search/taste") {
       navigationFixture(selection: .search, query: .init(text: "like a negroni but lighter"))
     },
-    // Journey 2: a drink found by another name says so, under its own ("Also called …").
+    // Journey 2: a drink found by another name shows that name.
     Route("search/alias") {
       navigationFixture(selection: .search, query: .init(text: "aperol spritz"))
     },
