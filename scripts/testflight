@@ -9,7 +9,8 @@
 # BUILD_NUMBER overrides it (App Store Connect refuses a build number it has seen for a version).
 # Archives HEAD, so a tree with uncommitted changes is refused unless --allow-dirty.
 # --no-upload stops after the App Store export and its entitlement check, without sending a build.
-# --archive-only stops before that: no key, no Apple ID, nothing on the developer account.
+# --archive-only stops before that: no key, no Apple ID, nothing on the developer account (unless
+# with --development-signing).
 # The version needs a section in CHANGELOG.md (its What to Test / What's New, printed at the end).
 #
 # Signing (#232): the archive needs no certificate. It's built unsigned, then signed ad hoc with each
