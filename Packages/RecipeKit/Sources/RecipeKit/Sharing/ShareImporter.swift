@@ -75,6 +75,7 @@ public enum ShareImporter {
       var copy = item.recipe
       copy.id = localID
       copy.source = .user
+      copy.aliases = nil
       copy.ibaCategory = nil
       copy.image = nil
       // Links in a share are untrusted; seeded recipes keep theirs in the seed.

@@ -104,6 +104,12 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     to list" at the end of the bars line. ml/oz moved to the "…" menu ("Show in oz"): you set it
     once, so it no longer takes a row; make mode keeps its own servings · units menu.
 
+  - Other names (#207): people know our drinks by other names, so search, Siri and Spotlight also
+    match a drink's aliases ("Aperol Spritz", "Rum and Coke"). A result always shows our name; the
+    line "Also called Aperol Spritz" appears under it only when that name is why it matched, above
+    the availability line. The recipe page lists a drink's other names in one quiet line under the
+    title, so you know you landed on the right drink.
+
 ### 3. Making it
 
 - **Goal:** make the drink right, without fiddling, scrolling back or reading twice.

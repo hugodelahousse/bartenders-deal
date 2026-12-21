@@ -160,6 +160,10 @@ public enum Routes {
     Route("search/taste") {
       navigationFixture(selection: .search, query: .init(text: "like a negroni but lighter"))
     },
+    // Journey 2: a drink found by another name says so, under its own ("Also called …").
+    Route("search/alias") {
+      navigationFixture(selection: .search, query: .init(text: "aperol spritz"))
+    },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
       BrowseView(recipes: Fixtures.library.recipes, query: .init(text: "lime"))
@@ -303,6 +307,7 @@ public enum Routes {
       DetailRoute("iba.bramble", unit: .oz, startingAt: .ingredients)
     },
     Route("makeit/iba.bramble/oz") { MakeItRoute("iba.bramble", unit: .oz) },
+    Route("detail/iba.hemingway-special") { DetailRoute("iba.hemingway-special") },
     Route("detail/iba.fernandito") { DetailRoute("iba.fernandito") },
     Route("detail/iba.zombie") { DetailRoute("iba.zombie") },
     Route("detail/iba.mai-tai") { DetailRoute("iba.mai-tai") },
