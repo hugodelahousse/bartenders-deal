@@ -40,6 +40,8 @@ targets:
         NSCameraUsageDescription: Photograph a menu to draft recipes or a shelf to identify bottles. The photo stays on this iPhone.
         # Export compliance (#183): HTTPS through the system only, no encryption of our own.
         ITSAppUsesNonExemptEncryption: false
+        # The recipe on screen (RecipeActivity, #186): Handoff, Siri and Spotlight.
+        NSUserActivityTypes: [com.hugodelahousse.BartendersDeal.recipe]
     entitlements:
       path: App/BartendersDeal.entitlements
       properties:

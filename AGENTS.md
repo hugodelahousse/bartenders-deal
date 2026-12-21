@@ -34,6 +34,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/store-shots [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
+| `scripts/whats-new [version\|Unreleased]` | print a version's `CHANGELOG.md` section as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
@@ -127,6 +128,10 @@ specific drink, make it step by step, explore by taste. They live in
   `"ground": "paper"` in the manifest, or `--ground paper`, prints it on the plates' paper instead.
 
 ## Releasing
+- `CHANGELOG.md` is the release notes. Before a release, rename its `## Unreleased` to
+  `## <version> (<date>)`, add an empty `## Unreleased` above, and commit; then tag that commit.
+  `scripts/testflight` refuses to upload a version without a section and prints its notes for
+  TestFlight's What to Test; `scripts/whats-new <version>` prints them for the App Store's What's New.
 - `git tag v1.x.y && git push origin v1.x.y` sends that commit to TestFlight:
   `.github/workflows/testflight.yml` runs `scripts/testflight 1.x.y` on the `xcode-27` macOS runner.
   The version comes from the tag (1.0.0 is the App Store launch; project.yml's `MARKETING_VERSION`
@@ -145,6 +150,9 @@ specific drink, make it step by step, explore by taste. They live in
 - Swift Testing (`@Test`, `#expect`) for new tests.
 - Keep `scripts/check` green; format with `scripts/format`.
 - No new dependencies without saying why in the PR.
+- A PR that changes something users see or feel adds a line under `## Unreleased` in
+  `CHANGELOG.md`, in the same PR: what they'll notice, in plain words, no issue numbers or code
+  (the header there has examples). Scripts, tests, docs and refactors get no line.
 
 ## Issue workflow
 1. Work on a branch `issue-<n>-<slug>` in its own worktree. Stay within the issue's scope.

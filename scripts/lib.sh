@@ -235,3 +235,23 @@ wait_for_file() { # <path> <timeout seconds>
     sleep 0.05
   done
 }
+
+# changelog_section <CHANGELOG.md> [version|Unreleased] -> the section's text, plain (#186).
+# Sections are `## <version> (<date>)` or `## Unreleased`; no version means the newest released.
+# A bullet wrapped over several lines comes out as one line. Returns 1 when there's no such
+# section or it has no text.
+changelog_section() {
+  awk -v want="${2#v}" '
+    function flush() { if (line != "") { print line; printed = 1 }; line = "" }
+    /^## / {
+      if (inside) exit
+      if (want == "" ? $2 != "Unreleased" : $2 == want) inside = 1
+      next
+    }
+    !inside { next }
+    /^$/ { flush(); next }
+    /^  +[^ ]/ && line != "" { sub(/^ +/, ""); line = line " " $0; next }
+    { flush(); line = $0 }
+    END { flush(); exit printed ? 0 : 1 }
+  ' "$1"
+}
