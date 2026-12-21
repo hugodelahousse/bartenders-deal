@@ -32,6 +32,7 @@ How to keep it (AGENTS.md, Releasing):
 - Search forgives typos: "margerita" finds the Margarita and "negorni" the Negroni.
 - Describe a drink with a spirit or a method, like "bitter and stirred with gin", and the drinks
   that have them come first.
+- Remix opens in ounces if that's what you use, with the measures the recipe page shows.
 
 ## 0.5.0 (2026-12-20)
 

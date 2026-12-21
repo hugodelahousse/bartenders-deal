@@ -185,10 +185,14 @@ public struct RecipeDetailView: View {
         .accessibilityIdentifier("detail.units")
       if library != nil {
         Divider()
-        Button("Remix", systemImage: "arrow.triangle.branch") { editorDraft = .remix(of: recipe) }
+        Button("Remix", systemImage: "arrow.triangle.branch") {
+          editorDraft = .remix(of: recipe, in: volumeUnit)
+        }
       }
       if library != nil, recipe.isUserRecipe {
-        Button("Edit", systemImage: "pencil") { editorDraft = .edit(recipe) }
+        Button("Edit", systemImage: "pencil") {
+          editorDraft = .edit(recipe, in: volumeUnit)
+        }
         Divider()
         Button("Delete Recipe", systemImage: "trash", role: .destructive) {
           confirmsDelete = true

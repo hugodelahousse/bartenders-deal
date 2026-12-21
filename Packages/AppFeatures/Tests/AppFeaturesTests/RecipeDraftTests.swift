@@ -10,7 +10,8 @@ struct RecipeDraftTests {
   @Test(
     arguments: [
       ("30", 30.0, nil), ("22.5", 22.5, nil), ("22,5", 22.5, nil), ("1/2", 0.5, nil),
-      ("½", 0.5, nil), ("1 1/2", 1.5, nil), ("1½", 1.5, nil), ("6-8", 6, 8), ("6 – 8", 6, 8),
+      ("½", 0.5, nil), ("1 1/2", 1.5, nil), ("1½", 1.5, nil), ("⅝", 0.625, nil),
+      ("6-8", 6, 8), ("6 – 8", 6, 8),
     ] as [(String, Double, Double?)])
   func parsesQuantities(_ text: String, value: Double, upTo: Double?) throws {
     let parsed = try #require(QuantityText.parse(text))
@@ -59,6 +60,129 @@ struct RecipeDraftTests {
     #expect(recipe.steps == negroni.plainTextSteps)
     #expect(recipe.tags == negroni.tags)
     #expect(draft.canSave)
+  }
+
+  private func lines(_ draft: RecipeDraft) -> [String] {
+    draft.ingredients.map { "\($0.quantity) \($0.unit.shortTitle)" }
+  }
+
+  private func page(_ recipe: Recipe, _ unit: VolumeUnit) -> [IngredientQuantity] {
+    let quantities = RecipeQuantities(recipe, volumeUnit: unit)
+    return recipe.ingredients.map { quantities[$0] }
+  }
+
+  @Test func remixOpensInOuncesAsThePageShowsThem() {
+    let daiquiri = Fixtures.recipe("iba.daiquiri")
+    var draft = RecipeDraft.remix(of: daiquiri, id: "user.x", in: .oz)
+    #expect(draft.ingredients.map(\.quantity).prefix(2) == ["2", "¾"])
+    #expect(draft.ingredients.prefix(2).allSatisfy { $0.unit == .measure(.oz) })
+    #expect(draft.recipe().ingredients[1].amount == .measured(Measure(0.75, .oz)))
+    // Any line can still change unit.
+    draft.ingredients[0].quantity = "50"
+    draft.ingredients[0].unit = .measure(.ml)
+    #expect(draft.recipe().ingredients[0].amount == .ml(50))
+    // In ml nothing moves.
+    let metric = RecipeDraft.remix(of: daiquiri, id: "user.x", in: .ml)
+    #expect(metric.recipe().ingredients == daiquiri.ingredients)
+  }
+
+  /// In either unit, saved, edited again or remixed again, an untouched remix reads like its parent.
+  @Test(arguments: VolumeUnit.allCases)
+  func anUntouchedRemixReadsLikeItsParent(in unit: VolumeUnit) {
+    for parent in Fixtures.library.recipes {
+      let expected = page(parent, unit)
+      let remix = RecipeDraft.remix(of: parent, id: "user.x", in: unit).recipe()
+      #expect(page(remix, unit) == expected, "\(parent.id)")
+      let edited = RecipeDraft.edit(remix, in: unit).recipe()
+      #expect(edited.ingredients == remix.ingredients, "\(parent.id)")
+      let again = RecipeDraft.remix(of: remix, id: "user.y", in: unit).recipe()
+      #expect(page(again, unit) == expected, "\(parent.id)")
+      for (line, original) in zip(remix.ingredients, parent.ingredients) {
+        // Only ml changes, and never far for someone reading in ml.
+        guard let old = original.amount?.measure, old.unit == .ml || old.unit == .oz else {
+          #expect(line == original, "\(parent.id)")
+          continue
+        }
+        let ml = line.amount?.measure?.millilitres ?? 0
+        let was = old.millilitres ?? 0
+        #expect(abs(ml - was) <= was * 0.2 + 0.001, "\(parent.id) · \(line.name)")
+      }
+    }
+  }
+
+  @Test func aRemixedHighballStillTopsUp() {
+    let tonic = Fixtures.recipe("common.gin-and-tonic")
+    var draft = RecipeDraft.remix(of: tonic, id: "user.x", in: .oz)
+    #expect(lines(draft).prefix(2) == ["2 oz", "6 oz"])
+    let saved = draft.recipe()
+    #expect(saved.ingredients[1].amount == .ml(180))
+    #expect(lines(.edit(saved, in: .oz)).prefix(2) == ["2 oz", "6 oz"])
+    // An amount you type is meant.
+    draft.ingredients[1].quantity = "5"
+    let changed = draft.recipe()
+    #expect(changed.ingredients[1].amount == .measured(Measure(5, .oz)))
+    #expect(page(changed, .oz)[1].text == "5 oz")
+  }
+
+  @Test func aShortHighballStillTopsUp() {
+    var recipe = Fixtures.recipe("common.gin-and-tonic")
+    recipe.ingredients[1].amount = .ml(60)
+    let remix = RecipeDraft.remix(of: recipe, id: "user.x", in: .oz).recipe()
+    #expect(page(recipe, .oz)[1].topUpGuide == "2 oz")
+    #expect(page(remix, .oz) == page(recipe, .oz))
+  }
+
+  /// Opening and saving never rounds what was saved, even where the line shows a guide.
+  @Test func editingAMixedHighballKeepsItsExactMixer() {
+    var recipe = Fixtures.recipe("common.gin-and-tonic")
+    recipe.ingredients[0].amount = .measured(Measure(2, .oz))
+    recipe.ingredients[1].amount = .ml(100)
+    let draft = RecipeDraft.edit(recipe, in: .oz)
+    #expect(lines(draft).prefix(2) == ["2 oz", "3½ oz"])
+    #expect(draft.recipe().ingredients == recipe.ingredients)
+  }
+
+  @Test func remixLeavesEverythingButPoursAsWritten() {
+    var recipe = Fixtures.recipe("iba.bramble")
+    recipe.ingredients = [
+      .init(name: "Gin", amount: .ml(50)),
+      .init(name: "Lemon juice", amount: .measured(Measure(20, upTo: 30, .ml))),
+      .init(name: "Honey syrup", amount: .measured(Measure(1, .tablespoon))),
+      .init(name: "Absinthe", amount: .measured(Measure(1, .barSpoon))),
+      .init(name: "Sugar", amount: .measured(Measure(2, .teaspoon))),
+      .init(name: "Bitters", amount: .measured(Measure(2, .dash))),
+      .init(name: "Water", amount: .measured(Measure(15, upTo: 16, .ml))),
+      .init(name: "Soda water", amount: .approximate(.topUp)),
+    ]
+    let remix = RecipeDraft.remix(of: recipe, id: "user.x", in: .oz).recipe()
+    #expect(remix.ingredients[0].amount == .measured(Measure(2, .oz)))
+    #expect(remix.ingredients[1].amount == .measured(Measure(0.625, upTo: 1, .oz)))
+    // Both ends of 15–16 ml round to ½ oz, which isn't a range: kept.
+    #expect(remix.ingredients.dropFirst(2) == recipe.ingredients.dropFirst(2))
+  }
+
+  @Test func anOunceRecipeRemixesInEitherUnit() {
+    var recipe = Fixtures.recipe("common.gin-and-tonic")
+    recipe.ingredients = [
+      .init(name: "Gin", amount: .measured(Measure(1.75, .oz))),
+      .init(name: "Tonic water", amount: .measured(Measure(40, .oz))),
+    ]
+    let metric = RecipeDraft.remix(of: recipe, id: "user.x", in: .ml)
+    #expect(lines(metric) == ["52.5 ml", "1200 ml"])
+    #expect(page(metric.recipe(), .ml) == page(recipe, .ml))
+    let ounces = RecipeDraft.remix(of: recipe, id: "user.x", in: .oz)
+    #expect(lines(ounces) == ["1¾ oz", "40 oz"])
+    #expect(ounces.recipe().ingredients == recipe.ingredients)
+    #expect(page(ounces.recipe(), .oz) == page(recipe, .oz))
+  }
+
+  @Test func editingKeepsTheSavedUnits() {
+    let recipe = Fixtures.recipe("common.gin-and-tonic")
+    for unit in VolumeUnit.allCases {
+      let draft = RecipeDraft.edit(recipe, in: unit)
+      #expect(draft.ingredients.prefix(2).allSatisfy { $0.unit == .measure(.ml) })
+      #expect(draft.recipe().ingredients == recipe.ingredients)
+    }
   }
 
   @Test func aRemixKeepsItsParentsTaste() {
