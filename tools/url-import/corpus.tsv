@@ -1,0 +1,25 @@
+# URL import corpus (#205): fixture name, then the page it was saved from.
+# tools/url-import/smoke re-fetches these live; the tests read the saved copies in
+# Packages/AppFeatures/Tests/AppFeaturesTests/URLImport/.
+tastingtable	https://www.tastingtable.com/cook/recipes/Classic-Negroni-Cocktail-Recipe
+imbibe	https://imbibemagazine.com/recipe/classic-daiquiri/
+bbcgoodfood	https://www.bbcgoodfood.com/recipes/mojito
+chowhound	https://www.chowhound.com/1696143/paper-plane-cocktail-recipe/
+recipetineats	https://www.recipetineats.com/mojito/
+jamieoliver	https://www.jamieoliver.com/recipes/cocktails/mojito
+americastestkitchen	https://www.americastestkitchen.com/recipes/13189-negroni
+vinepair	https://vinepair.com/cocktail-recipe/negroni/
+loveandlemons	https://www.loveandlemons.com/margarita-recipe/
+onceuponachef	https://www.onceuponachef.com/recipes/margaritas.html
+punch	https://punchdrink.com/recipes/negroni/
+kindred	https://kindredcocktails.com/cocktail/last-word
+diffords	https://www.diffordsguide.com/cocktails/recipe/1392/negroni
+iba	https://iba-world.com/iba-cocktail/negroni/
+substack	https://thespirits.substack.com/p/the-spirits-169-the-everyday-daiquiri
+tuxedono2	https://tuxedono2.com/margarita-cocktail-recipe
+smittenkitchen	https://smittenkitchen.com/2021/02/the-perfect-margarita/
+lcbo	https://www.lcbo.com/en/recipe/paper-plane/F202302036
+themanual	https://themanual.com/food-and-drink/best-margarita-recipe
+bcliquorstores	https://www.bcliquorstores.com/recipe/mojito
+liquor	https://www.liquor.com/recipes/negroni/
+cookieandkate	https://cookieandkate.com/classic-margarita-recipe/

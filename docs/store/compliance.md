@@ -54,6 +54,10 @@ Why:
   it doesn't change anything else.)
 - **iCloud sync isn't "collection"**: recipes, bars, favorites and preferences sync through the
   user's private CloudKit database and iCloud key-value store, which we can't read.
+- **Importing a recipe from a link isn't "collection"** (#205): the iPhone fetches the page the
+  user gives it directly from that site and reads it on device. No server of ours or proxy is
+  involved, and we never see the address. The site sees a normal request. The page's images are
+  never imported; the saved recipe credits the page (`sourceURL`).
 - **Photos aren't collected**: menu and shelf scans are read on device (Vision, Apple's
   on-device model) and never uploaded or kept.
 - **Apple Intelligence** (Foundation Models) runs on device. **Siri** requests go to Apple under

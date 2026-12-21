@@ -39,8 +39,9 @@ public final class RecipeDraftParser {
     }
   }
 
-  private let assembler: RecipeAssembler
-  private let usesModel: Bool
+  let assembler: RecipeAssembler
+  /// `false` for `heuristicOnly()`: parses never call the model.
+  let usesModel: Bool
   private let model = SystemLanguageModel.default
   private var nextSession: LanguageModelSession?
 
