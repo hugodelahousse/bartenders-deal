@@ -10,6 +10,7 @@ let package = Package(
   dependencies: [
     .package(path: "../RecipeKit"),
     .package(path: "../MakeItKit"),
+    .package(path: "../ShareInboxKit"),
     .package(path: "../CatalogKit"),
     .package(path: "../CocktailPlates"),
     .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7"),
@@ -17,14 +18,14 @@ let package = Package(
   targets: [
     .target(
       name: "AppFeatures",
-      dependencies: ["RecipeKit", "MakeItKit", "CatalogKit", "CocktailPlates"]),
+      dependencies: ["RecipeKit", "MakeItKit", "ShareInboxKit", "CatalogKit", "CocktailPlates"]),
     .testTarget(
       name: "AppFeaturesTests",
       dependencies: [
         "AppFeatures",
         .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
       ],
-      exclude: ["__Snapshots__", "Menu"]
+      exclude: ["__Snapshots__", "Menu", "URLImport"]
     ),
   ]
 )

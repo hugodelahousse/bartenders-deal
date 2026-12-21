@@ -1,5 +1,5 @@
 #!/bin/bash
-# Put the app (with the MakeItWidget Live Activity extension) on TestFlight: archive Release,
+# Put the app (with the MakeItWidget and ShareExtension extensions) on TestFlight: archive Release,
 # sign for the App Store, upload to App Store Connect. Runs the same on a Mac and in CI
 # (.github/workflows/testflight.yml, on a v* tag).
 #   scripts/testflight [version] [--allow-dirty] [--no-upload]
