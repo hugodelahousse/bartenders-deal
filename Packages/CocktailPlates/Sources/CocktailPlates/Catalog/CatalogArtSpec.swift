@@ -42,7 +42,7 @@ public struct CatalogArtSpec: Hashable, Codable, Sendable {
     case beer
     /// Milk bottle: cream, juices.
     case milk
-    /// Wide jar with a lid: honey, cherries, olives, sugar.
+    /// Wide jar with a lid: honey, cherries, olives, onions, sugar.
     case jar
     /// A tin: coconut cream.
     case can
@@ -65,7 +65,7 @@ public struct CatalogArtSpec: Hashable, Codable, Sendable {
 
   /// What a jar or bowl holds besides (or instead of) liquid.
   public enum Contents: String, Hashable, Codable, Sendable {
-    case cherries, olives, cubes, heap, spices
+    case cherries, olives, onions, cubes, heap, spices
   }
 
   public struct Label: Hashable, Codable, Sendable {
@@ -249,12 +249,16 @@ extension CatalogArtSpec {
       // Liqueurs
       "cat.triple-sec": bottle(.decanter, cap: .stopper, capColor: I.orange, label: "TRIPLE SEC", band: I.orange, print: .citrus),
       "cat.curacao": bottle(.round, c("#e8901e"), 0.3, cap: .cork, capColor: I.cork, label: "CURAÇAO", band: I.orange, print: .citrus),
+      "cat.blue-curacao": bottle(.round, c("#1f8fd8"), 0.4, cap: .cork, capColor: I.cork, label: "BLUE", band: I.blue, print: .citrus),
       "cat.maraschino": bottle(.wine, cap: .foil, capColor: I.red, label: "MARASCHINO", band: I.red, print: .berry),
       "cat.cherry-liqueur": bottle(.round, c("#9c0f2a"), 0.7, cap: .cork, capColor: I.cork, label: "CHERRY", band: I.red, print: .berry),
       "cat.apricot-liqueur": bottle(.round, c("#e8901e"), 0.4, cap: .cork, capColor: I.cork, label: "APRICOT", band: I.sunflower, print: .berry),
       "cat.peach-liqueur": bottle(.round, c("#e8b27a"), 0.3, cap: .cork, capColor: I.cork, label: "PEACH", band: I.orange, print: .berry),
       "cat.raspberry-liqueur": bottle(.round, c("#a3123a"), 0.6, cap: .cork, capColor: I.cork, label: "FRAMBOISE", band: I.pink, print: .berry),
       "cat.passion-fruit-liqueur": bottle(.tall, c("#f2a42a"), 0.4, capColor: I.purple, label: "PASSION", band: I.purple, print: .berry),
+      "cat.sloe-gin": bottle(.shouldered, c("#8a1838"), 0.6, cap: .cork, capColor: I.cork, label: "SLOE GIN", band: I.purple, print: .juniper),
+      "cat.apple-liqueur": bottle(.tall, c("#8fd14a"), 0.3, capColor: I.green, label: "SOUR APPLE", band: I.green, print: .orchard),
+      "cat.limoncello": bottle(.tall, c("#f2e04a"), 0.7, cap: .cork, capColor: I.cork, label: "LIMONCELLO", band: I.yellow, print: .citrus),
       "cat.chartreuse.green": bottle(.round, c("#8fb03a"), 0.5, cap: .cork, capColor: I.cork, label: "HERBAL", band: I.green, print: .herb),
       "cat.chartreuse.yellow": bottle(.round, c("#e0c03a"), 0.4, cap: .cork, capColor: I.cork, label: "HERBAL", band: I.yellow, print: .herb),
       "cat.benedictine": bottle(.round, amber, 0.3, cap: .cork, capColor: I.red, label: "HERBAL", band: I.red, print: .herb),
@@ -269,6 +273,7 @@ extension CatalogArtSpec {
       "cat.creme-de-violette": bottle(.tall, c("#8a7bb5"), 0.4, cap: .cork, capColor: I.cork, label: "VIOLETTE", band: I.purple, print: .herb),
       "cat.creme-de-cassis": bottle(.round, c("#4a1030"), 0.8, cap: .cork, capColor: I.cork, label: "CASSIS", band: I.purple, print: .berry),
       "cat.creme-de-mure": bottle(.round, c("#3a1030"), 0.8, cap: .cork, capColor: I.cork, label: "MÛRE", band: I.pink, print: .berry),
+      "cat.irish-cream": bottle(.round, c("#c9a27a"), 1, capColor: I.brass, label: "IRISH CREAM", band: I.green, print: .malt),
       "cat.falernum": bottle(.tall, c("#efe6b8"), 0.2, capColor: I.green, label: "FALERNUM", band: I.green, print: .herb),
       "cat.allspice-dram": bottle(.round, c("#5a1e10"), 0.6, cap: .cork, capColor: I.cork, label: "ALLSPICE", band: I.orange, print: .herb),
       // Bitters
@@ -330,6 +335,8 @@ extension CatalogArtSpec {
       // Dairy and eggs
       "cat.cream": bottle(.milk, c("#f5efe0"), 1, cap: .lid, capColor: I.blue, label: "CREAM", band: I.blue),
       "cat.coconut-cream": bottle(.can, cap: .none, label: "COCONUT", band: I.green),
+      "cat.milk": bottle(.milk, c("#fbf8f0"), 1, cap: .lid, capColor: I.aqua, label: "MILK", band: I.aqua),
+      "cat.butter": bottle(.jar, c("#f3dc8a"), 1, cap: .lid, capColor: I.yellow, label: "BUTTER", band: I.yellow),
       "cat.egg": produce(.egg),
       // Produce
       "cat.lemon": produce(.lemon), "cat.lime": produce(.lime), "cat.orange": produce(.orange),
@@ -351,6 +358,7 @@ extension CatalogArtSpec {
       "cat.vanilla-extract": bottle(.vial, c("#4a2a12"), 0.8, cap: .cork, capColor: I.cork, label: "VANILLA", band: I.brown),
       "cat.cocktail-cherries": bottle(.jar, c("#6a0a1a"), 0.5, cap: .lid, capColor: I.red, label: "CHERRIES", band: I.red, contents: .cherries),
       "cat.olives": bottle(.jar, c("#c9c48a"), 0.2, cap: .lid, capColor: I.green, label: "OLIVES", band: I.green, contents: .olives),
+      "cat.cocktail-onions": bottle(.jar, c("#e8e4cf"), 0.2, cap: .lid, capColor: I.purple, label: "ONIONS", band: I.purple, contents: .onions),
     ]
   }()
 }

@@ -151,7 +151,8 @@ struct BrowseMineTests {
   }
 
   @Test func searchCoversUserRecipes() {
-    let model = BrowseModel(recipes: Fixtures.myLibrary.recipes, query: .init(text: "mezcal"))
+    let model = BrowseModel(
+      recipes: Fixtures.myLibrary.recipes, query: .init(text: "mezcal negroni"))
     #expect(model.results.first?.id == "user.sample")
   }
 

@@ -651,8 +651,8 @@ final class CatalogArtBuilder {
     var rand = SeededRandom(seed: plateHash(id + contents.rawValue))
     let top = shape.fill - 0.02
     switch contents {
-    case .cherries, .olives:
-      let b = contents == .cherries ? 0.042 : 0.036
+    case .cherries, .olives, .onions:
+      let b = contents == .cherries ? 0.042 : contents == .onions ? 0.032 : 0.036
       var y = shape.floor + b
       var row = 0
       while y < top {
@@ -665,9 +665,12 @@ final class CatalogArtBuilder {
             primBall(
               contents == .cherries
                 ? BallOptions(c: c, b: b, col: "cherry", dimple: true)
-                : BallOptions(
-                  c: c, a: b * 1.25, b: b, dir: norm(V3(cos(a + 1), 0.3, sin(a + 1))), col: "olive",
-                  pimento: true)))
+                : contents == .onions
+                  ? BallOptions(c: c, b: b, col: "onion")
+                  : BallOptions(
+                    c: c, a: b * 1.25, b: b, dir: norm(V3(cos(a + 1), 0.3, sin(a + 1))),
+                    col: "olive",
+                    pimento: true)))
         }
         y += b * 1.55
         row += 1

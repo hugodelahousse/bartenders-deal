@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "seedVersion": 2,
+  "seedVersion": 3,
   "attribution": {
     "name": "Bartenders Deal classics",
     "url": "https://github.com/hugodelahousse/bartenders-deal/issues/104",
@@ -2696,6 +2696,2603 @@
         "Add the {1:honey} and {2:lemon juice}, then the {3:hot water}, and stir until the honey dissolves.",
         "Stir in the {0:whisky}.",
         "Garnish with a {4:lemon slice}, studded with a few {5:cloves} if you like."
+      ]
+    },
+    {
+      "id": "common.tom-collins",
+      "name": "Tom Collins",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Old Tom gin, lemon and sugar topped with soda. The tall, sour-sweet gin cooler that gave the Collins glass its name.",
+      "technique": "shake",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "refreshing",
+          "sour",
+          "citrus"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Old Tom gin",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon slice",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:Old Tom gin}, {1:lemon juice} and {2:simple syrup} with ice until cold.",
+        "Strain into a highball glass filled with fresh ice.",
+        "Top with the {3:soda water} and stir once.",
+        "Garnish with a {4:lemon slice} and a {5:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.spicy-margarita",
+      "name": "Spicy Margarita",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Tequila, lime and agave shaken with fresh jalapeño. A Tommy's-style Margarita with a slow, green heat.",
+      "technique": "shake",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "tequila"
+        ],
+        "flavors": [
+          "spicy",
+          "sour",
+          "citrus"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Tequila",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          },
+          "note": "100% agave"
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Agave nectar",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Jalapeño",
+          "amount": {
+            "value": 3,
+            "unit": "slice"
+          },
+          "note": "seeds out for less heat"
+        },
+        {
+          "name": "Salt rim",
+          "optional": true,
+          "garnish": true,
+          "note": "on half the rim"
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "If you like, run the {5:lime wedge} around half the rim of a rocks glass and dip it in {4:salt}.",
+        "Gently press the {3:jalapeño} slices in the bottom of a shaker.",
+        "Add the {0:tequila}, {1:lime juice} and {2:agave nectar}, fill with ice and shake hard.",
+        "Double strain into the glass over fresh ice and garnish with the {5:lime wedge}."
+      ]
+    },
+    {
+      "id": "common.vodka-martini",
+      "name": "Vodka Martini",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Ice-cold vodka with a whisper of dry vermouth: cleaner and softer than the gin original.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "taste": {
+        "boozy": 3,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        },
+        {
+          "name": "Green olive",
+          "optional": true,
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Stir the {0:vodka} and {1:dry vermouth} with plenty of ice until very cold, about 30 seconds.",
+        "Strain into a chilled martini glass.",
+        "Express a {2:lemon twist} over the drink, or garnish with a {3:green olive}."
+      ]
+    },
+    {
+      "id": "common.sangria",
+      "name": "Sangria",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Red wine, brandy and orange steeped with sliced fruit over ice. Spain's easygoing party punch, made by the glass.",
+      "technique": "build",
+      "glass": "wine",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "wine",
+          "brandy"
+        ],
+        "flavors": [
+          "fruity",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Red wine",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "fruity and young, like a Tempranillo"
+        },
+        {
+          "name": "Brandy",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Triple sec",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sugar",
+          "amount": {
+            "value": 1,
+            "unit": "teaspoon"
+          }
+        },
+        {
+          "name": "Orange",
+          "amount": {
+            "value": 2,
+            "unit": "slice"
+          }
+        },
+        {
+          "name": "Lemon",
+          "amount": {
+            "value": 1,
+            "unit": "slice"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "approx": "splash"
+          },
+          "optional": true
+        }
+      ],
+      "steps": [
+        "Stir the {4:sugar} into the {1:brandy}, {2:triple sec} and {3:orange juice} in a large wine glass until it dissolves.",
+        "Add the {5:orange} and {6:lemon} slices and pour in the {0:red wine}.",
+        "Fill with ice and stir. Leave it a few minutes if you can, so the fruit flavours the wine.",
+        "Top with a splash of {7:soda water} if you like it lighter."
+      ]
+    },
+    {
+      "id": "common.strawberry-daiquiri",
+      "name": "Strawberry Daiquiri",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Daiquiri blended with ripe strawberries and ice: the frozen, fruity one everyone orders on holiday.",
+      "technique": "blend",
+      "glass": "hurricane",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "fruity",
+          "sweet",
+          "refreshing"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 3
+      },
+      "ingredients": [
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Strawberries",
+          "amount": {
+            "value": 5,
+            "unit": "piece"
+          },
+          "note": "hulled"
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Strawberries",
+          "garnish": true,
+          "note": "one, split onto the rim"
+        }
+      ],
+      "steps": [
+        "Add the {0:white rum}, {1:strawberries}, {2:lime juice} and {3:simple syrup} to a blender with a cup of crushed ice.",
+        "Blend until smooth and thick.",
+        "Pour into a chilled glass and garnish with a {4:strawberry} on the rim."
+      ]
+    },
+    {
+      "id": "common.rum-punch",
+      "name": "Rum Punch",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Two rums, pineapple, orange, lime and grenadine under a dusting of nutmeg. The Caribbean's sour, sweet, strong and weak in one glass.",
+      "technique": "shake",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "tropical",
+          "fruity",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 3
+      },
+      "ingredients": [
+        {
+          "name": "Dark rum",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh pineapple juice",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 2,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Nutmeg",
+          "garnish": true,
+          "note": "freshly grated"
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:dark rum}, {1:white rum}, {2:pineapple juice}, {3:orange juice}, {4:lime juice}, {5:grenadine} and {6:bitters} to a shaker with ice.",
+        "Shake until cold.",
+        "Strain into a tall glass over fresh ice.",
+        "Grate {7:nutmeg} over the top and garnish with an {8:orange slice} and a {9:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.mulled-wine",
+      "name": "Mulled Wine",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Red wine warmed with orange, sugar and whole spices, finished with a splash of brandy. The winter-market classic.",
+      "technique": "build",
+      "glass": "irishCoffee",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "wine",
+          "brandy"
+        ],
+        "flavors": [
+          "spicy",
+          "fruity",
+          "sweet"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 2,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Red wine",
+          "amount": {
+            "value": 150,
+            "unit": "ml"
+          },
+          "note": "fruity, nothing expensive"
+        },
+        {
+          "name": "Brandy",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sugar",
+          "amount": {
+            "value": 2,
+            "unit": "teaspoon"
+          }
+        },
+        {
+          "name": "Orange",
+          "amount": {
+            "value": 2,
+            "unit": "slice"
+          }
+        },
+        {
+          "name": "Cloves",
+          "amount": {
+            "value": 3,
+            "unit": "piece"
+          }
+        },
+        {
+          "name": "Cinnamon",
+          "amount": {
+            "value": 1,
+            "unit": "piece"
+          },
+          "note": "a stick"
+        },
+        {
+          "name": "Star anise",
+          "amount": {
+            "value": 1,
+            "unit": "piece"
+          }
+        }
+      ],
+      "steps": [
+        "Put the {0:red wine}, {2:sugar}, {3:orange} slices, {4:cloves}, {5:cinnamon} and {6:star anise} in a small pan.",
+        "Warm gently for about 10 minutes, stirring now and then. Don't let it boil.",
+        "Take it off the heat and stir in the {1:brandy}.",
+        "Pour into a heatproof glass or mug, spices and all."
+      ]
+    },
+    {
+      "id": "common.eggnog",
+      "name": "Eggnog",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Bourbon and dark rum shaken with egg yolk, milk, cream and sugar under fresh nutmeg. The Christmas classic, made by the glass.",
+      "technique": "shake",
+      "glass": "rocks",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "whiskey",
+          "rum"
+        ],
+        "flavors": [
+          "creamy",
+          "sweet",
+          "spicy"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Bourbon whiskey",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Dark rum",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Egg yolk",
+          "amount": {
+            "value": 1,
+            "unit": "piece"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Milk",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          },
+          "note": "whole"
+        },
+        {
+          "name": "Cream",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Nutmeg",
+          "garnish": true,
+          "note": "freshly grated"
+        }
+      ],
+      "steps": [
+        "Shake the {2:egg yolk} and {3:simple syrup} without ice for a few seconds, until pale.",
+        "Add the {0:bourbon}, {1:rum}, {4:milk} and {5:cream}, fill with ice and shake hard.",
+        "Strain into a chilled glass.",
+        "Grate fresh {6:nutmeg} over the top."
+      ]
+    },
+    {
+      "id": "common.kentucky-mule",
+      "name": "Kentucky Mule",
+      "source": "classic",
+      "revision": 1,
+      "summary": "The Moscow Mule made with bourbon: spicy ginger and lime with a warm vanilla edge.",
+      "technique": "build",
+      "glass": "copperMug",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "whiskey"
+        ],
+        "flavors": [
+          "refreshing",
+          "spicy"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1
+      },
+      "ingredients": [
+        {
+          "name": "Bourbon whiskey",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Ginger beer",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a copper mug with ice.",
+        "Add the {0:bourbon} and {1:lime juice}, then top with the {2:ginger beer}.",
+        "Stir gently and garnish with a {3:lime wedge} and a {4:mint sprig}."
+      ]
+    },
+    {
+      "id": "common.fuzzy-navel",
+      "name": "Fuzzy Navel",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Peach schnapps and orange juice over ice: soft, sweet and easy.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "fruity",
+          "sweet"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 3,
+        "sour": 1,
+        "fruity": 3
+      },
+      "ingredients": [
+        {
+          "name": "Peach schnapps",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Pour in the {0:peach schnapps}, then the {1:orange juice}, and stir.",
+        "Garnish with an {2:orange slice}."
+      ]
+    },
+    {
+      "id": "common.blue-lagoon",
+      "name": "Blue Lagoon",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka, blue curaçao and lemon topped with lemon-lime soda. Electric blue and sweet-tart.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "citrus",
+          "sweet",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 40,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Blue curaçao",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon-lime soda",
+          "amount": {
+            "value": 100,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon slice",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the {0:vodka}, {1:blue curaçao} and {2:lemon juice}, then top with the {3:lemon-lime soda}.",
+        "Stir gently and garnish with a {4:lemon slice} and a {5:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.mudslide",
+      "name": "Mudslide",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Equal parts vodka, coffee liqueur and Irish cream over ice: a boozy iced coffee with cream.",
+      "technique": "shake",
+      "glass": "rocks",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "creamy",
+          "coffee",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 3,
+        "bitter": 1,
+        "boozy": 1
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Coffee liqueur",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Irish cream",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        }
+      ],
+      "steps": [
+        "Add the {0:vodka}, {1:coffee liqueur} and {2:Irish cream} to a shaker with ice.",
+        "Shake until cold and frothy.",
+        "Strain into a rocks glass over fresh ice."
+      ]
+    },
+    {
+      "id": "common.appletini",
+      "name": "Appletini",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka and sour apple liqueur, shaken bright green. The sweet-tart star of the 1990s martini menu.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "fruity",
+          "sweet",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sour apple liqueur",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        }
+      ],
+      "steps": [
+        "Shake the {0:vodka}, {1:sour apple liqueur} and {2:lemon juice} with ice until very cold.",
+        "Strain into a chilled martini glass."
+      ]
+    },
+    {
+      "id": "common.limoncello-spritz",
+      "name": "Limoncello Spritz",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Limoncello topped with prosecco and soda over ice, with a sprig of mint. The Amalfi Coast's sunny take on the spritz.",
+      "technique": "build",
+      "glass": "wine",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur",
+          "wine"
+        ],
+        "flavors": [
+          "citrus",
+          "sparkling",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Limoncello",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          },
+          "note": "from the freezer"
+        },
+        {
+          "name": "Prosecco",
+          "amount": {
+            "value": 90,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon slice",
+          "garnish": true
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a large wine glass with ice.",
+        "Pour in the {0:limoncello}, then the {1:prosecco} and the {2:soda water}.",
+        "Stir once, gently, and garnish with a {3:lemon slice} and a {4:mint sprig}."
+      ]
+    },
+    {
+      "id": "common.gibson",
+      "name": "Gibson",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Dry Martini garnished with pickled onions instead of an olive or twist, for a savoury, briny edge.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "taste": {
+        "boozy": 3,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cocktail onion",
+          "garnish": true,
+          "note": "two or three on a pick"
+        }
+      ],
+      "steps": [
+        "Stir the {0:gin} and {1:dry vermouth} with plenty of ice until very cold, about 30 seconds.",
+        "Strain into a chilled martini glass.",
+        "Garnish with {2:cocktail onions} on a pick."
+      ]
+    },
+    {
+      "id": "common.sloe-gin-fizz",
+      "name": "Sloe Gin Fizz",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Sloe gin, lemon and sugar lengthened with soda: plummy, tart and ruby red.",
+      "technique": "shake",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "fruity",
+          "sour",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Sloe gin",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:sloe gin}, {1:lemon juice} and {2:simple syrup} hard with ice.",
+        "Strain into a highball glass over fresh ice.",
+        "Top with the {3:soda water} and garnish with a {4:lemon slice}."
+      ]
+    },
+    {
+      "id": "common.hot-buttered-rum",
+      "name": "Hot Buttered Rum",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Dark rum, butter, dark sugar and warm spices in hot water. Rich, cosy and best by a fire.",
+      "technique": "build",
+      "glass": "irishCoffee",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "spicy",
+          "sweet"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 1,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Dark rum",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Butter",
+          "amount": {
+            "value": 2,
+            "unit": "teaspoon"
+          },
+          "note": "unsalted, soft"
+        },
+        {
+          "name": "Demerara syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Water",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "just off the boil"
+        },
+        {
+          "name": "Cinnamon",
+          "amount": {
+            "value": 1,
+            "unit": "piece"
+          },
+          "note": "a stick"
+        },
+        {
+          "name": "Cloves",
+          "amount": {
+            "value": 2,
+            "unit": "piece"
+          }
+        },
+        {
+          "name": "Nutmeg",
+          "garnish": true,
+          "note": "freshly grated"
+        }
+      ],
+      "steps": [
+        "Rinse a heatproof mug with boiling {3:water} to warm it, then pour it out.",
+        "Put the {1:butter}, {2:demerara syrup}, {5:cloves} and {4:cinnamon} stick in the mug.",
+        "Pour in the {0:rum} and the hot {3:water}, and stir until it all melts together.",
+        "Grate a little {6:nutmeg} over the top."
+      ]
+    },
+    {
+      "id": "common.gin-gin-mule",
+      "name": "Gin-Gin Mule",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Audrey Saunders' cross of a Mojito and a Moscow Mule: gin, lime, mint and a splash of ginger beer.",
+      "technique": "shake",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "refreshing",
+          "herbal",
+          "spicy"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "herbal": 2
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Mint",
+          "amount": {
+            "value": 8,
+            "unit": "leaf"
+          }
+        },
+        {
+          "name": "Ginger beer",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Gently press the {3:mint} with the {2:simple syrup} and {1:lime juice} in a shaker.",
+        "Add the {0:gin}, fill with ice and shake.",
+        "Strain into a highball glass over fresh ice and top with the {4:ginger beer}.",
+        "Garnish with a {5:mint sprig} and a {6:lime wedge}."
+      ]
+    },
+    {
+      "id": "common.mezcal-mule",
+      "name": "Mezcal Mule",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Moscow Mule with smoky mezcal, lime and a touch of agave, cooled with cucumber.",
+      "technique": "build",
+      "glass": "copperMug",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "mezcal"
+        ],
+        "flavors": [
+          "smoky",
+          "spicy",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Mezcal",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Agave nectar",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Ginger beer",
+          "amount": {
+            "value": 100,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cucumber slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a copper mug with ice.",
+        "Add the {0:mezcal}, {1:lime juice} and {2:agave nectar}, then top with the {3:ginger beer}.",
+        "Stir gently and garnish with a {4:cucumber slice}."
+      ]
+    },
+    {
+      "id": "common.pink-lady",
+      "name": "Pink Lady",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin and apple brandy with lemon, grenadine and egg white: pale pink, silky and tart.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin",
+          "brandy"
+        ],
+        "flavors": [
+          "fruity",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Calvados",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Egg white",
+          "amount": {
+            "value": 1,
+            "unit": "piece"
+          }
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:gin}, {1:calvados}, {2:lemon juice}, {3:grenadine} and {4:egg white} without ice to foam.",
+        "Add ice and shake again until cold.",
+        "Double strain into a chilled coupe and garnish with a {5:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.blue-hawaiian",
+      "name": "Blue Hawaiian",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rum, blue curaçao, pineapple and coconut: a Piña Colada in Pacific blue.",
+      "technique": "shake",
+      "glass": "hurricane",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "tropical",
+          "creamy",
+          "sweet"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 3,
+        "boozy": 1,
+        "fruity": 3
+      },
+      "ingredients": [
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Blue curaçao",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh pineapple juice",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Coconut cream",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Pineapple wedge",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:white rum}, {1:blue curaçao}, {2:pineapple juice} and {3:coconut cream} to a shaker with ice.",
+        "Shake hard until frothy.",
+        "Strain into a hurricane glass over crushed ice.",
+        "Garnish with a {4:pineapple wedge} and a {5:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.azalea",
+      "name": "Azalea",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Vodka, pineapple and lemon with a drizzle of grenadine sinking through it. The pink spring sipper of Augusta's golf week.",
+      "technique": "shake",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "vodka"
+        ],
+        "flavors": [
+          "fruity",
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Vodka",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh pineapple juice",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:vodka}, {1:pineapple juice}, {2:lemon juice} and {3:simple syrup} with ice.",
+        "Strain into a highball glass over fresh ice.",
+        "Drizzle the {4:grenadine} over the top so it sinks, and garnish with a {5:lemon slice}."
+      ]
+    },
+    {
+      "id": "common.saturn",
+      "name": "Saturn",
+      "source": "classic",
+      "revision": 1,
+      "summary": "J. \"Popo\" Galsini's 1967 gin tiki drink: passion fruit, lemon, falernum and orgeat. Bright, nutty and tropical.",
+      "technique": "shake",
+      "glass": "tiki",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "tropical",
+          "fruity"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "herbal": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 40,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Passion fruit syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Falernum",
+          "amount": {
+            "value": 8,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orgeat syrup",
+          "amount": {
+            "value": 8,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:gin}, {1:lemon juice}, {2:passion fruit syrup}, {3:falernum} and {4:orgeat} to a shaker with crushed ice.",
+        "Shake briefly, then pour everything into a tiki mug and top up with more crushed ice.",
+        "Garnish with a {5:lemon twist} and a {6:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.scorpion",
+      "name": "Scorpion",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rum and brandy with orange, lemon and orgeat over crushed ice. A tiki punch usually served by the bowl; this is one serving.",
+      "technique": "shake",
+      "glass": "tiki",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "rum",
+          "brandy"
+        ],
+        "flavors": [
+          "tropical",
+          "fruity"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Brandy",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orgeat syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange slice",
+          "garnish": true
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Add the {0:white rum}, {1:brandy}, {2:orange juice}, {3:lemon juice} and {4:orgeat} to a shaker with ice.",
+        "Shake until cold.",
+        "Strain into a tiki mug over crushed ice.",
+        "Garnish with an {5:orange slice} and a {6:mint sprig}."
+      ]
+    },
+    {
+      "id": "common.bijou",
+      "name": "Bijou",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Equal parts gin, sweet vermouth and green Chartreuse: a jewel-toned, herbal classic from the 1890s.",
+      "technique": "stir",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "herbal",
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "taste": {
+        "sweet": 2,
+        "boozy": 3,
+        "herbal": 3
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sweet vermouth",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Green Chartreuse",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Stir the {0:gin}, {1:sweet vermouth}, {2:green Chartreuse} and {3:orange bitters} with ice until cold.",
+        "Strain into a chilled coupe.",
+        "Express a {4:lemon twist} over the top and garnish with a {5:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.pegu-club",
+      "name": "Pegu Club",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin, orange curaçao and lime with two kinds of bitters. The house drink of a 1920s officers' club in Rangoon.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "citrus",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange curaçao",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Orange bitters",
+          "amount": {
+            "value": 1,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Lime twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:gin}, {1:orange curaçao}, {2:lime juice}, {3:Angostura} and {4:orange bitters} with ice until cold.",
+        "Double strain into a chilled coupe and garnish with a {5:lime twist}."
+      ]
+    },
+    {
+      "id": "common.hotel-nacional",
+      "name": "Hotel Nacional",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rum, pineapple, apricot and lime, named for Havana's grand hotel.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "fruity",
+          "tropical"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "White rum",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh pineapple juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Apricot brandy",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 5,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lime slice",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:white rum}, {1:pineapple juice}, {2:apricot brandy}, {3:lime juice} and {4:simple syrup} with ice until cold.",
+        "Strain into a chilled coupe and garnish with a {5:lime slice}."
+      ]
+    },
+    {
+      "id": "common.queens-park-swizzle",
+      "name": "Queen's Park Swizzle",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Demerara rum, lime, sugar and mint swizzled over crushed ice and crowned with a red band of bitters.",
+      "technique": "swizzle",
+      "glass": "highball",
+      "ice": "crushed",
+      "tags": {
+        "baseSpirits": [
+          "rum"
+        ],
+        "flavors": [
+          "herbal",
+          "refreshing"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 1,
+        "boozy": 2,
+        "herbal": 2
+      },
+      "ingredients": [
+        {
+          "name": "Demerara rum",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 25,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Demerara syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Mint",
+          "amount": {
+            "value": 8,
+            "unit": "leaf"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 4,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Mint sprig",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Lightly press the {3:mint} in a highball glass with the {2:demerara syrup} and {1:lime juice}.",
+        "Add the {0:rum} and fill the glass with crushed ice.",
+        "Spin a swizzle stick (or bar spoon) between your palms until the glass frosts, then top with more crushed ice.",
+        "Float the {4:bitters} on top and garnish with a {5:mint sprig}."
+      ]
+    },
+    {
+      "id": "common.ti-punch",
+      "name": "Ti' Punch",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rhum agricole, a coin of lime and a little cane syrup, stirred in the glass. Martinique's everyday aperitif, which each drinker mixes to taste.",
+      "technique": "build",
+      "glass": "rocks",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "rhumAgricole"
+        ],
+        "flavors": [
+          "spiritForward"
+        ],
+        "strength": "strong"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 3,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Martinique rhum agricole",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          },
+          "note": "cane syrup if you have it"
+        },
+        {
+          "name": "Lime",
+          "amount": {
+            "value": 1,
+            "unit": "piece"
+          },
+          "note": "a coin cut from the side, with a little flesh"
+        }
+      ],
+      "steps": [
+        "Squeeze the {2:lime} coin into a small rocks glass and drop it in.",
+        "Add the {1:simple syrup} and stir to coat the glass.",
+        "Pour in the {0:rhum agricole} and stir. Add an ice cube if you like."
+      ]
+    },
+    {
+      "id": "common.london-calling",
+      "name": "London Calling",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Chris Jepson's modern London classic: gin, dry fino sherry, lemon and orange bitters. Crisp and nutty.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "citrus",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 40,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fino sherry",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange bitters",
+          "amount": {
+            "value": 2,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Grapefruit twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:gin}, {1:fino sherry}, {2:lemon juice}, {3:simple syrup} and {4:orange bitters} with ice until cold.",
+        "Double strain into a chilled coupe and garnish with a {5:grapefruit twist}."
+      ]
+    },
+    {
+      "id": "common.division-bell",
+      "name": "Division Bell",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Phil Ward's smoky cousin of the Last Word: mezcal, Aperol, maraschino and lime.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "mezcal"
+        ],
+        "flavors": [
+          "smoky",
+          "bitter",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 2,
+        "boozy": 1,
+        "fruity": 1
+      },
+      "ingredients": [
+        {
+          "name": "Mezcal",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Aperol",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Maraschino liqueur",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grapefruit twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:mezcal}, {1:Aperol}, {2:maraschino} and {3:lime juice} with ice until cold.",
+        "Double strain into a chilled coupe and garnish with a {4:grapefruit twist}."
+      ]
+    },
+    {
+      "id": "common.bronx",
+      "name": "Bronx",
+      "source": "classic",
+      "revision": 1,
+      "summary": "A Perfect Martini shaken with fresh orange juice. A Prohibition-era favourite named for the New York borough.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "fruity",
+          "citrus"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "sour": 1,
+        "boozy": 2,
+        "herbal": 1,
+        "fruity": 2
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Sweet vermouth",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Dry vermouth",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Orange twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:gin}, {1:sweet vermouth}, {2:dry vermouth} and {3:orange juice} with ice until cold.",
+        "Strain into a chilled coupe and garnish with an {4:orange twist}."
+      ]
+    },
+    {
+      "id": "common.twentieth-century",
+      "name": "Twentieth Century",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Gin, Lillet, white crème de cacao and lemon: a bright sour with a whisper of chocolate, named for a 1930s luxury train.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "gin"
+        ],
+        "flavors": [
+          "citrus",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "herbal": 1
+      },
+      "ingredients": [
+        {
+          "name": "Gin",
+          "amount": {
+            "value": 45,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lillet Blanc",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "White crème de cacao",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:gin}, {1:Lillet Blanc}, {2:crème de cacao} and {3:lemon juice} with ice until cold.",
+        "Strain into a chilled coupe and garnish with a {4:lemon twist}."
+      ]
+    },
+    {
+      "id": "common.chilcano",
+      "name": "Chilcano",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Pisco, lime and ginger ale with a few dashes of bitters. Peru's other national drink, and the easiest.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "pisco"
+        ],
+        "flavors": [
+          "refreshing",
+          "spicy"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 1,
+        "boozy": 1,
+        "fruity": 1
+      },
+      "ingredients": [
+        {
+          "name": "Pisco",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Ginger ale",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Angostura bitters",
+          "amount": {
+            "value": 3,
+            "unit": "dash"
+          }
+        },
+        {
+          "name": "Lime wedge",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice.",
+        "Add the {0:pisco}, {1:lime juice} and {2:simple syrup}, then top with the {3:ginger ale}.",
+        "Stir gently, dash the {4:bitters} over the drink and garnish with a {5:lime wedge}."
+      ]
+    },
+    {
+      "id": "common.ward-eight",
+      "name": "Ward Eight",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Rye, lemon, orange and grenadine: Boston's 1898 whiskey sour, named for a political ward.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "whiskey"
+        ],
+        "flavors": [
+          "sour",
+          "fruity"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "boozy": 2,
+        "fruity": 1
+      },
+      "ingredients": [
+        {
+          "name": "Rye whiskey",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lemon juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh orange juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Grenadine",
+          "amount": {
+            "value": 10,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Cocktail cherry",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Shake the {0:rye}, {1:lemon juice}, {2:orange juice} and {3:grenadine} with ice until cold.",
+        "Strain into a chilled coupe and garnish with a {4:cocktail cherry}."
+      ]
+    },
+    {
+      "id": "common.death-in-the-afternoon",
+      "name": "Death in the Afternoon",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Absinthe topped with Champagne until it clouds. Hemingway's own recipe: anise-sharp, dry and stronger than it looks.",
+      "technique": "build",
+      "glass": "flute",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "wine",
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "herbal",
+          "sparkling"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 1,
+        "boozy": 2,
+        "herbal": 3
+      },
+      "ingredients": [
+        {
+          "name": "Absinthe",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Champagne",
+          "amount": {
+            "value": 120,
+            "unit": "ml"
+          },
+          "note": "well chilled"
+        }
+      ],
+      "steps": [
+        "Pour the {0:absinthe} into a chilled flute.",
+        "Top slowly with the {1:Champagne}, until the drink turns milky."
+      ]
+    },
+    {
+      "id": "common.presbyterian",
+      "name": "Presbyterian",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Scotch lengthened with half ginger ale, half soda: drier and lighter than a whisky and ginger.",
+      "technique": "build",
+      "glass": "highball",
+      "ice": "cubes",
+      "tags": {
+        "baseSpirits": [
+          "scotch"
+        ],
+        "flavors": [
+          "refreshing"
+        ],
+        "strength": "light"
+      },
+      "taste": {
+        "sweet": 1,
+        "boozy": 1
+      },
+      "ingredients": [
+        {
+          "name": "Blended Scotch whisky",
+          "amount": {
+            "value": 50,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Ginger ale",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Soda water",
+          "amount": {
+            "value": 60,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Lemon twist",
+          "garnish": true
+        }
+      ],
+      "steps": [
+        "Fill a highball glass with ice and add the {0:Scotch}.",
+        "Top with the {1:ginger ale} and {2:soda water}, and stir once.",
+        "Express a {3:lemon twist} over the drink and drop it in."
+      ]
+    },
+    {
+      "id": "common.industry-sour",
+      "name": "Industry Sour",
+      "source": "classic",
+      "revision": 1,
+      "summary": "Equal parts Fernet and green Chartreuse, soured with lime: the bartenders' handshake, turned into a drink.",
+      "technique": "shake",
+      "glass": "cocktail",
+      "ice": "none",
+      "tags": {
+        "baseSpirits": [
+          "bitterOrLiqueur"
+        ],
+        "flavors": [
+          "bitter",
+          "herbal",
+          "sour"
+        ],
+        "strength": "medium"
+      },
+      "taste": {
+        "sweet": 2,
+        "sour": 2,
+        "bitter": 3,
+        "boozy": 2,
+        "herbal": 3
+      },
+      "ingredients": [
+        {
+          "name": "Fernet-Branca",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Green Chartreuse",
+          "amount": {
+            "value": 30,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Fresh lime juice",
+          "amount": {
+            "value": 20,
+            "unit": "ml"
+          }
+        },
+        {
+          "name": "Simple syrup",
+          "amount": {
+            "value": 15,
+            "unit": "ml"
+          }
+        }
+      ],
+      "steps": [
+        "Shake the {0:Fernet}, {1:green Chartreuse}, {2:lime juice} and {3:simple syrup} with ice until cold.",
+        "Strain into a chilled coupe."
       ]
     }
   ]
