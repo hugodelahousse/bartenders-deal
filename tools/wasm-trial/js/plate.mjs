@@ -71,6 +71,15 @@ export function instantiate(module) {
   const layouts = { card: [0, 1], list: [1, 2], square: [2, 1], paper: [0, 0], wide: [3, 1], web: [4, 1] };
   return {
     memory, exports: x,
+    /** The drawing as a display list for `fastRasterizer`, until the next call. */
+    scene(json, { style = 'riso', layout = 'card', number = 0 } = {}) {
+      const bytes = encoder.encode(json), p = x.plate_alloc(bytes.length);
+      new Uint8Array(memory.buffer, p, bytes.length).set(bytes);
+      const r = x.plate_scene(p, bytes.length, number, styles[style], ...layouts[layout]);
+      x.plate_free(p);
+      if (!r) throw new Error('plate_scene: could not read the drink');
+      return new Uint32Array(memory.buffer, r, x.plate_scene_length());
+    },
     /** json: a RecipeKit recipe. Returns the SVG text, `raw` as
      * SVGWriter writes it. */
     svg(json, { style = 'riso', layout = 'card', number = 0, id = 0, raw = false } = {}) {

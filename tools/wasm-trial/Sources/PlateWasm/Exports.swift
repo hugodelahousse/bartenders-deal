@@ -42,6 +42,29 @@ public func plateSVG(
   return output.withUnsafeBufferPointer { $0.baseAddress }
 }
 
+nonisolated(unsafe) private var words: [UInt32] = []
+
+@_expose(wasm, "plate_scene_length") @_cdecl("plate_scene_length")
+public func plateSceneLength() -> Int32 { Int32(words.count) }
+
+/// The drawing as the rasteriser's display list (`SceneBytes`), `plate_scene_length()` words.
+@_expose(wasm, "plate_scene") @_cdecl("plate_scene")
+public func plateScene(
+  _ p: UnsafeRawPointer, _ n: Int32, _ number: Int32, _ style: Int32, _ layout: Int32,
+  _ ground: Int32
+) -> UnsafePointer<UInt32>? {
+  guard let recipe = decode(UnsafeRawBufferPointer(start: p, count: Int(n))) else { return nil }
+  webCard = layout == 4
+  words =
+    SceneBytes(
+      PlateRenderer.scene(
+        PlateSpec(recipe: recipe, number: number > 0 ? Int(number) : nil),
+        style: style == 0 ? .engraved : .riso, layout: trialLayout(layout),
+        ground: trialGround(ground))
+    ).words
+  return words.withUnsafeBufferPointer { $0.baseAddress }
+}
+
 private func decode(_ bytes: UnsafeRawBufferPointer) -> Recipe? {
   #if BARE
   JSON(bytes.assumingMemoryBound(to: UInt8.self)).flatMap { Recipe($0) }

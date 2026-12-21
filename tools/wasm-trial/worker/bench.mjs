@@ -1,38 +1,22 @@
-// node worker/bench.mjs: CPU per request of what the Worker does, in Node's V8 (wrangler dev
-// reports no CPU time): medians over fresh processes, with and without drawing once at startup.
-import { spawnSync } from 'node:child_process';
+// node worker/bench.mjs: the Worker in Cloudflare's own runtime (workerd, on this machine:
+// nothing is deployed), requests timed from outside. workerd gives no CPU times; js/fast-bench.mjs
+// has those.
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { instantiate } from '../js/plate.mjs';
-import { rasterizer } from '../js/raster.mjs';
-import { warm } from './warm.mjs';
-const read = (id) => fs.readFileSync(`build/native/recipes/iba.${id}.json`, 'utf8');
-const JOBS = { 'svg riso': ['riso', 0], 'svg engraved': ['engraved', 0], 'favicon 32 riso': ['riso', 32], 'touch icon 180 riso': ['riso', 180], 'preview 1200x630 riso': ['riso', 1200], 'preview 1200x630 engraved': ['engraved', 1200] };
-const median = (xs) => xs.sort((a, b) => a - b)[xs.length >> 1];
-const cpu = (f) => { const c = process.cpuUsage(), t = performance.now(); f(); const d = process.cpuUsage(c); return [performance.now() - t, (d.user + d.system) / 1000]; };
-if (process.argv[2] === '--one') {
-  const [, , , job, warmUp] = process.argv, [style, width] = JOBS[job];
-  const a = fs.readFileSync('build/embedded.wasm'), b = fs.readFileSync('build/raster-plain.wasm');
-  let plate, raster;
-  const [startup] = cpu(() => {
-    plate = instantiate(new WebAssembly.Module(a)); raster = rasterizer(new WebAssembly.Module(b));
-    if (warmUp === 'warm') warm(plate, raster, read('cosmopolitan'));
-  });
-  const request = (id) => cpu(() => {
-    const svg = plate.svg(read(id), { style, layout: width === 1200 ? 'wide' : 'square' });
-    if (width) { raster.draw(svg, width); raster.png(); }
-  })[0];
-  const first = request('old-fashioned'), second = request('mojito');
-  for (let i = 0; i < 40; i++) request('negroni');
-  console.log(JSON.stringify({ startup, first, second, later: median(Array.from({ length: 20 }, () => request('mojito'))) }));
-} else {
-  for (const w of ['cold', 'warm']) for (const job of Object.keys(JOBS)) {
-    const runs = Array.from({ length: 9 }, () => {
-      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--one', job, w], { encoding: 'utf8' });
-      if (r.status) throw new Error(r.stderr);
-      return JSON.parse(r.stdout);
-    });
-    const m = (k) => median(runs.map((r) => r[k])).toFixed(1).padStart(6);
-    console.log(`${w === 'warm' ? 'drawn at startup' : 'no warm-up      '} ${job.padEnd(26)} startup ${m('startup')}  first ${m('first')}  second ${m('second')}  later ${m('later')} ms`);
+import { unstable_startWorker } from 'wrangler';
+const worker = await unstable_startWorker({ config: 'worker/wrangler.jsonc', dev: { logLevel: 'error', watch: false } });
+await worker.ready;
+const read = (id) => fs.readFileSync(`build/native/recipes/${id}.json`, 'utf8');
+const ids = ['iba.negroni', 'iba.last-word', 'common.kentucky-mule', 'iba.french-75', 'iba.zombie'];
+for (const [name, query] of [['1200x630 riso', 'w=1200'], ['1200x630 engraved', 'w=1200&style=engraved'], ['180', 'w=180'], ['32', 'w=32'], ['svg', '']]) {
+  const times = [];
+  for (let k = 0; k < 4; k++) for (const id of ids) {
+    const t = performance.now(), r = await worker.fetch('http://x/?' + query, { method: 'POST', body: read(id) });
+    const body = Buffer.from(await r.arrayBuffer());
+    times.push(performance.now() - t);
+    if (r.status !== 200) throw new Error(body.toString());
+    if (k === 0 && id === ids[0]) fs.writeFileSync(`build/worker-${name.replace(/\W+/g, '-')}`, body);
   }
+  times.sort((a, b) => a - b);
+  console.log(name.padEnd(18), 'median', times[10].toFixed(1), 'ms, slowest', times.at(-1).toFixed(1), 'ms (with the local round trip)');
 }
+await worker.dispose();

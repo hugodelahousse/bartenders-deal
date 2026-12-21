@@ -1,0 +1,3 @@
+# V8 has WebAssembly SIMD; tiny-skia and zlib-rs use it.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

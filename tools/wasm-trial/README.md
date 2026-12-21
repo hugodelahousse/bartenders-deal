@@ -27,6 +27,20 @@ Then, all from this folder (results are on the issue):
 | `raster/build.sh` | SVG to PNG (resvg, Rust). First: `uv run --with fonttools --with brotli tools/fonts.py ../../Packages/CocktailPlates/Sources/CocktailPlates/Resources/Fonts raster/fonts` |
 | `node js/raster-bench.mjs`, `node js/all-drinks.mjs`, `node worker/bench.mjs` | PNG times and sizes: one drink, all of them, and as Worker requests |
 
+### Recipe to PNG without SVG
+
+`fast/` is a small rasteriser for exactly what these drawings use. Swift writes the drawing as a list of
+numbers (`Shims/Slim/SceneBytes.swift`), `fast/src/scene.rs` draws it, `fast/src/png.rs` writes a
+256-colour PNG. It refuses anything it doesn't know (text and paper, so far). resvg (`raster/`) stays as
+the reference it's checked against.
+
+| Command | What it does |
+|---|---|
+| `fast/build.sh` | builds `build/plate-raster.wasm` |
+| `node js/compare.mjs [1200\|180\|32]` | every drink against resvg, before and after the PNG |
+| `node js/fast-bench.mjs` | times per part over every drink, and CPU of a new process's first requests |
+| `node worker/bench.mjs` | the Worker in Cloudflare's runtime, on this machine |
+
 `worker/` is a throwaway Worker for local runs only. Never deploy it.
 
 ## Toolchain
