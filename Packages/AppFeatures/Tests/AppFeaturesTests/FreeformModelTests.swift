@@ -42,11 +42,11 @@ struct FreeformModelTests {
       }
     }
     #if targetEnvironment(simulator)
-      if underlyingErrors(of: error as NSError).contains(where: {
-        $0.domain == "com.apple.SensitiveContentAnalysisML"
-      }) {
-        return "the safety guardrail isn't supported on the simulator"
-      }
+    if underlyingErrors(of: error as NSError).contains(where: {
+      $0.domain == "com.apple.SensitiveContentAnalysisML"
+    }) {
+      return "the safety guardrail isn't supported on the simulator"
+    }
     #endif
     return nil
   }
@@ -93,9 +93,9 @@ struct FreeformModelTests {
       ]
     ])
   #if targetEnvironment(simulator)
-    #expect(FreeformModelTests.environmentalReason(guardrail) != nil)
+  #expect(FreeformModelTests.environmentalReason(guardrail) != nil)
   #else
-    #expect(FreeformModelTests.environmentalReason(guardrail) == nil)
+  #expect(FreeformModelTests.environmentalReason(guardrail) == nil)
   #endif
   #expect(FreeformModelTests.environmentalReason(RecipeDraftParser.ParseError.nothingFound) == nil)
 }
