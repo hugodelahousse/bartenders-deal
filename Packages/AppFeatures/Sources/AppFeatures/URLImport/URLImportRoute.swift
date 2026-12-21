@@ -1,5 +1,6 @@
 import Foundation
 
+#if DEBUG || AUTOMATION
 /// Link imports for `Routes`: a made-up page read by the real importer, no network.
 @MainActor enum URLImportRoute {
   static let link = "https://example.com/recipes/gold-rush"
@@ -26,3 +27,4 @@ import Foundation
     return RecipeDraft(imported: page, id: "user.link")
   }
 }
+#endif
