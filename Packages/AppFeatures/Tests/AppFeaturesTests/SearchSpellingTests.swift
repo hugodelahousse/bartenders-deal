@@ -117,6 +117,7 @@ import Testing
   @Test func namedIngredientsLeadAndRuledOutOnesTrail() throws {
     let mezcal = model("sour with mezcal").results
     #expect(try #require(mezcal.first).recipe.tags.baseSpirits.contains(.mezcal))
+    #expect(try #require(model("boozy with coffee").results.first).hasIngredient("coffee"))
     let noEgg = model("sour, no egg, with gin").results
     #expect(noEgg.prefix(5).allSatisfy { !$0.hasIngredient("egg") })
     #expect(try #require(noEgg.first).recipe.tags.baseSpirits.contains(.gin))
