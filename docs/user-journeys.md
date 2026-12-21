@@ -41,8 +41,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Target:** answer on screen with **0 taps**; recipe open in **1**; make mode in **2**.
 - **Design (picked in #123):** the Recipes screen, a "what can I make" list. Sections are Can make (ranked), With
   substitutes, and One ingredient away (grouped by ingredient, adding to a shopping list, never to
-  the bar). Each row has a name, a line ("Stirred · 3 min · Bitter · Boozy" or the substitute)
-  and a strength meter.
+  the bar). Each row has a name and a line ("Stirred · 3 min · Bitter · Boozy" or the substitute).
+  No strength meter (dropped in #203: the three ticks didn't read); strength shows as words on
+  the detail screen and in filters.
   - Built in #123. The screen keeps the name Recipes (Hugo, on #131). **One bar switcher
     pattern, used everywhere:** under the title of Recipes and of Ingredients, the same quiet line
     "Home ⌄ · 21 ingredients · can make 25" (`BarLine`). The bar's name opens the bar menu
@@ -116,7 +117,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   3. Servings and ml/oz, changeable mid-way without leaving.
   4. A timer only where you'd otherwise count (stir, shake).
 - **Finish:** the drink, "made", and one tap of feedback (again / fine / not for me) that feeds
-  journey 6. A note is optional, never required.
+  journey 6. A note is optional, never required. "Again" on a third drink or later is the one
+  place the app asks for an App Store rating, once per version (`ReviewPrompt`, #186).
 - **Live Activity:** the same step text with inline quantities and a Next button on the Lock
   Screen; what to pour now in the compact island.
 - **Leave out:** tick-every-ingredient chores, scrolling lists of finished steps, anything that
@@ -201,7 +203,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     (`taste.json`); the estimate blends a drink's ingredients by volume, watered down by its
     technique. It stays internal: the app never presents it as fact.
   - In a row, a drink's taste words are its clear profiles, strongest first, two at most
-    ("Bitter · Sweet"). "Boozy" only when it's clearly strong; the strength meter covers the rest.
+    ("Bitter · Sweet"). "Boozy" only when it's clearly strong.
   - The profile learns from what you did: your favorites, drinks made, the after-making feedback,
     and, weakly, what your bar can make. It ranks drinks by how near they are to what you liked.
   - The search field reads plain phrases offline: "like a Negroni but lighter", "bitter and boozy".

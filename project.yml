@@ -40,6 +40,8 @@ targets:
         NSCameraUsageDescription: Photograph a menu to draft recipes or a shelf to identify bottles. The photo stays on this iPhone.
         # Export compliance (#183): HTTPS through the system only, no encryption of our own.
         ITSAppUsesNonExemptEncryption: false
+        # The recipe on screen (RecipeActivity, #186): Handoff, Siri and Spotlight.
+        NSUserActivityTypes: [com.hugodelahousse.BartendersDeal.recipe]
     entitlements:
       path: App/BartendersDeal.entitlements
       properties:
@@ -65,15 +67,15 @@ targets:
         # App/AppIcon.icon: the Riso icon, for the default art style (scripts/app-icons draws it).
         # Icon Composer document (layered, Liquid Glass, light/dark/tinted).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # The other art styles' icons; the app switches with the style.
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Painted AppIcon-Engraved
+        # The Engraved style's icon; the app switches with the style.
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Engraved
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         # "Make it" mode's step-by-step Live Activity (MakeItWidget).
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         # The team in the share service's apple-app-site-association (C5NKXRU3RV.<bundle id>).
@@ -93,7 +95,7 @@ targets:
         INFOPLIST_FILE: App/MakeItWidget/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Last Word
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "0.1.0"
+        MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: C5NKXRU3RV

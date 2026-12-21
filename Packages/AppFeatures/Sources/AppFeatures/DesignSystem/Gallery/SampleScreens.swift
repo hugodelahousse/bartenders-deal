@@ -1,5 +1,7 @@
 import SwiftUI
 
+#if DEBUG || AUTOMATION
+
 /// The art-direction mockups rebuilt from design-system parts only. A reference for feature
 /// work and a check that the parts compose; not the real screens (those belong to feature issues).
 struct SampleBrowse: View {
@@ -119,3 +121,5 @@ struct SampleDetail: View {
       : (value / 30).formatted(.number.precision(.fractionLength(0...1)))
   }
 }
+
+#endif

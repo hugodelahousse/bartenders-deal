@@ -276,6 +276,7 @@ extension BarStore {
   }
 }
 
+#if DEBUG || AUTOMATION
 /// Route fixtures: three bars of different sizes.
 extension BarStore {
   static func threeBars(current: Int = 0) -> BarStore {
@@ -291,3 +292,4 @@ extension BarStore {
     return BarStore(.init(bars: bars, currentID: bars[current].id))
   }
 }
+#endif
