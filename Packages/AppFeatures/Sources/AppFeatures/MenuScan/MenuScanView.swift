@@ -68,7 +68,6 @@ struct MenuScanButton<Label: View>: View {
         capture = image
         camera = false
       }
-      .ignoresSafeArea()
     }
     .alert(
       "Couldn’t read menu",

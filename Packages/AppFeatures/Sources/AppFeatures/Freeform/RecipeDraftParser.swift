@@ -59,10 +59,11 @@ public final class RecipeDraftParser {
     usesModel = true
   }
 
-  /// Matches names against the catalog and every ingredient line in the library.
-  convenience init(recipes: [Recipe]) {
+  /// Matches names against the catalog and every ingredient line in the library; volumes in the
+  /// unit the user pours in, like the editor's new lines.
+  convenience init(recipes: [Recipe], volumeUnit: VolumeUnit = .preferred) {
     let names = Set(recipes.flatMap { $0.ingredients.map(\.name) })
-    self.init(knownIngredientNames: names.sorted())
+    self.init(knownIngredientNames: names.sorted(), volumeUnit: volumeUnit.measureUnit)
   }
 
   #if DEBUG || AUTOMATION

@@ -65,6 +65,17 @@ struct FreeformRecipeTests {
       ])
   }
 
+  /// The editor's parser: ounces typed by someone who uses ounces stay ounces (#187).
+  @Test func theEditorKeepsYourUnit() {
+    let text = "2oz rye, 3/4 oz sweet vermouth"
+    func amounts(_ unit: VolumeUnit) -> [Amount?] {
+      RecipeDraftParser(recipes: [], volumeUnit: unit).parseWithoutModel(text)
+        .ingredients.map(\.amount)
+    }
+    #expect(amounts(.oz) == [.measured(Measure(2, .oz)), .measured(Measure(0.75, .oz))])
+    #expect(amounts(.ml) == [.measured(Measure(60, .ml)), .measured(Measure(22.5, .ml))])
+  }
+
   // MARK: Whole recipes
 
   @Test func manhattanFromTheIssue() {

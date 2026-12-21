@@ -502,6 +502,7 @@ public enum Routes {
     Route("mybar/scan/review") { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/review/riso", style: .riso) { BarScanView(model: ScanFixtures.review()) },
     Route("mybar/scan/none") { BarScanView(model: ScanFixtures.nothingFound()) },
+    Route("mybar/scan/no-camera") { CameraPicker(access: .denied) { _ in } },
     // The first-run onboarding (#157): welcome, your shelf, drinks you love. `bar` is a new
     // user part way through; `bar/existing` someone who already stocked a bar.
     Route("onboarding/welcome") { OnboardingRoute() },
