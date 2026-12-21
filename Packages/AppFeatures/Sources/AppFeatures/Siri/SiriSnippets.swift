@@ -31,7 +31,7 @@ struct WhatCanIMakeSnippet: View {
           more(answer.missingOne.count)
         } else {
           Text("Nothing to make yet").textStyle(.cardTitle).foregroundStyle(.textPrimary)
-          Text("Add a few bottles in My Bar.").textStyle(.meta).foregroundStyle(.textSecondary)
+          Text("Add a few bottles in Ingredients.").textStyle(.meta).foregroundStyle(.textSecondary)
         }
       }
     }

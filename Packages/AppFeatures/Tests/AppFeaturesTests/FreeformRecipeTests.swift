@@ -291,6 +291,21 @@ struct FreeformRecipeTests {
     #expect(!parsed.uncertain.contains(.name))
   }
 
+  @Test func aWhollyInventedRecipeIsRefused() async {
+    let invented = RecipeSketch(
+      name: "Old Fashioned",
+      ingredients: [
+        .init(text: "2 oz bourbon", nameHint: "bourbon"),
+        .init(text: "1 sugar cube", nameHint: "sugar"),
+      ])
+    #expect(!invented.isGrounded(in: ""))
+    #expect(!invented.isGrounded(in: "2 for tonight please"))
+    #expect(invented.isGrounded(in: "old fashioned but with BOURBON, a sugar cube"))
+    await #expect(throws: RecipeDraftParser.ParseError.nothingFound) {
+      try await RecipeDraftParser().parse("  \n")
+    }
+  }
+
   @Test func unavailableModelFallsBackToTheTextAsDescription() {
     let draft = RecipeDraft.freeformFallback(text: "2 oz gin and some lime", id: "user.x")
     #expect(draft.summary == "2 oz gin and some lime")

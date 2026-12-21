@@ -8,9 +8,10 @@
 #   ASC_KEY_P8        the .p8 file's contents
 #   ASC_KEY_ID        the key's id
 #   ASC_ISSUER_ID     the issuer id above the keys
-# The team is project.yml's DEVELOPMENT_TEAM. Each run signs on a fresh runner, so Xcode makes an
-# Apple Development certificate for it; revoke old ones now and then under Certificates,
-# Identifiers & Profiles.
+# The team is project.yml's DEVELOPMENT_TEAM. Only the export signs, with Apple's cloud-managed
+# distribution certificate, so a run leaves no certificate behind (#232). If that ever fails, Run
+# workflow with "development signing" ticked archives the old way; it makes an Apple Development
+# certificate each time, to revoke afterwards under Certificates, Identifiers & Profiles.
 name: TestFlight
 on:
   push:
@@ -20,6 +21,10 @@ on:
       version:
         description: Version (e.g. 1.0.0)
         required: true
+      development_signing:
+        description: Fallback, development signing (makes a certificate to revoke)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -46,12 +51,13 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           VERSION: ${{ inputs.version || github.ref_name }}
+          FALLBACK: ${{ inputs.development_signing && '--development-signing' || '' }}
         run: |
           [ -n "$ASC_KEY_P8" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] \
             || { echo "::error::Set ASC_KEY_P8, ASC_KEY_ID and ASC_ISSUER_ID in the testflight environment."; exit 1; }
           export ASC_KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
-          scripts/testflight "${VERSION#v}"
+          scripts/testflight "${VERSION#v}" $FALLBACK
       - name: Remove the key
         if: always()
         run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

@@ -97,7 +97,8 @@ import Testing
     let answer = SiriAnswers.WhatCanIMake(barName: "Home", recipes: recipes, bar: [])
     #expect(answer.canMake.isEmpty)
     #expect(
-      answer.dialog == "There's nothing you can make at Home yet. Add a few bottles in My Bar.")
+      answer.dialog == "There's nothing you can make at Home yet. Add a few bottles in Ingredients."
+    )
   }
 
   @Test func whatCanIMakeOneDrink() {

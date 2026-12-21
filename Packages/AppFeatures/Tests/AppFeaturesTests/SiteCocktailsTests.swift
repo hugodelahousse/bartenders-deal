@@ -161,6 +161,13 @@ struct SiteCocktailsTests {
     "like a manhattan but more herbal",
     "like a bee's knees but stronger", "like a mojito fruitier and weaker", "like gin", "like",
     "like a margarita but tarter", "like an old fashioned but less sweet, more bitter",
+    // Typos
+    "margerita", "dacquiri", "negorni", "mai thai", "wiskey sour", "aperol spirtz", "marger",
+    "kosmopolitan", "camapri", "unicorn", "gni", "margerita unicorn",
+    // A taste with a spirit, an ingredient or a method
+    "bitter and stirred with gin", "sour, no egg, with gin", "boozy with coffee",
+    "sweet with triple sec", "strong and shaken, without rum", "like a gin fizz but sweeter",
+    "like a negroni but with mezcal",
   ]
 
   private func check(_ value: some Encodable, in path: String) throws {

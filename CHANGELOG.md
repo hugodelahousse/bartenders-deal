@@ -15,6 +15,8 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- Describe It and Siri's Add a Cocktail no longer make up a drink when there's no recipe in what
+  you said.
 - VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
   scanner and the bar switcher.
 - Describe a recipe in ounces and it stays in ounces, if that's what you use.
@@ -26,6 +28,9 @@ How to keep it (AGENTS.md, Releasing):
 - With Reduce Motion on, switching bars, units or servings, and undoing, no longer slide or roll.
 - Last Word opens faster.
 - Empty pages show a faded cocktail instead of a glowing symbol.
+- Search forgives typos: "margerita" finds the Margarita and "negorni" the Negroni.
+- Describe a drink with a spirit or a method, like "bitter and stirred with gin", and the drinks
+  that have them come first.
 
 ## 0.5.0 (2026-12-20)
 
