@@ -11,15 +11,17 @@ struct DrinkStep {
     let mixture: PreparationLiquid
     let fill: Double
     var transfer = false
-    var bottle: RisoBarTool?
+    var bottle: BarTool?
     var dashes = 0
     var bittersDash: Bool { dashes > 0 && bottle?.isBitters == true }
   }
 
   // Only catalog bottles are cached. A direct pour uses the same label as the shelf.
-  @MainActor private static var bottles: [CatalogArtSpec: RisoBarTool] = [:]
+  @MainActor private static var bottles: [PlateArtStyle: [CatalogArtSpec: BarTool]] = [:]
 
-  @MainActor private static func bottle(_ name: String, smallDose: Bool) -> RisoBarTool? {
+  @MainActor private static func bottle(_ name: String, smallDose: Bool, style: PlateArtStyle)
+    -> BarTool?
+  {
     guard let item = IngredientArtworkIndex.shared.item(named: name) else { return nil }
     let spec = CatalogArtSpec(item: item)
     switch spec.subject {
@@ -28,9 +30,9 @@ struct DrinkStep {
     case .vessel where smallDose: break
     default: return nil
     }
-    if let cached = bottles[spec] { return cached }
-    let print = RisoBarTool(bottle: spec)
-    bottles[spec] = print
+    if let cached = bottles[style]?[spec] { return cached }
+    let print = BarTool(bottle: spec, style: style)
+    bottles[style, default: [:]][spec] = print
     return print
   }
 
@@ -52,7 +54,7 @@ struct DrinkStep {
   let usesShaker: Bool
   let loadShaker: Bool
   let addMixingIce: Bool
-  let mixingChip: RisoBarTool?
+  let mixingChip: BarTool?
   let sealShaker: Bool
   let mixingGlass: Bool
   let transfer: Bool
@@ -68,7 +70,10 @@ struct DrinkStep {
   var pours: [Pour] = []
   var endFill: Double { pours.last?.fill ?? startFill }
 
-  @MainActor init(_ recipe: Recipe, index: Int, preparation: PreparationMethod? = nil) {
+  @MainActor init(
+    _ recipe: Recipe, index: Int, preparation: PreparationMethod? = nil,
+    style: PlateArtStyle = .riso
+  ) {
     let method = preparation ?? PreparationMethod(recipe)
     let steps = method.steps
     let action = steps[index]
@@ -230,7 +235,8 @@ struct DrinkStep {
       pours.append(
         Pour(
           name: ingredient.name, color: part.color, mixture: mix,
-          fill: fill(mix), bottle: Self.bottle(ingredient.name, smallDose: dashes > 0),
+          fill: fill(mix),
+          bottle: Self.bottle(ingredient.name, smallDose: dashes > 0, style: style),
           dashes: dashes))
     }
     if var bitters = finishingBitters, !foamBitters {
@@ -240,7 +246,8 @@ struct DrinkStep {
       pours.append(
         Pour(
           name: bitters.name, color: PreparationLiquid([bitters]).color, mixture: mix,
-          fill: fill(mix), bottle: Self.bottle(bitters.name, smallDose: true), dashes: 3))
+          fill: fill(mix), bottle: Self.bottle(bitters.name, smallDose: true, style: style),
+          dashes: 3))
     }
     let implicitTin =
       action.hint?.actions.contains(.loadGlass) != true && recipe.isUserRecipe && shaken
@@ -255,9 +262,9 @@ struct DrinkStep {
     addMixingIce = loadShaker && action.ice && !action.transferToTin
     let lastIce = history.last { !$0.empty && $0.ice }
     if lastIce?.pebble == true {
-      mixingChip = .pebble
+      mixingChip = style.tools.pebble
     } else if lastIce?.crushed == true {
-      mixingChip = .shard
+      mixingChip = style.tools.shard
     } else {
       mixingChip = nil
     }

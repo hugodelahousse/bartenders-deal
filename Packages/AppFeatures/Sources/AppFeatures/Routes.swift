@@ -283,6 +283,13 @@ public enum Routes {
     Route("detail/iba.negroni/method/riso", style: .riso) {
       DetailRoute("iba.negroni", startingAt: .method)
     },
+    Route("makeit/common.gimlet/engraved", style: .engraved) { MakeItRoute("common.gimlet") },
+    Route("makeit/common.gimlet/strain/engraved", style: .engraved) {
+      MakeItRoute("common.gimlet", completedSteps: 2)
+    },
+    Route("makeit/iba.negroni/stir/engraved", style: .engraved) {
+      MakeItRoute("iba.negroni", completedSteps: 2)
+    },
     Route("makeit/common.gimlet/oz/riso", style: .riso) {
       MakeItRoute("common.gimlet", unit: .oz)
     },

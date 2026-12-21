@@ -9,6 +9,13 @@ import Foundation
 func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGround = .paper)
   -> PlateScene
 {
+  engravedDrawing(m, id: id, layout: layout, ground: ground).scene
+}
+
+func engravedDrawing(
+  _ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGround,
+  separateGarnish: Bool = false, bareRim: Bool = false
+) -> PreparationDrawing {
   let w = 300.0, h = 400.0
   let dark = ground.isDark
   let paper = PlateColor("#f1ece1"), printInk = PlateColor("#1d1a16")
@@ -156,6 +163,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   if m.gradient != nil { defs.append(gradientDef(id, v, m, paper, 0.06)) }
 
   // Liquid
+  let liquidStart = o.count
   for (li, layer) in layers.enumerated() {
     let (y0, y1, col) = layer
     let poly = liquidPoly(v, g, y0, y1, turned: m.isNative)
@@ -199,7 +207,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
           width: native ? 0.32 : 0.4)))
   }
   var surfY = m.fillY
-  if let foam = m.foam {
+  if let foam = m.foam, !(packed && foam.bitters) {
     let fp = liquidPoly(v, g, foam.y0, foam.y1, turned: m.isNative), fr = g.rAt(foam.y1)
     surfY = foam.y1
     let fc = spec.foamColor ?? PlateColor("#f3ecd9")
@@ -244,8 +252,16 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
         paint(fill: .empty, stroke: ld, width: 0.35, strokeOpacity: 0.6))
     }
   }
+  let iceStart = o.count
   if packed {
     o += packedIce(m, v, key: ink, paper: paper, dark: dark, engraved: true)
+    if !separateGarnish {
+      let rim = v.p(V3(0, g.rimY, 0)), width = 2 * g.rimR * v.s
+      for chip in PreparationChip.mound(m) {
+        let c = rim + P2(chip.center.x, chip.center.y) * width
+        o += chip.nodes(at: c, radius: chip.radius * width, angle: chip.angle, engraved: true)
+      }
+    }
   } else if m.crushed != nil {
     o += crushedFrost(m, v, &rand, paper: PlateColor("#f7f7f3"), dots: ink, alpha: dark ? 0.4 : 1)
   }
@@ -269,14 +285,17 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   }
 
   // Ice, spheres and garnish inside the bowl, back to front.
+  var cubes: [(IcePiece, [PlateNode])] = []
   func iceE(_ piece: IcePiece) -> [PlateNode] {
     guard case .cube(let center, let size, let rot) = piece else {
       return shardE(piece, dome: false)
     }
     if native {
-      return iceCube(
+      let nodes = iceCube(
         m, v, center: center, size: size, rotation: rot, key: ink, paper: paper, dark: dark,
         engraved: true)
+      if separateGarnish && spec.ice == .cubes { cubes.append((piece, nodes)) }
+      return nodes
     }
     var out: [PlateNode] = []
     for f in boxFaces(c: center, size: size, rot: rot) {
@@ -365,8 +384,17 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
         paint(fill: .color(PlateColor("#ffffff")))))
     return out
   }
-  o += paintInside(m, s, v, ice: iceE, sphere: sphE)
-  if !packed { path(v.ring(g.rAt(surfY), surfY, 0.02, .pi - 0.02), inkLine(0.6)) }
+  var submerged: [PlateNode] = []
+  o += paintInside(m, s, v, ice: iceE, sphere: sphE) { parts in
+    guard separateGarnish else { return parts }
+    submerged += parts
+    return []
+  }
+  // Keep the fine liquid edge with the rising surface, out of the falling ice.
+  if !packed {
+    let edge = PlateNode.path(PathData(v.ring(g.rAt(surfY), surfY, 0.02, .pi - 0.02)), inkLine(0.6))
+    if separateGarnish { o.insert(edge, at: iceStart) } else { o.append(edge) }
+  }
 
   // Glass
   let glassStart = o.count
@@ -458,11 +486,14 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     }
     rimArcs(0.03, .pi - 0.03)
   }
-  if m.salt {
+  if m.salt && !bareRim {
+    let half = native && spec.appearance?.halfRim == true
+    let start = half ? Double.pi / 2 : 0
+    let span = half ? Double.pi : tau
     var d1 = PathData(), d2 = PathData()
     let ro = g.rimR + g.t + 0.003
-    for _ in 0..<420 {
-      let th = rand.next() * tau, y = g.rimY + 0.004 - pow(rand.next(), 1.6) * 0.05
+    for _ in 0..<(half ? 210 : 420) {
+      let th = start + rand.next() * span, y = g.rimY + 0.004 - pow(rand.next(), 1.6) * 0.05
       let q = v.p(V3(ro * cos(th), y, ro * sin(th)))
       if sin(th) > -0.1 { d1.addDot(q) } else { d2.addDot(q) }
     }
@@ -471,20 +502,31 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     if let spice = m.spec.spice {
       var d3 = PathData()
       for _ in 0..<160 {
-        let th = rand.next() * tau, y = g.rimY + 0.004 - pow(rand.next(), 1.6) * 0.05
+        let th = start + rand.next() * span, y = g.rimY + 0.004 - pow(rand.next(), 1.6) * 0.05
         if sin(th) < -0.1 { continue }
         d3.addDot(v.p(V3(ro * cos(th), y, ro * sin(th))))
       }
       o.append(.path(d3, paint(stroke: spice, width: 1.3, roundCap: true)))
     }
   }
+  let garnishStart = o.count
+  o += submerged
   o += paintPrims(m, s, v)
   if s.look == .classic && spec.garnish.contains(where: { $0.isWheel }) { rimArcs(0, 0.9) }
+  let capStart = o.count
+  if packed, let bed = m.crushed, m.foam?.bitters == true {
+    surfY = bed.top + bed.h
+    o += spoonedHead(v, at: surfY, radius: bed.rt, spec: spec, key: printInk)
+  }
+  let marksStart = o.count
+  var foamDots: [CGRect] = []
   if let foam = m.foam, foam.bitters {
     for (x, z) in [(-0.09, 0.02), (0, 0.05), (0.09, 0.02)] {
+      let c = v.p(V3(x, surfY, z)), rx = 0.017 * v.s, ry = 0.006 * v.s
+      foamDots.append(CGRect(x: c.x - rx, y: c.y - ry, width: 2 * rx, height: 2 * ry))
       o.append(
         .ellipse(
-          v.p(V3(x, surfY, z)), rx: 0.017 * v.s, ry: 0.006 * v.s, rotation: nil,
+          c, rx: rx, ry: ry, rotation: nil,
           paint(fill: .color(PlateColor("#7a1d14")))))
     }
   }
@@ -518,10 +560,15 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       )
     }
   }
-  return PlateScene(
+  let scene = PlateScene(
     viewBox: viewBox, defs: defs + s.defs, nodes: o, isClear: ground.isClear,
     glassStart: glassStart, overlayStart: o.count,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
+  return PreparationDrawing(
+    scene: scene, view: v, liquidInk: m.color, key: ink, liquidShift: .zero,
+    foamDots: foamDots, liquidStart: liquidStart,
+    iceStart: iceStart + (!packed && separateGarnish ? 1 : 0),
+    cubes: cubes, garnishStart: garnishStart, capStart: capStart, marksStart: marksStart)
 }
 
 /// Parallel cuts wrap around the bowl. The lower edge and the right shoulder

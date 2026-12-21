@@ -40,7 +40,7 @@ extension DrinkFrame {
   /// Split the airborne print at the rising liquid surface. The lower portion
   /// uses the plate's actual ink, which can be invisible in an opaque drink.
   func cube(
-    _ cube: RisoIceCube, in context: inout GraphicsContext, at point: CGPoint,
+    _ cube: PreparationCube, in context: inout GraphicsContext, at point: CGPoint,
     span: Double, turn: Double, surface: Double? = nil
   ) {
     let box = CGRect(x: point.x - span / 2, y: point.y - span / 2, width: span, height: span)
@@ -71,6 +71,18 @@ extension DrinkFrame {
           CGPoint(
             x: a.x + u * (b.x - a.x) + v * (d.x - a.x),
             y: a.y + u * (b.y - a.y) + v * (d.y - a.y))
+        }
+        if engraved {
+          dry.stroke(path, with: .color(paper.opacity(0.76)), lineWidth: 0.6 / span)
+          if face.shadow {
+            var hatch = Path()
+            for i in 1...7 {
+              let t = Double(i) / 8
+              hatch.move(to: point(0, t))
+              hatch.addLine(to: point(0.55 - 0.4 * t, t))
+            }
+            dry.stroke(hatch, with: .color(paper.opacity(0.72)), lineWidth: 0.42 / span)
+          }
         }
         var reflection = Path()
         reflection.addLines([

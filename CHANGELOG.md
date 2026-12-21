@@ -15,6 +15,7 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- In Engraved, watch each step as you make a drink. Tap the illustration to replay it.
 - The Bloody Mary comes in a tall glass, over ice.
 - Find a drink by its other names: search "Aperol Spritz", "Rum and Coke" or "Brandy Alexander".
 - 38 more cocktails, including the Limoncello Spritz, Tom Collins, Strawberry Daiquiri and Pegu Club.

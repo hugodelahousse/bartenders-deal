@@ -2,16 +2,20 @@ import CocktailPlates
 import SwiftUI
 
 /// One frame of the preparation. Position the tools from the very same projection
-/// that placed the rim, liquid and ice on the Riso plate.
+/// that placed the rim, liquid and ice on the plate.
 struct DrinkFrame {
   let step: DrinkStep
-  let art: RisoPreparation
+  let art: DrinkPreparation
   let time: Double
   let timing: Bool
   let rect: CGRect
   private let sceneHeight: CGFloat
-  let paper = RisoPalette.paper.color
-  let blue = Color(red: 0.63, green: 0.83, blue: 0.98)
+  var engraved: Bool { art.style == .engraved }
+  var tools: BarTools { art.style.tools }
+  var paper: Color { engraved ? RGBA(hex: 0xf1ece1).color : RisoPalette.paper.color }
+  var blue: Color {
+    engraved ? RGBA(hex: 0xc0c7c4).color : Color(red: 0.63, green: 0.83, blue: 0.98)
+  }
 
   var cx: CGFloat { rect.minX + rect.width * art.rim.x }
   var top: CGFloat { rect.minY + rect.height * art.rim.y }
@@ -20,11 +24,11 @@ struct DrinkFrame {
   var innerBottom: CGFloat { rect.minY + rect.height * art.floorY }
 
   init(
-    step: DrinkStep, art: RisoPreparation, time: Double, timing: Bool, size: CGSize, scale: Double,
+    step: DrinkStep, art: DrinkPreparation, time: Double, timing: Bool, size: CGSize, scale: Double,
     offset: Double
   ) {
     self.step = step
-    self.art = step.mixingGlass ? Self.mixingGlass ?? art : art
+    self.art = step.mixingGlass ? Self.mixingGlasses[art.style] ?? art : art
     self.time = time
     self.timing = timing
     sceneHeight = size.height
@@ -42,13 +46,17 @@ struct DrinkFrame {
     Path(ellipseIn: CGRect(x: x - rx, y: y - ry, width: 2 * rx, height: 2 * ry))
   }
 
-  private static let mixingGlass = RisoPreparation(
-    PlateRequest(
-      spec: PlateSpec(
-        name: "Mixing glass", glass: .highball, fill: 0.72,
-        color: PlateColor(r: 203, g: 208, b: 207), ice: .cubes),
-      style: .riso, layout: .glass(.init(aspect: 0.75, padding: 0.08)),
-      ground: .black.untextured.clear, pixelWidth: 384))
+  private static let mixingGlasses = PlateArtStyle.allCases.reduce(
+    into: [PlateArtStyle: DrinkPreparation]()
+  ) { glasses, style in
+    glasses[style] = DrinkPreparation(
+      PlateRequest(
+        spec: PlateSpec(
+          name: "Mixing glass", glass: .highball, fill: 0.72,
+          color: PlateColor(r: 203, g: 208, b: 207), ice: .cubes),
+        style: style, layout: .glass(.init(aspect: 0.75, padding: 0.08)),
+        ground: .black.untextured.clear, pixelWidth: 384))
+  }
 
   /// During the pour, tint the grain with only the ingredients already in the glass.
   /// Ease into the unmodified print as the last ingredient lands, including floats.
@@ -110,23 +118,6 @@ struct DrinkFrame {
       context.translateBy(x: cx * (1 - zoom), y: sceneHeight * (1 - zoom))
       context.scaleBy(x: zoom, y: zoom)
     }
-    if step.empty {
-      let t = unit(time / 1.5)
-      let angle = sin(t * .pi)
-      // Keep a tall mixing glass in frame even at full tilt.
-      context.translateBy(x: cx + 48 * angle, y: top + (100 - top) * angle)
-      context.rotate(by: .degrees(105 * angle))
-      context.translateBy(x: -cx, y: -top)
-      if let chip = step.mixingChip {
-        mixingChips(&context, chip: chip, emptying: t)
-      } else if let ice = Self.mixingCube, t < 0.65 {
-        let fall = unit((t - 0.32) / 0.32)
-        context.draw(
-          Image(decorative: ice, scale: 1),
-          in:
-            CGRect(x: cx - 28 + fall * 66, y: innerBottom - 51 - fall * 126, width: 56, height: 56))
-      }
-    }
     let count = step.pours.count
     let phase =
       timing
@@ -135,6 +126,27 @@ struct DrinkFrame {
     if step.loadShaker {
       openShaker(&context, phase: phase)
       return
+    }
+    if step.empty {
+      let t = unit(time / 1.5)
+      let angle = sin(t * .pi)
+      // Keep a tall mixing glass in frame even at full tilt.
+      context.translateBy(x: cx + 48 * angle, y: top + (100 - top) * angle)
+      context.rotate(by: .degrees(105 * angle))
+      context.translateBy(x: -cx, y: -top)
+    }
+    if let back = art.back { draw(back, in: &context) }
+    if step.empty {
+      let t = unit(time / 1.5)
+      if let chip = step.mixingChip {
+        mixingChips(&context, chip: chip, emptying: t)
+      } else if let ice = Self.mixingCubes[art.style], t < 0.65 {
+        let fall = unit((t - 0.32) / 0.32)
+        context.draw(
+          Image(decorative: ice, scale: 1),
+          in:
+            CGRect(x: cx - 28 + fall * 66, y: innerBottom - 51 - fall * 126, width: 56, height: 56))
+      }
     }
     let portion = n == count ? 1 : PourMotion(progress: phase - Double(n)).landed(step.pours[n])
     let previous = n > 0 ? step.pours[n - 1].fill : step.startFill
@@ -251,7 +263,7 @@ struct DrinkFrame {
       side.fill(oval(0, 8, 17, 3), with: .color(RGBA(color).color))
     }
     var glass = context
-    glass.blendMode = .screen
+    if !engraved { glass.blendMode = .screen }
     draw(art.glass, in: &glass)
     if mixing {
       // The handle crosses in front of the back rim. Reuse the same pose
@@ -334,11 +346,11 @@ struct DrinkFrame {
       if let bottle = pour.bottle {
         draw(bottle, in: &tool)
       } else if step.usesShaker {
-        draw(.tin, in: &tool)
-        draw(.strainer, in: &tool)
+        draw(tools.tin, in: &tool)
+        draw(tools.strainer, in: &tool)
       } else {
-        draw(.mouth, in: &tool)
-        draw(.tin, in: &tool)
+        draw(tools.mouth, in: &tool)
+        draw(tools.tin, in: &tool)
       }
     } else {
       tool.scaleBy(x: scale, y: scale)
@@ -347,7 +359,7 @@ struct DrinkFrame {
       tool.translateBy(x: -lip.x, y: -lip.y)
       var cup = tool
       cup.rotate(by: .radians(motion.angle))
-      draw(.jigger, in: &cup)
+      draw(tools.jigger, in: &cup)
       guard motion.depth > 0 else { return }
       // Rotate only the opening. The free surface stays horizontal in world
       // coordinates, so only the downhill edge is wet as the cup empties.
@@ -365,7 +377,7 @@ struct DrinkFrame {
     }
   }
 
-  func draw(_ part: RisoBarTool, in context: inout GraphicsContext) {
+  func draw(_ part: BarTool, in context: inout GraphicsContext) {
     guard let image = part.image else { return }
     context.draw(Image(decorative: image, scale: 1), in: part.frame)
   }
@@ -384,7 +396,7 @@ struct DrinkFrame {
       tool.translateBy(x: cx + 4 * sin(phase), y: foot)
       tool.rotate(by: .degrees(4 * sin(phase)))
       tool.scaleBy(x: min(1, width / 46), y: min(1, (bottom - 39) / 194))
-      draw(.muddler, in: &tool)
+      draw(tools.muddler, in: &tool)
       return
     }
 
@@ -441,6 +453,19 @@ struct DrinkFrame {
 
   func metal(_ context: inout GraphicsContext, path: Path) {
     let b = path.boundingRect
+    if engraved {
+      context.fill(path, with: .color(RGBA(hex: 0x303639).color))
+      context.stroke(path, with: .color(paper), lineWidth: 0.75)
+      var detail = context
+      detail.clip(to: path)
+      var lines = Path()
+      for y in stride(from: b.minY, through: b.maxY, by: 2) {
+        lines.move(to: CGPoint(x: b.midX - 0.3, y: y))
+        lines.addLine(to: CGPoint(x: b.maxX, y: y - 2))
+      }
+      detail.stroke(lines, with: .color(paper.opacity(0.8)), lineWidth: 0.45)
+      return
+    }
     context.fill(
       path,
       with: .linearGradient(
@@ -449,19 +474,21 @@ struct DrinkFrame {
     context.stroke(path, with: .color(paper.opacity(0.8)), lineWidth: 0.8)
   }
 
-  // A separate block from the same Riso renderer, for ice discarded at straining.
-  private static let mixingCube: CGImage? = {
+  // A separate block from the same renderer, for ice discarded at straining.
+  private static let mixingCubes = PlateArtStyle.allCases.reduce(into: [PlateArtStyle: CGImage]()) {
+    cubes, style in
     let spec = PlateSpec(
       name: "Ice", glass: .heavy, fill: 0.7,
       color: PlateColor(r: 192, g: 218, b: 240), ice: .block)
-    return RisoPreparation(
-      PlateRequest(
-        spec: spec, style: .riso, layout: .glass(.init(aspect: 1)),
-        ground: .black.untextured.clear, pixelWidth: 144))?.ice
-  }()
+    cubes[style] =
+      DrinkPreparation(
+        PlateRequest(
+          spec: spec, style: style, layout: .glass(.init(aspect: 1)),
+          ground: .black.untextured.clear, pixelWidth: 144))?.ice
+  }
 
   private func mixingChips(
-    _ context: inout GraphicsContext, chip: RisoBarTool, emptying: Double? = nil
+    _ context: inout GraphicsContext, chip: BarTool, emptying: Double? = nil
   ) {
     let pitch = min(11, gw / 7.5)
     for i in 0..<42 {
@@ -500,7 +527,7 @@ struct DrinkFrame {
     let rim = 99.0
     var body = context
     body.translateBy(x: cx, y: rim + 29)
-    draw(.mouth, in: &body)
+    draw(tools.mouth, in: &body)
     pour(&context, phase: phase, rim: rim, width: 84)
     if step.addMixingIce, let chip = step.mixingChip {
       for i in 0..<25 {
@@ -511,7 +538,7 @@ struct DrinkFrame {
         piece.rotate(by: .radians(Double(i) + t * 2.4))
         draw(chip, in: &piece)
       }
-    } else if step.addMixingIce, let cubes = Self.mixingGlass?.cubes {
+    } else if step.addMixingIce, let cubes = Self.mixingGlasses[art.style]?.cubes {
       for (i, piece) in cubes.prefix(3).enumerated() {
         let t = time - step.pourEnd - [0.0, 0.19, 0.44][i]
         guard t > 0 && t < 0.45 else { continue }
@@ -525,11 +552,11 @@ struct DrinkFrame {
     let keepOpen = step.stir || step.muddle
     if keepOpen && (timing || time >= step.toolStart) { mixingTool(&context) }
     // Everything entering the mouth goes behind the opaque front wall.
-    draw(.tin, in: &body)
+    draw(tools.tin, in: &body)
     guard !keepOpen, step.sealShaker, time > step.toolStart else { return }
     let close = unit((time - step.toolStart) / 0.48)
     body.translateBy(x: 0, y: -125 * (1 - close * close))
-    draw(.lid, in: &body)
+    draw(tools.lid, in: &body)
   }
 
   private func shaker(_ context: inout GraphicsContext) {
@@ -539,8 +566,8 @@ struct DrinkFrame {
     context.translateBy(
       x: cx + strength * 54 * sin(phase), y: 128 - strength * 29 * sin(phase))
     context.rotate(by: .degrees(strength * (32 + 12 * cos(phase))))
-    draw(.tin, in: &context)
-    draw(.lid, in: &context)
+    draw(tools.tin, in: &context)
+    draw(tools.lid, in: &context)
   }
 
   private func whirl(_ context: inout GraphicsContext, surface: Double) {
@@ -675,8 +702,7 @@ struct PourMotion {
       degrees = 85 + 17 * tip + (pour.dashes > 0 ? (8 - 6 * flick) * flow : 0)
     } else {
       pivot = shaker ? CGPoint(x: 16, y: -69) : CGPoint(x: 42, y: -29)
-      let neck = shaker ? RisoBarTool.strainer : RisoBarTool.mouth
-      bounds = RisoBarTool.tin.frame.union(neck.frame)
+      bounds = BarTools.pouringBounds(shaker: shaker)
       scale = min(0.56, (backRim - 12) / 132)
       degrees = 78 + 28 * tip
     }

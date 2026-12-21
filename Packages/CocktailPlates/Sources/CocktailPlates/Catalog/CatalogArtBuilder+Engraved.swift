@@ -47,7 +47,7 @@ extension CatalogArtBuilder {
 
   // MARK: Glass
 
-  private func engravedGlass(_ shape: VesselShape, _ body: Lathe, _ v: PlateView) -> [PlateNode] {
+  func engravedGlass(_ shape: VesselShape, _ body: Lathe, _ v: PlateView) -> [PlateNode] {
     let sil = body.silhouette(v)
     let silClip = clip(sil)
     var o: [PlateNode] = [
@@ -125,7 +125,7 @@ extension CatalogArtBuilder {
     return o
   }
 
-  private func engravedOutline(_ body: Lathe, _ v: PlateView, open: Bool) -> [PlateNode] {
+  func engravedOutline(_ body: Lathe, _ v: PlateView, open: Bool) -> [PlateNode] {
     let lip = body.top
     var st = line(1.05)
     st.roundJoin = true
@@ -274,7 +274,7 @@ extension CatalogArtBuilder {
   // MARK: Labels and caps
 
   /// A cream paper panel on the glass, word in black, with fine rules and its colour stripe.
-  private func engravedLabel(
+  func engravedLabel(
     _ label: CatalogArtSpec.Label, _ body: Lathe, _ band: (y0: Double, y1: Double), lift: Double,
     _ v: PlateView
   ) -> [PlateNode] {

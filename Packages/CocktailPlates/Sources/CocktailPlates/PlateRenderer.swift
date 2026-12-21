@@ -121,7 +121,7 @@ public struct PlateRequest: Hashable, Codable, Sendable {
 /// this file is also in the website's WebAssembly build (`Packages/PlateWasm`).
 public enum PlateRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
-  public static let version = 24
+  public static let version = 25
 
   /// The plate as SVG (fonts referenced by family name, not embedded).
   public static func svg(

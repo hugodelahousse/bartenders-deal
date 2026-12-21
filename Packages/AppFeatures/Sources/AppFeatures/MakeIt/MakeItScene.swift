@@ -7,7 +7,7 @@ struct MakeItScene: View {
   let recipe: Recipe
   let index: Int
   let timerEnd: Date?
-  let preparation: RisoPreparation?
+  let preparation: DrinkPreparation?
   let plan: MakeItPlan?
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,7 +15,9 @@ struct MakeItScene: View {
   @State private var replay = 0
 
   var body: some View {
-    let step = DrinkStep(recipe, index: index, preparation: plan?.method)
+    let step = DrinkStep(
+      recipe, index: index, preparation: plan?.method,
+      style: preparation?.style ?? Appearance.shared.current.plate)
     let still = !step.hasAction || reduceMotion || synchronous || AutomationHarness.isScreenshot
     ZStack(alignment: .top) {
       if let preparation {
@@ -53,7 +55,7 @@ private struct DrinkMotion: View {
   let recipe: Recipe
   let plate: PlateSpec
   let step: DrinkStep
-  let art: RisoPreparation
+  let art: DrinkPreparation
   let timerEnd: Date?
   let still: Bool
   @State private var elapsed = 0.0
@@ -61,7 +63,7 @@ private struct DrinkMotion: View {
   var body: some View {
     AnimatedDrink(
       shelf: MakeItShelf(recipe: recipe),
-      plate: PlateArtView(spec: plate, slot: .centered, style: .riso), step: step,
+      plate: PlateArtView(spec: plate, slot: .centered, style: art.style), step: step,
       art: art, time: still ? step.duration + 0.2 : elapsed, timing: timerEnd != nil && !still
     )
     .task(id: timerEnd) {
@@ -82,7 +84,7 @@ nonisolated private struct AnimatedDrink: View, Animatable {
   let shelf: MakeItShelf
   let plate: PlateArtView
   let step: DrinkStep
-  let art: RisoPreparation
+  let art: DrinkPreparation
   var time: Double
   let timing: Bool
 

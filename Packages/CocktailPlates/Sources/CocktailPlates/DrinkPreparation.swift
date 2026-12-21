@@ -1,19 +1,21 @@
 import CoreGraphics
 
-/// The moving parts of a glass-only Riso print, all registered to the full image.
+/// The moving parts of a glass-only print, all registered to the full image.
 /// Coordinates are fractions of its width and height, measured from the top left.
-public struct RisoPreparation: Sendable {
+public struct DrinkPreparation: Sendable {
+  public let style: PlateArtStyle
+  public let back: CGImage?
   public let glass: CGImage
   public let bareGlass: CGImage?
   public let foamCap: CGImage?
   public let foamDots: [CGRect]
   public let halfRim: Bool
-  public let iceChips: [RisoIceChip]
+  public let iceChips: [PreparationChip]
   public let liquid: CGImage
   public let color: PlateColor
   public let ice: CGImage?
   /// Back to front, independently of the order in which they fall.
-  public let cubes: [RisoIceCube]
+  public let cubes: [PreparationCube]
   public let packedIce: Bool
   /// Inside wall from right lip to left lip. Extend straight up to admit falling ice.
   public let iceChannel: [CGPoint]
@@ -40,30 +42,37 @@ public struct RisoPreparation: Sendable {
   }
 
   public init?(_ request: PlateRequest) {
-    guard request.style == .riso, case .glass = request.layout,
-      request.ground.isClear, !request.ground.texture
-    else { return nil }
-    let model = DrinkModel(request.spec, style: .riso)
-    let drawing = risoDrawing(
-      model, id: "cp", layout: request.layout, ground: request.ground, separateGarnish: true)
+    guard case .glass = request.layout, request.ground.isClear, !request.ground.texture else {
+      return nil
+    }
+    style = request.style
+    let model = DrinkModel(request.spec, style: request.style)
+    func layers(bare: Bool = false) -> PreparationDrawing {
+      let draw = request.style == .riso ? risoDrawing : engravedDrawing
+      return draw(model, "cp", request.layout, request.ground, true, bare)
+    }
+    let drawing = layers()
     let scene = drawing.scene
     let renderer = SceneRenderer(scene, width: request.pixelWidth, height: request.pixelHeight)
     let nodes = scene.nodes
+    let frontStart = request.style == .riso ? 0 : drawing.liquidStart
+    back = frontStart == 0 ? nil : renderer.render(nodes: nodes[..<frontStart], opaque: false)
     guard let front = scene.glassStart,
       let glass = renderer.render(
-        nodes: [nodes[0]] + nodes[front..<drawing.garnishStart], opaque: false),
-      let liquid = renderer.render(nodes: nodes[1..<drawing.iceStart], opaque: false)
+        nodes: nodes[frontStart..<drawing.liquidStart] + nodes[front..<drawing.garnishStart],
+        opaque: false),
+      let liquid = renderer.render(
+        nodes: nodes[drawing.liquidStart..<drawing.iceStart], opaque: false)
     else { return nil }
     self.glass = glass
-    iceChips = RisoIceChip.mound(model)
+    iceChips = PreparationChip.mound(model)
     halfRim = request.spec.appearance?.halfRim == true
     if model.salt {
-      let bare = risoDrawing(
-        model, id: "cp", layout: request.layout, ground: request.ground,
-        separateGarnish: true, bareRim: true)
+      let bare = layers(bare: true)
       guard let start = bare.scene.glassStart else { return nil }
       bareGlass = renderer.render(
-        nodes: [nodes[0]] + bare.scene.nodes[start..<bare.garnishStart], opaque: false)
+        nodes: nodes[frontStart..<drawing.liquidStart]
+          + bare.scene.nodes[start..<bare.garnishStart], opaque: false)
     } else {
       bareGlass = nil
     }
@@ -80,15 +89,15 @@ public struct RisoPreparation: Sendable {
       ? nil : renderer.render(nodes: nodes[drawing.capStart..<drawing.marksStart], opaque: false)
     let v = drawing.view, g = model.glass, box = scene.viewBox
     let order = drawing.cubes.indices.sorted { drawing.cubes[$0].0.c.y < drawing.cubes[$1].0.c.y }
-    let loose: [RisoIceCube] = drawing.cubes.enumerated().compactMap { index, item in
+    let loose: [PreparationCube] = drawing.cubes.enumerated().compactMap { index, item in
       guard case .cube(let center, let size, let rotation) = item.0,
         let rank = order.firstIndex(of: index)
       else { return nil }
-      return RisoIceCube(
+      return PreparationCube(
         center: center, size: size, rotation: rotation, rank: rank,
         view: v, box: box, pixels: request.pixelWidth, nodes: item.1, key: drawing.key)
     }
-    cubes = RisoIceCube.stack(loose, in: g, view: v, box: box)
+    cubes = PreparationCube.stack(loose, in: g, view: v, box: box)
     packedIce = model.crushed != nil
     let wall = g.innerBetween(g.floorY, g.rimY, inset: 0).filter { $0.x > 0 }
     let right = wall.reversed().map { v.p(V3($0.x, $0.y, 0)) }
