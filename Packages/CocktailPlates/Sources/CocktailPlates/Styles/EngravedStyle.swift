@@ -59,15 +59,42 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     }
   }
   let base = v.p(V3(0, 0, g.r0))
-  for i in 0..<7 {
-    let y = base.y - 1.6 + Double(i) * 1.7, lw = (g.r0 * v.s) * (1.25 - Double(i) * 0.14)
-    o.append(
-      .line(
-        P2(v.cx - lw * 0.75, y), P2(v.cx + lw * 1.1, y),
-        paint(stroke: ink, width: 0.4, strokeOpacity: (0.55 - Double(i) * 0.06) * (dark ? 0.5 : 1)))
-    )
+  if native {
+    // The bar top: a few fine lines under the glass, centred on it and shortening and fading
+    // as they recede, like its reflection in polished wood.
+    var y = base.y + 1.1
+    for i in 0..<5 {
+      let lw = (g.r0 * v.s) * (1.12 - Double(i) * 0.17)
+      o.append(
+        .line(
+          P2(v.cx - lw, y), P2(v.cx + lw, y),
+          paint(
+            stroke: ink, width: 0.35, strokeOpacity: (0.5 - Double(i) * 0.08) * (dark ? 0.55 : 1))))
+      y += 1.3 + Double(i) * 0.35
+    }
+  } else {
+    for i in 0..<7 {
+      let y = base.y - 1.6 + Double(i) * 1.7, lw = (g.r0 * v.s) * (1.25 - Double(i) * 0.14)
+      o.append(
+        .line(
+          P2(v.cx - lw * 0.75, y), P2(v.cx + lw * 1.1, y),
+          paint(
+            stroke: ink, width: 0.4, strokeOpacity: (0.55 - Double(i) * 0.06) * (dark ? 0.5 : 1))))
+    }
   }
-  path(sil, closed: true, paint(fill: .color(PlateColor("#fbf8f2")), fillOpacity: lightA(0.7, 0.1)))
+  /// The stemmed glasses' foot as clear glass, its stem flaring into it (not the reference's).
+  let glassFoot = native && g.stemmed
+  // The glass's light. A stemmed glass's is the bowl and stem flaring into the foot, with the
+  // foot's disc: one path (both wound the same way), so where they overlap isn't lit twice.
+  let glassLight = paint(fill: .color(PlateColor("#fbf8f2")), fillOpacity: lightA(0.7, 0.1))
+  if glassFoot {
+    var d = PathData()
+    d.add(flaredBody(v, g), closed: true)
+    d.add(v.ring(g.r0, 0.006, tau, 0), closed: true)
+    o.append(.path(d, glassLight))
+  } else {
+    path(sil, closed: true, glassLight)
+  }
   if !g.handle.isEmpty {
     let loop = g.handle.map { v.p(V3($0.x, $0.y, 0)) }
     path(
@@ -81,7 +108,24 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       path(edge, inkLine(0.34, 0.62))
     }
   }
-  if g.stemmed {
+  if glassFoot {
+    // The foot is a thin disc of clear glass: faint light over it and a lit lip along the
+    // front, where the glass is seen edge on. Its edges are drawn with the glass's outline.
+    let foot = PlateColor("#f8f5ee")
+    path(
+      v.ring(g.r0, 0.006, 0, .pi) + v.ring(g.r0, 0, .pi, 0), closed: true,
+      paint(fill: .color(foot), fillOpacity: lightA(nil, 0.38)))
+    // Turned rings on the foot's upper face, behind the stem.
+    for k in [0.55, 0.75, 0.9] {
+      path(v.ring(g.r0 * k, 0.012, 0.15, .pi - 0.15), inkLine(0.3, 0.45))
+    }
+    // The solid stem, a little brighter, fading out down its flare.
+    for (poly, k) in stemCore(v, g, stopAtBowl: true) {
+      path(
+        poly, closed: true,
+        paint(fill: .color(foot), fillOpacity: lightA(nil, 0.16).map { $0 * k } ?? k))
+    }
+  } else if g.stemmed {
     let foot = PlateColor("#f8f5ee")
     path(
       v.ring(g.r0, 0.006, 0, tau), closed: true,
@@ -90,8 +134,10 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       path(v.ring(g.r0 * k, 0.012, 0.15, .pi - 0.15), inkLine(0.35, 0.5))
     }
     path(
-      stemPoly(v, g, stopAtBowl: native), closed: true,
+      stemPoly(v, g), closed: true,
       paint(fill: .color(foot), fillOpacity: lightA(nil, 0.16), stroke: ink, width: 0.8))
+  }
+  if g.stemmed {
     path(meridian(v, g.side.filter { $0.y > 0.04 && $0.y < g.def.stemTop }, 0.4), inkLine(0.3, 0.6))
     if let k = g.def.knop {
       let kp = g.side.filter { $0.y > k.y - k.h / 2 && $0.y < k.y + k.h / 2 }
@@ -341,7 +387,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
       + (g.stemmed ? [] : v.ring(g.inner[1].x, g.floorY, .pi, 0, 40))
       + wallR.map { v.p(V3($0.x, $0.y, 0)) },
     inkLine(0.5, 0.55))
-  let sideAbove = g.side.filter { $0.y > 0.02 }
+  let sideAbove = g.side.filter { $0.y > (glassFoot ? stemFlareTop : 0.02) }
   o.append(
     .group(
       [0.03, 0.07, .pi - 0.035].map {
@@ -363,9 +409,27 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     path(bandOf(v, hl, 2.28, 2.4), closed: true, paint(fill: .color(shine), fillOpacity: 0.8))
     path(bandOf(v, hl, 2.5, 2.53), closed: true, paint(fill: .color(shine), fillOpacity: 0.7))
   }
-  path(
-    packed ? silhouette(v, g, backRim: false) : sil, closed: !packed,
-    paint(fill: .empty, stroke: ink, width: 1.05, roundJoin: true))
+  if glassFoot {
+    // The foot's edges: a hairline for its top (finer behind) and the lip in front.
+    path(v.ring(g.r0, 0.006, .pi, tau), inkLine(dark ? 0.4 : 0.5, dark ? 0.55 : 0.8))
+    path(v.ring(g.r0, 0.006, 0, .pi), inkLine(dark ? 0.6 : 0.75, dark ? 0.9 : 1))
+    path(v.ring(g.r0, 0, 0.04, .pi - 0.04), inkLine(dark ? 0.35 : 0.6, dark ? 0.55 : 0.9))
+    // The stem's sides flare into the foot and thin out, rather than meeting it at a corner.
+    for (run, i) in flareStrokes(v, g) {
+      path(run, inkLine(0.8 - i * 0.2, 1 - i * 0.3))
+    }
+    // The bowl and stem down to the flare.
+    let side = g.side.filter { $0.y >= stemFlareTop }
+    path(
+      side.map { v.p(V3($0.x, $0.y, 0)) }
+        + (packed ? [] : v.ring(g.rimR + g.t, g.rimY, 0, -.pi))
+        + side.reversed().map { v.p(V3(-$0.x, $0.y, 0)) },
+      paint(fill: .empty, stroke: ink, width: 1.05, roundJoin: true))
+  } else {
+    path(
+      packed ? silhouette(v, g, backRim: false) : sil, closed: !packed,
+      paint(fill: .empty, stroke: ink, width: 1.05, roundJoin: true))
+  }
   func rimArcs(_ a0: Double, _ a1: Double) {
     path(v.ring(g.rimR + g.t, g.rimY, a0, a1), inkLine(0.8))
     path(v.ring(g.rimR, g.rimY, a0, a1), inkLine(0.5))
