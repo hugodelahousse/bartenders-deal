@@ -25,7 +25,17 @@ const subtitle = field("Subtitle");
 const keywords = field("Keywords");
 const promo = field("Promotional text");
 const description = field("Description");
-const whatsNew = field("What's New");
+const changelog = readFileSync(new URL("CHANGELOG.md", root), "utf8");
+
+/** CHANGELOG.md's sections: `## Unreleased` or `## <version> (<date>)`, each a What's New. */
+const releases = changelog
+  .split(/^## /m)
+  .slice(1)
+  .map((chunk) => {
+    const [heading, ...body] = chunk.split("\n");
+    return { heading, text: body.join("\n").trim() };
+  });
+const whatsNew = releases.map((r) => r.text).join("\n");
 
 // App Store Connect counts characters (UTF-16 code units are fine for this text).
 const limits: [string, string, number][] = [
@@ -34,7 +44,6 @@ const limits: [string, string, number][] = [
   ["keywords", keywords, 100],
   ["promotional text", promo, 170],
   ["description", description, 4000],
-  ["what's new", whatsNew, 4000],
 ];
 
 test("every field fits Apple's limit", () => {
@@ -73,7 +82,8 @@ test("keywords: commas only, no repeats of each other, the name or the subtitle"
 
 test("no IBA, brands or trademarked drink names anywhere in the listing or captions", () => {
   const captions = frames.frames.map((f) => `${f.headline}\n${f.subline}`).join("\n");
-  const everything = [name, subtitle, keywords, promo, description, whatsNew, captions].join("\n");
+  // The changelog may name what it removed (Painted); its own test bans IBA.
+  const everything = [name, subtitle, keywords, promo, description, captions].join("\n");
   // Third parties' marks (2.3.7), and the two drinks named after one (#182) as featured drinks.
   for (const banned of [/\bIBA\b/i, /International Bartenders/i, /\bmartini\b/i, /Campari/i, /Aperol/i,
     /Angostura/i, /Painkiller/i, /Dark 'N' Stormy/i, /Painted/i]) {
@@ -105,5 +115,26 @@ test("screenshot captions fit their frames", () => {
     // Short enough to read at the size search results show the first three frames.
     assert.ok(f.headline.length <= 32, `${f.id} headline: ${f.headline.length}`);
     assert.ok(f.subline.length <= 60, `${f.id} subline: ${f.subline.length}`);
+  }
+});
+
+test("CHANGELOG.md: Unreleased first, then versions newest first, each fit for What's New", () => {
+  assert.equal(releases[0]?.heading, "Unreleased", "the first section is ## Unreleased");
+  const versions = releases.slice(1);
+  assert.ok(versions.length > 0);
+  for (const { heading, text } of versions) {
+    assert.match(heading, /^\d+\.\d+\.\d+ \(\d{4}-\d{2}-\d{2}\)$/, `"## ${heading}" isn't "<version> (<date>)"`);
+    assert.ok(text.length > 0, `${heading} is empty`);
+  }
+  for (const { heading, text } of releases) {
+    // What's New takes at most 4000 characters (bullets joined, as scripts/whats-new prints them).
+    assert.ok(text.replace(/\n +/g, " ").length <= 4000, `${heading} is too long for What's New`);
+    assert.doesNotMatch(text, /\bIBA\b|#\d+|`/, `${heading}: no IBA, issue numbers or code in user-facing notes`);
+  }
+  const order = versions.map((v) => v.heading.split(" ")[0].split(".").map(Number));
+  for (let i = 1; i < order.length; i++) {
+    const [a, b] = [order[i - 1], order[i]];
+    const newer = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+    assert.ok(newer > 0, `${versions[i - 1].heading} should be newer than ${versions[i].heading}`);
   }
 });

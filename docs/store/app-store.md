@@ -93,11 +93,9 @@ Last Word is for adults of legal drinking age. Please drink responsibly.
 
 ## What's New
 
-App Store Connect doesn't show this field for an app's first version. For the first update:
-
-```text
-Bug fixes. If a recipe looks wrong or you have an idea, write to support@lastwordbar.app.
-```
+Comes from `CHANGELOG.md`: `scripts/whats-new <version>` prints the version's section ready to
+paste (App Store Connect doesn't show the field for an app's first version). TestFlight's "What
+to Test" takes the same text; `scripts/testflight` prints it after an upload.
 
 ## Category
 
