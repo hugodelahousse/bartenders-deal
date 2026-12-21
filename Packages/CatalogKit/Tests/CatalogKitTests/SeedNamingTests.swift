@@ -42,6 +42,7 @@ struct SeedNamingTests {
     "olives": ["Green olive", "Olive brine"],
     "passion-fruit": ["Passion fruit", "Passion fruit purée"],
     "ginger": ["Ginger", "Candied ginger"],
+    "chili": ["Red chili pepper", "Jalapeño"],
     "berries": ["Berries", "Blackberries", "Raspberries", "Strawberries"],
     "mint": ["Mint", "Mint sprig"],
     "lemon": ["Lemon", "Lemon twist", "Lemon slice", "Lemon wedge"],
