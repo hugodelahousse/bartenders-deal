@@ -443,8 +443,7 @@ struct RecipesView: View {
 
   // MARK: Rows
 
-  /// A drink: name, one line (how it's made, how long, what it tastes of; or its stand-ins), and
-  /// its strength.
+  /// A drink: name and one line (how it's made, how long, what it tastes of; or its stand-ins).
   private func row(_ match: BarMatch, showsMissing: Bool = true, needs: Bool = false)
     -> some View
   {
@@ -454,9 +453,7 @@ struct RecipesView: View {
         recipe: match.recipe,
         line: needs ? Self.needs(match) : line(match, showsMissing: showsMissing),
         isFavorite: isFavorite, namespace: cardNamespace
-      ) {
-        StrengthMeter(strength: match.recipe.tags.strength)
-      }
+      )
     }
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("recipes.row.\(match.id)")

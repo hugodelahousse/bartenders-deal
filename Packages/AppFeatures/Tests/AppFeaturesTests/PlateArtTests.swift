@@ -14,18 +14,14 @@ import Testing
     #expect(art.slot == .glass)
     #expect(art.plate.name == "Negroni")
     #expect(art.plate.glass == .fluted)
-    #expect(art.illustration == "iba.negroni")
-    #expect(CocktailIllustration.hasArt(for: art.illustration))
   }
 
-  /// The detail page shows the plate card for plate styles, the painting full-bleed otherwise.
-  @Test func detailShowsCardOnlyForPlates() {
-    defer { Appearance.shared.override = nil }
-    let card = Artwork.recipeCard(Fixtures.recipe("iba.negroni"))
-    for (style, showsCard) in [(ArtStyle.painted, false), (.engraved, true), (.riso, true)] {
-      Appearance.shared.override = style
-      #expect(card.showsPlateCard == showsCard, "\(style)")
-    }
+  /// The detail page shows the whole plate card; other slots draw the drink alone.
+  @Test func onlyTheCardSlotShowsThePlateCard() {
+    let negroni = Fixtures.recipe("iba.negroni")
+    #expect(Artwork.recipeCard(negroni).showsPlateCard)
+    #expect(!Artwork.recipeHero(negroni).showsPlateCard)
+    #expect(!Artwork.recipe(negroni).showsPlateCard)
   }
 
   /// Seed recipes are numbered in catalogue order (IBA, then classics); the user's own aren't.

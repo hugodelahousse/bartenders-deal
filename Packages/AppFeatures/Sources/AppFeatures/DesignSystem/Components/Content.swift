@@ -53,8 +53,8 @@ public struct IngredientRow: View {
         if let status = status ?? (isMissing ? Status("Not in your bar") : nil) {
           let lead = note.map { Text("\($0) · ") } ?? Text("")
           let symbol =
-            status.symbol.map { Text.inlineSymbol($0, accent: true) + Text(" ") } ?? Text("")
-          (lead + symbol + Text(status.text))
+            status.symbol.map { Text("\(Text.inlineSymbol($0, accent: true)) ") } ?? Text("")
+          Text("\(lead)\(symbol)\(status.text)")
             .textStyle(.meta).foregroundStyle(.textSecondary)
             .accessibilityLabel([note, status.spoken].compactMap { $0 }.joined(separator: ", "))
         } else if let note {

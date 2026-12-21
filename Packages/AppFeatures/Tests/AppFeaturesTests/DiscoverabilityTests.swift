@@ -1,0 +1,82 @@
+import Foundation
+import RecipeKit
+import Testing
+
+@testable import AppFeatures
+
+/// Spotlight, the recipe activity and the rating prompt (#186).
+@MainActor
+@Suite struct DiscoverabilityTests {
+  // MARK: Spotlight
+
+  @Test func spotlightFindsADrinkByWhatsInIt() {
+    let entity = RecipeEntity(Fixtures.recipe("iba.negroni"))
+    let attributes = entity.attributeSet
+    let keywords = attributes.keywords ?? []
+    #expect(keywords.contains("cocktail"))
+    #expect(keywords.contains("campari"))
+    #expect(Set(keywords).count == keywords.count)
+    #expect(attributes.contentDescription == entity.summary)
+  }
+
+  // MARK: The recipe on screen
+
+  @Test func recipeActivityNamesTheRecipe() throws {
+    let recipe = Fixtures.recipe("iba.negroni")
+    let activity = NSUserActivity(activityType: RecipeActivity.type)
+    RecipeActivity.describe(activity, recipe: recipe)
+    #expect(activity.title == recipe.name)
+    #expect(activity.isEligibleForHandoff)
+    // The recipe is already a Spotlight entity: no second result for it.
+    #expect(!activity.isEligibleForSearch)
+    #expect(RecipeActivity.recipeID(in: activity) == recipe.id)
+  }
+
+  @Test func recipeActivityTypeIsDeclared() throws {
+    // Handoff only delivers types the app lists in NSUserActivityTypes (project.yml).
+    let spec = try String(contentsOf: Self.repoRoot.appending(path: "project.yml"), encoding: .utf8)
+    #expect(spec.contains("NSUserActivityTypes: [\(RecipeActivity.type)]"))
+  }
+
+  private static let repoRoot = URL(filePath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .deletingLastPathComponent().deletingLastPathComponent()
+
+  // MARK: Ratings
+
+  private func prompt(version: String = "1.0.0") throws -> (ReviewPrompt, UserDefaults) {
+    let suite = "tests.reviewPrompt.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    return (ReviewPrompt(defaults: defaults, version: version), defaults)
+  }
+
+  @Test func asksOnlyAfterAgainOnTheThirdDrink() throws {
+    let (prompt, _) = try prompt()
+    #expect(!prompt.shouldAsk(after: .again, drinksMade: 1))
+    #expect(!prompt.shouldAsk(after: .again, drinksMade: 2))
+    #expect(!prompt.shouldAsk(after: .fine, drinksMade: 5))
+    #expect(!prompt.shouldAsk(after: .notForMe, drinksMade: 5))
+    #expect(!prompt.shouldAsk(after: nil, drinksMade: 5))
+    #expect(prompt.shouldAsk(after: .again, drinksMade: 3))
+  }
+
+  @Test func asksOncePerVersion() throws {
+    let (prompt, defaults) = try prompt()
+    var asked = 0
+    prompt.askIfReady(after: .again, drinksMade: 3) { asked += 1 }
+    prompt.askIfReady(after: .again, drinksMade: 4) { asked += 1 }
+    #expect(asked == 1)
+    let update = ReviewPrompt(defaults: defaults, version: "1.1.0")
+    update.askIfReady(after: .again, drinksMade: 5) { asked += 1 }
+    #expect(asked == 2)
+  }
+
+  @Test func countsEveryDrinkMade() throws {
+    let defaults = try #require(UserDefaults(suiteName: "tests.madeTotal.\(UUID().uuidString)"))
+    let made = MadeDrinks(defaults: defaults)
+    made.recordMade("iba.negroni")
+    made.recordMade("iba.negroni")
+    made.recordMade("iba.daiquiri")
+    #expect(made.totalMade == 3)
+  }
+}

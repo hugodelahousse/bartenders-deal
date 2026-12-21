@@ -1,3 +1,4 @@
+import { jsonLD, recipeSchema, SITE, smartAppBanner } from "./seo.ts";
 import type { StoredShare } from "./shares.ts";
 
 const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -31,13 +32,32 @@ ol li::before { content: counter(step); color: var(--tungsten);
 footer { margin-top: 48px; color: var(--muted); font-size: 13px; text-align: center; }
 `;
 
-/** The page behind a share link: Open Graph tags for link previews, and the recipe (or book) as
- * readable text for anyone without the app. */
-export function sharePage(share: StoredShare, id: string, origin: string, appScheme: string): string {
+/** A meta description: at most `max` characters, cut at a word. */
+export function clip(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[,;:.\s]+$/, "")}…`;
+}
+
+/** The page behind a share link: Open Graph tags for link previews, search tags (canonical URL,
+ * schema.org/Recipe, #186), Safari's Smart App Banner, and the recipe (or book) as readable text
+ * for anyone without the app. URLs name the canonical site, whichever host served the page. */
+export function sharePage(share: StoredShare, id: string, appScheme: string): string {
   const { preview } = share;
-  const url = `${origin}/r/${id}`;
-  const card = share.hasCard ? `${origin}/r/${id}/card.jpg` : null;
+  const url = `${SITE}/r/${id}`;
+  const card = share.hasCard ? `${SITE}/r/${id}/card.jpg` : null;
   const ogDescription = preview.description || preview.subtitle;
+  const isRecipe = share.payload.kind === "recipe";
+  const ingredients = preview.sections.find((s) => s.heading === "Ingredients")?.lines ?? [];
+  const metaDescription = clip(
+    isRecipe && ingredients.length > 0
+      ? `${preview.description ? `${preview.description} ` : ""}How to make it: ${ingredients.join(", ")}.`
+      : ogDescription,
+  );
+  const pageTitle = isRecipe ? `${preview.title} · Cocktail recipe · Last Word` : `${preview.title} · Last Word`;
+  const schema = recipeSchema(share, url, card);
   const sharedBy = typeof share.payload.sharedBy === "string" ? share.payload.sharedBy.trim() : "";
   const sections = preview.sections
     .filter((s) => s.lines.length > 0)
@@ -52,8 +72,10 @@ export function sharePage(share: StoredShare, id: string, origin: string, appSch
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${escape(preview.title)} · Last Word</title>
-<meta name="description" content="${escape(ogDescription)}">
+<title>${escape(pageTitle)}</title>
+<meta name="description" content="${escape(metaDescription)}">
+<link rel="canonical" href="${url}">
+${smartAppBanner(url)}
 <meta name="theme-color" content="#0A0806">
 <meta property="og:site_name" content="Last Word">
 <meta property="og:type" content="article">
@@ -69,6 +91,7 @@ ${card ? `<meta property="og:image" content="${card}">
 <meta name="twitter:image" content="${card}">` : `<meta name="twitter:card" content="summary">`}
 <meta name="twitter:title" content="${escape(preview.title)}">
 <meta name="twitter:description" content="${escape(ogDescription)}">
+${schema ? jsonLD(schema) : ""}
 <style>${styles}</style>
 </head>
 <body>
@@ -89,6 +112,7 @@ ${sections}
 export function messagePage(title: string, message: string, status: number): Response {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} · Last Word</title>
+<meta name="robots" content="noindex">
 <style>${styles}</style></head><body><main><p class="eyebrow">Last Word</p><h1>${escape(title)}</h1>
 <p class="description">${escape(message)}</p></main></body></html>`;
   return new Response(html, { status, headers: { "content-type": "text/html; charset=utf-8" } });

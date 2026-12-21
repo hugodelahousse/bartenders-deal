@@ -65,6 +65,7 @@ public final class RecipeDraftParser {
     self.init(knownIngredientNames: names.sorted())
   }
 
+  #if DEBUG || AUTOMATION
   /// A parser that never calls the model: `parse(_:)` uses the heuristic reader. For routes,
   /// previews and tests.
   static func heuristicOnly(
@@ -75,6 +76,7 @@ public final class RecipeDraftParser {
     parser.forcedUnavailableReason = unavailableReason
     return parser
   }
+  #endif
 
   /// Routes: show the "no Apple Intelligence" state.
   private var forcedUnavailableReason: String?

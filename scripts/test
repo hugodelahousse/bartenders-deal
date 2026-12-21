@@ -75,8 +75,15 @@ logic_tests() {
     else
       grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
     fi
+    # The App Store listing's limits and keyword rules (docs/store/app-store.md, store/frames.json).
+    log="$ARTIFACTS/logs/store-listing-test.log"
+    if (cd "$ROOT" && node --test store/*.test.ts) >"$log" 2>&1; then
+      echo "store listing: $(grep -E '^ℹ pass' "$log" | sed 's/ℹ //') checks"
+    else
+      grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
+    fi
   else
-    echo "share-worker: skipped (needs Node 24+)"
+    echo "share-worker, store listing: skipped (needs Node 24+)"
   fi
   return $status
 }

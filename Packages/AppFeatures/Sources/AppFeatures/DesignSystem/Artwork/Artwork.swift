@@ -12,33 +12,26 @@ public enum Artwork: Hashable, Sendable {
   case asset(String, focus: UnitPoint = .init(x: 0.5, y: 0.7))
   /// Drawn placeholder. Used until real art lands, and as the fallback for a missing asset.
   case placeholder(PlaceholderArt)
-  /// A 2:3 cocktail illustration from the bundled `Cocktails.xcassets`, named by recipe ID, framed
-  /// per the style guide for whatever slot it fills (see `CocktailIllustration`). Draws `fallback`
-  /// when the recipe has no art yet. Build it with `Artwork.cocktail(_:)`.
-  case illustration(String, fallback: PlaceholderArt)
-  /// A recipe's art in the app's `ArtStyle`: its painting, or its plate. Build it with
+  /// A recipe's plate in the app's `ArtStyle`. Build it with
   /// `Artwork.recipe(_:)` / `.recipeCard(_:)`.
   case recipe(RecipeArt)
 
-  /// Whether this draws as a whole plate card (title and all) in the current style: shown
-  /// fitted, as a print, not as full-bleed art. Reads the style, so call it from a view body.
+  /// Whether this draws as a whole plate card (title and all): shown fitted, as a print, not as
+  /// full-bleed art.
   var showsPlateCard: Bool {
-    guard case .recipe(let art) = self, art.slot == .card else { return false }
-    return Appearance.shared.current.plateStyle != nil
+    guard case .recipe(let art) = self else { return false }
+    return art.slot == .card
   }
 }
 
-/// A recipe's art, in whichever style the app is in when it draws. Holds the recipe, and builds
-/// only what that style needs (the plate spec is cached; the painted fallback is built only
-/// when there's no painting), so making one in a view body is cheap.
+/// A recipe's plate, in whichever style the app is in when it draws. Holds the recipe (the plate
+/// spec is cached), so making one in a view body is cheap.
 public struct RecipeArt: Hashable, Sendable {
   public var recipe: Recipe
-  /// The part of the plate to show. Paintings ignore it: they frame themselves to the slot.
+  /// The part of the plate to show.
   public var slot: PlateSlot
 
   var plate: PlateSpec { RecipePlates.spec(recipe) }
-  var illustration: String { Artwork.illustrationName(for: recipe) }
-  var fallback: PlaceholderArt { PlaceholderArt(recipe: recipe) }
 }
 
 /// Draws an `Artwork` filling its frame, cropped around its focus point.
@@ -60,19 +53,7 @@ public struct ArtworkView: View {
     case .placeholder(let art):
       PlaceholderArtView(art: art)
     case .recipe(let art):
-      if let style = Appearance.shared.current.plateStyle {
-        PlateArtView(spec: art.plate, slot: art.slot, style: style)
-      } else if let image = CocktailIllustration.image(named: art.illustration) {
-        CocktailIllustration(name: art.illustration, image: image)
-      } else {
-        PlaceholderArtView(art: art.fallback)
-      }
-    case .illustration(let name, let fallback):
-      if let image = CocktailIllustration.image(named: name) {
-        CocktailIllustration(name: name, image: image)
-      } else {
-        PlaceholderArtView(art: fallback)
-      }
+      PlateArtView(spec: art.plate, slot: art.slot, style: Appearance.shared.current.plate)
     }
   }
 }

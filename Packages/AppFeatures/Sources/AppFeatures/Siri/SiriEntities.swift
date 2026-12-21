@@ -29,6 +29,21 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
       synonyms: [])
   }
 
+  /// Spotlight finds a drink by what's in it ("campari", "mezcal") and by "cocktail", not only by
+  /// its name, and shows its description under the name.
+  public var attributeSet: CSSearchableItemAttributeSet {
+    let attributes = defaultAttributeSet
+    attributes.contentDescription = summary
+    attributes.keywords = Self.keywords(ingredients: ingredients)
+    return attributes
+  }
+
+  static func keywords(ingredients: [String]) -> [String] {
+    var seen = Set<String>()
+    return (["cocktail", "drink", "recipe"] + ingredients.map { $0.lowercased() })
+      .filter { seen.insert($0).inserted }
+  }
+
   init(_ recipe: Recipe) {
     id = recipe.id
     name = recipe.name
