@@ -15,6 +15,7 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- Search on your Home Screen shows each cocktail with its own drawing.
 - Describe It and Siri's Add a Cocktail no longer make up a drink when there's no recipe in what
   you said.
 - VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
