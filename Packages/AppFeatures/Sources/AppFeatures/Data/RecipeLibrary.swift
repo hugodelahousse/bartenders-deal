@@ -84,6 +84,11 @@ public final class RecipeLibrary {
     directory: URL = RecipeStore.defaultDirectory, defaults: UserDefaults = .standard,
     sync syncMode: RecipeStore.Sync = .iCloud
   ) -> RecipeLibrary {
+    #if DEBUG
+    // simless (scripts/peek) runs the app unsigned: CloudKit traps without its entitlement.
+    let isSimless = ProcessInfo.processInfo.environment["SIMLESS_HEADLESS"] != nil
+    let syncMode = isSimless ? .off : syncMode
+    #endif
     let container: ModelContainer
     var sync: CloudSync?
     do {

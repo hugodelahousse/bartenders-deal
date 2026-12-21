@@ -3,6 +3,9 @@
 # the AppFeatures tests build and run on this worktree's simulator.
 #   scripts/test [--snapshots | --strict-snapshots [--record]] [--model]
 #                [--only Target/Suite[/test]]... [--swift-only|--sim-only]
+#   scripts/test --fast [--only AppFeaturesTests/Suite[/test]]...
+# --fast runs only the AppFeatures tests, natively on the Mac through simless: no simulator, no
+# logic packages, no snapshots. For iterating; scripts/check still runs everything on the simulator.
 # --snapshots renders every route (light + dark) and component to artifacts/snapshots/ without
 # comparing pixels (only a render error or crash fails) and lists the PNGs that changed since the
 # last --snapshots run. Off by default: it's most of a run's time.
@@ -12,9 +15,11 @@
 # xcresult in artifacts/TestResults.xcresult.
 source "$(dirname "$0")/lib.sh"
 
-record=""; strict=""; snapshots=""; model=""; only=(); swift=1; sim=1
+record=""; strict=""; snapshots=""; model=""; only=(); swift=1; sim=1; fast=""; other=""
 while [ $# -gt 0 ]; do
+  case "$1" in --fast|--only) ;; *) other="$1" ;; esac
   case "$1" in
+    --fast) fast=1; shift ;;
     --record) record=1; strict=1; shift ;;
     --strict-snapshots) strict=1; shift ;;
     --snapshots) snapshots=1; shift ;;
@@ -25,6 +30,17 @@ while [ $# -gt 0 ]; do
     *) die "unknown argument $1" ;;
   esac
 done
+
+if [ -n "$fast" ]; then
+  [ -z "$other" ] || die "--fast only combines with --only (got $other)"
+  ensure_simless; generate_project
+  ids=(); for id in ${only[@]+"${only[@]}"}; do ids+=("${id#-only-testing:}"); done
+  # Name the target: `simless test all` also expects tests from the app target, which has none.
+  [ ${#ids[@]} -gt 0 ] || ids=(AppFeaturesTests)
+  cd "$ROOT"; "$SIMLESS" test "${ids[@]}" --agent || die "tests failed"
+  lap "simless tests"; report
+  exit 0
+fi
 
 # only_new_references <log>: true when the run's only issues are "No reference was found on
 # disk" (SnapshotTesting recorded a missing reference), i.e. nothing actually mismatched.
@@ -75,8 +91,15 @@ logic_tests() {
     else
       grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
     fi
+    # The App Store listing's limits and keyword rules (docs/store/app-store.md, store/frames.json).
+    log="$ARTIFACTS/logs/store-listing-test.log"
+    if (cd "$ROOT" && node --test store/*.test.ts) >"$log" 2>&1; then
+      echo "store listing: $(grep -E '^ℹ pass' "$log" | sed 's/ℹ //') checks"
+    else
+      grep -E "✖|Error|not ok" "$log" | head -40; echo "full log: $log"; status=1
+    fi
   else
-    echo "share-worker: skipped (needs Node 24+)"
+    echo "share-worker, store listing: skipped (needs Node 24+)"
   fi
   return $status
 }
