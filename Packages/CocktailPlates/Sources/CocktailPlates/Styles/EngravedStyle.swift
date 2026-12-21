@@ -89,10 +89,7 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
   let glassLight = paint(fill: .color(PlateColor("#fbf8f2")), fillOpacity: lightA(0.7, 0.1))
   if glassFoot {
     var d = PathData()
-    let edge = stemEdge(g).reversed() + g.side.filter { $0.y > stemFlareTop }
-    d.add(
-      edge.map { v.p(V3($0.x, $0.y, 0)) } + v.ring(g.rimR + g.t, g.rimY, 0, -.pi)
-        + edge.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }, closed: true)
+    d.add(flaredBody(v, g), closed: true)
     d.add(v.ring(g.r0, 0.006, tau, 0), closed: true)
     o.append(.path(d, glassLight))
   } else {
@@ -122,23 +119,11 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     for k in [0.55, 0.75, 0.9] {
       path(v.ring(g.r0 * k, 0.012, 0.15, .pi - 0.15), inkLine(0.3, 0.45))
     }
-    // The solid stem, a little brighter, fading out down its flare in fine bands.
-    let stemLight = lightA(nil, 0.16)
-    let stem = g.side.filter { $0.y >= stemFlareTop && $0.x < 0.06 && $0.y < g.floorY }
-    path(
-      stem.map { v.p(V3($0.x, $0.y, 0)) } + stem.reversed().map { v.p(V3(-$0.x, $0.y, 0)) },
-      closed: true, paint(fill: .color(foot), fillOpacity: stemLight))
-    let flare = stemEdge(g)
-    let flareEnd = flare[flare.count / 2].y, bands = 8
-    for k in 0..<bands {
-      let y0 = lerp(stemFlareTop, flareEnd, Double(k) / Double(bands))
-      let y1 = lerp(stemFlareTop, flareEnd, Double(k + 1) / Double(bands))
-      let edge = [P2(flareX(flare, y0), y0), P2(flareX(flare, y1), y1)]
-      let fade = 1 - (Double(k) + 0.5) / Double(bands)
+    // The solid stem, a little brighter, fading out down its flare.
+    for (poly, k) in stemCore(v, g, stopAtBowl: true) {
       path(
-        edge.map { v.p(V3($0.x, $0.y, 0)) } + edge.reversed().map { v.p(V3(-$0.x, $0.y, 0)) },
-        closed: true,
-        paint(fill: .color(foot), fillOpacity: stemLight.map { $0 * fade } ?? fade))
+        poly, closed: true,
+        paint(fill: .color(foot), fillOpacity: lightA(nil, 0.16).map { $0 * k } ?? k))
     }
   } else if g.stemmed {
     let foot = PlateColor("#f8f5ee")
@@ -429,14 +414,9 @@ func engravedScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: Pla
     path(v.ring(g.r0, 0.006, .pi, tau), inkLine(dark ? 0.4 : 0.5, dark ? 0.55 : 0.8))
     path(v.ring(g.r0, 0.006, 0, .pi), inkLine(dark ? 0.6 : 0.75, dark ? 0.9 : 1))
     path(v.ring(g.r0, 0, 0.04, .pi - 0.04), inkLine(dark ? 0.35 : 0.6, dark ? 0.55 : 0.9))
-    // The stem's sides flare into the foot and thin out along its face, rather than meeting
-    // it at a corner.
-    for side in [1.0, -1] {
-      let edge = stemEdge(g).map { v.p(V3(side * $0.x, $0.y, 0)) }
-      let n = edge.count
-      for (i, run) in [(0, n / 3 + 1), (n / 3, 2 * n / 3 + 1), (2 * n / 3, n)].enumerated() {
-        path(Array(edge[run.0..<run.1]), inkLine(0.8 - Double(i) * 0.2, 1 - Double(i) * 0.3))
-      }
+    // The stem's sides flare into the foot and thin out, rather than meeting it at a corner.
+    for (run, i) in flareStrokes(v, g) {
+      path(run, inkLine(0.8 - i * 0.2, 1 - i * 0.3))
     }
     // The bowl and stem down to the flare.
     let side = g.side.filter { $0.y >= stemFlareTop }
@@ -591,32 +571,4 @@ private func engravedShading(
           fill: .empty, stroke: ink, width: 0.43, strokeOpacity: dark ? 0.58 : 0.46, roundCap: true)
       ),
     ], PlateStyle(clip: clip))
-}
-
-/// Where a stemmed glass's outline hands over to the flare into its foot (`stemEdge`).
-private let stemFlareTop = 0.078
-
-/// A stem's side from where it starts to flare, curving out into the foot's upper face: the
-/// profile, rounded so the flare has no corner, ending a little way out on the foot.
-private func stemEdge(_ g: GlassGeometry) -> [P2] {
-  var pts = Array(g.side.filter { $0.y >= 0.029 && $0.y <= stemFlareTop + 1e-9 }.reversed())
-  for _ in 0..<3 {
-    var out = [pts[0]]
-    for i in 0..<(pts.count - 1) {
-      out.append(pts[i] * 0.75 + pts[i + 1] * 0.25)
-      out.append(pts[i] * 0.25 + pts[i + 1] * 0.75)
-    }
-    out.append(pts[pts.count - 1])
-    pts = out
-  }
-  return pts
-}
-
-/// The x of a flare (`stemEdge`, running down) at height y.
-private func flareX(_ flare: [P2], _ y: Double) -> Double {
-  for i in 1..<flare.count where flare[i].y <= y {
-    let a = flare[i - 1], b = flare[i]
-    return lerp(a.x, b.x, (a.y - y) / max(1e-9, a.y - b.y))
-  }
-  return flare[flare.count - 1].x
 }
