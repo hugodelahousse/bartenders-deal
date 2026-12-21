@@ -17,12 +17,30 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
 ## Dev loop
-Every script targets **this worktree's own simulator** (`bd/<branch>/<device>`, cloned from a shared
+**Iterate without a simulator.** While editing, check screens with `scripts/peek <route>` and logic
+with `scripts/test --fast --only AppFeaturesTests/<Suite>`. Both run the app natively and hidden on
+the Mac through [simless](https://github.com/abacusai/simless): one process and well under 0.5 GB
+per worktree, against about 300 processes and 3 GB for a booted simulator. Several worktrees run at
+once on this Mac, so boot a simulator only for what simless can't show:
+- the final look: `scripts/shot` for review screenshots, once the screen is right in `peek`
+- `scripts/check` before pushing (the full test run and real touches)
+- glass, the status bar, exact line breaks, animations, Live Activities, Siri, widgets, iCloud,
+  photo pickers and the on-device model
+- `scripts/perf`
+
+Read `peek`'s tree first (roles, labels, identifiers, frames); add `--png` when colors, art or
+clipping matter. Its `issues` are hints: many are existing, intended designs, so fix those your
+change adds. When you're done with the simulator, `scripts/sim delete` it.
+
+The other scripts target **this worktree's own simulator** (`bd/<branch>/<device>`, cloned from a shared
 template) by UDID, and builds into this worktree's `DerivedData/`. Never use `booted`, the default
 simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 
 | Command | What it does | Typical time |
 |---|---|---|
+| `scripts/peek <route> [--png] [--dark] [--text-size ax3] [-- STEP...]` | **the default UI check, no simulator**: hot-reload your edits, print the route's accessibility tree; `--png` also saves `artifacts/peek/`. Steps drive it first: `-- tap "#recipes.mood.sour"` (`type`, `swipe`, `longpress`, `wait-for`; see the script's header) | ~3s |
+| `scripts/peek --all` \| `--stop` | render every route (finds crashes) \| stop this worktree's host (it also stops after 30 idle minutes) | ~1min |
+| `scripts/test --fast [--only AppFeaturesTests/Suite]` | **the default while iterating, no simulator**: AppFeatures tests only, through simless | ~1s for a suite, plus a build after edits |
 | `scripts/run [--route ID] [--console]` | incremental build, install, launch | ~4s |
 | `scripts/shot <route> [--dark] [--device "iPhone 17 Pro Max"] [--do ACTION]...` | build, launch into route with seeded data, optionally drive the UI, wait for idle, PNG in `artifacts/screenshots/` | ~4s |
 | `scripts/shot --list` | list routes | |
@@ -44,14 +62,20 @@ that matches nothing fails with "0 tests ran" instead of passing.
 Simulators are pinned to the `en_US` locale (`pin_locale` in `scripts/lib.sh`), so number and
 unit formatting in snapshots doesn't depend on the host's region.
 
-First run in a new worktree takes ~25s on an idle machine (clone, cold build while the simulator
+The first `scripts/peek` on a machine installs simless (pinned in `scripts/lib.sh`), and the first in
+a worktree builds the app for it, which takes from half a minute to several on a busy Mac. simless
+runs the app unsigned, so code that needs an entitlement can crash it: turn it off under
+`#if DEBUG` when the `SIMLESS_HEADLESS` environment variable is set, as `RecipeLibrary.live()` does
+for iCloud. Tests that can't run there go in `tests.simulatorOnly` in `.simless.json`.
+
+First simulator run in a new worktree takes ~25s on an idle machine (clone, cold build while the simulator
 boots in the background); later runs are incremental.
 Build output goes to `artifacts/logs/*.log`; on failure the scripts print only the errors.
 
 ## Screens, routes, snapshots
 - Register every screen in `Routes.all` (`Packages/AppFeatures/Sources/AppFeatures/Routes.swift`),
   one `Route("id") { … }` per line. The builder must be deterministic: seeded data only, no network,
-  clock or device state. That gives you `scripts/shot <id>` and a light + dark render (`scripts/test --snapshots`) for free.
+  clock or device state. That gives you `scripts/peek <id>`, `scripts/shot <id>` and a light + dark render (`scripts/test --snapshots`) for free.
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
   `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
@@ -77,8 +101,8 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   route (light + dark) and component to `artifacts/snapshots/<TestFile>/`, then prints the count and
   the PNGs that changed since the previous `--snapshots` run. Pixel differences never fail; a render
   error or a crash does. Plain `scripts/test` and `scripts/check` skip them (rendering is most of a
-  run). For UI work, look at the screens you touched with `scripts/shot`, or run `--snapshots` to
-  sweep every screen. No reference images are committed, so UI changes need no re-recording.
+  run). For UI work, look at the screens you touched with `scripts/peek --png`, then once with
+  `scripts/shot` when they're done, or run `--snapshots` to sweep every screen. No reference images are committed, so UI changes need no re-recording.
 - Use `renderSnapshot(of:as:named:)` (`SnapshotConfig.swift`), not `assertSnapshot`. Component
   snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
   so the image doesn't depend on the simulator's appearance. Rendering is pinned to iPhone 17 Pro /
