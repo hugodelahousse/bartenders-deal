@@ -32,8 +32,8 @@ enum ShareRequest: Hashable {
 }
 
 /// Turns a recipe or the book into a short link and opens the share sheet with it. The link
-/// preview (title + card image) is attached for Messages, and the same card is uploaded as the
-/// og:image so other apps show it too. A link made once is reused while the content is unchanged.
+/// preview (title + card image) is attached for Messages; other apps show the one the website draws
+/// (web/share-worker). A link made once is reused while the content is unchanged.
 ///
 /// Shares carry the user's display name ("Hugo"), asked for on the first share and editable from
 /// About (at the foot of Ingredients). It's only a label: no account, nothing checks it.
@@ -140,8 +140,7 @@ final class Sharer {
     }
     state = .creating(key: request.key)
     do {
-      let url = try await client.create(
-        payload: content.payload, preview: content.preview, card: card)
+      let url = try await client.create(payload: content.payload, preview: content.preview)
       links[content.cacheKey] = url.absoluteString
       state = .idle
       present(url: url, title: content.title, card: card)

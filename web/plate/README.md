@@ -6,8 +6,9 @@
   Built from `Packages/PlateWasm`.
 - `pictures.ts` lays out what the site shows: a drink in a square, a link preview with its name and
   measures, a row of drinks. It runs in a Worker, Node or a browser.
-- `raster/` draws those numbers and the lettering, and writes a 256-colour PNG. It only knows what the
-  riso drawings on black use, and refuses anything else. `raster/fonts.py` makes its typefaces from
+- `raster/` draws those numbers and the lettering, and writes a 256-colour PNG, on black for link
+  previews and on nothing for drinks alone. The drawings are for dark pages: on a light one the glass
+  hardly shows. It only knows what the riso drawings on black use, and refuses anything else. `raster/fonts.py` makes its typefaces from
   the app's font files.
 
 `scripts/plate-wasm` builds both `.wasm` files. They're committed, so running or deploying the site

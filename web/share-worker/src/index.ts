@@ -1,13 +1,14 @@
 // Last Word share service: short links for shared recipes and recipe books.
 //
-//   POST /api/shares             upload { payload, preview, card? } → 201 { id, url }
+//   POST /api/shares             upload { payload, preview } → 201 { id, url }
 //   GET  /api/shares/<id>        the stored SharePayload (what the app imports)
 //   GET  /r/<id>                 web page with Open Graph tags (link previews) + readable recipe
-//   GET  /r/<id>/card.jpg        the preview image the app rendered
+//   GET  /r/<id>/card-<version>.png, drink(s)-<version>.png   its pictures (drawings.ts)
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
 //   GET  /                                           the landing page (landing.ts)
 //   GET  /cocktails, /cocktails/<drink or spirit>    the built-in cocktails (cocktails.ts)
 //   GET  /cocktails/search.json                      what public/search.js searches
+//   GET  /drinks/<version>/<name>.png                their pictures (drawings.ts)
 //   GET  /privacy, /support, /terms                  the service's own pages (legal.ts)
 //   GET  /robots.txt, /sitemap.xml                   for search engines (seo.ts)
 //
@@ -19,6 +20,7 @@
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
 import { searchItems } from "./catalog.ts";
 import { cocktailRoute } from "./cocktails.ts";
+import { drinkPicture, shareDrawing, unlisted } from "./drawings.ts";
 import { landingPage } from "./landing.ts";
 import { legalPage, legalPaths } from "./legal.ts";
 import { notFoundPage, sharePage } from "./page.ts";
@@ -43,14 +45,10 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
     headers: { "content-type": "application/json", ...headers },
   });
 
-/** Share pages and their pictures stay out of search results. A header, not robots.txt: chat apps
- * obey robots.txt too, and they need the page for its link preview. */
-const unlisted = { "x-robots-tag": "noindex" };
-
 const immutable = { "cache-control": "public, max-age=31536000, immutable" };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
@@ -80,14 +78,12 @@ export default {
       return share ? json(share.payload, 200, immutable) : json({ error: "not found" }, 404);
     }
 
-    match = path.match(/^\/r\/([^/]+)\/card\.jpg$/);
-    if (match && (method === "GET" || method === "HEAD")) {
-      if (!isShareID(match[1])) return new Response("Not found", { status: 404 });
-      const card = await env.SHARES.get(`card:${match[1]}`, "arrayBuffer");
-      if (!card) return new Response("Not found", { status: 404 });
-      return new Response(method === "HEAD" ? null : card, {
-        headers: { "content-type": "image/jpeg", "content-length": String(card.byteLength), ...unlisted, ...immutable },
-      });
+    match = path.match(/^\/r\/([^/]+)\/([^/]+)$/);
+    if ((match || path.startsWith("/drinks/")) && (method === "GET" || method === "HEAD")) {
+      const id = match?.[1];
+      const drawing = id ? await shareDrawing(id, match![2], ctx, () => load(env, id)) : await drinkPicture(path, ctx);
+      if (!drawing) return new Response("Not found", { status: 404 });
+      return method === "HEAD" ? new Response(null, drawing) : drawing;
     }
 
     match = path.match(/^\/r\/([^/]+)\/?$/);
@@ -158,8 +154,7 @@ async function create(request: Request, env: Env, origin: string): Promise<Respo
     if (attempt > 3) return json({ error: "try again" }, 503);
     id = newShareID();
   }
-  if (parsed.card) await env.SHARES.put(`card:${id}`, parsed.card);
-  const stored: StoredShare = { ...parsed.share, hasCard: parsed.card !== undefined, createdAt: new Date().toISOString() };
+  const stored: StoredShare = { ...parsed, createdAt: new Date().toISOString() };
   await env.SHARES.put(`share:${id}`, JSON.stringify(stored), {
     metadata: { kind: stored.payload.kind, title: stored.preview.title },
   });

@@ -1,5 +1,5 @@
 //! Draws the display list Swift writes (`Packages/PlateWasm/…/SceneBytes.swift`), straight to
-//! pixels, on a black page.
+//! pixels, on a black page or none.
 use crate::noise::Noise;
 use crate::fill::Filler;
 use crate::text::Face;
@@ -145,6 +145,7 @@ struct Grain {
 /// A page and what it takes to draw on it. Keeps its buffers and grain from one page to the next.
 pub struct Canvas {
     page: Layer,
+    ground: [u8; 4],
     /// Grain units per pixel.
     grain_scale: f32,
     noise: Noise,
@@ -180,11 +181,11 @@ struct Frame {
 
 impl Canvas {
     pub fn new() -> Self {
-        Canvas { page: Layer::new(1, 1), grain_scale: 1.0, noise: Noise::new(4), grains: vec![], spare: vec![], clip: vec![], filler: Filler::default() }
+        Canvas { page: Layer::new(1, 1), ground: [0; 4], grain_scale: 1.0, noise: Noise::new(4), grains: vec![], spare: vec![], clip: vec![], filler: Filler::default() }
     }
 
-    /// Starts a black page. `grain`: how many pixels a unit of the grain is.
-    pub fn start(&mut self, w: u32, h: u32, grain: f32) -> Result<(), Fail> {
+    /// Starts a page, clear or black. `grain`: how many pixels a unit of the grain is.
+    pub fn start(&mut self, w: u32, h: u32, grain: f32, clear: bool) -> Result<(), Fail> {
         if w == 0 || h == 0 || w > 4096 || h > 4096 {
             return Err("bad size");
         }
@@ -192,7 +193,8 @@ impl Canvas {
             self.page = Layer::new(w, h);
             self.spare.clear();
         }
-        fill_all(&mut self.page, [0; 3]);
+        self.ground = [0, 0, 0, if clear { 0 } else { 255 }];
+        fill_all(&mut self.page, self.ground);
         self.page.used = Bounds::NONE;
         self.grain_scale = grain;
         Ok(())
@@ -201,7 +203,7 @@ impl Canvas {
     pub fn png(&self) -> Vec<u8> {
         let (p, u) = (&self.page, self.page.used);
         let bounds = if u.is_empty() { [0; 4] } else { [u.x0, u.y0, u.x1, u.y1] };
-        crate::png::encode(&p.data, p.width, p.height, bounds, [0; 3])
+        crate::png::encode(&p.data, p.width, p.height, bounds, self.ground)
     }
     pub fn pixels(&self) -> &[u8] {
         &self.page.data
@@ -478,9 +480,9 @@ fn blend_row(target: &mut [u8], source: &[u8], grain: Option<&[u8]>, opacity: u8
     }
 }
 
-fn fill_all(layer: &mut Layer, c: [u8; 3]) {
+fn fill_all(layer: &mut Layer, c: [u8; 4]) {
     for p in layer.data.chunks_exact_mut(4) {
-        p.copy_from_slice(&[c[0], c[1], c[2], 255]);
+        p.copy_from_slice(&c);
     }
 }
 
