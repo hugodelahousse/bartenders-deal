@@ -3348,7 +3348,8 @@
       "taste": {
         "sweet": 2,
         "sour": 1,
-        "boozy": 1
+        "boozy": 1,
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -3980,7 +3981,7 @@
         "sweet": 2,
         "sour": 1,
         "boozy": 1,
-        "herbal": 1
+        "herbal": 2
       },
       "ingredients": [
         {
@@ -5023,6 +5024,7 @@
         "sweet": 2,
         "sour": 1,
         "boozy": 1,
+        "herbal": 1,
         "fruity": 1
       },
       "ingredients": [
@@ -5203,7 +5205,8 @@
       },
       "taste": {
         "sweet": 1,
-        "boozy": 1
+        "boozy": 1,
+        "herbal": 1
       },
       "ingredients": [
         {
