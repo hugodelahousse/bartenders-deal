@@ -66,7 +66,7 @@ const titles: Record<LegalPage, string> = {
 };
 
 const descriptions: Record<LegalPage, string> = {
-  home: "Last Word, the cocktail book for your home bar: see what you can make tonight with the bottles you have, then make it step by step. For iPhone.",
+  home: "Last Word is a cocktail recipe app for your home bar. Tick the bottles you own, see which drinks you can make tonight, then make one a step at a time. For iPhone.",
   privacy: "How Last Word handles your data: on your iPhone and in your iCloud, no tracking.",
   support: "Help with Last Word, the iPhone cocktail app, and how to reach us.",
   terms: "The terms for using Last Word and its share links.",

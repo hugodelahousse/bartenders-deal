@@ -6,29 +6,29 @@
       "id": "01-tonight",
       "journey": "1. What can I make right now?",
       "headline": "What can I make tonight?",
-      "subline": "The drinks your bottles make, best first.",
+      "subline": "Drinks your bottles make, closest to your taste first.",
       "route": "recipes/home"
     },
     {
       "id": "02-search",
       "journey": "2. I want a Negroni",
-      "headline": "Find any drink in seconds",
-      "subline": "Every result says what you're missing.",
+      "headline": "Search by name or ingredient",
+      "subline": "Each result says if you can make it, or what's missing.",
       "route": "search",
       "do": ["dismiss"]
     },
     {
       "id": "03-recipe",
       "journey": "2. I want a Negroni",
-      "headline": "The classics, beautifully drawn",
-      "subline": "More than 140, with exact measures in ml or oz.",
+      "headline": "Over 140 classic cocktails",
+      "subline": "Each with its own drawing and exact measures, in ml or oz.",
       "route": "detail/iba.mojito"
     },
     {
       "id": "04-make-it",
       "journey": "3. Making it",
       "headline": "Make it step by step",
-      "subline": "Measures in every step, the next one on your Lock Screen.",
+      "subline": "Each step has its measures and shows on your Lock Screen.",
       "route": "makeit/iba.mojito/riso",
       "overlay": {
         "route": "activity/lockscreen/iba.mojito",
@@ -38,30 +38,30 @@
     {
       "id": "05-taste",
       "journey": "6. Explore by taste",
-      "headline": "Find drinks you'll love",
-      "subline": "It learns your taste from what you make.",
+      "headline": "Drinks you'd like",
+      "subline": "From your bar, your favorites and the drinks you make.",
       "route": "search/explore",
       "do": ["dismiss"]
     },
     {
       "id": "06-menu",
       "journey": "Making it mine: adding a recipe",
-      "headline": "Snap a menu, keep the recipe",
-      "subline": "Or type, paste or dictate your own.",
+      "headline": "Add a drink from a menu photo",
+      "subline": "Or type, paste or dictate your own recipe.",
       "route": "editor/menu/draft"
     },
     {
       "id": "07-share",
       "journey": "2. I want a Negroni (a share link)",
-      "headline": "Share drinks with friends",
-      "subline": "One link, and it's in their recipes.",
+      "headline": "Share recipes as a link",
+      "subline": "Friends can add them to their own recipes.",
       "route": "import/book"
     },
     {
       "id": "08-bar",
       "journey": "1. What can I make right now? (the bar)",
-      "headline": "Your bar, bottle by bottle",
-      "subline": "Tick what's on the shelf. It tells you what to buy next.",
+      "headline": "Tick the bottles you own",
+      "subline": "Or scan your shelf with the camera.",
       "route": "ingredients"
     }
   ]
