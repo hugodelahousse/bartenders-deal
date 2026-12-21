@@ -48,14 +48,20 @@ const styles = `
 `;
 
 const drinkStyles = `${recipeStyles}${styles}
-.portrait { width: min(86%, 380px); margin: 4px auto 0; }
-.drink h1 { margin: 18px 0 12px; }
-.drink .summary { font-size: 19px; line-height: 1.45; margin: 0 0 20px; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin: 0; padding: 18px 0 0;
-  border-top: 1px solid var(--line); }
+/* The recipe comes first: on a phone the drawing sits beside the facts, so the ingredients are on
+   the first screen. */
+.drink { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: center; }
+.drink > * { grid-column: 1 / -1; }
+.drink h1 { order: -1; margin: 8px 0 16px; }
+.drink .portrait { grid-column: 1; width: 100%; max-width: 240px; }
+.drink .facts { grid-column: 2; grid-row: 2; }
+.drink .summary { font-size: 19px; line-height: 1.45; margin: 16px 0 0; }
+.drink .summary + .mono { margin: 8px 0 0; }
+.facts { display: grid; gap: 8px; margin: 0; }
 .facts dt { font: 14px/1.4 var(--mono); color: var(--muted); }
 .facts dd { margin: 0; font-size: 17px; }
 .sheet h2 { margin: 44px 0 4px; }
+.sheet > section:first-child h2 { margin-top: 28px; }
 .taste { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px 40px; }
 .taste li { display: grid; grid-template-columns: 5em 1fr; align-items: center; }
 .taste .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
@@ -66,8 +72,11 @@ const drinkStyles = `${recipeStyles}${styles}
 @media (min-width: 560px) { .taste { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) {
   .page { display: grid; grid-template-columns: 5fr 6fr; gap: 0 88px; align-items: start; }
-  .drink { position: sticky; top: 0; padding-bottom: 32px; }
-  .portrait { width: 100%; max-width: 400px; margin: 0; }
+  .drink { display: block; position: sticky; top: 0; padding-bottom: 32px; }
+  .drink .portrait { max-width: 400px; }
+  .drink h1 { margin: 18px 0 12px; }
+  .drink .summary { margin: 0 0 20px; }
+  .facts { grid-template-columns: 1fr 1fr; gap: 14px 20px; padding: 18px 0 0; border-top: 1px solid var(--line); }
   .sheet > section:first-child h2 { margin-top: 24px; }
   .similar .tiles { grid-template-columns: repeat(6, 1fr); }
 }

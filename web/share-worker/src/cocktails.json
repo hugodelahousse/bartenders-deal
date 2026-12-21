@@ -1448,9 +1448,9 @@
         "note" : "optional"
       }
     ],
-    "glass" : "Rocks glass",
+    "glass" : "Highball",
     "iba" : "https://iba-world.com/iba-cocktail/bloody-mary/",
-    "ice" : "Up",
+    "ice" : "Cubed ice",
     "id" : "iba.bloody-mary",
     "ingredients" : [
       {
@@ -1521,7 +1521,7 @@
     ],
     "steps" : [
       "Combine the vodka, tomato juice and lemon juice in a mixing glass. Season with Worcestershire sauce, hot sauce, celery salt and black pepper, then add ice and stir gently.",
-      "Strain into a rocks glass, or into an ice-filled highball if the guest wants it on ice.",
+      "Strain into a highball glass filled with ice cubes.",
       "Garnish with celery stalk (optional) and lemon wedge (optional)."
     ],
     "summary" : "Vodka and tomato juice seasoned with lemon, Worcestershire, hot sauce and pepper. The brunch staple.",

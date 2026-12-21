@@ -107,7 +107,7 @@ export default {
     }
 
     if (path === "/cocktails/search.json" && method === "GET") {
-      return json(searchItems, 200, { "cache-control": "public, max-age=3600" });
+      return json(searchItems, 200, { "cache-control": "public, max-age=300" });
     }
 
     if (/^\/cocktails(\/|$)/.test(path) && (method === "GET" || method === "HEAD")) {
@@ -115,7 +115,7 @@ export default {
       if (!route) return notFoundPage("page", live);
       if ("redirect" in route) return Response.redirect(`${url.origin}${route.redirect}`, 301);
       return new Response(method === "HEAD" ? null : route.html, {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
       });
     }
 
