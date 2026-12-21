@@ -14,8 +14,8 @@
       "journey": "2. I want a Negroni",
       "headline": "Search by name or ingredient",
       "subline": "Each result says if you can make it, or what's missing.",
-      "route": "search",
-      "do": ["dismiss"]
+      "route": "search/explore",
+      "do": ["type:lemon", "dismiss"]
     },
     {
       "id": "03-recipe",
