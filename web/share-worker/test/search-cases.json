@@ -850,6 +850,71 @@
   {
     "hits" : [
       {
+        "name" : "Bijou",
+        "note" : "Herbal · Boozy",
+        "slug" : "bijou"
+      },
+      {
+        "name" : "Blood and Sand",
+        "note" : "Fruity · Sweet",
+        "slug" : "blood-and-sand"
+      },
+      {
+        "name" : "El Presidente",
+        "note" : "Sweet · Boozy",
+        "slug" : "el-presidente"
+      },
+      {
+        "name" : "Negroni Sbagliato",
+        "note" : "Bitter · Sweet",
+        "slug" : "negroni-sbagliato"
+      },
+      {
+        "name" : "Rob Roy",
+        "note" : "Boozy · Sweet",
+        "slug" : "rob-roy"
+      },
+      {
+        "name" : "Americano",
+        "note" : "Bitter · Sweet",
+        "slug" : "americano"
+      },
+      {
+        "name" : "Boulevardier",
+        "note" : "Boozy · Bitter",
+        "slug" : "boulevardier"
+      },
+      {
+        "name" : "Manhattan",
+        "note" : "Boozy · Sweet",
+        "slug" : "manhattan"
+      },
+      {
+        "name" : "Martinez",
+        "note" : "Sweet · Boozy",
+        "slug" : "martinez"
+      },
+      {
+        "name" : "Negroni",
+        "note" : "Bitter · Boozy",
+        "slug" : "negroni"
+      },
+      {
+        "name" : "Remember the Maine",
+        "note" : "Boozy · Herbal",
+        "slug" : "remember-the-maine"
+      },
+      {
+        "name" : "Tipperary",
+        "note" : "Boozy · Herbal",
+        "slug" : "tipperary"
+      },
+      {
+        "name" : "Vieux Carré",
+        "note" : "Boozy · Herbal",
+        "slug" : "vieux-carre"
+      },
+      {
         "name" : "Blue Hawaiian",
         "note" : "Fruity · Sweet",
         "slug" : "blue-hawaiian"
@@ -883,71 +948,6 @@
         "name" : "Piña Colada",
         "note" : "Fruity · Sweet",
         "slug" : "pina-colada"
-      },
-      {
-        "name" : "Porn Star Martini",
-        "note" : "Fruity · Sweet",
-        "slug" : "porn-star-martini"
-      },
-      {
-        "name" : "Porto Flip",
-        "note" : "Sweet · Boozy",
-        "slug" : "porto-flip"
-      },
-      {
-        "name" : "Sex on the Beach",
-        "note" : "Fruity · Sweet",
-        "slug" : "sex-on-the-beach"
-      },
-      {
-        "name" : "Air Mail",
-        "note" : "Sour · Sweet",
-        "slug" : "air-mail"
-      },
-      {
-        "name" : "Amaretto Sour",
-        "note" : "Sour · Sweet",
-        "slug" : "amaretto-sour"
-      },
-      {
-        "name" : "Appletini",
-        "note" : "Sour · Fruity",
-        "slug" : "appletini"
-      },
-      {
-        "name" : "Azalea",
-        "note" : "Sour · Fruity",
-        "slug" : "azalea"
-      },
-      {
-        "name" : "Bay Breeze",
-        "note" : "Fruity · Sweet",
-        "slug" : "bay-breeze"
-      },
-      {
-        "name" : "Bijou",
-        "note" : "Herbal · Boozy",
-        "slug" : "bijou"
-      },
-      {
-        "name" : "Black Manhattan",
-        "note" : "Boozy · Bitter",
-        "slug" : "black-manhattan"
-      },
-      {
-        "name" : "Blood and Sand",
-        "note" : "Fruity · Sweet",
-        "slug" : "blood-and-sand"
-      },
-      {
-        "name" : "Blue Lagoon",
-        "note" : "Sour · Fruity",
-        "slug" : "blue-lagoon"
-      },
-      {
-        "name" : "Brown Derby",
-        "note" : "Fruity · Sweet",
-        "slug" : "brown-derby"
       }
     ],
     "taste" : true,
@@ -3725,7 +3725,74 @@
   },
   {
     "hits" : [
-
+      {
+        "name" : "Chilcano",
+        "slug" : "chilcano"
+      },
+      {
+        "name" : "Dark 'N' Stormy",
+        "slug" : "dark-n-stormy"
+      },
+      {
+        "name" : "El Diablo",
+        "slug" : "el-diablo"
+      },
+      {
+        "name" : "Gimlet",
+        "slug" : "gimlet"
+      },
+      {
+        "name" : "Gin & Tonic",
+        "slug" : "gin-and-tonic"
+      },
+      {
+        "name" : "Gin-Gin Mule",
+        "slug" : "gin-gin-mule"
+      },
+      {
+        "name" : "Gin Rickey",
+        "slug" : "gin-rickey"
+      },
+      {
+        "name" : "IBA Tiki",
+        "slug" : "iba-tiki"
+      },
+      {
+        "name" : "Kentucky Mule",
+        "slug" : "kentucky-mule"
+      },
+      {
+        "name" : "Last Word",
+        "slug" : "last-word"
+      },
+      {
+        "name" : "Mezcal Mule",
+        "slug" : "mezcal-mule"
+      },
+      {
+        "name" : "Moscow Mule",
+        "slug" : "moscow-mule"
+      },
+      {
+        "name" : "Pegu Club",
+        "slug" : "pegu-club"
+      },
+      {
+        "name" : "Ramos Fizz",
+        "slug" : "ramos-fizz"
+      },
+      {
+        "name" : "Singapore Sling",
+        "slug" : "singapore-sling"
+      },
+      {
+        "name" : "Suffering Bastard",
+        "slug" : "suffering-bastard"
+      },
+      {
+        "name" : "Whiskey Ginger",
+        "slug" : "whiskey-ginger"
+      }
     ],
     "taste" : false,
     "text" : "like gin"
@@ -3768,5 +3835,950 @@
     ],
     "taste" : true,
     "text" : "like an old fashioned but less sweet, more bitter"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Grand Margarita",
+        "slug" : "grand-margarita"
+      },
+      {
+        "name" : "Margarita",
+        "slug" : "margarita"
+      },
+      {
+        "name" : "Spicy Margarita",
+        "slug" : "spicy-margarita"
+      },
+      {
+        "name" : "Tommy's Margarita",
+        "slug" : "tommys-margarita"
+      }
+    ],
+    "taste" : false,
+    "text" : "margerita"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Daiquiri",
+        "slug" : "daiquiri"
+      },
+      {
+        "name" : "Don's Special Daiquiri",
+        "slug" : "dons-special-daiquiri"
+      },
+      {
+        "name" : "Strawberry Daiquiri",
+        "slug" : "strawberry-daiquiri"
+      },
+      {
+        "name" : "Hemingway Daiquiri",
+        "slug" : "hemingway-special"
+      }
+    ],
+    "taste" : false,
+    "text" : "dacquiri"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Negroni",
+        "slug" : "negroni"
+      },
+      {
+        "name" : "Negroni Sbagliato",
+        "slug" : "negroni-sbagliato"
+      },
+      {
+        "name" : "White Negroni",
+        "slug" : "white-negroni"
+      }
+    ],
+    "taste" : false,
+    "text" : "negorni"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Mai Tai",
+        "slug" : "mai-tai"
+      },
+      {
+        "name" : "Hurricane",
+        "slug" : "hurricane"
+      }
+    ],
+    "taste" : false,
+    "text" : "mai thai"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Whiskey Sour",
+        "slug" : "whiskey-sour"
+      },
+      {
+        "name" : "Amaretto Sour",
+        "slug" : "amaretto-sour"
+      },
+      {
+        "name" : "New York Sour",
+        "slug" : "new-york-sour"
+      },
+      {
+        "name" : "Trinidad Sour",
+        "slug" : "trinidad-sour"
+      }
+    ],
+    "taste" : false,
+    "text" : "wiskey sour"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Aperol Spritz",
+        "slug" : "spritz"
+      }
+    ],
+    "taste" : false,
+    "text" : "aperol spirtz"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Grand Margarita",
+        "slug" : "grand-margarita"
+      },
+      {
+        "name" : "Margarita",
+        "slug" : "margarita"
+      },
+      {
+        "name" : "Spicy Margarita",
+        "slug" : "spicy-margarita"
+      },
+      {
+        "name" : "Tommy's Margarita",
+        "slug" : "tommys-margarita"
+      }
+    ],
+    "taste" : false,
+    "text" : "marger"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Cosmopolitan",
+        "slug" : "cosmopolitan"
+      }
+    ],
+    "taste" : false,
+    "text" : "kosmopolitan"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Campari Soda",
+        "slug" : "campari-soda"
+      },
+      {
+        "name" : "Americano",
+        "slug" : "americano"
+      },
+      {
+        "name" : "Boulevardier",
+        "slug" : "boulevardier"
+      },
+      {
+        "name" : "Cardinale",
+        "slug" : "cardinale"
+      },
+      {
+        "name" : "Garibaldi",
+        "slug" : "garibaldi"
+      },
+      {
+        "name" : "Jungle Bird",
+        "slug" : "jungle-bird"
+      },
+      {
+        "name" : "Negroni",
+        "slug" : "negroni"
+      },
+      {
+        "name" : "Negroni Sbagliato",
+        "slug" : "negroni-sbagliato"
+      },
+      {
+        "name" : "Old Pal",
+        "slug" : "old-pal"
+      }
+    ],
+    "taste" : false,
+    "text" : "camapri"
+  },
+  {
+    "hits" : [
+
+    ],
+    "taste" : false,
+    "text" : "unicorn"
+  },
+  {
+    "hits" : [
+
+    ],
+    "taste" : false,
+    "text" : "gni"
+  },
+  {
+    "hits" : [
+
+    ],
+    "taste" : false,
+    "text" : "margerita unicorn"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "White Negroni",
+        "note" : "Boozy · Bitter",
+        "slug" : "white-negroni"
+      },
+      {
+        "name" : "Cardinale",
+        "note" : "Boozy · Bitter",
+        "slug" : "cardinale"
+      },
+      {
+        "name" : "Hanky Panky",
+        "note" : "Boozy · Bitter",
+        "slug" : "hanky-panky"
+      },
+      {
+        "name" : "Negroni",
+        "note" : "Bitter · Boozy",
+        "slug" : "negroni"
+      },
+      {
+        "name" : "Gin & Tonic",
+        "note" : "Bitter · Sweet",
+        "slug" : "gin-and-tonic"
+      },
+      {
+        "name" : "Black Manhattan",
+        "note" : "Boozy · Bitter",
+        "slug" : "black-manhattan"
+      },
+      {
+        "name" : "Old Pal",
+        "note" : "Boozy · Bitter",
+        "slug" : "old-pal"
+      },
+      {
+        "name" : "Boulevardier",
+        "note" : "Boozy · Bitter",
+        "slug" : "boulevardier"
+      },
+      {
+        "name" : "Campari Soda",
+        "note" : "Bitter · Sweet",
+        "slug" : "campari-soda"
+      },
+      {
+        "name" : "Industry Sour",
+        "note" : "Bitter · Herbal",
+        "slug" : "industry-sour"
+      },
+      {
+        "name" : "Americano",
+        "note" : "Bitter · Sweet",
+        "slug" : "americano"
+      },
+      {
+        "name" : "Fernandito",
+        "note" : "Bitter · Herbal",
+        "slug" : "fernandito"
+      },
+      {
+        "name" : "Trinidad Sour",
+        "note" : "Bitter · Herbal",
+        "slug" : "trinidad-sour"
+      },
+      {
+        "name" : "Division Bell",
+        "note" : "Bitter · Sour",
+        "slug" : "division-bell"
+      },
+      {
+        "name" : "Negroni Sbagliato",
+        "note" : "Bitter · Sweet",
+        "slug" : "negroni-sbagliato"
+      },
+      {
+        "name" : "Vodka Tonic",
+        "note" : "Bitter · Sweet",
+        "slug" : "vodka-tonic"
+      },
+      {
+        "name" : "Espresso Martini",
+        "note" : "Bitter · Sweet",
+        "slug" : "espresso-martini"
+      },
+      {
+        "name" : "Garibaldi",
+        "note" : "Fruity · Bitter",
+        "slug" : "garibaldi"
+      },
+      {
+        "name" : "Jungle Bird",
+        "note" : "Bitter · Fruity",
+        "slug" : "jungle-bird"
+      },
+      {
+        "name" : "Naked and Famous",
+        "note" : "Bitter · Sour",
+        "slug" : "naked-and-famous"
+      }
+    ],
+    "taste" : true,
+    "text" : "bitter and stirred with gin"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Breakfast Martini",
+        "note" : "Sour · Fruity",
+        "slug" : "breakfast-martini"
+      },
+      {
+        "name" : "Gimlet",
+        "note" : "Sour · Sweet",
+        "slug" : "gimlet"
+      },
+      {
+        "name" : "Gin-Gin Mule",
+        "note" : "Sour · Herbal",
+        "slug" : "gin-gin-mule"
+      },
+      {
+        "name" : "Gin Rickey",
+        "note" : "Sour · Herbal",
+        "slug" : "gin-rickey"
+      },
+      {
+        "name" : "London Calling",
+        "note" : "Sour · Boozy",
+        "slug" : "london-calling"
+      },
+      {
+        "name" : "Pegu Club",
+        "note" : "Sour · Boozy",
+        "slug" : "pegu-club"
+      },
+      {
+        "name" : "Saturn",
+        "note" : "Sour · Fruity",
+        "slug" : "saturn"
+      },
+      {
+        "name" : "Sloe Gin Fizz",
+        "note" : "Sour · Fruity",
+        "slug" : "sloe-gin-fizz"
+      },
+      {
+        "name" : "Tom Collins",
+        "note" : "Sour · Sweet",
+        "slug" : "tom-collins"
+      },
+      {
+        "name" : "Twentieth Century",
+        "note" : "Sour · Sweet",
+        "slug" : "twentieth-century"
+      },
+      {
+        "name" : "Aviation",
+        "note" : "Sour · Herbal",
+        "slug" : "aviation"
+      },
+      {
+        "name" : "Bee's Knees",
+        "note" : "Sour · Sweet",
+        "slug" : "bees-knees"
+      },
+      {
+        "name" : "Bramble",
+        "note" : "Fruity · Sour",
+        "slug" : "bramble"
+      },
+      {
+        "name" : "Corpse Reviver #2",
+        "note" : "Sour · Fruity",
+        "slug" : "corpse-reviver-2"
+      },
+      {
+        "name" : "French 75",
+        "note" : "Sour · Boozy",
+        "slug" : "french-75"
+      },
+      {
+        "name" : "Gin Basil Smash",
+        "note" : "Herbal · Sour",
+        "slug" : "gin-basil-smash"
+      },
+      {
+        "name" : "Gin Fizz",
+        "note" : "Sour · Sweet",
+        "slug" : "gin-fizz"
+      },
+      {
+        "name" : "John Collins",
+        "note" : "Sour · Sweet",
+        "slug" : "john-collins"
+      },
+      {
+        "name" : "Last Word",
+        "note" : "Herbal · Sour",
+        "slug" : "last-word"
+      },
+      {
+        "name" : "White Lady",
+        "note" : "Sour · Boozy",
+        "slug" : "white-lady"
+      }
+    ],
+    "taste" : true,
+    "text" : "sour, no egg, with gin"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Black Russian",
+        "note" : "Boozy · Sweet",
+        "slug" : "black-russian"
+      },
+      {
+        "name" : "Mudslide",
+        "note" : "Sweet · Boozy",
+        "slug" : "mudslide"
+      },
+      {
+        "name" : "White Russian",
+        "note" : "Sweet · Boozy",
+        "slug" : "white-russian"
+      },
+      {
+        "name" : "Espresso Martini",
+        "note" : "Bitter · Sweet",
+        "slug" : "espresso-martini"
+      },
+      {
+        "name" : "Bijou",
+        "note" : "Herbal · Boozy",
+        "slug" : "bijou"
+      },
+      {
+        "name" : "Black Manhattan",
+        "note" : "Boozy · Bitter",
+        "slug" : "black-manhattan"
+      },
+      {
+        "name" : "Dirty Martini",
+        "note" : "Boozy · Herbal",
+        "slug" : "dirty-martini"
+      },
+      {
+        "name" : "Gibson",
+        "note" : "Boozy · Herbal",
+        "slug" : "gibson"
+      },
+      {
+        "name" : "Godfather",
+        "note" : "Boozy · Sweet",
+        "slug" : "godfather"
+      },
+      {
+        "name" : "Oaxaca Old Fashioned",
+        "note" : "Boozy · Bitter",
+        "slug" : "oaxaca-old-fashioned"
+      },
+      {
+        "name" : "Old Pal",
+        "note" : "Boozy · Bitter",
+        "slug" : "old-pal"
+      },
+      {
+        "name" : "Rob Roy",
+        "note" : "Boozy · Sweet",
+        "slug" : "rob-roy"
+      },
+      {
+        "name" : "Ti' Punch",
+        "note" : "Boozy · Sour",
+        "slug" : "ti-punch"
+      },
+      {
+        "name" : "Vodka Martini",
+        "note" : "Boozy",
+        "slug" : "vodka-martini"
+      },
+      {
+        "name" : "White Negroni",
+        "note" : "Boozy · Bitter",
+        "slug" : "white-negroni"
+      },
+      {
+        "name" : "Angel Face",
+        "note" : "Boozy · Fruity",
+        "slug" : "angel-face"
+      },
+      {
+        "name" : "Between the Sheets",
+        "note" : "Boozy · Sour",
+        "slug" : "between-the-sheets"
+      },
+      {
+        "name" : "Boulevardier",
+        "note" : "Boozy · Bitter",
+        "slug" : "boulevardier"
+      },
+      {
+        "name" : "Brandy Crusta",
+        "note" : "Boozy · Bitter",
+        "slug" : "brandy-crusta"
+      },
+      {
+        "name" : "Cardinale",
+        "note" : "Boozy · Bitter",
+        "slug" : "cardinale"
+      }
+    ],
+    "taste" : true,
+    "text" : "boozy with coffee"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Sangria",
+        "note" : "Fruity · Sweet",
+        "slug" : "sangria"
+      },
+      {
+        "name" : "Lemon Drop Martini",
+        "note" : "Sour · Sweet",
+        "slug" : "lemon-drop-martini"
+      },
+      {
+        "name" : "Blue Hawaiian",
+        "note" : "Fruity · Sweet",
+        "slug" : "blue-hawaiian"
+      },
+      {
+        "name" : "Fuzzy Navel",
+        "note" : "Fruity · Sweet",
+        "slug" : "fuzzy-navel"
+      },
+      {
+        "name" : "Mudslide",
+        "note" : "Sweet · Boozy",
+        "slug" : "mudslide"
+      },
+      {
+        "name" : "White Russian",
+        "note" : "Sweet · Boozy",
+        "slug" : "white-russian"
+      },
+      {
+        "name" : "Alexander",
+        "note" : "Sweet · Boozy",
+        "slug" : "alexander"
+      },
+      {
+        "name" : "Grasshopper",
+        "note" : "Sweet · Herbal",
+        "slug" : "grasshopper"
+      },
+      {
+        "name" : "Piña Colada",
+        "note" : "Fruity · Sweet",
+        "slug" : "pina-colada"
+      },
+      {
+        "name" : "Porn Star Martini",
+        "note" : "Fruity · Sweet",
+        "slug" : "porn-star-martini"
+      },
+      {
+        "name" : "Porto Flip",
+        "note" : "Sweet · Boozy",
+        "slug" : "porto-flip"
+      },
+      {
+        "name" : "Sex on the Beach",
+        "note" : "Fruity · Sweet",
+        "slug" : "sex-on-the-beach"
+      },
+      {
+        "name" : "Air Mail",
+        "note" : "Sour · Sweet",
+        "slug" : "air-mail"
+      },
+      {
+        "name" : "Amaretto Sour",
+        "note" : "Sour · Sweet",
+        "slug" : "amaretto-sour"
+      },
+      {
+        "name" : "Appletini",
+        "note" : "Sour · Fruity",
+        "slug" : "appletini"
+      },
+      {
+        "name" : "Azalea",
+        "note" : "Sour · Fruity",
+        "slug" : "azalea"
+      },
+      {
+        "name" : "Bay Breeze",
+        "note" : "Fruity · Sweet",
+        "slug" : "bay-breeze"
+      },
+      {
+        "name" : "Bijou",
+        "note" : "Herbal · Boozy",
+        "slug" : "bijou"
+      },
+      {
+        "name" : "Black Manhattan",
+        "note" : "Boozy · Bitter",
+        "slug" : "black-manhattan"
+      },
+      {
+        "name" : "Blood and Sand",
+        "note" : "Fruity · Sweet",
+        "slug" : "blood-and-sand"
+      }
+    ],
+    "taste" : true,
+    "text" : "sweet with triple sec"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Angel Face",
+        "note" : "Boozy · Fruity",
+        "slug" : "angel-face"
+      },
+      {
+        "name" : "Casino",
+        "note" : "Boozy · Sour",
+        "slug" : "casino"
+      },
+      {
+        "name" : "Grand Margarita",
+        "note" : "Boozy · Sour",
+        "slug" : "grand-margarita"
+      },
+      {
+        "name" : "Sidecar",
+        "note" : "Boozy · Sour",
+        "slug" : "sidecar"
+      },
+      {
+        "name" : "Vesper",
+        "note" : "Boozy · Herbal",
+        "slug" : "vesper"
+      },
+      {
+        "name" : "Appletini",
+        "note" : "Sour · Fruity",
+        "slug" : "appletini"
+      },
+      {
+        "name" : "Blood and Sand",
+        "note" : "Fruity · Sweet",
+        "slug" : "blood-and-sand"
+      },
+      {
+        "name" : "Breakfast Martini",
+        "note" : "Sour · Fruity",
+        "slug" : "breakfast-martini"
+      },
+      {
+        "name" : "Bronx",
+        "note" : "Fruity · Boozy",
+        "slug" : "bronx"
+      },
+      {
+        "name" : "Brown Derby",
+        "note" : "Fruity · Sweet",
+        "slug" : "brown-derby"
+      },
+      {
+        "name" : "Gimlet",
+        "note" : "Sour · Sweet",
+        "slug" : "gimlet"
+      },
+      {
+        "name" : "Gold Rush",
+        "note" : "Sour · Sweet",
+        "slug" : "gold-rush"
+      },
+      {
+        "name" : "Industry Sour",
+        "note" : "Bitter · Herbal",
+        "slug" : "industry-sour"
+      },
+      {
+        "name" : "Jack Rose",
+        "note" : "Sour · Fruity",
+        "slug" : "jack-rose"
+      },
+      {
+        "name" : "Kamikaze",
+        "note" : "Sour · Boozy",
+        "slug" : "kamikaze"
+      },
+      {
+        "name" : "London Calling",
+        "note" : "Sour · Boozy",
+        "slug" : "london-calling"
+      },
+      {
+        "name" : "Mudslide",
+        "note" : "Sweet · Boozy",
+        "slug" : "mudslide"
+      },
+      {
+        "name" : "Pegu Club",
+        "note" : "Sour · Boozy",
+        "slug" : "pegu-club"
+      },
+      {
+        "name" : "Pink Lady",
+        "note" : "Sour · Sweet",
+        "slug" : "pink-lady"
+      },
+      {
+        "name" : "Spicy Margarita",
+        "note" : "Sour · Boozy",
+        "slug" : "spicy-margarita"
+      }
+    ],
+    "taste" : true,
+    "text" : "strong and shaken, without rum"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Ramos Fizz",
+        "note" : "Sweeter · more herbal",
+        "slug" : "ramos-fizz"
+      },
+      {
+        "name" : "Gimlet",
+        "note" : "Sweeter · stronger",
+        "slug" : "gimlet"
+      },
+      {
+        "name" : "Pink Lady",
+        "note" : "Sweeter · stronger",
+        "slug" : "pink-lady"
+      },
+      {
+        "name" : "Twentieth Century",
+        "note" : "Sweeter · stronger",
+        "slug" : "twentieth-century"
+      },
+      {
+        "name" : "Bee's Knees",
+        "note" : "Sweeter · stronger",
+        "slug" : "bees-knees"
+      },
+      {
+        "name" : "Long Island Iced Tea",
+        "note" : "Sweeter · less sour",
+        "slug" : "long-island-iced-tea"
+      },
+      {
+        "name" : "Gin-Gin Mule",
+        "note" : "Sweeter · more herbal",
+        "slug" : "gin-gin-mule"
+      },
+      {
+        "name" : "Tom Collins",
+        "note" : "Sweeter · more herbal",
+        "slug" : "tom-collins"
+      },
+      {
+        "name" : "Saturn",
+        "note" : "Sweeter · fruitier",
+        "slug" : "saturn"
+      },
+      {
+        "name" : "Martinez",
+        "note" : "Sweeter · less sour",
+        "slug" : "martinez"
+      },
+      {
+        "name" : "Gin & Tonic",
+        "note" : "Sweeter · less sour",
+        "slug" : "gin-and-tonic"
+      },
+      {
+        "name" : "Bramble",
+        "note" : "Sweeter · fruitier",
+        "slug" : "bramble"
+      },
+      {
+        "name" : "Last Word",
+        "note" : "Sweeter · more herbal",
+        "slug" : "last-word"
+      },
+      {
+        "name" : "Singapore Sling",
+        "note" : "Sweeter · fruitier",
+        "slug" : "singapore-sling"
+      },
+      {
+        "name" : "Paradise",
+        "note" : "Sweeter · fruitier",
+        "slug" : "paradise"
+      },
+      {
+        "name" : "Amaretto Sour",
+        "note" : "Sweeter",
+        "slug" : "amaretto-sour"
+      },
+      {
+        "name" : "Bijou",
+        "note" : "Sweeter · more herbal",
+        "slug" : "bijou"
+      },
+      {
+        "name" : "Negroni",
+        "note" : "Sweeter · more bitter",
+        "slug" : "negroni"
+      },
+      {
+        "name" : "Air Mail",
+        "note" : "Sweeter · fruitier",
+        "slug" : "air-mail"
+      },
+      {
+        "name" : "Cuba Libre",
+        "note" : "Sweeter · less sour",
+        "slug" : "cuba-libre"
+      }
+    ],
+    "taste" : true,
+    "text" : "like a gin fizz but sweeter"
+  },
+  {
+    "hits" : [
+      {
+        "name" : "Naked and Famous",
+        "note" : "More sour",
+        "slug" : "naked-and-famous"
+      },
+      {
+        "name" : "Division Bell",
+        "note" : "Lighter",
+        "slug" : "division-bell"
+      },
+      {
+        "name" : "Oaxaca Old Fashioned",
+        "note" : "Less bitter",
+        "slug" : "oaxaca-old-fashioned"
+      },
+      {
+        "name" : "Illegal",
+        "note" : "Less bitter",
+        "slug" : "illegal"
+      },
+      {
+        "name" : "Mezcal Mule",
+        "note" : "Less bitter",
+        "slug" : "mezcal-mule"
+      },
+      {
+        "name" : "Boulevardier",
+        "note" : "Less bitter",
+        "slug" : "boulevardier"
+      },
+      {
+        "name" : "Cardinale",
+        "note" : "Drier",
+        "slug" : "cardinale"
+      },
+      {
+        "name" : "Old Pal",
+        "note" : "Drier",
+        "slug" : "old-pal"
+      },
+      {
+        "name" : "Americano",
+        "note" : "Lighter",
+        "slug" : "americano"
+      },
+      {
+        "name" : "Negroni Sbagliato",
+        "note" : "Lighter",
+        "slug" : "negroni-sbagliato"
+      },
+      {
+        "name" : "White Negroni",
+        "note" : "Less bitter",
+        "slug" : "white-negroni"
+      },
+      {
+        "name" : "Hanky Panky",
+        "note" : "Less bitter",
+        "slug" : "hanky-panky"
+      },
+      {
+        "name" : "Rabo de Galo",
+        "note" : "Less bitter",
+        "slug" : "rabo-de-galo"
+      },
+      {
+        "name" : "Manhattan",
+        "note" : "Less bitter",
+        "slug" : "manhattan"
+      },
+      {
+        "name" : "Rob Roy",
+        "note" : "Less bitter",
+        "slug" : "rob-roy"
+      },
+      {
+        "name" : "Vieux Carré",
+        "note" : "Less bitter",
+        "slug" : "vieux-carre"
+      },
+      {
+        "name" : "Bijou",
+        "note" : "Less bitter",
+        "slug" : "bijou"
+      },
+      {
+        "name" : "Jungle Bird",
+        "note" : "Fruitier",
+        "slug" : "jungle-bird"
+      },
+      {
+        "name" : "Black Manhattan",
+        "note" : "Less bitter",
+        "slug" : "black-manhattan"
+      },
+      {
+        "name" : "Martinez",
+        "note" : "Less bitter",
+        "slug" : "martinez"
+      }
+    ],
+    "taste" : true,
+    "text" : "like a negroni but with mezcal"
   }
 ]

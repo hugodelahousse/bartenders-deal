@@ -29,6 +29,7 @@ public struct RecipeDetailView: View {
   @Environment(\.catalogRecipeContext) private var catalogContext
   @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
@@ -153,7 +154,7 @@ public struct RecipeDetailView: View {
           } label: {
             Image(systemName: isFavorite ? "heart.fill" : "heart")
               .foregroundStyle(isFavorite ? Color.action : Color.textPrimary)
-              .contentTransition(.symbolEffect(.replace))
+              .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
           }
           .accessibilityLabel(Favorites.title(isFavorite: isFavorite))
           .accessibilityAddTraits(isFavorite ? .isSelected : [])
@@ -203,8 +204,13 @@ public struct RecipeDetailView: View {
   private var otherUnit: VolumeUnit { volumeUnit == .ml ? .oz : .ml }
   private var switchUnitTitle: String { "Show in \(otherUnit.rawValue)" }
 
+  /// For amounts rolling to new numbers and buttons changing width; `nil` with Reduce Motion.
+  private var motion: Animation? {
+    Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)
+  }
+
   private func switchUnit() {
-    withAnimation(Theme.Motion.snappy) { volumeUnit = otherUnit }
+    withAnimation(motion) { volumeUnit = otherUnit }
   }
 
   private func presentEditor<Content: View>(_ content: Content) -> some View {
@@ -283,7 +289,7 @@ public struct RecipeDetailView: View {
         Button {
           let missing = ListFormatter.localizedString(
             byJoining: barMatch?.missing.map(\.name) ?? [])
-          withAnimation(Theme.Motion.snappy) {
+          withAnimation(motion) {
             edits.perform(
               listed ? "Removed \(missing) from your list" : "Added \(missing) to your list"
             ) {
@@ -547,10 +553,13 @@ struct DetailRoute: View {
 /// a tap anywhere switches.
 struct UnitSwitch: View {
   @Binding var unit: VolumeUnit
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Button {
-      withAnimation(Theme.Motion.snappy) { unit = unit == .ml ? .oz : .ml }
+      withAnimation(Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)) {
+        unit = unit == .ml ? .oz : .ml
+      }
     } label: {
       HStack(spacing: Theme.Space.s) {
         ForEach(VolumeUnit.allCases, id: \.self) { option in

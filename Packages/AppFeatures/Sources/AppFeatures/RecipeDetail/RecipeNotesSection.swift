@@ -17,6 +17,7 @@ struct RecipeNotesSection: View {
   @State private var text = ""
   @FocusState private var isFocused: Bool
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   init(recipeID: RecipeID, library: RecipeLibrary, startEditing draft: Draft? = nil) {
     self.recipeID = recipeID
@@ -27,11 +28,16 @@ struct RecipeNotesSection: View {
   var body: some View {
     let notes = library.notes(for: recipeID)
     VStack(alignment: .leading, spacing: 0) {
-      HStack(alignment: .lastTextBaseline) {
+      // At the accessibility sizes the buttons go under the title, where they fit on one line.
+      let line =
+        typeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.s))
+        : AnyLayout(HStackLayout(alignment: .lastTextBaseline))
+      line {
         SectionHeader(
           "Notes",
           eyebrow: notes.isEmpty ? nil : "\(notes.count) \(notes.count == 1 ? "note" : "notes")")
-        Spacer(minLength: Theme.Space.m)
+        if !typeSize.isAccessibilitySize { Spacer(minLength: Theme.Space.m) }
         if draft != nil {
           // Above the field, so the keyboard never covers them.
           HStack(spacing: Theme.Space.l) {
