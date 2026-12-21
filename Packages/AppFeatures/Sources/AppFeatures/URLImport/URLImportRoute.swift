@@ -1,4 +1,6 @@
 import Foundation
+import ShareInboxKit
+import SwiftUI
 
 #if DEBUG || AUTOMATION
 /// Link imports for `Routes`: a made-up page read by the real importer, no network.
@@ -26,5 +28,11 @@ import Foundation
     }
     return RecipeDraft(imported: page, id: "user.link")
   }
+}
+
+/// The share extension's screen for `Routes`.
+struct ShareExtensionRoute: View {
+  let state: ShareExtensionModel.State
+  var body: some View { ShareExtensionView(model: ShareExtensionModel(state: state)) {} }
 }
 #endif

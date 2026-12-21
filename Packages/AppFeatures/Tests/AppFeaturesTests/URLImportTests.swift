@@ -1,5 +1,6 @@
 import Foundation
 import RecipeKit
+import ShareInboxKit
 import Testing
 
 @testable import AppFeatures
@@ -245,6 +246,35 @@ import Testing
     #expect(draft.recipe().image == nil)
     // Editing a saved import keeps its credit.
     #expect(RecipeDraft.edit(draft.recipe()).recipe().sourceURL == url)
+  }
+
+  // MARK: Shared from Safari
+
+  @Test func inboxKeepsPagesInOrderUntilRemoved() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let inbox = ShareInbox(folder: folder)
+    #expect(inbox.next() == nil)
+    let first = SharedPage(url: URL(string: "https://a.com/1")!, html: "<p>1</p>")
+    let second = SharedPage(url: URL(string: "https://a.com/2")!)
+    try inbox.add(second, now: Date(timeIntervalSince1970: 2000))
+    try inbox.add(first, now: Date(timeIntervalSince1970: 1000))
+    let item = try #require(inbox.next())
+    #expect(item.page == first)
+    #expect(inbox.next()?.page == first)
+    inbox.remove(item)
+    #expect(inbox.next()?.page == second)
+  }
+
+  /// Safari's copy is read as it is, with no request; a bare link is fetched.
+  @Test func sharedPages() async throws {
+    let (html, url, _) = Self.fixture("vinepair")
+    let offline = RecipeURLImporter(parser: .heuristicOnly()) { _ in throw URLError(.badURL) }
+    let imported = try await offline.importRecipe(from: SharedPage(url: url, html: html))
+    #expect(imported.recipe.ingredients.count == 3)
+    await #expect(throws: RecipeURLImporter.ImportError.unreachable) {
+      try await offline.importRecipe(from: SharedPage(url: url))
+    }
   }
 
   // MARK: Pieces

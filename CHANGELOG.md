@@ -19,6 +19,7 @@ How to keep it (AGENTS.md, Releasing):
   drink, for you to check and save.
 - Import a recipe from a link: paste it in Describe It and Last Word reads the page on your iPhone,
   fills in the recipe for you to check, and credits the site.
+- Share a recipe's page from Safari to Last Word, and it opens in the app ready to check.
 - Ounce measures keep a drink's proportions, anchored to the base spirit, and highballs show an
   estimated top-up for the soda or tonic.
 - Bottles in Ingredients are drawn as generic bottles, without brand labels.

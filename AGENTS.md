@@ -109,6 +109,9 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   what it must import as in `URLImportTests.corpus`.
 - `tools/url-import/smoke [url…]` fetches the corpus (or the given pages) live and prints what
   imports. Manual, not part of `scripts/check`.
+- Share › Last Word: the `ShareExtension` target (`App/ShareExtension`, entry point and
+  `SharePage.js`) puts the page in `ShareInbox` (`Packages/ShareInboxKit`, App Group container);
+  `HomeView.openSharedPage` reads it when the app becomes active.
 
 ## Sharing
 - Share links are `https://<share service>/r/<id>` (`ShareLinks` in AppFeatures). The app uploads a

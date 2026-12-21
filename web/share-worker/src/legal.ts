@@ -144,7 +144,9 @@ the service.</p>
 <p>When you give the app a link to a recipe, your iPhone opens that page directly from its site
 and reads the recipe on the device. Nothing goes through us, and we don't learn which pages you
 import. The site sees an ordinary visit (your IP address and the page), under its own privacy
-policy. The recipe you save keeps the page's address as its source.</p>
+policy. When you share a page to Last Word from Safari, the app reads the page Safari already
+loaded; that copy stays on your iPhone and is deleted once the recipe opens. The recipe you save
+keeps the page's address as its source.</p>
 
 <h2>What we don't do</h2>
 <ul>
