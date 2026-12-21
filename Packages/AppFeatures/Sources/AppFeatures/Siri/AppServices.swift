@@ -22,6 +22,8 @@ public final class AppServices {
   public var onEntitiesChange: @MainActor () -> Void = {}
   /// Where `entitiesDidChange()` keeps what it last gave the system.
   private let defaults: UserDefaults
+  /// The last send to Spotlight, stopped when newer recipes replace it.
+  private var indexing: Task<Void, Never>?
 
   private static func make() -> AppServices {
     let library = RecipeLibrary.live()
@@ -41,7 +43,8 @@ public final class AppServices {
   /// and resending costs the system a fetch of every recipe, bar and ingredient entity.
   func entitiesDidChange() {
     let recipes = library.recipes
-    let spotlight = EntityFingerprint.spotlight(recipes)
+    let style = Appearance.shared.current
+    let spotlight = EntityFingerprint.spotlight(recipes, style: style)
     let shortcuts = EntityFingerprint.shortcuts(
       recipes, bars: bars.bars, currentBar: bars.currentID)
     if defaults.string(forKey: EntityFingerprint.shortcutsKey) != shortcuts {
@@ -50,8 +53,12 @@ public final class AppServices {
     }
     if defaults.string(forKey: EntityFingerprint.spotlightKey) != spotlight {
       let defaults = defaults
-      Task {
-        if await RecipeEntity.indexForSpotlight(recipes) {
+      let previous = indexing
+      previous?.cancel()
+      indexing = Task(priority: .utility) {
+        await previous?.value
+        guard !Task.isCancelled else { return }
+        if await RecipeEntity.indexForSpotlight(recipes, style: style) {
           defaults.set(spotlight, forKey: EntityFingerprint.spotlightKey)
         }
       }
@@ -66,14 +73,15 @@ enum EntityFingerprint {
   static let spotlightKey = "entities.spotlight"
 
   /// What `RecipeEntity` puts in Spotlight.
-  static func spotlight(_ recipes: [Recipe]) -> String {
+  static func spotlight(_ recipes: [Recipe], style: ArtStyle = .default) -> String {
     hash(
-      recipes.map {
-        [
-          $0.id, $0.allNames.joined(separator: ","), $0.summary, RecipeFormatting.subtitle($0),
-          $0.mixIngredients.map(\.name).joined(separator: ","), $0.isUserRecipe ? "mine" : "",
-        ]
-      })
+      [[style.rawValue]]
+        + recipes.map {
+          [
+            $0.id, $0.allNames.joined(separator: ","), $0.summary, RecipeFormatting.subtitle($0),
+            $0.mixIngredients.map(\.name).joined(separator: ","), $0.isUserRecipe ? "mine" : "",
+          ]
+        })
   }
 
   /// What App Shortcut phrases can name: recipes and the ingredients they use (by recipe), and

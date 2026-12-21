@@ -1,8 +1,10 @@
 import AppIntents
 import CatalogKit
+import CocktailPlates
 import CoreSpotlight
 import Foundation
 import RecipeKit
+import UIKit
 
 // The app's nouns for Siri, Shortcuts and Spotlight. Parameters resolve by spoken name
 // (`SpokenName`), and Apple Intelligence can reason over their properties.
@@ -24,10 +26,14 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
   @Property(title: "Style") public var style: String
   @Property(title: "Ingredients") public var ingredients: [String]
   @Property(title: "My Recipe") public var isMine: Bool
+  /// The drink's drawing (PNG), only when it's going to Spotlight: Siri asks for every recipe at
+  /// once, and drawing them all would keep it waiting.
+  var drawing: Data?
 
   public var displayRepresentation: DisplayRepresentation {
     DisplayRepresentation(
-      title: "\(name)", subtitle: "\(style)", image: .init(systemName: "wineglass"),
+      title: "\(name)", subtitle: "\(style)",
+      image: drawing.map { .init(data: $0) } ?? .init(systemName: "wineglass"),
       synonyms: aliases.map { "\($0)" })
   }
 
@@ -38,6 +44,7 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
     attributes.alternateNames = aliases
     attributes.contentDescription = summary
     attributes.keywords = Self.keywords(ingredients: ingredients)
+    attributes.thumbnailData = drawing
     return attributes
   }
 
@@ -87,19 +94,40 @@ public struct RecipeEntityQuery: EntityStringQuery {
 
 extension RecipeEntity {
   /// Puts every recipe in Spotlight (replacing what was there), so searching "Negroni" on the
-  /// Home Screen finds it and opens it in the app.
-  /// Returns whether it worked.
-  @MainActor
-  @discardableResult
-  static func indexForSpotlight(_ recipes: [Recipe]) async -> Bool {
+  /// Home Screen finds it and opens it in the app. The names go first, then the drawings a few at
+  /// a time in the background, as they take a few seconds to draw.
+  /// Returns whether all of it worked.
+  @concurrent
+  static func indexForSpotlight(_ recipes: [Recipe], style: ArtStyle) async -> Bool {
     let index = CSSearchableIndex.default()
     do {
       try await index.deleteAppEntities(ofType: RecipeEntity.self)
       try await index.indexAppEntities(recipes.map(RecipeEntity.init))
+      for start in stride(from: 0, to: recipes.count, by: 20) {
+        try Task.checkCancellation()
+        let batch = recipes[start..<min(start + 20, recipes.count)].map { recipe in
+          var entity = RecipeEntity(recipe)
+          entity.drawing = drawing(of: recipe, style: style)
+          return entity
+        }
+        try await index.indexAppEntities(batch)
+      }
       return true
     } catch {
       // Spotlight is a nicety: the app and Siri work without it.
       return false
+    }
+  }
+
+  /// The drink on the app's black, the size Spotlight shows it.
+  static func drawing(of recipe: Recipe, style: ArtStyle) -> Data? {
+    autoreleasepool {
+      PlateRenderer.image(
+        PlateRequest(
+          spec: RecipePlates.spec(recipe), style: style.plate,
+          layout: RecipePlates.glassLayout(aspect: 1, slot: .centered),
+          ground: RecipePlates.ground, pixelWidth: 180)
+      ).flatMap { UIImage(cgImage: $0).pngData() }
     }
   }
 }
