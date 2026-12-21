@@ -51,7 +51,7 @@ Can change any time without a new build. It walks the main journeys in order: wh
 find a drink, make it, explore by taste (docs/user-journeys.md).
 
 ```text
-See what you can make with the bottles you own. Look up a drink by name. Make it step by step, then find others that suit your taste.
+See what you can make with the bottles you own. Look up a drink by name. Learn how to make it, then find others that suit your taste.
 ```
 
 ## Description (≤4000)
