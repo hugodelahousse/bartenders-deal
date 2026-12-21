@@ -45,6 +45,8 @@ final class ShareImportModel {
     guard case .loading = phase, let shareID, let client else { return }
     do {
       plan(try await client.payload(id: shareID))
+    } catch is URLError {
+      phase = .failed("Check your connection, then open the link again.")
     } catch {
       Self.log.error("Opening share \(shareID) failed: \(error)")
       phase = .failed(error.localizedDescription)
