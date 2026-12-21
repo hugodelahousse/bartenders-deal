@@ -622,8 +622,11 @@ private struct BrowseContent: View {
 
   private var countText: String {
     let count = model.results.count
-    let noun = count == 1 ? "drink" : "drinks"
-    return model.query.isEmpty ? "\(count) \(noun)" : "\(count) of \(model.items.count) \(noun)"
+    let total = model.items.count
+    // "1 of 187 drinks": the noun goes with the last number.
+    return model.query.isEmpty
+      ? (count == 1 ? "1 drink" : "\(count) drinks")
+      : "\(count) of \(total) \(total == 1 ? "drink" : "drinks")"
   }
 
   private var noResultsMessage: String {
