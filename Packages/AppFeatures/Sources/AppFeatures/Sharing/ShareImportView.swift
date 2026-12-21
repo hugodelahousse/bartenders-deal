@@ -39,7 +39,7 @@ struct ShareImportView: View {
       ProgressView("Opening link…")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     case .failed(let message):
-      EmptyState("Can't Open This Link", systemImage: "link.badge.plus", message: message)
+      EmptyState("Can't Open This Link", message: message)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     case .ready(let plan), .imported(let plan, _):
       ScrollView {

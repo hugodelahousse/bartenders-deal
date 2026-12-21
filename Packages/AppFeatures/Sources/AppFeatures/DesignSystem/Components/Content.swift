@@ -1,3 +1,4 @@
+import RecipeKit
 import SwiftUI
 
 /// One ingredient line: name on the left, NY quantity in tungsten with its unit on the right.
@@ -222,38 +223,36 @@ public struct SectionHeader: View {
   }
 }
 
-/// Empty and no-results state: a tungsten symbol in a soft lamp glow, NY title, SF message,
-/// optional secondary action.
+/// Empty and no-results state: a faded drink in the app's art style, title, message, optional
+/// secondary action.
 public struct EmptyState: View {
-  let systemImage: String
   let title: String
   let message: String
   var actionTitle: String?
   var action: (() -> Void)?
 
   public init(
-    _ title: String, systemImage: String, message: String, actionTitle: String? = nil,
+    _ title: String, message: String, actionTitle: String? = nil,
     action: (() -> Void)? = nil
   ) {
     self.title = title
-    self.systemImage = systemImage
     self.message = message
     self.actionTitle = actionTitle
     self.action = action
   }
 
+  /// The drink the app is named after. From the bundled seed: these states also show where there's
+  /// no library.
+  private static let drink: Recipe? = (try? SeedCatalog.bundled(.iba).recipes)?
+    .first { $0.id == "iba.last-word" }
+
   public var body: some View {
     VStack(spacing: Theme.Space.l) {
-      Image(systemName: systemImage)
-        .font(.system(size: 44, weight: .light))
-        .foregroundStyle(.accent)
-        .frame(width: 120, height: 120)
-        .background {
-          RadialGradient(
-            colors: [Color.accent.opacity(0.18), .clear], center: .center, startRadius: 0,
-            endRadius: 60)
-        }
-        .accessibilityHidden(true)
+      if let drink = Self.drink {
+        ArtworkView(.recipeCentered(drink))
+          .frame(width: 150, height: 150)
+          .opacity(0.5)
+      }
       VStack(spacing: Theme.Space.s) {
         Text(title).textStyle(.title2).foregroundStyle(.textPrimary)
         Text(message).textStyle(.body).foregroundStyle(.textSecondary)

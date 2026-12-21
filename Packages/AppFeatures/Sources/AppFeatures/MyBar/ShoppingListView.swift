@@ -21,7 +21,7 @@ struct ShoppingListView: View {
     List {
       if list.isEmpty {
         EmptyState(
-          "Nothing to buy", systemImage: "cart",
+          "Nothing to buy",
           message: "Tap the cart on a drink that's missing something, and the bottle lands here."
         )
         .padding(.vertical, Theme.Space.l)

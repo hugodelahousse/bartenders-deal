@@ -388,7 +388,7 @@ private struct BrowseContent: View {
         .padding(.horizontal, Theme.Space.gutter)
         if model.results.isEmpty && !model.isInterpreting && model.query.isOnlyFavorites {
           EmptyState(
-            "No favorites yet", systemImage: "heart",
+            "No favorites yet",
             message: "Tap the heart on a drink you love. Your favorites show here and in Recipes.",
             actionTitle: "Show all drinks"
           ) {
@@ -397,7 +397,7 @@ private struct BrowseContent: View {
           .padding(.top, Theme.Space.section)
         } else if model.results.isEmpty && !model.isInterpreting {
           EmptyState(
-            "Nothing on the menu", systemImage: "wineglass",
+            "Nothing on the menu",
             message: noResultsMessage,
             actionTitle: "Clear search and filters"
           ) {

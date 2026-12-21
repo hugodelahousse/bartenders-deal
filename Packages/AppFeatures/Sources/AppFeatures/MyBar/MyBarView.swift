@@ -95,7 +95,7 @@ struct IngredientsView: View {
     }
     if shelves.isEmpty {
       EmptyState(
-        "Not on the shelf", systemImage: "magnifyingglass",
+        "Not on the shelf",
         message: "No ingredient matches “\(model.search)”."
       )
       .pageListChrome()
