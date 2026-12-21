@@ -1,3 +1,4 @@
+import CoreSpotlight
 import Foundation
 import RecipeKit
 import Testing
@@ -46,6 +47,14 @@ import UIKit
     // The recipe is already a Spotlight entity: no second result for it.
     #expect(!activity.isEligibleForSearch)
     #expect(RecipeActivity.recipeID(in: activity) == recipe.id)
+  }
+
+  @Test func aSpotlightResultNamesItsRecipe() {
+    let activity = NSUserActivity(activityType: CSSearchableItemActionType)
+    activity.userInfo = [CSSearchableItemActivityIdentifier: "RecipeEntity/iba.last-word"]
+    #expect(RecipeActivity.recipeID(in: activity) == "iba.last-word")
+    activity.userInfo = [CSSearchableItemActivityIdentifier: "Something/else"]
+    #expect(RecipeActivity.recipeID(in: activity) == nil)
   }
 
   @Test func recipeActivityTypeIsDeclared() throws {

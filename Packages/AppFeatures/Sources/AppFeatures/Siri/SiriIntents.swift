@@ -7,12 +7,16 @@ import RecipeKit
 // `SiriAnswers` (tested without Siri). Intents that only read or edit bar and recipe data run
 // without unlocking the phone (`authenticationPolicy = .alwaysAllowed`, like the Live Activity's
 // buttons, #88); ones that open a screen bring the app forward, which needs an unlock anyway.
-// The App Shortcuts (phrases) are in the app target: `App/AppShortcuts.swift`.
+//
+// Shortcuts are off: Hugo found them cluttering the Home Screen's search with bars and drinks under
+// stock symbols. There are no App Shortcuts (Siri phrases), and every intent but `OpenRecipeIntent`
+// is hidden from the Shortcuts app (`isDiscoverable`).
 
 // MARK: - What can I make?
 
 public struct WhatCanIMakeIntent: AppIntent {
   public static let title: LocalizedStringResource = "What Can I Make?"
+  public static let isDiscoverable = false
   public static let description = IntentDescription(
     "Lists the drinks you can make with what's in a bar, or the ones a single ingredient away.")
   public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -46,6 +50,7 @@ public struct WhatCanIMakeIntent: AppIntent {
 
 public struct HowDoIMakeIntent: AppIntent {
   public static let title: LocalizedStringResource = "How Do I Make…"
+  public static let isDiscoverable = false
   public static let description = IntentDescription(
     "Reads out a cocktail's ingredients and how it's made, with a button to start making it.")
   public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -78,6 +83,7 @@ public struct HowDoIMakeIntent: AppIntent {
 /// Opens "Make it" for a cocktail, which starts its step-by-step Live Activity.
 public struct StartMakingIntent: AppIntent {
   public static let title: LocalizedStringResource = "Start Making…"
+  public static let isDiscoverable = false
   public static let description = IntentDescription(
     "Opens Make it for a cocktail and starts its step-by-step Live Activity.")
   public static let supportedModes: IntentModes = .foreground
@@ -131,6 +137,7 @@ public struct OpenRecipeIntent: OpenIntent {
 /// until the user taps Save.
 public struct AddRecipeByVoiceIntent: AppIntent {
   public static let title: LocalizedStringResource = "Add a Cocktail"
+  public static let isDiscoverable = false
   public static let description = IntentDescription(
     "Dictate a recipe the way you'd scribble it, then review it in the editor before saving.")
   public static let supportedModes: IntentModes = .foreground
@@ -162,6 +169,7 @@ public struct AddRecipeByVoiceIntent: AppIntent {
 
 public struct AddToBarIntent: AppIntent {
   public static let title: LocalizedStringResource = "Add to My Bar"
+  public static let isDiscoverable = false
   public static let description = IntentDescription(
     "Adds an ingredient to a bar and says how many more drinks that makes.")
   public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
@@ -193,6 +201,7 @@ public struct AddToBarIntent: AppIntent {
 
 public struct RemoveFromBarIntent: AppIntent {
   public static let title: LocalizedStringResource = "Remove from My Bar"
+  public static let isDiscoverable = false
   public static let description = IntentDescription(
     "Takes an ingredient you've run out of out of a bar.")
   public static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed

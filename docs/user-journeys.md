@@ -29,8 +29,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 
 - **Goal:** pick a drink I can make tonight, with what's on the shelf.
 - **Context:** at home, in the mood for a drink, often undecided. Wants an answer in seconds.
-- **Entry points:** app launch (the first screen, the Recipes tab), Siri and Shortcuts "what can
-  I make". At a friend's place: switch bar from the bar's name under the title.
+- **Entry points:** app launch (the first screen, the Recipes tab). At a friend's place: switch bar from the bar's name under the title.
 - **Information, in order:**
   1. Drinks I can make now, best first (taste match, then effort).
   2. Per drink: can I make it (and with which substitute), strength, effort/time, a word or two
@@ -76,7 +75,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Goal:** get to a specific drink, see whether I can make it, then make it or note what to buy.
 - **Context:** I know the name (or part of it, or a misspelling). A friend asked for it, or I'm
   following a craving.
-- **Entry points:** search (tab and Siri), a share link, a recipe linked from another recipe.
+- **Entry points:** search (the tab, or Spotlight), a share link, a recipe linked from another recipe.
 - **Information, in order:**
   1. Search results that already say "Can make", "Can make with a substitute" or "Missing: X".
   2. On the recipe: one line answering "can I make it?", then each ingredient's coverage
@@ -110,7 +109,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     the amounts, without a row of its own. Tapping an ingredient's amount switches it too, and new
     lines in the recipe editor start in the unit you use.
 
-  - Other names (#207): people know our drinks by other names, so search, Siri and Spotlight also
+  - Other names (#207): people know our drinks by other names, so search and Spotlight also
     match a drink's aliases ("Aperol Spritz", "Rum and Coke"). The result's card then shows the
     name you searched for, with no extra line; searching an ingredient ("vodka") never renames a
     card. The recipe page is titled with our name and lists the others in one quiet line under
@@ -124,7 +123,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Goal:** make the drink right, without fiddling, scrolling back or reading twice.
 - **Context:** hands wet or full, phone 50 cm away on the counter, glance-and-pour. Often a second
   round at 2 servings.
-- **Entry points:** Make it on the recipe; resuming from the Live Activity; Siri "how do I make…".
+- **Entry points:** Make it on the recipe; resuming from the Live Activity.
 - **Information, in order:**
   1. The current step, big, with **its quantities inline** ("Pour **30 ml** gin…") at the chosen
      servings and unit. A step that pours more than three things lists them as a pour list.
@@ -211,8 +210,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     `Recipe.taste`, six profiles (sweet, sour, bitter, boozy, herbal, fruity) from 0 to 3, several
     at once (a Gin & Tonic is bitter *and* sweet). Every seed recipe has a curated one, written as
     a bartender would describe the drink (a seed test requires it). User recipes get theirs from a
-    light taste input in the editor (add, remix, edit, and Siri's "Add a cocktail", which all
-    end there): six chips, a tap adds a dot (a little, clearly, a lot), a fourth clears it. Until the
+    light taste input in the editor (add, remix or edit): six chips, a tap adds a dot (a little, clearly, a lot), a fourth clears it. Until the
     user sets it, the chips show the app's guess as plain glass with "Looks right"; an untouched
     guess is never saved as theirs. It syncs with the recipe and travels in
     share links (share format version 2).
@@ -230,12 +228,11 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 ### Making it mine: adding a recipe
 
 - **Goal:** get a drink I make (or found) into the app, quickly, without a form fight.
-- **Entry points:** "+" in Recipes, Siri and Shortcuts "Add a cocktail".
+- **Entry points:** "+" in Recipes.
 - **Design (#146):** "+" opens the editor directly, no chooser. A quiet icon in its title bar
   ("Describe it") opens a text field: type, paste, or dictate with the keyboard's mic. The text
   is read into the form and only fills what's still empty. Anything you filled in by hand stays,
-  and a line says which parts were kept. Siri's "Add a cocktail" lands in the same editor,
-  already filled in. The method's step numbers match the recipe page's. The drink's art (current
+  and a line says which parts were kept. The method's step numbers match the recipe page's. The drink's art (current
   style) and name close the form, like make mode's finish screen.
 - **From a link (#205).** Describe It also takes a link: paste it (Paste reads a link right away)
   or type it and tap Import. The phone opens the page itself, with no server of ours, and reads
@@ -265,7 +262,7 @@ Don't design those out, but don't optimise for them at the priorities' expense.
 - **Entry points:** the first launch without the onboarding flag. That includes existing users
   who never saw it (Hugo, on #157); it works over their bar and favorites, so nothing is lost.
   Finishing or skipping sets the flag on that device and it never comes back. A share link or a
-  Siri request at launch wins; the onboarding then waits for the next launch.
+  Spotlight result at launch wins; the onboarding then waits for the next launch.
 - **Information, in order:**
   1. Welcome: what the app does, in a line, over three drinks. Stock my bar, or Skip.
   2. Your shelf: starter kits first (Starting out, Home bar, Bitter & stirred, Sours &
@@ -275,8 +272,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
      (journey 6), with "Your taste: Bitter · Sweet" in words as you tap. The hearts are your
      first favorites (see Favorites below).
   4. Recipes, already showing what the bar makes.
-- **Leave out:** accounts, permission prompts, questionnaires, percentages, tips. No Siri or
-  sharing pitch: they haven't earned a screen.
+- **Leave out:** accounts, permission prompts, questionnaires, percentages, tips. No
+  sharing pitch: it hasn't earned a screen.
 - **Target:** a stocked bar in **2 taps** (Stock my bar, a kit); Recipes in **4**.
 - **Design (picked in #157, direction A · Shelf):** three screens. Taps save as they happen, like
   the Ingredients tab. Taking a kit back out never removes a bottle the user already had, or one
@@ -350,7 +347,7 @@ tab or a journey's path.
 - **The bar is what you bought.** Derived items and substitutes are shown as such (#121), never
   silently treated as owned.
 - **Same thing, same look.** Quantities, coverage marks, strength and taste render the same in
-  lists, detail, make mode, the Live Activity and Siri.
+  lists, detail, make mode and the Live Activity.
 
 ## Checklist before shipping a UI change
 

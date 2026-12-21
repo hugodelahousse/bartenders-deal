@@ -83,8 +83,8 @@ Heart the drinks you like and keep notes on them. Remix a classic to save your o
 SHARING
 Send a recipe, or all your favorites, as a link with a preview card. Friends with the app can add it to their recipes. Anyone else can read it in a browser.
 
-SIRI AND SPOTLIGHT
-"What can I make with Last Word?" "How do I make a Daiquiri in Last Word?" Every recipe is in Spotlight too.
+SPOTLIGHT
+Every recipe is in Spotlight. Search for a cocktail or an ingredient on your Home Screen and open the recipe from there.
 
 Filling in a recipe from a description, scanning a shelf and searching in your own words work best on an iPhone with Apple Intelligence.
 
@@ -126,7 +126,7 @@ to Test" takes the same text; `scripts/testflight` prints it after an upload.
 - **On the iPhone**: every recipe is in Spotlight (`RecipeEntity`, an `IndexedEntity`, with its
   ingredients as keywords). The recipe page tells the system which drink is on screen
   (`NSUserActivity` with the entity's identifier), for Handoff, Siri's on-screen awareness and
-  Spotlight ranking. App Shortcuts phrases are in `App/AppShortcuts.swift`.
+  Spotlight ranking. There are no App Shortcuts: they cluttered search (`SiriIntents.swift`).
 
 ## Ratings
 

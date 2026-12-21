@@ -175,48 +175,24 @@ import Testing
   }
 }
 
-/// `AppServices.entitiesDidChange()` resends Siri's parameters and Spotlight's index only when
-/// these change.
+/// `AppServices.entitiesDidChange()` resends Spotlight's index only when this changes.
 @MainActor @Suite struct EntityFingerprintTests {
   let recipes = Array(Fixtures.library.recipes.prefix(5))
-  let home = Bar(name: "Home", emoji: "🏠", ingredients: ["gin"])
 
   @Test func stableForTheSameEntities() {
     #expect(EntityFingerprint.spotlight(recipes) == EntityFingerprint.spotlight(recipes))
-    #expect(
-      EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
-        == EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id))
-  }
-
-  @Test func whatABarHoldsDoesNotChangeThePhrases() {
-    var stocked = home
-    stocked.ingredients = ["gin", "campari", "sweet-vermouth"]
-    #expect(
-      EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
-        == EntityFingerprint.shortcuts(recipes, bars: [stocked], currentBar: home.id))
   }
 
   @Test func namesChangeThem() {
     var renamed = recipes
     renamed[0].name += " (mine)"
     #expect(EntityFingerprint.spotlight(recipes) != EntityFingerprint.spotlight(renamed))
-    #expect(
-      EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
-        != EntityFingerprint.shortcuts(renamed, bars: [home], currentBar: home.id))
-    var bar = home
-    bar.name = "Cabin"
-    #expect(
-      EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
-        != EntityFingerprint.shortcuts(recipes, bars: [bar], currentBar: home.id))
   }
 
   @Test func aliasesChangeThem() {
     var changed = recipes
     changed[0].aliases = ["Another Name"]
     #expect(EntityFingerprint.spotlight(recipes) != EntityFingerprint.spotlight(changed))
-    #expect(
-      EntityFingerprint.shortcuts(recipes, bars: [home], currentBar: home.id)
-        != EntityFingerprint.shortcuts(changed, bars: [home], currentBar: home.id))
   }
 
   @Test func aNewBuildChangesThem() {

@@ -17,9 +17,6 @@ public final class AppServices {
   public let library: RecipeLibrary
   let bars: BarStore
   let navigator = AppNavigator()
-  /// Called when what Siri's phrases name changes (recipes, bars, ingredients): the app refreshes
-  /// its App Shortcut parameters here. Spotlight is re-indexed by `entitiesDidChange()`.
-  public var onEntitiesChange: @MainActor () -> Void = {}
   /// Where `entitiesDidChange()` keeps what it last gave the system.
   private let defaults: UserDefaults
   /// The last send to Spotlight, stopped when newer recipes replace it.
@@ -37,20 +34,12 @@ public final class AppServices {
     self.defaults = defaults
   }
 
-  /// Refreshes App Shortcut parameters and re-indexes recipes in Spotlight, each only if what it
-  /// shows changed since the last time (or the app was rebuilt). Called on launch and whenever
-  /// recipes or bars change; most calls change nothing (a launch, an ingredient ticked in a bar),
-  /// and resending costs the system a fetch of every recipe, bar and ingredient entity.
+  /// Re-indexes recipes in Spotlight, only if what it shows changed since the last time (or the
+  /// app was rebuilt). Called on launch and whenever recipes change.
   func entitiesDidChange() {
     let recipes = library.recipes
     let style = Appearance.shared.current
     let spotlight = EntityFingerprint.spotlight(recipes, style: style)
-    let shortcuts = EntityFingerprint.shortcuts(
-      recipes, bars: bars.bars, currentBar: bars.currentID)
-    if defaults.string(forKey: EntityFingerprint.shortcutsKey) != shortcuts {
-      onEntitiesChange()
-      defaults.set(shortcuts, forKey: EntityFingerprint.shortcutsKey)
-    }
     if defaults.string(forKey: EntityFingerprint.spotlightKey) != spotlight {
       let defaults = defaults
       let previous = indexing
@@ -66,10 +55,9 @@ public final class AppServices {
   }
 }
 
-/// A stable hash of what the system was last given for Siri and Spotlight, with the app build
+/// A stable hash of what the system was last given for Spotlight, with the app build
 /// (a new build may name ingredients differently, or change what an entity shows).
 enum EntityFingerprint {
-  static let shortcutsKey = "entities.shortcuts"
   static let spotlightKey = "entities.spotlight"
 
   /// What `RecipeEntity` puts in Spotlight.
@@ -82,14 +70,6 @@ enum EntityFingerprint {
             $0.mixIngredients.map(\.name).joined(separator: ","), $0.isUserRecipe ? "mine" : "",
           ]
         })
-  }
-
-  /// What App Shortcut phrases can name: recipes and the ingredients they use (by recipe), and
-  /// bars by name. Not what's in a bar.
-  static func shortcuts(_ recipes: [Recipe], bars: [Bar], currentBar: UUID) -> String {
-    hash(
-      recipes.map { [$0.id] + $0.allNames + [""] + $0.ingredients.map(\.name) }
-        + bars.map { [$0.id.uuidString, $0.name, $0.emoji ?? "", $0.id == currentBar ? "*" : ""] })
   }
 
   static func hash(_ rows: [[String]], build: String = buildStamp) -> String {
