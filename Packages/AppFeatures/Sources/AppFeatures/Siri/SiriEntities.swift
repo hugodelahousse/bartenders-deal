@@ -17,6 +17,8 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
 
   public let id: RecipeID
   @Property(title: "Name") public var name: String
+  /// Other names for it ("Aperol Spritz" for the Spritz): Siri and Spotlight find it by these too.
+  @Property(title: "Also Called") public var aliases: [String]
   @Property(title: "Description") public var summary: String
   /// "Gin · Stir".
   @Property(title: "Style") public var style: String
@@ -26,12 +28,19 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
   public var displayRepresentation: DisplayRepresentation {
     DisplayRepresentation(
       title: "\(name)", subtitle: "\(style)", image: .init(systemName: "wineglass"),
-      synonyms: [])
+      synonyms: aliases.map { "\($0)" })
+  }
+
+  public var attributeSet: CSSearchableItemAttributeSet {
+    let attributes = defaultAttributeSet
+    attributes.alternateNames = aliases
+    return attributes
   }
 
   init(_ recipe: Recipe) {
     id = recipe.id
     name = recipe.name
+    aliases = recipe.aliases ?? []
     summary = recipe.summary
     style = RecipeFormatting.subtitle(recipe)
     ingredients = recipe.mixIngredients.map(\.name)
@@ -62,7 +71,7 @@ public struct RecipeEntityQuery: EntityStringQuery {
   }
 
   static func entities(matching string: String, in recipes: [Recipe]) -> [RecipeEntity] {
-    SpokenName.rank(recipes, string, name: \.name).map(RecipeEntity.init)
+    SpokenName.rank(recipes, string, names: \.allNames).map(RecipeEntity.init)
   }
 }
 

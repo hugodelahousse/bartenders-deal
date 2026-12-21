@@ -143,7 +143,7 @@ import Testing
     #expect(LikeThisBut.shifts(for: daiquiri) == ["lighter", "sweeter", "less sour"])
     // Every shift is one the search understands.
     for shift in LikeThisBut.shifts(for: negroni) + LikeThisBut.shifts(for: daiquiri) {
-      let names = ["iba.negroni": "Negroni"]
+      let names = ["iba.negroni": ["Negroni"]]
       #expect(TasteQuery.parse("like Negroni but \(shift)", names: names)?.shifts.count == 1)
     }
   }

@@ -69,7 +69,8 @@ import Testing
   }
 
   @Test func likeANegroniButLighter() throws {
-    let names = Dictionary(uniqueKeysWithValues: Fixtures.library.recipes.map { ($0.id, $0.name) })
+    let names = Dictionary(
+      uniqueKeysWithValues: Fixtures.library.recipes.map { ($0.id, $0.allNames) })
     let query = try #require(
       TasteQuery.parse("Something like a Negroni, but lighter", names: names))
     #expect(query.anchor == "iba.negroni")

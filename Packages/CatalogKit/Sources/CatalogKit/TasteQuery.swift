@@ -20,9 +20,9 @@ public struct TasteQuery: Hashable, Sendable {
     self.wants = wants
   }
 
-  /// Reads `text`, finding drink names among `names` (ID → name). `nil` when it says nothing
+  /// Reads `text`, finding drink names among `names` (ID → every name it goes by). `nil` when it says nothing
   /// about taste, so a plain "negroni" stays a name search.
-  public static func parse(_ text: String, names: [String: String]) -> TasteQuery? {
+  public static func parse(_ text: String, names: [String: [String]]) -> TasteQuery? {
     let words = normalize(text)
     var query = TasteQuery()
     var rest = " \(words.joined(separator: " ")) "
@@ -31,7 +31,7 @@ public struct TasteQuery: Hashable, Sendable {
     if let range = rest.range(of: " like ") {
       let after = " " + rest[range.upperBound...]
       var match: (id: String, name: String)?
-      for (id, name) in names {
+      for (id, name) in names.lazy.flatMap({ id, all in all.lazy.map { (id, $0) } }) {
         let padded = " " + normalize(name).joined(separator: " ") + " "
         guard after.contains(padded) else { continue }
         if let best = match,
