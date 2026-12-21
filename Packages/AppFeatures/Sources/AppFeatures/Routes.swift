@@ -201,6 +201,8 @@ public enum Routes {
       BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook())
     },
     Route("catalog/item/cat.campari") { CatalogItemRoute(id: "cat.campari") },
+    Route("catalog/item/cat.cocktail-onions") { CatalogItemRoute(id: "cat.cocktail-onions") },
+    Route("catalog/item/cat.blue-curacao") { CatalogItemRoute(id: "cat.blue-curacao") },
     Route("catalog/item/cat.campari/riso", style: .riso) { CatalogItemRoute(id: "cat.campari") },
     Route("catalog/item/cat.campari/painted", style: .painted) {
       CatalogItemRoute(id: "cat.campari")
@@ -263,6 +265,11 @@ public enum Routes {
         .environment(ShoppingList.preview())
     },
     Route("detail/iba.mojito") { DetailRoute("iba.mojito") },
+    // #202's drinks, for the plate colours and garnish they added.
+    Route("detail/common.limoncello-spritz") { DetailRoute("common.limoncello-spritz") },
+    Route("detail/common.blue-lagoon") { DetailRoute("common.blue-lagoon") },
+    Route("detail/common.strawberry-daiquiri") { DetailRoute("common.strawberry-daiquiri") },
+    Route("detail/common.gibson") { DetailRoute("common.gibson") },
     // "Like this, but…" under the method (journey 6); it needs the app's navigator.
     Route("detail/iba.negroni/like-but") {
       DetailRoute("iba.negroni", startingAt: .method).environment(AppNavigator())

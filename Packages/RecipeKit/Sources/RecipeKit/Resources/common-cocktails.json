@@ -3046,15 +3046,14 @@
           }
         },
         {
-          "name": "Strawberries",
-          "garnish": true,
-          "note": "one, split onto the rim"
+          "name": "Lime slice",
+          "garnish": true
         }
       ],
       "steps": [
         "Add the {0:white rum}, {1:strawberries}, {2:lime juice} and {3:simple syrup} to a blender with a cup of crushed ice.",
         "Blend until smooth and thick.",
-        "Pour into a chilled glass and garnish with a {4:strawberry} on the rim."
+        "Pour into a chilled glass and garnish with a {4:lime slice}."
       ]
     },
     {
@@ -4718,7 +4717,7 @@
           "name": "Lime",
           "amount": {
             "value": 1,
-            "unit": "piece"
+            "unit": "wedge"
           },
           "note": "a coin cut from the side, with a little flesh"
         }
@@ -4871,7 +4870,7 @@
       "name": "Bronx",
       "source": "classic",
       "revision": 1,
-      "summary": "A Perfect Martini shaken with fresh orange juice. A Prohibition-era favourite named for the New York borough.",
+      "summary": "A Perfect Martini shaken with fresh orange juice, named for the New York borough.",
       "technique": "shake",
       "glass": "cocktail",
       "ice": "none",
@@ -4936,7 +4935,7 @@
       "name": "Twentieth Century",
       "source": "classic",
       "revision": 1,
-      "summary": "Gin, Lillet, white crème de cacao and lemon: a bright sour with a whisper of chocolate, named for a 1930s luxury train.",
+      "summary": "Gin, Lillet, white crème de cacao and lemon: a bright sour with a whisper of chocolate, named for a luxury train.",
       "technique": "shake",
       "glass": "cocktail",
       "ice": "none",

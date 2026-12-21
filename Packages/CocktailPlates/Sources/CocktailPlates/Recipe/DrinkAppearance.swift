@@ -179,7 +179,8 @@ private struct Part {
     case .measured(let m) where m.unit == .piece && kind == .espresso:
       ml = m.value * 30
     case .measured(let m)
-    where m.unit == .piece && (name.contains("pineapple") || name.contains("egg")):
+    where m.unit == .piece
+      && (name.contains("pineapple") || name.contains("egg") || name.contains("strawberr")):
       ml = m.value * 20
     case .measured(let m) where [.leaf, .sprig, .slice, .wedge, .piece].contains(m.unit):
       return nil
