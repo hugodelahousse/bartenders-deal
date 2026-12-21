@@ -97,6 +97,7 @@ func risoDrawing(
       }
       words = best!.1
     }
+    let title = risoTitleInk(m, key: key, liquid: liquidInk, dark: dark)
     let maxLen = Double(words.map(vlen).max() ?? 1)
     let fs = min(74, 252 / (0.43 * maxLen))
     let lines = words.enumerated().map { i, word in
@@ -108,7 +109,7 @@ func risoDrawing(
       .group(
         lines,
         PlateStyle(
-          fill: .color(key), face: .condensed, fontSize: fs, letterSpacing: -1, multiply: true,
+          fill: .color(title), face: .condensed, fontSize: fs, letterSpacing: -1, multiply: true,
           filter: grain)))
   }
   if m.gradient != nil { defs.append(gradientDef(id, v, m, paper, 0)) }
