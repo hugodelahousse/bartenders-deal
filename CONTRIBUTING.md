@@ -30,6 +30,6 @@ scripts/check            # lint + all tests; run before pushing (there is no CI)
 
 ## README images
 
-The README's App Store-style screenshots and icon in `docs/readme/` are Riso captures from
-`scripts/shot` with a caption in the app's Riso faces. To refresh them, run
-[docs/readme/make-images.sh](docs/readme/make-images.sh) (needs ImageMagick and uv).
+The README's screenshots in `docs/readme/` are four frames of the App Store set. To refresh them and
+the icon, run `scripts/store-shots`, then
+[docs/readme/make-images.sh](docs/readme/make-images.sh) (needs ImageMagick).
