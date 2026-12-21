@@ -1,12 +1,6 @@
-// The service's own pages (#183): a landing page, the privacy policy, support and terms. The App
-// Store listing links to /privacy and /support, and so does the app's About screen.
-//
-// Static HTML in the Riso look of the app (paper on black, Riso Yellow, a Fluorescent Pink offset
-// under titles), no scripts, no web fonts, no trackers. Links are relative, so the pages work on
-// whichever domain serves the Worker; only the <head>'s canonical and Open Graph URLs name the
-// canonical site (seo.ts, #186). The landing page's one <script> is JSON-LD: data, not code.
-import { escape } from "./page.ts";
-import { appSchema, jsonLD, SITE, smartAppBanner } from "./seo.ts";
+// The privacy policy, support and terms (#183). The App Store listing links to /privacy and
+// /support, and so does the app's About screen. The look and the <head> are layout.ts's.
+import { escape, render } from "./layout.ts";
 
 /** The support address (Cloudflare Email Routing forwards it, README). Every page reads it from here. */
 export const SUPPORT_EMAIL = "support@lastwordbar.app";
@@ -17,56 +11,32 @@ export const DEVELOPER = "Hugo Delahousse";
 /** When the policy and terms last changed. Bump it with any change to their text. */
 export const POLICY_DATE = "December 20, 2026";
 
-export type LegalPage = "home" | "privacy" | "support" | "terms";
+export type LegalPage = "privacy" | "support" | "terms";
 
 export const legalPaths: Record<string, LegalPage> = {
-  "/": "home",
   "/privacy": "privacy",
   "/support": "support",
   "/terms": "terms",
 };
 
-const riso = `
-:root { color-scheme: dark; --black: #000; --stock: #0E0D12; --paper: #EFE7D9; --muted: #EFE7D99E;
-  --line: #EFE7D924; --yellow: #FFE800; --pink: #FF48B0; }
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--black); color: var(--paper);
-  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
-a { color: var(--yellow); text-underline-offset: 3px; }
-.eyebrow, nav, footer, .date { font: 13px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  letter-spacing: .06em; text-transform: uppercase; }
-.eyebrow { color: var(--yellow); margin: 0 0 8px; }
-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 40px; }
-nav a { color: var(--muted); text-decoration: none; }
-nav a[aria-current] { color: var(--paper); }
-h1 { font: 800 clamp(40px, 11vw, 64px)/0.95 -apple-system, BlinkMacSystemFont, "Helvetica Neue",
-  "Arial Narrow", sans-serif; font-stretch: condensed; text-transform: uppercase;
-  letter-spacing: -.01em; margin: 0 0 16px; text-shadow: 3px 2px 0 color-mix(in srgb, var(--pink) 85%, transparent); }
-h2 { font: 700 22px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  font-stretch: condensed; text-transform: uppercase; letter-spacing: .01em; margin: 40px 0 8px; }
-h3 { font-size: 17px; margin: 24px 0 4px; }
-p, ul { margin: 0 0 12px; }
-ul { padding-left: 20px; }
-li { margin: 4px 0; }
-.lede { font-size: 20px; color: var(--paper); }
-.muted, .date { color: var(--muted); }
-.panel { background: var(--stock); border: 1px solid var(--line); border-radius: 16px;
-  padding: 16px 20px; margin: 24px 0; }
-footer a { text-transform: none; }
-footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); }
+const styles = `
+.legal { max-width: calc(680px + 2 * var(--gutter)); margin-left: auto; margin-right: auto; padding-top: 16px; }
+.legal h1 { margin-bottom: 20px; }
+.legal h2 { margin: 44px 0 10px; }
+.legal h3 { font: 600 17px/1.4 var(--body); text-transform: none; letter-spacing: 0; margin: 24px 0 4px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin: 4px 0; }
+.lede { font-size: 20px; }
+.panel { background: var(--stock); border-radius: 16px; padding: 20px 20px 8px; margin: 24px 0; }
 `;
 
 const titles: Record<LegalPage, string> = {
-  home: "Last Word",
   privacy: "Privacy Policy",
   support: "Support",
   terms: "Terms of Use",
 };
 
 const descriptions: Record<LegalPage, string> = {
-  home: "Last Word is a cocktail recipe app for your home bar. Tick the bottles you own, see which drinks you can make tonight, then make one a step at a time. For iPhone.",
   privacy: "How Last Word handles your data: on your iPhone and in your iCloud, no tracking.",
   support: "Help with Last Word, the iPhone cocktail app, and how to reach us.",
   terms: "The terms for using Last Word and its share links.",
@@ -78,19 +48,9 @@ const mail = (subject?: string) => {
 };
 
 const bodies: Record<LegalPage, () => string> = {
-  home: () => `
-<p class="eyebrow">An iPhone app</p>
-<h1>Last Word</h1>
-<p class="lede">Cocktails you can make tonight, with the bottles you already have.</p>
-<p>Tell it what's on your shelf and it shows what you can make now, what a substitute would do,
-and which bottle to buy next. Then it walks you through the drink one step at a time.</p>
-<p>Links people send you from the app open here, or straight in Last Word if you have it.</p>
-<p class="muted">Please drink responsibly.</p>`,
-
   privacy: () => `
-<p class="eyebrow">Last Word</p>
 <h1>Privacy Policy</h1>
-<p class="date">Last updated ${POLICY_DATE}</p>
+<p class="mono">Last updated ${POLICY_DATE}</p>
 <div class="panel">
 <p><strong>In short:</strong> no accounts, no ads, no analytics, no tracking. What you put in Last
 Word stays on your iPhone and in your own iCloud. The one thing that leaves is a recipe you choose
@@ -133,7 +93,7 @@ taste; never your notes),</li>
 <li>a preview picture the app drew of the drink, and the date.</li>
 </ul>
 <p>It's stored under a random link on Cloudflare, which hosts the service. Anyone with the link
-can see it, like a photo link. It isn't tied to an account or a device, and it stays until you
+can see it, like a photo link; its page asks search engines not to list it. It isn't tied to an account or a device, and it stays until you
 ask us to remove it: email ${mail("Remove a share link")} with the link.</p>
 <p>The service uses your IP address to limit how often a device can upload, and doesn't store it.
 Cloudflare keeps routine request logs (IP address, time, page) for a few days to run and secure
@@ -170,7 +130,6 @@ ${mail("Privacy")}. We answer within 30 days.</p>
 what leaves your iPhone, the app will say so first.</p>`,
 
   support: () => `
-<p class="eyebrow">Last Word</p>
 <h1>Support</h1>
 <p class="lede">Something not working, a recipe that looks wrong, or an idea? Email
 ${mail("Last Word support")}.</p>
@@ -205,13 +164,11 @@ what it can and leaves the rest of your text in the description.</p>
 
 <h2>Privacy</h2>
 <p>See the <a href="/privacy">privacy policy</a>. In short: no accounts, no tracking, and your
-data stays on your iPhone and in your iCloud.</p>
-<p class="muted">Please drink responsibly.</p>`,
+data stays on your iPhone and in your iCloud.</p>`,
 
   terms: () => `
-<p class="eyebrow">Last Word</p>
 <h1>Terms of Use</h1>
-<p class="date">Last updated ${POLICY_DATE}</p>
+<p class="mono">Last updated ${POLICY_DATE}</p>
 <p>Last Word is licensed to you under Apple's
 <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">standard end user
 license agreement</a>. These terms add a few things about drinks and share links.</p>
@@ -237,42 +194,18 @@ endorsed by them.</p>
 <p>${mail("Terms")}</p>`,
 };
 
-/** One of the service's own pages, by name. */
-export function legalPage(page: LegalPage): string {
-  const nav = (["home", "privacy", "support", "terms"] as const)
-    .map((p) => {
-      const href = p === "home" ? "/" : `/${p}`;
-      const label = p === "home" ? "Last Word" : titles[p];
-      return `<a href="${href}"${p === page ? ' aria-current="page"' : ""}>${label}</a>`;
-    })
-    .join("");
-  const title = page === "home" ? "Last Word: Cocktail Recipes for Your Home Bar" : `${titles[page]} · Last Word`;
-  const url = `${SITE}${page === "home" ? "/" : `/${page}`}`;
-  // The banner offers the app where people come looking for it, not over the legal text.
-  const banner = page === "home" || page === "support" ? `\n${smartAppBanner()}` : "";
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${escape(title)}</title>
-<meta name="description" content="${escape(descriptions[page])}">
-<link rel="canonical" href="${url}">${banner}
-<meta property="og:site_name" content="Last Word">
-<meta property="og:type" content="website">
-<meta property="og:url" content="${url}">
-<meta property="og:title" content="${escape(title)}">
-<meta property="og:description" content="${escape(descriptions[page])}">
-<meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#000000">${page === "home" ? `\n${jsonLD(appSchema)}` : ""}
-<style>${riso}</style>
-</head>
-<body>
-<main>
-<nav aria-label="Last Word">${nav}</nav>
-${bodies[page]()}
-<footer>Last Word · ${mail()}</footer>
-</main>
-</body>
-</html>`;
+/** One of these pages, by name. */
+export function legalPage(page: LegalPage, live: boolean): string {
+  return render(
+    {
+      title: `${titles[page]} · Last Word`,
+      description: descriptions[page],
+      path: `/${page}`,
+      // The banner offers the app where people come looking for it, not over the legal text.
+      banner: page === "support" ? {} : undefined,
+      styles,
+      body: `<main class="wrap legal">${bodies[page]()}\n</main>`,
+    },
+    live,
+  );
 }

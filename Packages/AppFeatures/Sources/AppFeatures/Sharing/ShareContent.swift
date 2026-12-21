@@ -37,7 +37,8 @@ struct ShareContent {
     let names = recipes.map { "• \($0.name)" }.joined(separator: "\n")
     return ShareContent(
       subject: .book(title: title, recipes: recipes), payload: payload,
-      preview: .book(title: title, recipes: recipes), plainText: "\(title)\n\n\(names)")
+      preview: .book(title: title, recipes: recipes, volumeUnit: volumeUnit),
+      plainText: "\(title)\n\n\(names)")
   }
 
   /// The sender's display name, if they set one.
@@ -51,7 +52,13 @@ struct ShareContent {
     stable.sharedAt = .distantPast
     var data = (try? stable.encoded()) ?? Data()
     // A cached link includes its formatted pours, even when the import payload is identical.
-    if case .recipe = subject { data.append(contentsOf: plainText.utf8) }
+    switch subject {
+    case .recipe: data.append(contentsOf: plainText.utf8)
+    case .book:
+      let encoder = JSONEncoder()
+      encoder.outputFormatting = .sortedKeys
+      if let text = try? encoder.encode(preview) { data.append(text) }
+    }
     return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
   }
 }
@@ -69,6 +76,9 @@ struct SharePreviewText: Codable, Hashable {
   var subtitle: String
   var description: String
   var sections: [Section]
+  /// A book's drinks in full, so someone without the app can make them from the page. Nil for a
+  /// single recipe.
+  var recipes: [SharePreviewText]?
 
   static func recipe(_ recipe: Recipe, volumeUnit: VolumeUnit) -> SharePreviewText {
     let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
@@ -91,7 +101,7 @@ struct SharePreviewText: Codable, Hashable {
       description: recipe.summary, sections: sections)
   }
 
-  static func book(title: String, recipes: [Recipe]) -> SharePreviewText {
+  static func book(title: String, recipes: [Recipe], volumeUnit: VolumeUnit) -> SharePreviewText {
     SharePreviewText(
       title: title, subtitle: ShareText.count(recipes.count),
       description: ShareText.nameList(recipes.map(\.name)),
@@ -99,7 +109,8 @@ struct SharePreviewText: Codable, Hashable {
         Section(
           heading: "Recipes",
           lines: recipes.map { "\($0.name) · \(RecipeFormatting.participle($0.technique))" })
-      ])
+      ],
+      recipes: recipes.map { .recipe($0, volumeUnit: volumeUnit) })
   }
 }
 
