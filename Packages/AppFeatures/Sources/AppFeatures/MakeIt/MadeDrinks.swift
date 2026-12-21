@@ -43,6 +43,9 @@ final class MadeDrinks {
       .flatMap { try? JSONDecoder().decode([RecipeID: Entry].self, from: $0) } ?? [:]
   }
 
+  /// Every drink finished, all recipes together.
+  var totalMade: Int { entries.values.reduce(0) { $0 + $1.timesMade } }
+
   func recordMade(_ id: RecipeID) {
     entries[id, default: Entry()].timesMade += 1
     save()

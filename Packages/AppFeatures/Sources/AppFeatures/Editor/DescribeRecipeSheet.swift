@@ -3,10 +3,18 @@ import SwiftUI
 /// The editor's quiet "describe it" control: type, paste or dictate (the keyboard's mic) a recipe
 /// the way you'd scribble it, and `RecipeDraftParser` reads it into the form behind. It fills the editor, it
 /// doesn't replace it: fields you already filled in stay as they are (`RecipeDraft.fill`).
+///
+/// A link instead of text is opened and read from the page (`RecipeURLImporter`).
 struct DescribeRecipeSheet: View {
   let parser: RecipeDraftParser
+  let importer: RecipeURLImporter
   /// The read recipe, handed to the editor; the sheet closes after.
-  let onRead: (ParsedRecipe) -> Void
+  let onRead: (Result) -> Void
+
+  enum Result {
+    case text(ParsedRecipe)
+    case page(RecipeURLImporter.Imported)
+  }
 
   @State private var text: String
   @State private var reading: Task<Void, Never>?
@@ -14,10 +22,15 @@ struct DescribeRecipeSheet: View {
   @FocusState private var focused: Bool
   @Environment(\.dismiss) private var dismiss
 
-  init(parser: RecipeDraftParser, text: String = "", onRead: @escaping (ParsedRecipe) -> Void) {
+  init(
+    parser: RecipeDraftParser, importer: RecipeURLImporter,
+    start: RecipeEditorView.DescribeStart = .init(), onRead: @escaping (Result) -> Void
+  ) {
     self.parser = parser
+    self.importer = importer
     self.onRead = onRead
-    _text = State(initialValue: text)
+    _text = State(initialValue: start.text)
+    _problem = State(initialValue: start.problem)
   }
 
   var body: some View {
@@ -25,18 +38,17 @@ struct DescribeRecipeSheet: View {
       ScrollView {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
           Text(
-            "Write it the way you'd scribble it, or tap the mic on the keyboard to dictate. "
+            "Write it the way you'd scribble it, dictate it, or paste a link to a recipe. "
               + "It fills the fields you haven't."
           )
           .textStyle(.meta)
           .foregroundStyle(.textSecondary)
           field
           if text.isEmpty {
-            PasteButton(payloadType: String.self) { strings in
-              text = strings.joined(separator: "\n")
-            }
-            .buttonBorderShape(.capsule)
-            .labelStyle(.titleAndIcon)
+            // Some apps copy a link as a URL only, with no text beside it.
+            PasteButton(supportedContentTypes: [.url, .plainText], payloadAction: paste)
+              .buttonBorderShape(.capsule)
+              .labelStyle(.titleAndIcon)
           }
           if let problem {
             Label(problem, systemImage: "questionmark.bubble")
@@ -47,7 +59,9 @@ struct DescribeRecipeSheet: View {
           if isReading {
             HStack(spacing: Theme.Space.s) {
               ProgressView()
-              Text("Reading your recipe…")
+              Text(
+                link.map { "Reading \(RecipeURLImporter.displayHost($0))…" }
+                  ?? "Reading your recipe…")
             }
             .textStyle(.meta)
             .foregroundStyle(.textSecondary)
@@ -67,7 +81,7 @@ struct DescribeRecipeSheet: View {
           }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Fill In", action: read)
+          Button(link == nil ? "Fill In" : "Import", action: read)
             .disabled(trimmed.isEmpty || isReading)
             .accessibilityIdentifier("describe.fill")
         }
@@ -107,17 +121,56 @@ struct DescribeRecipeSheet: View {
   private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var isReading: Bool { reading != nil }
 
+  /// Set when the text is only a link.
+  private var link: URL? { RecipeURLImporter.link(in: text) }
+
+  /// A pasted link is read right away; pasted text waits for Fill In, to be checked first.
+  private func paste(_ providers: [NSItemProvider]) {
+    Task {
+      var parts: [String] = []
+      for provider in providers {
+        if let part = await Self.string(from: provider) { parts.append(part) }
+      }
+      guard !parts.isEmpty else { return }
+      text = parts.joined(separator: "\n")
+      if link != nil { read() }
+    }
+  }
+
+  private static func string(from provider: NSItemProvider) async -> String? {
+    if provider.canLoadObject(ofClass: String.self) {
+      return await withCheckedContinuation { done in
+        _ = provider.loadObject(ofClass: String.self) { text, _ in done.resume(returning: text) }
+      }
+    }
+    guard provider.canLoadObject(ofClass: URL.self) else { return nil }
+    return await withCheckedContinuation { done in
+      _ = provider.loadObject(ofClass: URL.self) { url, _ in
+        done.resume(returning: url?.absoluteString)
+      }
+    }
+  }
+
   private func read() {
     let text = trimmed
+    let link = link
     focused = false
     problem = nil
     reading = Task {
       defer { reading = nil }
       do {
-        let parsed = try await parser.readForEditor(text)
+        let result: Result =
+          if let link {
+            .page(try await importer.importRecipe(from: link))
+          } else {
+            .text(try await parser.readForEditor(text))
+          }
         guard !Task.isCancelled else { return }
-        onRead(parsed)
+        onRead(result)
         dismiss()
+      } catch let error as RecipeURLImporter.ImportError {
+        guard !Task.isCancelled else { return }
+        problem = error.errorDescription
       } catch {
         guard !Task.isCancelled else { return }
         problem = "Couldn't find any ingredients in that. Try listing them with their amounts."

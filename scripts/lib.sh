@@ -235,3 +235,46 @@ wait_for_file() { # <path> <timeout seconds>
     sleep 0.05
   done
 }
+
+# changelog_section <CHANGELOG.md> [version|Unreleased] -> the section's text, plain (#186).
+# Sections are `## <version> (<date>)` or `## Unreleased`; no version means the newest released.
+# A bullet wrapped over several lines comes out as one line. Returns 1 when there's no such
+# section or it has no text.
+changelog_section() {
+  awk -v want="${2#v}" '
+    function flush() { if (line != "") { print line; printed = 1 }; line = "" }
+    /^## / {
+      if (inside) exit
+      if (want == "" ? $2 != "Unreleased" : $2 == want) inside = 1
+      next
+    }
+    !inside { next }
+    /^$/ { flush(); next }
+    /^  +[^ ]/ && line != "" { sub(/^ +/, ""); line = line " " $0; next }
+    { flush(); line = $0 }
+    END { flush(); exit printed ? 0 : 1 }
+  ' "$1"
+}
+
+# ---- simless (scripts/peek, scripts/test --fast) ----------------------------------------------
+# Runs the app natively on the Mac, without a simulator: https://github.com/abacusai/simless
+# Pinned to a commit we've tried. To update: change it, then run scripts/peek --all.
+SIMLESS_COMMIT=b930130eb5326f247dfafa999af5db92e44e8163
+
+ensure_simless() { # sets SIMLESS to the pinned binary; clones and builds it on first use per machine
+  local dir="$SHARED_CACHE/simless-$SIMLESS_COMMIT"
+  SIMLESS="$dir/.build/release/simless"
+  [ -f "$dir/.ready" ] && return 0
+  lock "$SHARED_CACHE/simless.lock"
+  if [ ! -f "$dir/.ready" ]; then
+    info "installing simless ${SIMLESS_COMMIT:0:7} (once per machine, a minute or more)"
+    rm -rf "$dir"; mkdir -p "$dir" "$ARTIFACTS/logs"
+    { git -C "$dir" init -q &&
+      git -C "$dir" fetch -q --depth 1 https://github.com/abacusai/simless "$SIMLESS_COMMIT" &&
+      git -C "$dir" checkout -q FETCH_HEAD &&
+      swift build -c release --package-path "$dir"; } >"$ARTIFACTS/logs/simless-install.log" 2>&1 ||
+      die "installing simless failed; full log: $ARTIFACTS/logs/simless-install.log"
+    touch "$dir/.ready"
+  fi
+  unlock "$SHARED_CACHE/simless.lock"
+}

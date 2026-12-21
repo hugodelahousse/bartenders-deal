@@ -17,12 +17,30 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
 ## Dev loop
-Every script targets **this worktree's own simulator** (`bd/<branch>/<device>`, cloned from a shared
+**Iterate without a simulator.** While editing, check screens with `scripts/peek <route>` and logic
+with `scripts/test --fast --only AppFeaturesTests/<Suite>`. Both run the app natively and hidden on
+the Mac through [simless](https://github.com/abacusai/simless): one process and well under 0.5 GB
+per worktree, against about 300 processes and 3 GB for a booted simulator. Several worktrees run at
+once on this Mac, so boot a simulator only for what simless can't show:
+- the final look: `scripts/shot` for review screenshots, once the screen is right in `peek`
+- `scripts/check` before pushing (the full test run and real touches)
+- glass, the status bar, exact line breaks, animations, Live Activities, Siri, widgets, iCloud,
+  photo pickers and the on-device model
+- `scripts/perf`
+
+Read `peek`'s tree first (roles, labels, identifiers, frames); add `--png` when colors, art or
+clipping matter. Its `issues` are hints: many are existing, intended designs, so fix those your
+change adds. When you're done with the simulator, `scripts/sim delete` it.
+
+The other scripts target **this worktree's own simulator** (`bd/<branch>/<device>`, cloned from a shared
 template) by UDID, and builds into this worktree's `DerivedData/`. Never use `booted`, the default
 simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 
 | Command | What it does | Typical time |
 |---|---|---|
+| `scripts/peek <route> [--png] [--dark] [--text-size ax3] [-- STEP...]` | **the default UI check, no simulator**: hot-reload your edits, print the route's accessibility tree; `--png` also saves `artifacts/peek/`. Steps drive it first: `-- tap "#recipes.mood.sour"` (`type`, `swipe`, `longpress`, `wait-for`; see the script's header) | ~3s |
+| `scripts/peek --all` \| `--stop` | render every route (finds crashes) \| stop this worktree's host (it also stops after 30 idle minutes) | ~1min |
+| `scripts/test --fast [--only AppFeaturesTests/Suite]` | **the default while iterating, no simulator**: AppFeatures tests only, through simless | ~1s for a suite, plus a build after edits |
 | `scripts/run [--route ID] [--console]` | incremental build, install, launch | ~4s |
 | `scripts/shot <route> [--dark] [--device "iPhone 17 Pro Max"] [--do ACTION]...` | build, launch into route with seeded data, optionally drive the UI, wait for idle, PNG in `artifacts/screenshots/` | ~4s |
 | `scripts/shot --list` | list routes | |
@@ -34,6 +52,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/store-shots [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
+| `scripts/whats-new [version\|Unreleased]` | print a version's `CHANGELOG.md` section as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
@@ -43,14 +62,20 @@ that matches nothing fails with "0 tests ran" instead of passing.
 Simulators are pinned to the `en_US` locale (`pin_locale` in `scripts/lib.sh`), so number and
 unit formatting in snapshots doesn't depend on the host's region.
 
-First run in a new worktree takes ~25s on an idle machine (clone, cold build while the simulator
+The first `scripts/peek` on a machine installs simless (pinned in `scripts/lib.sh`), and the first in
+a worktree builds the app for it, which takes from half a minute to several on a busy Mac. simless
+runs the app unsigned, so code that needs an entitlement can crash it: turn it off under
+`#if DEBUG` when the `SIMLESS_HEADLESS` environment variable is set, as `RecipeLibrary.live()` does
+for iCloud. Tests that can't run there go in `tests.simulatorOnly` in `.simless.json`.
+
+First simulator run in a new worktree takes ~25s on an idle machine (clone, cold build while the simulator
 boots in the background); later runs are incremental.
 Build output goes to `artifacts/logs/*.log`; on failure the scripts print only the errors.
 
 ## Screens, routes, snapshots
 - Register every screen in `Routes.all` (`Packages/AppFeatures/Sources/AppFeatures/Routes.swift`),
   one `Route("id") { … }` per line. The builder must be deterministic: seeded data only, no network,
-  clock or device state. That gives you `scripts/shot <id>` and a light + dark render (`scripts/test --snapshots`) for free.
+  clock or device state. That gives you `scripts/peek <id>`, `scripts/shot <id>` and a light + dark render (`scripts/test --snapshots`) for free.
 - Route ids: `<screen>` or `<screen>/<variant>`, where a variant is a recipe ID or a data shape:
   `browse`, `browse/stress` (1000 rows, the `scripts/perf` scroll route), `detail/iba.negroni`.
 - If a screen loads asynchronously, add `.screenshotPending(isLoading)` so `scripts/shot` waits for it.
@@ -76,8 +101,8 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   route (light + dark) and component to `artifacts/snapshots/<TestFile>/`, then prints the count and
   the PNGs that changed since the previous `--snapshots` run. Pixel differences never fail; a render
   error or a crash does. Plain `scripts/test` and `scripts/check` skip them (rendering is most of a
-  run). For UI work, look at the screens you touched with `scripts/shot`, or run `--snapshots` to
-  sweep every screen. No reference images are committed, so UI changes need no re-recording.
+  run). For UI work, look at the screens you touched with `scripts/peek --png`, then once with
+  `scripts/shot` when they're done, or run `--snapshots` to sweep every screen. No reference images are committed, so UI changes need no re-recording.
 - Use `renderSnapshot(of:as:named:)` (`SnapshotConfig.swift`), not `assertSnapshot`. Component
   snapshots go next to the route tests; always pass `traits:` (e.g. `.init(userInterfaceStyle: .light)`)
   so the image doesn't depend on the simulator's appearance. Rendering is pinned to iPhone 17 Pro /
@@ -98,6 +123,19 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   `Packages/RecipeKit/Sources/RecipeKit/`. A new classic must not duplicate an IBA drink, and every
   ingredient must map to a CatalogKit item (the seed tests check both).
 - `scripts/test` runs RecipeKit's and CatalogKit's tests with `swift test` (macOS) before the simulator tests.
+
+## Importing from a link
+- `AppFeatures/URLImport`: `RecipeURLImporter` fetches a page on device, `WebRecipe` reads it
+  (JSON-LD, then microdata/RDFa, then the visible text), `WebRecipeReader` maps it through the
+  free-form pipeline (`RecipeAssembler`). Fix amounts and units there, not in a second parser.
+- Tests read saved pages (`Tests/AppFeaturesTests/URLImport/*.html`), never the network. To add
+  one: a line in `tools/url-import/corpus.tsv`, `tools/url-import/trim.py` on the saved page, and
+  what it must import as in `URLImportTests.corpus`.
+- `tools/url-import/smoke [url…]` fetches the corpus (or the given pages) live and prints what
+  imports. Manual, not part of `scripts/check`.
+- Share › Last Word: the `ShareExtension` target (`App/ShareExtension`, entry point and
+  `SharePage.js`) puts the page in `ShareInbox` (`Packages/ShareInboxKit`, App Group container);
+  `HomeView.openSharedPage` reads it when the app becomes active.
 
 ## Sharing
 - Share links are `https://<share service>/r/<id>` (`ShareLinks` in AppFeatures). The app uploads a
@@ -127,6 +165,10 @@ specific drink, make it step by step, explore by taste. They live in
   `"ground": "paper"` in the manifest, or `--ground paper`, prints it on the plates' paper instead.
 
 ## Releasing
+- `CHANGELOG.md` is the release notes. Before a release, rename its `## Unreleased` to
+  `## <version> (<date>)`, add an empty `## Unreleased` above, and commit; then tag that commit.
+  `scripts/testflight` refuses to upload a version without a section and prints its notes for
+  TestFlight's What to Test; `scripts/whats-new <version>` prints them for the App Store's What's New.
 - `git tag v1.x.y && git push origin v1.x.y` sends that commit to TestFlight:
   `.github/workflows/testflight.yml` runs `scripts/testflight 1.x.y` on the `xcode-27` macOS runner.
   The version comes from the tag (1.0.0 is the App Store launch; project.yml's `MARKETING_VERSION`
@@ -145,6 +187,9 @@ specific drink, make it step by step, explore by taste. They live in
 - Swift Testing (`@Test`, `#expect`) for new tests.
 - Keep `scripts/check` green; format with `scripts/format`.
 - No new dependencies without saying why in the PR.
+- A PR that changes something users see or feel adds a line under `## Unreleased` in
+  `CHANGELOG.md`, in the same PR: what they'll notice, in plain words, no issue numbers or code
+  (the header there has examples). Scripts, tests, docs and refactors get no line.
 
 ## Issue workflow
 1. Work on a branch `issue-<n>-<slug>` in its own worktree. Stay within the issue's scope.

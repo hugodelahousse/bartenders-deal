@@ -1,5 +1,6 @@
 import MakeItKit
 import RecipeKit
+import ShareInboxKit
 import SwiftUI
 
 struct HomeView: View {
@@ -24,6 +25,11 @@ struct HomeView: View {
   @State private var importRequest: ShareImportRequest?
   @State private var making: Recipe?
   @State private var reviewing: RecipeDraft?
+  /// A page shared from Safari that couldn't be read: "describe it" opens over the blank editor.
+  @State private var unreadPage: RecipeEditorView.DescribeStart?
+  /// A shared page being read.
+  @State private var readingPage = false
+  @Environment(\.scenePhase) private var scenePhase
   /// Units, sharing name and current bar, mirrored with iCloud (when the library syncs).
   @State private var preferences: PreferenceSync?
   /// The first-run onboarding, over everything until it's finished or skipped (#157).
@@ -118,6 +124,7 @@ struct HomeView: View {
     .environment(library)
     .environment(navigator)
     .environment(\.sharer, sharer)
+    .environment(\.reviewPrompt, services == nil ? nil : .shared)
     .shareAlerts(sharer)
     .modelContainer(library.container)
     .onChange(of: library.recipes) { _, recipes in
@@ -140,17 +147,27 @@ struct HomeView: View {
         importRequest = ShareImportRequest(id: id)
       }
     }
+    .onContinueUserActivity(RecipeActivity.type) { activity in
+      // Handoff from the recipe page on another device.
+      if let id = RecipeActivity.recipeID(in: activity) { navigator.open(.recipe(id)) }
+    }
     .sheet(item: $importRequest) { request in
       ShareImportView(
         model: ShareImportModel(shareID: request.id, library: library, client: LiveShareClient())
       )
       .lowLightTheme()
     }
-    .sheet(item: $reviewing) { draft in
+    .onChange(of: scenePhase, initial: true) { _, phase in
+      if phase == .active { Task { await openSharedPage() } }
+    }
+    .sheet(item: $reviewing, onDismiss: { Task { await openSharedPage() } }) { draft in
       // Siri's "Add a cocktail" lands here, already filled in; "describe it" stays available.
       RecipeEditorView(
-        draft: draft, describeParser: RecipeDraftParser(recipes: library.recipes)
+        draft: draft, describeParser: RecipeDraftParser(recipes: library.recipes),
+        describing: draft.sourceURL == nil && draft.sourceText == nil ? unreadPage : nil
       ) { saved in navigator.open(.recipe(saved.id)) }
+      // This sheet hangs outside the tabs' environment: without the library, Save stays off.
+      .environment(library)
       .lowLightTheme()
     }
     .fullScreenCover(item: $making) { recipe in
@@ -210,6 +227,32 @@ struct HomeView: View {
       reviewing = draft
     }
     navigator.pending = nil
+  }
+
+  /// The next page waiting from the share extension, read and opened for review. Never over
+  /// something the user is in the middle of: it waits for the next time the app opens.
+  private func openSharedPage() async {
+    guard services != nil, !readingPage, reviewing == nil, making == nil, importRequest == nil,
+      let inbox = ShareInbox.shared, let item = inbox.next()
+    else { return }
+    readingPage = true
+    defer { readingPage = false }
+    let importer = RecipeURLImporter(
+      parser: RecipeDraftParser(recipes: library.recipes),
+      knownNames: library.recipes.map(\.name))
+    var draft = RecipeDraft.new()
+    var unread: RecipeEditorView.DescribeStart?
+    do {
+      draft = RecipeDraft(imported: try await importer.importRecipe(from: item.page))
+    } catch {
+      unread = .init(text: item.page.url.absoluteString, problem: error.localizedDescription)
+    }
+    // Something else opened while the page was read: leave it in the inbox.
+    guard reviewing == nil, making == nil, importRequest == nil else { return }
+    inbox.remove(item)
+    onboarding = nil
+    unreadPage = unread
+    reviewing = draft
   }
 
   private func startSync() {

@@ -126,6 +126,7 @@ public struct RecipeDetailView: View {
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
     .navigationTitle(recipe.name)
+    .recipeActivity(recipe)
     .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -445,7 +446,8 @@ public struct RecipeDetailView: View {
         if let url = recipe.sourceURL {
           Link(destination: url) {
             HStack(spacing: 2) {
-              Text("Source")
+              // A recipe you imported credits its page.
+              Text(recipe.isUserRecipe ? RecipeURLImporter.displayHost(url) : "Source")
               Image(systemName: "arrow.up.right").imageScale(.small)
             }
           }
