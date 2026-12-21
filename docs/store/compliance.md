@@ -74,8 +74,7 @@ Why:
   deletes it once the recipe opens.
 - **Photos aren't collected**: menu and shelf scans are read on device (Vision, Apple's
   on-device model) and never uploaded or kept.
-- **Apple Intelligence** (Foundation Models) runs on device. **Siri** requests go to Apple under
-  its own policy, not to us.
+- **Apple Intelligence** (Foundation Models) runs on device.
 - **No analytics, crash SDKs, ads or tracking.** Crash reports users share with developers come
   through Apple and aren't declared.
 - **IP addresses**: the worker uses the client IP for its upload rate limit (in memory, not

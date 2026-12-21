@@ -73,11 +73,6 @@ isn't kept with the recipe or the bar.</p>
 plain-language search ("something bitter with gin") use Apple's on-device model. That text is processed on your
 iPhone and isn't sent to us or to Apple by Last Word.</p>
 
-<h3>Siri and Shortcuts</h3>
-<p>If you ask Siri, Apple handles the request under
-<a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>. Last Word answers on
-your iPhone.</p>
-
 <h2>iCloud</h2>
 <p>If you're signed in to iCloud, your recipes, bars, favorites and preferences sync between your
 devices through your own private iCloud storage. We can't read it. Apple's terms cover iCloud;

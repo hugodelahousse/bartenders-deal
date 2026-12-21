@@ -15,9 +15,11 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
-- Search on your Home Screen shows each cocktail with its own drawing.
-- Describe It and Siri's Add a Cocktail no longer make up a drink when there's no recipe in what
-  you said.
+- Search on your Home Screen shows each cocktail with its own drawing, and tapping one opens its
+  recipe.
+- Siri shortcuts are gone, so searching for Last Word on your Home Screen stays tidy. Every
+  cocktail still shows up there.
+- Describe It no longer makes up a drink when there's no recipe in what you said.
 - VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
   scanner and the bar switcher.
 - Describe a recipe in ounces and it stays in ounces, if that's what you use.

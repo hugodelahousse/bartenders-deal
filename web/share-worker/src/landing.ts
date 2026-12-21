@@ -132,11 +132,11 @@ to their recipes. Anyone else can read it in a browser.</p>`,
 <div><dt>No accounts, no ads, no tracking</dt>
 <dd>Your bars, recipes and notes stay on your iPhone and in your own iCloud. The
 <a href="/privacy">privacy policy</a> says what leaves it: a recipe you choose to share.</dd></div>
-<div><dt>Works with Siri and Spotlight</dt>
-<dd>“What can I make with Last Word?” “How do I make a Daiquiri in Last Word?”</dd></div>
+<div><dt>Works with Spotlight</dt>
+<dd>Search for a cocktail or an ingredient on your Home Screen and open the recipe from there.</dd></div>
 <div><dt>For iPhone, on iOS 26 or later</dt>
-<dd>Reading a menu and filling in a recipe from a description work best on an iPhone with Apple
-Intelligence.</dd></div>
+<dd>Filling in a recipe from a description, scanning a shelf and searching in your own words work
+best on an iPhone with Apple Intelligence.</dd></div>
 <div><dt>For adults of legal drinking age</dt>
 <dd>Recipes and strengths are guides. Know your limits.</dd></div>
 </dl>

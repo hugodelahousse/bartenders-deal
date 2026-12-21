@@ -1,3 +1,4 @@
+import CoreSpotlight
 import MakeItKit
 import RecipeKit
 import ShareInboxKit
@@ -131,7 +132,6 @@ struct HomeView: View {
       myBar.update(recipes: recipes)
       services?.entitiesDidChange()
     }
-    .onChange(of: myBar.bars.bars) { services?.entitiesDidChange() }
     .onChange(of: myBar.bars.current) { old, new in shoppingList.barChanged(from: old, to: new) }
     .task {
       await FirstFrame.presented()
@@ -149,6 +149,10 @@ struct HomeView: View {
     }
     .onContinueUserActivity(RecipeActivity.type) { activity in
       // Handoff from the recipe page on another device.
+      if let id = RecipeActivity.recipeID(in: activity) { navigator.open(.recipe(id)) }
+    }
+    .onContinueUserActivity(CSSearchableItemActionType) { activity in
+      // A cocktail tapped in Spotlight.
       if let id = RecipeActivity.recipeID(in: activity) { navigator.open(.recipe(id)) }
     }
     .sheet(item: $importRequest) { request in

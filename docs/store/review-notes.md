@@ -17,7 +17,7 @@ HOW TO REACH EACH FEATURE
 5. Make a drink: open a recipe and tap Make It. Each step fills the screen. The first time, allow Live Activities to see the step on the Lock Screen and in the Dynamic Island.
 6. Add a recipe: tap + on the Recipes tab. Type it in, tap Describe It to paste text or a link to a recipe page, or tap Scan Menu to photograph a cocktail menu. You check the result before saving. In Safari, Share > Last Word does the same with a recipe page.
 7. Share: tap the share button on a recipe.
-8. Siri: "What can I make with Last Word?" or "How do I make a Daiquiri in Last Word?" These are also in the Shortcuts app.
+8. Spotlight: search the Home Screen for "Daiquiri" and open the recipe from there.
 9. Drawing style: tap the "Recipes" title seven times, or hold the drawing on a recipe page, to choose between two styles, Riso and Engraved. This changes the drawings, fonts, colors and app icon only.
 
 CAMERA

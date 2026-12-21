@@ -1,4 +1,5 @@
 import AppIntents
+import CoreSpotlight
 import Foundation
 import RecipeKit
 import SwiftUI
@@ -23,9 +24,15 @@ enum RecipeActivity {
     activity.appEntityIdentifier = EntityIdentifier(for: RecipeEntity.self, identifier: recipe.id)
   }
 
-  /// The recipe a continued activity (Handoff) points at.
+  /// The recipe a continued activity points at: Handoff, or a Spotlight result, which names its
+  /// entity ("RecipeEntity/iba.negroni").
   static func recipeID(in activity: NSUserActivity) -> RecipeID? {
-    activity.userInfo?[recipeKey] as? RecipeID
+    guard activity.activityType == CSSearchableItemActionType else {
+      return activity.userInfo?[recipeKey] as? RecipeID
+    }
+    let item = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
+    let prefix = "\(RecipeEntity.self)/"
+    return item.flatMap { $0.hasPrefix(prefix) ? String($0.dropFirst(prefix.count)) : nil }
   }
 }
 
