@@ -31,16 +31,11 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
       synonyms: aliases.map { "\($0)" })
   }
 
-  public var attributeSet: CSSearchableItemAttributeSet {
-    let attributes = defaultAttributeSet
-    attributes.alternateNames = aliases
-    return attributes
-  }
-
   /// Spotlight finds a drink by what's in it ("campari", "mezcal") and by "cocktail", not only by
   /// its name, and shows its description under the name.
   public var attributeSet: CSSearchableItemAttributeSet {
     let attributes = defaultAttributeSet
+    attributes.alternateNames = aliases
     attributes.contentDescription = summary
     attributes.keywords = Self.keywords(ingredients: ingredients)
     return attributes
