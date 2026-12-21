@@ -35,7 +35,7 @@ import Testing
       "iba.moscow-mule": [.herbal, .sweet],
       "iba.paloma": [.sour, .fruity],
       "iba.cuba-libre": [.sweet, .sour],
-      "iba.negroni": [.bitter, .sweet],
+      "iba.negroni": [.bitter, .boozy],
       "iba.daiquiri": [.sour, .boozy],
       "iba.dry-martini": [.boozy, .herbal],
       "iba.pina-colada": [.fruity, .sweet],
