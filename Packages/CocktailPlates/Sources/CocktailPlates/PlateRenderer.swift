@@ -121,7 +121,7 @@ public struct PlateRequest: Hashable, Codable, Sendable {
 /// memory and disk caching and background rendering.
 public enum PlateRenderer {
   /// Bump when the drawing changes, so cached images are redrawn.
-  public static let version = 22
+  public static let version = 23
 
   /// The plate as an image, `request.pixelWidth` wide. Opaque (the paper fills it), or on a
   /// clear ground (`PlateGround.isClear`) transparent around the drink and see-through in it.
