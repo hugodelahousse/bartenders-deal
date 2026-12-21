@@ -207,6 +207,8 @@ struct MakeItView: View {
       .animation(animation, value: session)
       .accessibilityHidden(true)
     }
+    // One row, like the bottom bar: larger, it takes the step's room and the servings lose words.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.s)
   }
@@ -232,6 +234,8 @@ struct MakeItView: View {
         .textStyle(.label)
         .foregroundStyle(.textPrimary)
         .contentTransition(.numericText())
+        .lineLimit(1)
+        .fixedSize()
         .padding(.horizontal, Theme.Space.l)
         .frame(height: Theme.Size.control)
         .glassControl()

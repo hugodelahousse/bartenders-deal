@@ -55,6 +55,8 @@ export const searchItems = cocktails.map((c) => ({
   taste: axes.map((axis) => c.taste[axis] ?? 0),
   words: c.words,
   bottles: c.bottles,
+  spirits: c.spirits,
+  method: c.method,
 }));
 
 export const slugify = (text: string) =>

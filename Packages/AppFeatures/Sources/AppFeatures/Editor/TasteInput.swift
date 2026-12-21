@@ -12,31 +12,48 @@ struct TasteInput: View {
   @Binding var taste: RecipeTaste?
   /// The estimate from the ingredients, shown until the user sets a taste.
   let suggestion: RecipeTaste?
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   private var isSuggestion: Bool { taste == nil && suggestion != nil }
   private var shown: RecipeTaste { taste ?? suggestion ?? RecipeTaste() }
 
+  /// Keeping or changing a guess takes its line away, which moves the rest of the form.
+  private var motion: Animation? {
+    Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)
+  }
+
+  /// One profile per line at the accessibility sizes: side by side they lose their names.
+  private var columns: [GridItem] {
+    typeSize.isAccessibilitySize
+      ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 100), spacing: Theme.Space.s)]
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
       LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: 100), spacing: Theme.Space.s)],
+        columns: columns,
         alignment: .leading, spacing: Theme.Space.s
       ) {
         ForEach(RecipeTaste.Profile.allCases, id: \.self) { profile in
           TasteLevelChip(profile: profile, level: shown[profile], isSuggestion: isSuggestion) {
             var next = shown
             next[profile] = (next[profile] + 1) % (RecipeTaste.levels.upperBound + 1)
-            withAnimation(Theme.Motion.snappy) { taste = next }
+            withAnimation(motion) { taste = next }
           }
         }
       }
       if isSuggestion {
-        HStack(alignment: .firstTextBaseline) {
+        let line =
+          typeSize.isAccessibilitySize
+          ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.s))
+          : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        line {
           Text("A guess from the ingredients. Tap to adjust.")
             .textStyle(.meta)
             .foregroundStyle(.textSecondary)
-          Spacer(minLength: Theme.Space.s)
-          Button("Looks right") { withAnimation(Theme.Motion.snappy) { taste = suggestion } }
+          if !typeSize.isAccessibilitySize { Spacer(minLength: Theme.Space.s) }
+          Button("Looks right") { withAnimation(motion) { taste = suggestion } }
             .textStyle(.label)
             .accessibilityIdentifier("editor.taste.accept")
         }

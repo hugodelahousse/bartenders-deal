@@ -15,6 +15,8 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- Describe It and Siri's Add a Cocktail no longer make up a drink when there's no recipe in what
+  you said.
 - VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
   scanner and the bar switcher.
 - Describe a recipe in ounces and it stays in ounces, if that's what you use.
@@ -22,8 +24,17 @@ How to keep it (AGENTS.md, Releasing):
 - Make a drink again and Last Word asks how it was afresh. Your last answer stays until you give a new one.
 - Without camera access, scanning a menu or your shelf says how to turn it on.
 - At the largest text sizes, Make it and the finish screen's buttons stay whole and on the screen.
+- The recipe editor, make mode, the starter shelves and a recipe's notes read whole at the largest
+  text sizes.
+- VoiceOver says "A little" for a taste with a short bar, and reads each taste once.
+- With Reduce Motion on, switching bars, units or servings, and undoing, no longer slide or roll.
 - Last Word opens faster.
+- With only an ingredient or two in your bar, Recipes shows popular drinks to aim for.
 - Empty pages show a faded cocktail instead of a glowing symbol.
+- Search forgives typos: "margerita" finds the Margarita and "negorni" the Negroni.
+- Describe a drink with a spirit or a method, like "bitter and stirred with gin", and the drinks
+  that have them come first.
+- Remix opens in ounces if that's what you use, with the measures the recipe page shows.
 
 ## 0.5.0 (2026-12-20)
 

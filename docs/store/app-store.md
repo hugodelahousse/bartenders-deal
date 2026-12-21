@@ -86,7 +86,7 @@ Send a recipe, or all your favorites, as a link with a preview card. Friends wit
 SIRI AND SPOTLIGHT
 "What can I make with Last Word?" "How do I make a Daiquiri in Last Word?" Every recipe is in Spotlight too.
 
-Reading a menu and filling in a recipe from a description work best on an iPhone with Apple Intelligence.
+Filling in a recipe from a description, scanning a shelf and searching in your own words work best on an iPhone with Apple Intelligence.
 
 Last Word is for adults of legal drinking age. Please drink responsibly.
 ```

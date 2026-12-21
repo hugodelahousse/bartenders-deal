@@ -57,6 +57,11 @@ public enum Routes {
         .environment(Fixtures.library)
         .environment(AppNavigator())
     },
+    Route("recipes/first-bottle") {
+      let recipes = Fixtures.library.recipes
+      RecipesView(recipes: recipes, model: .init(recipes: recipes, bar: ["basil"]))
+        .environment(Fixtures.library)
+    },
     Route("recipes/substitutes") {
       let recipes = Fixtures.substitutesRecipes
       RecipesView(
@@ -163,6 +168,11 @@ public enum Routes {
     // Journey 2: a drink found by another name shows that name.
     Route("search/alias") {
       navigationFixture(selection: .search, query: .init(text: "aperol spritz"))
+    },
+    // A misspelled drink, and a description that names a spirit and a method (#233).
+    Route("search/typo") { navigationFixture(selection: .search, query: .init(text: "margerita")) },
+    Route("search/named") {
+      navigationFixture(selection: .search, query: .init(text: "bitter and stirred with gin"))
     },
     Route("browse") { BrowseView(recipes: Fixtures.library.recipes, book: Fixtures.makeBook()) },
     Route("browse/searching") {
@@ -372,6 +382,13 @@ public enum Routes {
     Route("editor/new") { EditorRoute(.new(id: "user.new")) },
     Route("editor/remix/iba.negroni") {
       EditorRoute(.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix"))
+    },
+    // Remixed by someone who pours in ounces: the page's measures, not converted ml.
+    Route("editor/remix/iba.daiquiri/oz") {
+      EditorRoute(.remix(of: Fixtures.recipe("iba.daiquiri"), id: "user.remix", in: .oz))
+    },
+    Route("editor/remix/common.gin-and-tonic/oz") {
+      EditorRoute(.remix(of: Fixtures.recipe("common.gin-and-tonic"), id: "user.remix", in: .oz))
     },
     // "+" → the editor; its "describe it" sheet reads free text or dictation into the form.
     Route("editor/menu/results") {
