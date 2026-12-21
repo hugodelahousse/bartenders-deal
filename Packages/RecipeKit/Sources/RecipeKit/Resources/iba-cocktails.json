@@ -500,11 +500,11 @@
       "name": "Bloody Mary",
       "source": "iba",
       "ibaCategory": "contemporaryClassics",
-      "revision": 6,
+      "revision": 7,
       "summary": "Vodka and tomato juice seasoned with lemon, Worcestershire, hot sauce and pepper. The brunch staple.",
       "technique": "stir",
-      "glass": "rocks",
-      "ice": "none",
+      "glass": "highball",
+      "ice": "cubes",
       "tags": {
         "baseSpirits": [
           "vodka"
@@ -581,7 +581,7 @@
       ],
       "steps": [
         "Combine the {0:vodka}, {1:tomato juice} and {2:lemon juice} in a mixing glass. Season with {3:Worcestershire sauce}, {4:hot sauce}, {5:celery salt} and {6:black pepper}, then add ice and stir gently.",
-        "Strain into a rocks glass, or into an ice-filled highball if the guest wants it on ice.",
+        "Strain into a highball glass filled with ice cubes.",
         "Garnish with {7:celery stalk} (optional) and {8:lemon wedge} (optional)."
       ],
       "sourceURL": "https://iba-world.com/iba-cocktail/bloody-mary/"

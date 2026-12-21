@@ -3,12 +3,15 @@
 //
 // Canonical URLs always name SITE, whichever host served the page, so the old workers.dev host
 // (kept for links sent before #195) never competes with lastwordbar.app in search results.
+import { cocktailPaths, picture, spiritPagesOf, type Cocktail } from "./catalog.ts";
 import type { StoredShare } from "./shares.ts";
 
 /** The site's one canonical origin (`ShareLinks.baseURL` in the app). */
 export const SITE = "https://lastwordbar.app";
 
-/** Last Word's App Store id: the Smart App Banner and the landing page's JSON-LD. */
+/** Last Word's App Store id. Its page doesn't exist until the app is released, so everything that
+ * points there (the badge in layout.ts, the Smart App Banner, the JSON-LD's `installUrl`) waits for
+ * `APP_STORE` in wrangler.jsonc to say "live". */
 export const APP_STORE_ID = "6845817268";
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
@@ -52,8 +55,67 @@ export function recipeSchema(share: StoredShare, url: string, image: string | nu
   return schema;
 }
 
+const publisher = { "@type": "Organization", name: "Last Word", url: SITE };
+
+/** schema.org/Recipe for a built-in cocktail (#216). */
+export function cocktailSchema(cocktail: Cocktail): object {
+  const { name, aliases, summary, ingredients, garnish, steps, minutes, iba } = cocktail;
+  const line = ({ amount, oz, name }: Cocktail["ingredients"][number]) =>
+    [amount, oz && `(${oz})`, name].filter(Boolean).join(" ");
+  return {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name,
+    ...(aliases ? { alternateName: aliases } : {}),
+    url: `${SITE}/cocktails/${cocktail.slug}`,
+    description: summary,
+    image: [SITE + picture(cocktail.slug, "page"), SITE + picture(cocktail.slug, "preview")],
+    author: publisher,
+    publisher,
+    recipeCategory: "Cocktail",
+    keywords: [name, ...(aliases ?? []), ...spiritPagesOf(cocktail).map((s) => s.title), ...cocktail.words].join(", "),
+    recipeYield: "1 drink",
+    prepTime: `PT${minutes}M`,
+    totalTime: `PT${minutes}M`,
+    recipeIngredient: [...ingredients, ...garnish].map(line),
+    recipeInstructions: steps.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
+    ...(iba ? { isBasedOn: iba } : {}),
+  };
+}
+
+/** The trail above a page's title, for search results. */
+export const breadcrumbSchema = (crumbs: { name: string; path: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map(({ name, path }, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name,
+    item: `${SITE}${path}`,
+  })),
+});
+
+/** A page that lists drinks. */
+export const collectionSchema = (name: string, description: string, path: string, drinks: Cocktail[]) => ({
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name,
+  description,
+  url: `${SITE}${path}`,
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: drinks.length,
+    itemListElement: drinks.map(({ name, slug }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      url: `${SITE}/cocktails/${slug}`,
+    })),
+  },
+});
+
 /** The landing page's schema.org/MobileApplication. No price: it isn't set yet (epic #188). */
-export const appSchema = {
+export const appSchema = (live: boolean) => ({
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   name: "Last Word",
@@ -63,11 +125,12 @@ export const appSchema = {
   url: SITE,
   operatingSystem: "iOS",
   applicationCategory: "Food & Drink",
-  installUrl: APP_STORE_URL,
-};
+  image: `${SITE}/landing.jpg`,
+  ...(live ? { installUrl: APP_STORE_URL } : {}),
+});
 
 /** Paths in the sitemap: the site's own pages. Share links stay out (they're the sender's). */
-export const sitemapPaths = ["/", "/support", "/privacy", "/terms"];
+export const sitemapPaths = ["/", ...cocktailPaths, "/support", "/privacy", "/terms"];
 
 export const robotsTxt = `User-agent: *
 Disallow: /api/

@@ -94,6 +94,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     whiskey" or "Missing: Soda water" with "Add to list" (the shopping list from J1). "You can make
     this at …" only shows when another bar makes it. Servings moved from the ingredients header
     to the Make it bar.
+  - A share link opened without the app is the same recipe on the web (#215): the drink, its name,
+    amounts set apart like the app's, then the method, so it can be made from that page. How to get
+    the app comes after the recipe. Shared favorites open each drink in place.
   - The recipe page's top (on Hugo's review of the hero, December 2026): the drink's art with
     the name set over the foot of the glass (a size smaller than before) and no eyebrow line
     (method · glass · ice); the picture shows the glass. Under the description, one quiet line

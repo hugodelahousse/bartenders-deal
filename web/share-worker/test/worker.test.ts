@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { bySlug, byTaste, cocktailPaths, cocktails, popular, searchItems, spiritPages } from "../src/catalog.ts";
+import { makeSearch } from "../public/search.js";
 import worker, { type Env } from "../src/index.ts";
+import { escape } from "../src/layout.ts";
 import { SUPPORT_EMAIL } from "../src/legal.ts";
-import { clip } from "../src/page.ts";
+import { clip, splitPour } from "../src/page.ts";
 import { isShareID, newShareID, parseUpload } from "../src/shares.ts";
 
 /** In-memory stand-in for a KV namespace (just what the Worker uses). */
@@ -23,8 +27,8 @@ function fakeKV() {
   };
 }
 
-function env(): Env & { SHARES: ReturnType<typeof fakeKV> } {
-  return { SHARES: fakeKV(), APP_ID: "TEAM.com.example.app", APP_SCHEME: "bartendersdeal" } as never;
+function env(vars: Partial<Env> = {}): Env & { SHARES: ReturnType<typeof fakeKV> } {
+  return { SHARES: fakeKV(), APP_ID: "TEAM.com.example.app", APP_SCHEME: "bartendersdeal", ...vars } as never;
 }
 
 const jpeg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3));
@@ -84,7 +88,7 @@ test("upload, then fetch the payload, the page and the card", async () => {
   const html = await page.text();
   assert.match(html, /<meta property="og:title" content="Smoky &lt;Negroni&gt;">/);
   assert.match(html, new RegExp(`og:image" content="https://lastwordbar.app/r/${id}/card.jpg"`));
-  assert.match(html, /<ol><li>Stir\.<\/li><li>Strain\.<\/li><\/ol>/);
+  assert.match(html, /<ol class="method"><li>Stir\.<\/li><li>Strain\.<\/li><\/ol>/);
   assert.match(html, new RegExp(`href="bartendersdeal://r/${id}"`));
   assert.doesNotMatch(html, /<Negroni>/);
 
@@ -97,7 +101,7 @@ test("the page credits the sender's name, escaped", async () => {
   const e = env();
   const { url } = await createShare(e, upload({ payload: { ...upload().payload, sharedBy: "Sam <3" } }));
   const html = await (await worker.fetch(new Request(url), e)).text();
-  assert.match(html, /Shared by Sam &lt;3 from Last Word/);
+  assert.match(html, /Shared by Sam &lt;3<\/p>/);
   const tooLong = upload({ payload: { ...upload().payload, sharedBy: "x".repeat(41) } });
   assert.equal((await worker.fetch(post(tooLong), env())).status, 400);
 });
@@ -149,7 +153,7 @@ test("rate limited uploads get a 429", async () => {
 test("serves the landing, privacy, support and terms pages, domain-agnostic", async () => {
   const e = env();
   const pages = {
-    "/": /Cocktails you can make tonight/,
+    "/": /lists the drinks\s+you can make tonight/,
     "/privacy": /no accounts, no ads, no analytics, no tracking/,
     "/support": /How do I remove a recipe I shared\?/,
     "/terms": /Drink responsibly/,
@@ -199,7 +203,7 @@ test("the support address is on the app's domain", () => {
 const schemas = (html: string) =>
   [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => JSON.parse(m[1]));
 
-test("a recipe page has search tags, the Smart App Banner and schema.org/Recipe", async () => {
+test("a recipe page has preview tags and schema.org/Recipe, and is noindex", async () => {
   const e = env();
   const body = upload({ payload: { ...upload().payload, sharedBy: "Sam" } });
   const { id, url } = await createShare(e, body);
@@ -210,7 +214,8 @@ test("a recipe page has search tags, the Smart App Banner and schema.org/Recipe"
   assert.match(html, /<meta name="description" content="Mezcal for gin\. How to make it: 30 ml Mezcal, 30 ml Campari\.">/);
   assert.match(html, new RegExp(`<link rel="canonical" href="${canonical}">`));
   assert.match(html, new RegExp(`<meta property="og:url" content="${canonical}">`));
-  assert.match(html, new RegExp(`<meta name="apple-itunes-app" content="app-id=6845817268, app-argument=${canonical}">`));
+  // The sender's link stays out of search; the Recipe data is for recipe managers.
+  assert.match(html, /<meta name="robots" content="noindex">/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
   assert.doesNotMatch(html, /old\.workers\.dev/);
 
@@ -251,7 +256,7 @@ test("a book page has search tags but no Recipe schema", async () => {
   assert.match(html, /<title>Sam&#39;s favorites · Last Word<\/title>/);
   assert.match(html, /<meta name="description" content="Negroni and Daiquiri">/);
   assert.match(html, new RegExp(`rel="canonical" href="https://lastwordbar.app/r/${id}"`));
-  assert.match(html, /apple-itunes-app/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
   assert.deepEqual(schemas(html), []);
 });
 
@@ -267,22 +272,22 @@ test("meta descriptions are clipped at a word", () => {
   assert.match(long, /word…$/);
 });
 
-test("the landing page: canonical, Open Graph, banner and the app's JSON-LD", async () => {
+test("the landing page: canonical, Open Graph and the app's JSON-LD", async () => {
   const html = await (await worker.fetch(new Request("https://example.org/"), env())).text();
   assert.match(html, /<title>Last Word: Cocktail Recipes for Your Home Bar<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/lastwordbar\.app\/">/);
   assert.match(html, /<meta property="og:url" content="https:\/\/lastwordbar\.app\/">/);
-  assert.match(html, /<meta name="apple-itunes-app" content="app-id=6845817268">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/lastwordbar\.app\/landing\.jpg">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.doesNotMatch(html, /name="robots"/);
   const [app] = schemas(html);
   assert.equal(app["@type"], "MobileApplication");
-  assert.equal(app.installUrl, "https://apps.apple.com/app/id6845817268");
   assert.equal(app.operatingSystem, "iOS");
 
   const support = await (await worker.fetch(new Request("https://example.org/support"), env())).text();
-  assert.match(support, /apple-itunes-app/);
   assert.match(support, /rel="canonical" href="https:\/\/lastwordbar\.app\/support"/);
   const privacy = await (await worker.fetch(new Request("https://example.org/privacy"), env())).text();
-  assert.doesNotMatch(privacy, /apple-itunes-app|<script/);
+  assert.doesNotMatch(privacy, /<script/);
   assert.match(privacy, /rel="canonical" href="https:\/\/lastwordbar\.app\/privacy"/);
 });
 
@@ -297,10 +302,298 @@ test("robots.txt and sitemap.xml", async () => {
   const sitemap = await worker.fetch(new Request("https://share.test/sitemap.xml"), env());
   assert.equal(sitemap.headers.get("content-type"), "application/xml; charset=utf-8");
   const locs = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, ["/", "/support", "/privacy", "/terms"].map((p) => `https://lastwordbar.app${p}`));
+  assert.deepEqual(locs, ["/", ...cocktailPaths, "/support", "/privacy", "/terms"].map((p) => `https://lastwordbar.app${p}`));
   // Every listed page answers.
   for (const loc of locs) {
     const path = new URL(loc).pathname;
     assert.equal((await worker.fetch(new Request(`https://share.test${path}`), env())).status, 200, path);
   }
+});
+
+// The website (#215).
+
+const html = async (path: string, e: Env) => (await worker.fetch(new Request(`https://share.test${path}`), e)).text();
+
+test("until the app is released, no page points at the App Store", async () => {
+  for (const vars of [{}, { APP_STORE: "pending" }, { APP_STORE: "Live?" }]) {
+    const e = env(vars);
+    const share = new URL((await createShare(e)).url).pathname;
+    for (const path of ["/", "/support", "/privacy", "/terms", share, "/r/AAAAAAAA"]) {
+      assert.doesNotMatch(await html(path, e), /apps\.apple\.com|apple-itunes-app|installUrl|app-store-badge/, path);
+    }
+    for (const path of ["/", share]) assert.match(await html(path, e), /Coming soon to the App Store/, path);
+  }
+});
+
+test("once it's live, the badge, the banner and the JSON-LD do", async () => {
+  const e = env({ APP_STORE: "live" });
+  const { id } = await createShare(e);
+  for (const path of ["/", `/r/${id}`]) {
+    const page = await html(path, e);
+    assert.match(page, /<a class="badge" href="https:\/\/apps\.apple\.com\/app\/id6845817268">/, path);
+    assert.match(page, /alt="Download on the App Store"/, path);
+    assert.doesNotMatch(page, /Coming soon/, path);
+  }
+  const banner = (argument = "") => new RegExp(`<meta name="apple-itunes-app" content="app-id=6845817268${argument}">`);
+  assert.match(await html("/", e), banner());
+  assert.match(await html("/support", e), banner());
+  assert.match(await html(`/r/${id}`, e), banner(`, app-argument=https://lastwordbar.app/r/${id}`));
+  assert.doesNotMatch(await html("/privacy", e), /apple-itunes-app/);
+  assert.equal(schemas(await html("/", e))[0].installUrl, "https://apps.apple.com/app/id6845817268");
+});
+
+test("the deployed setting is pending or live", () => {
+  const config = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  assert.match(config, /"APP_STORE": "(pending|live)"/);
+});
+
+test("share pages and their cards ask search engines to stay out, by header too", async () => {
+  const e = env();
+  const { url } = await createShare(e);
+  for (const address of [url, `${url}/card.jpg`]) {
+    const response = await worker.fetch(new Request(address), e);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex", address);
+  }
+  assert.equal((await worker.fetch(new Request("https://share.test/"), e)).headers.get("x-robots-tag"), null);
+});
+
+test("ingredient lines split at the ingredient's name", () => {
+  const names = ["Lime juice", "Fresh lime juice", "Sugar", "Soda water", "Mint sprig", "Lime"];
+  assert.deepEqual(splitPour("20 ml Fresh lime juice", names), { amount: "20 ml", name: "Fresh lime juice", note: "" });
+  assert.deepEqual(splitPour("2 tsp Sugar (white cane)", names), { amount: "2 tsp", name: "Sugar", note: "white cane" });
+  assert.deepEqual(splitPour("Top up with Soda water (About 60 ml)", names), { amount: "Top up", name: "Soda water", note: "About 60 ml" });
+  assert.deepEqual(splitPour("Mint sprig", names), { amount: "", name: "Mint sprig", note: "" });
+  // Not in the payload: the line as the app wrote it.
+  assert.deepEqual(splitPour("30 ml Mezcal", names), { amount: "", name: "30 ml Mezcal", note: "" });
+});
+
+test("a recipe page sets the amounts apart", async () => {
+  const e = env();
+  const recipe = { name: "Smoky Negroni", ingredients: [{ name: "Mezcal" }, { name: "<b>Bitter" }, null, { name: 3 }] };
+  const sections = [{ heading: "Ingredients", lines: ["22.5 ml Mezcal", "1½ oz <b>Bitter"] }];
+  const { url } = await createShare(e, upload({
+    payload: { ...upload().payload, recipes: [recipe] }, preview: { ...upload().preview, sections },
+  }));
+  const page = await (await worker.fetch(new Request(url), e)).text();
+  assert.match(page, /<span class="amount">22\.5 <small>ml<\/small><\/span> <span class="name">Mezcal<\/span>/);
+  assert.match(page, /<span class="amount">1½ <small>oz<\/small><\/span> <span class="name">&lt;b&gt;Bitter<\/span>/);
+});
+
+const favorites = (recipes?: unknown) => upload({
+  payload: { ...upload().payload, kind: "book", recipes: [{ name: "Negroni" }, {}], book: { title: "Favorites", entries: [] } },
+  preview: { title: "Sam's favorites", subtitle: "2 cocktails", description: "Negroni and Daiquiri",
+    sections: [{ heading: "Recipes", lines: ["Negroni · Built", "Daiquiri · Shaken"] }], recipes },
+});
+
+test("a book page has its recipes in full, or their names from an older app", async () => {
+  const e = env();
+  const full = await createShare(e, favorites([upload().preview, { ...upload().preview, title: "Daiquiri" }]));
+  const page = await html(new URL(full.url).pathname, e);
+  assert.equal(page.match(/<details>/g)?.length, 2);
+  assert.match(page, /<summary><h2>Smoky &lt;Negroni&gt;<\/h2>/);
+  assert.equal(page.match(/<h3>Method<\/h3>/g)?.length, 2);
+
+  for (const recipes of [undefined, null, []]) {
+    const older = await createShare(e, favorites(recipes));
+    const names = await html(new URL(older.url).pathname, e);
+    assert.match(names, /<h2>Negroni<\/h2>/);
+    assert.doesNotMatch(names, /<details/);
+  }
+});
+
+test("a book's recipe texts are checked like the rest of the preview", async () => {
+  const text = upload().preview;
+  const bad = [[{ ...text, title: "" }], [null], "x", [text, text, text], [{ ...text, sections: [{ heading: "x", lines: [3] }] }]];
+  for (const recipes of bad) assert.equal((await worker.fetch(post(favorites(recipes)), env())).status, 400);
+  // Only books have them.
+  const single = upload({ preview: { ...text, recipes: [text] } });
+  assert.equal((await worker.fetch(post(single), env())).status, 400);
+});
+
+test("an address with nothing behind it says so", async () => {
+  const e = env();
+  const share = await worker.fetch(new Request("https://share.test/r/AAAAAAAA"), e);
+  assert.equal(share.status, 404);
+  assert.match(await share.text(), /Ask whoever sent it for a new link/);
+  const page = await worker.fetch(new Request("https://share.test/nope"), e);
+  assert.equal(page.status, 404);
+  assert.match(page.headers.get("content-type") ?? "", /html/);
+  const api = await worker.fetch(new Request("https://share.test/api/nope"), e);
+  assert.equal(api.status, 404);
+  assert.match(api.headers.get("content-type") ?? "", /json/);
+});
+
+test("every page has the icons, and everything pages load is a file of ours", async () => {
+  const e = env({ APP_STORE: "live" });
+  const share = new URL((await createShare(e)).url).pathname;
+  for (const path of ["/", "/privacy", "/support", "/terms", share, "/r/AAAAAAAA"]) {
+    const page = await html(path, e);
+    for (const icon of ["/favicon.ico", "/favicon.png", "/apple-touch-icon.png"]) assert.ok(page.includes(`href="${icon}"`), path);
+    const loads = [...page.matchAll(/(?:src|srcset)="([^"]+)"|<link rel="(?:icon|preload|apple-touch-icon)" href="([^"]+)"|url\("([^"]+)"\)/g)]
+      .map((m) => m[1] ?? m[2] ?? m[3]);
+    assert.ok(loads.length > 4, path);
+    for (const file of loads) {
+      if (file === `${share}/card.jpg`) continue;
+      assert.match(file, /^\//, `${path} loads ${file}`);
+      assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${path} loads ${file}`);
+    }
+  }
+  assert.ok(existsSync(new URL("../public/landing.jpg", import.meta.url)));
+});
+
+// The built-in cocktails (#216)
+
+const visit = async (path: string, e = env()) => worker.fetch(new Request(`https://share.test${path}`), e);
+const between = (html: string, tag: string) => html.match(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "s"))?.[1] ?? "";
+
+test("every built-in recipe has a page with its measures, method and names", async () => {
+  assert.ok(cocktails.length > 100);
+  for (const drink of cocktails) {
+    const response = await visit(`/cocktails/${drink.slug}`);
+    assert.equal(response.status, 200, drink.slug);
+    assert.equal(response.headers.get("x-robots-tag"), null);
+    const html = await response.text();
+    assert.equal(between(html, "h1"), escape(drink.name));
+    for (const text of [drink.summary, drink.glass, ...drink.steps, ...(drink.aliases ?? []), ...drink.ingredients.map((i) => i.name)]) {
+      assert.ok(html.includes(escape(text)), `${drink.slug}: ${text}`);
+    }
+    assert.ok(drink.related.length >= 4, drink.slug);
+    for (const { slug } of drink.related) assert.ok(html.includes(`href="/cocktails/${slug}"`) && bySlug.has(slug), slug);
+    assert.doesNotMatch(html, /undefined|\bnull\b|NaN|noindex/);
+    assert.doesNotMatch(html, /isn.t affiliated/, "the IBA credit is in the terms");
+  }
+});
+
+test("a drink's page has both units, and its schema.org/Recipe is complete", async () => {
+  const html = await (await visit("/cocktails/negroni")).text();
+  assert.match(html, /<span class="amount ml">30 <small>ml<\/small><\/span> <span class="amount oz">1 <small>oz<\/small><\/span>/);
+  assert.match(html, /<input type="radio" name="units" value="ml" autocomplete="off" checked>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/lastwordbar.app\/cocktails\/negroni">/);
+  for (const drink of cocktails) {
+    const [recipe, crumbs] = schemas(await (await visit(`/cocktails/${drink.slug}`)).text());
+    // What Google requires (name, image) and recommends, where we have it.
+    assert.equal(recipe["@type"], "Recipe");
+    assert.equal(recipe.name, drink.name);
+    assert.equal(recipe.url, `https://lastwordbar.app/cocktails/${drink.slug}`);
+    assert.equal(recipe.image.length, 2);
+    for (const key of ["description", "recipeCategory", "keywords", "recipeYield"]) assert.ok(recipe[key], `${drink.slug} ${key}`);
+    assert.equal(recipe.author.name, "Last Word");
+    assert.match(recipe.totalTime, /^PT\d+M$/);
+    assert.equal(recipe.recipeIngredient.length, drink.ingredients.length + drink.garnish.length);
+    assert.deepEqual(recipe.recipeInstructions.map((s: { text: string }) => s.text), drink.steps);
+    assert.equal(crumbs["@type"], "BreadcrumbList");
+    assert.deepEqual(crumbs.itemListElement.map((c: { position: number }) => c.position), [1, 2, 3].slice(0, crumbs.itemListElement.length));
+    assert.equal(crumbs.itemListElement.at(-1).item, recipe.url);
+  }
+  const [negroni] = schemas(html);
+  assert.deepEqual(negroni.recipeIngredient.slice(0, 2), ["30 ml (1 oz) Gin", "30 ml (1 oz) Campari"]);
+});
+
+test("the index and the spirit pages list their drinks", async () => {
+  const index = await (await visit("/cocktails")).text();
+  for (const { slug } of [...cocktails, ...spiritPages]) assert.ok(index.includes(`href="/cocktails/${slug}"`), slug);
+  assert.equal(popular.length, 12);
+  for (const spirit of spiritPages) {
+    assert.ok(spirit.drinks.length >= 10, `${spirit.slug} is too thin for a page`);
+    assert.ok(!bySlug.has(spirit.slug), "a spirit and a drink can't share an address");
+    const listed = byTaste(spirit.drinks).flatMap((g) => g.drinks);
+    assert.deepEqual(new Set(listed), new Set(spirit.drinks));
+    assert.equal(listed.length, spirit.drinks.length);
+    const html = await (await visit(`/cocktails/${spirit.slug}`)).text();
+    for (const drink of spirit.drinks) assert.ok(html.includes(`href="/cocktails/${drink.slug}"`));
+    assert.equal(schemas(html)[0].mainEntity.numberOfItems, spirit.drinks.length);
+  }
+});
+
+test("titles and descriptions are the pages' own, and fit a search result", async () => {
+  const seen = new Map<string, string>();
+  for (const path of ["/", ...cocktailPaths]) {
+    const html = await (await visit(path)).text();
+    const description = html.match(/<meta name="description" content="([^"]*)"/)![1];
+    for (const text of [between(html, "title"), description]) {
+      assert.equal(seen.get(text), undefined, `${path} repeats ${seen.get(text)}: ${text}`);
+      seen.set(text, path);
+    }
+    assert.ok(description.length > 60, path);
+  }
+});
+
+test("other names, capitals and trailing slashes lead to the one address", async () => {
+  for (const [from, to] of [
+    ["aperol-spritz", "spritz"],
+    ["Negroni", "negroni"],
+    ["negroni/", "negroni"],
+    ["martini", "dry-martini"],
+    ["pi%C3%B1a%20colada", "pina-colada"],
+    ["whisky", "whiskey"],
+  ]) {
+    const response = await visit(`/cocktails/${from}`);
+    assert.equal(response.status, 301, from);
+    assert.equal(response.headers.get("location"), `https://share.test/cocktails/${to}`);
+  }
+  assert.equal((await visit("/cocktails/")).status, 301);
+  for (const missing of ["nope", "%", "negroni/x", "../secret"]) {
+    assert.equal((await visit(`/cocktails/${missing}`)).status, 404, missing);
+  }
+  assert.equal((await visit("/cocktailsx")).status, 404);
+});
+
+test("the sitemap has every cocktail page, and each of them answers", async () => {
+  const xml = await (await visit("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>https:\/\/lastwordbar.app(.*?)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(new Set(paths).size, paths.length);
+  for (const path of cocktailPaths) assert.ok(paths.includes(path), path);
+  for (const path of paths) assert.equal((await visit(path)).status, 200, path);
+});
+
+test("cocktail pages follow the App Store setting and load nothing from elsewhere", async () => {
+  for (const path of ["/cocktails", "/cocktails/gin", "/cocktails/negroni"]) {
+    const pending = await (await visit(path)).text();
+    assert.doesNotMatch(pending, /apps\.apple\.com|apple-itunes-app/);
+    assert.match(await (await visit(path, env({ APP_STORE: "live" }))).text(), /apple-itunes-app/);
+    assert.doesNotMatch(pending, /(src|srcset)="(?!\/)/);
+    // Scripts: the drawing's transition, inline, and the search on /cocktails.
+    const files = [...pending.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(files, path === "/cocktails" ? ["/search.js"] : []);
+  }
+  for (const path of ["/", "/privacy", "/support", "/terms"]) {
+    assert.doesNotMatch(await (await visit(path)).text(), /<script(?! type="application\/ld\+json")/);
+  }
+});
+
+test("the IBA is credited in the terms", async () => {
+  assert.match(await (await visit("/terms")).text(), /iba-world\.com[^]*isn't affiliated with or endorsed by the IBA/);
+});
+
+test("the search answers as the app's does", () => {
+  // The app's own answers (`SiteCocktailsTests`), over its recipes in the order of their slugs.
+  const cases: { text: string; taste: boolean; hits: { slug: string; name: string; note?: string }[] }[] = JSON.parse(
+    readFileSync(new URL("./search-cases.json", import.meta.url), "utf8"),
+  );
+  const search = makeSearch(searchItems.toSorted((a, b) => (a.slug < b.slug ? -1 : 1)));
+  assert.ok(cases.length > 50);
+  for (const { text, taste, hits } of cases) {
+    const site = search(text);
+    assert.equal(site.taste, taste, text);
+    assert.deepEqual(
+      site.hits.map((h) => [h.slug, h.name, h.note.toLowerCase()]),
+      hits.map((h) => [h.slug, h.name, (h.note ?? "").replaceAll(" · ", ", ").toLowerCase()]),
+      text,
+    );
+  }
+});
+
+test("a search can be loaded as a link, without scripts, and isn't indexed", async () => {
+  const html = await (await visit("/cocktails?q=aperol%20spritz")).text();
+  const shown = [...html.matchAll(/<li data-slug="([^"]+)">/g)].map((m) => m[1]);
+  assert.ok(shown.includes("spritz"));
+  assert.match(html, /<span class="called">Aperol Spritz<\/span>/);
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.match(html, /rel="canonical" href="https:\/\/lastwordbar.app\/cocktails"/);
+  const hostile = await (await visit(`/cocktails?q=${encodeURIComponent('"><script>alert(1)</script>')}`)).text();
+  assert.doesNotMatch(hostile, /<script>alert/);
+  assert.match(hostile, /No drinks match/);
+  assert.doesNotMatch(await (await visit("/cocktails")).text(), /noindex/);
+  const items = (await (await visit("/cocktails/search.json")).json()) as { slug: string }[];
+  assert.deepEqual(items.map((i) => i.slug), cocktails.map((c) => c.slug));
 });

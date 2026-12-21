@@ -12,7 +12,8 @@ Bartenders Deal: native iPhone cocktail app. SwiftUI, iOS 26 minimum, Swift 6 (s
   pure Foundation, tested with `swift test` (also runs on Linux). The app draws catalog art
   procedurally (`CocktailPlates/Catalog`, generic bottles, never a brand). The painted bottles in
   `Assets/catalog/` show real labels and are not bundled (#182).
-- `web/share-worker`: the share-link service (Cloudflare Worker + KV, TypeScript), see its README.
+- `web/share-worker`: the website, https://lastwordbar.app, and the share-link service (Cloudflare
+  Worker + KV, TypeScript), see its README.
   `scripts/test` runs its tests with Node 24+; `npm run deploy` there deploys it.
 - `scripts/`: the dev loop below. Bash 3.2, shared code in `scripts/lib.sh`.
 
@@ -51,6 +52,8 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
 | `scripts/store-shots [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot set: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
+| `scripts/site-assets [--no-screens]` | the website's images and icons (`web/share-worker/public`): the last `store-shots`' screenshots, riso drinks, favicon, fonts | ~10s |
+| `scripts/site-cocktails [--images]` | the website's cocktail pages: exports the built-in recipes to `web/share-worker/src/cocktails.json` (commit it; `SiteCocktailsTests` fails while it's stale) and draws their pictures. Run after changing a seed recipe | ~2min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
 | `scripts/whats-new [version\|Unreleased]` | print a version's `CHANGELOG.md` section as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
