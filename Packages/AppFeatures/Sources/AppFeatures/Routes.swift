@@ -363,6 +363,17 @@ public enum Routes {
     Route("editor/describe/typed") {
       EditorRoute(.new(id: "user.new"), describing: .init(text: FreeformRoute.sample))
     },
+    // A link in "describe it": typed, refused by the site, and the page read for review.
+    Route("editor/link") {
+      EditorRoute(.new(id: "user.new"), describing: .init(text: URLImportRoute.link))
+    },
+    Route("editor/link/blocked") {
+      EditorRoute(.new(id: "user.new"), describing: URLImportRoute.blocked)
+    },
+    Route("editor/link/draft") { EditorRoute(URLImportRoute.draft()) },
+    Route("editor/link/draft/ingredients") {
+      EditorRoute(URLImportRoute.draft(), startsAt: .ingredients)
+    },
     // Filled in from text after the name and glass were set by hand: those are kept.
     Route("editor/describe/kept") { EditorRoute(FreeformRoute.keptDraft()) },
     Route("editor/freeform/parsed") { EditorRoute(FreeformRoute.parsedDraft()) },

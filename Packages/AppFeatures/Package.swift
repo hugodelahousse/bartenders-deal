@@ -24,7 +24,7 @@ let package = Package(
         "AppFeatures",
         .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
       ],
-      exclude: ["__Snapshots__", "Menu"]
+      exclude: ["__Snapshots__", "Menu", "URLImport"]
     ),
   ]
 )

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Fetches the URL import corpus live, through the app's own importer on this worktree's
+# simulator, and prints what each page imports as today. Manual: never run by scripts/check.
+#   tools/url-import/smoke                 every page in corpus.tsv
+#   tools/url-import/smoke <url> [<url>…]  just these pages
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/../.." && pwd)"
+if [ $# -gt 0 ]; then
+  urls="$*"
+else
+  urls="$(grep -v '^#' "$here/corpus.tsv" | cut -f2 | tr '\n' ' ')"
+fi
+export TEST_RUNNER_BD_URL_IMPORT_LIVE="$urls"
+status=0
+"$root/scripts/test" --sim-only --only AppFeaturesTests/URLImportLiveTests >/dev/null 2>&1 || status=$?
+if ! grep '^LIVE ' "$root/artifacts/logs/test.log" | sed 's/^LIVE //'; then
+  echo "error: no results; see artifacts/logs/test.log" >&2
+  exit 1
+fi
+exit "$status"

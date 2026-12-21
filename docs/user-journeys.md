@@ -219,6 +219,13 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   and a line says which parts were kept. Siri's "Add a cocktail" lands in the same editor,
   already filled in. The method's step numbers match the recipe page's. The drink's art (current
   style) and name close the form, like make mode's finish screen.
+- **From a link (#205).** Describe It also takes a link: paste it (Paste reads a link right away)
+  or type it and tap Import. The phone opens the page itself, with no server of ours, and reads
+  its recipe data, or its ingredient list when it has none. An untouched form becomes the page's
+  recipe with the guesses highlighted, as with a menu; a form you started keeps what you filled
+  in. A line names the site, and the saved recipe links to it. Pictures are never imported. When
+  a site refuses apps or has no recipe we can read, the sheet says so and asks for the text.
+  Three taps from "+" to review: Describe It, Paste, done.
 - **From a menu.** In a blank editor, Scan Menu sits beside Describe It in the top bar.
   It offers Take Photo and Choose from Library directly. Without a camera it opens the photo
   picker. The phone reads the menu locally and shows the same illustrated rows as Recipes,
