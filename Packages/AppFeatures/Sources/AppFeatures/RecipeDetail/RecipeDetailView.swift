@@ -28,6 +28,7 @@ public struct RecipeDetailView: View {
   @Environment(\.edits) private var edits
   @Environment(\.catalogRecipeContext) private var catalogContext
   @Environment(AppNavigator.self) private var navigator: AppNavigator?
+  @Environment(\.dynamicTypeSize) private var typeSize
   @AppStorage(VolumeUnit.storageKey) private var volumeUnit = VolumeUnit.localeDefault
   @State private var servings: Int
   @State private var position = ScrollPosition()
@@ -119,6 +120,7 @@ public struct RecipeDetailView: View {
       if let initialSection { position.scrollTo(id: initialSection, anchor: .top) }
     }
     .scrollIndicators(.hidden)
+    .sensoryFeedback(.selection, trigger: volumeUnit)
     .ignoresSafeArea(edges: .top)
     .background(Color.dsBackground)
     .onScrollGeometryChange(for: Bool.self) { geometry in
@@ -173,12 +175,12 @@ public struct RecipeDetailView: View {
 
   // MARK: Remix, edit, delete
 
-  /// "…": ml/oz (a setting you rarely change, so it doesn't take a row of the page), Remix for
+  /// "…": ml/oz (a setting you rarely change, so it doesn't take a row of the page; tapping an
+  /// amount switches it too), Remix for
   /// every recipe; user recipes also get Edit and Delete. Without a library, only ml/oz.
   private var moreActions: some View {
     Menu {
-      let otherUnit: VolumeUnit = volumeUnit == .ml ? .oz : .ml
-      Button("Show in \(otherUnit.rawValue)", systemImage: "ruler") { volumeUnit = otherUnit }
+      Button(switchUnitTitle, systemImage: "ruler", action: switchUnit)
         .accessibilityIdentifier("detail.units")
       if library != nil {
         Divider()
@@ -196,6 +198,13 @@ public struct RecipeDetailView: View {
     }
     .accessibilityLabel("Recipe actions")
     .accessibilityIdentifier("detail.actions")
+  }
+
+  private var otherUnit: VolumeUnit { volumeUnit == .ml ? .oz : .ml }
+  private var switchUnitTitle: String { "Show in \(otherUnit.rawValue)" }
+
+  private func switchUnit() {
+    withAnimation(Theme.Motion.snappy) { volumeUnit = otherUnit }
   }
 
   private func presentEditor<Content: View>(_ content: Content) -> some View {
@@ -245,6 +254,8 @@ public struct RecipeDetailView: View {
     return BarMatcher().match(recipe, bar: bar)
   }
 
+  /// The line over the ingredients: whether you can make it, and ml/oz over the amounts.
+  ///
   /// One line under the description answers "can I make it?" (journey 2): "Can make it at Home
   /// and Steven's", the current bar first, substitutes included; nothing when no bar makes it. What's missing and what
   /// stands in is on each ingredient line; when something's missing, one tap puts it on the
@@ -258,39 +269,44 @@ public struct RecipeDetailView: View {
     let names = able.sorted { first, _ in first.id == current }.map(\.name)
     let toBuy = barMatch?.missing.map(\.purchaseKey) ?? []
     let canShop = shoppingList != nil && !toBuy.isEmpty
-    if !names.isEmpty || canShop {
-      let listed = canShop && toBuy.allSatisfy { shoppingList?.contains($0) ?? false }
-      HStack(alignment: .center, spacing: Theme.Space.m) {
-        if !names.isEmpty {
-          CanMakeAtLine(names: names, includesCurrent: able.contains { $0.id == current })
-        }
-        Spacer(minLength: Theme.Space.s)
-        if let shoppingList, canShop {
-          Button {
-            let missing = ListFormatter.localizedString(
-              byJoining: barMatch?.missing.map(\.name) ?? [])
-            withAnimation(Theme.Motion.snappy) {
-              edits.perform(
-                listed ? "Removed \(missing) from your list" : "Added \(missing) to your list"
-              ) {
-                for key in toBuy {
-                  if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
-                }
+    let listed = canShop && toBuy.allSatisfy { shoppingList?.contains($0) ?? false }
+    let line =
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.l))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: Theme.Space.m))
+    line {
+      if !names.isEmpty {
+        CanMakeAtLine(names: names, includesCurrent: able.contains { $0.id == current })
+        if !typeSize.isAccessibilitySize { Spacer(minLength: Theme.Space.s) }
+      }
+      if let shoppingList, canShop {
+        Button {
+          let missing = ListFormatter.localizedString(
+            byJoining: barMatch?.missing.map(\.name) ?? [])
+          withAnimation(Theme.Motion.snappy) {
+            edits.perform(
+              listed ? "Removed \(missing) from your list" : "Added \(missing) to your list"
+            ) {
+              for key in toBuy {
+                if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
               }
             }
-          } label: {
-            Label(
-              listed ? "On your list" : "Add to list",
-              systemImage: listed ? "cart.fill" : "cart.badge.plus")
           }
-          .buttonStyle(.textAction)
-          .accessibilityIdentifier("detail.shop")
-          .sensoryFeedback(.selection, trigger: listed)
+        } label: {
+          Label(
+            listed ? "On your list" : "Add to list",
+            systemImage: listed ? "cart.fill" : "cart.badge.plus")
         }
+        .buttonStyle(.textAction)
+        .accessibilityIdentifier("detail.shop")
+        .sensoryFeedback(.selection, trigger: listed)
       }
-      .padding(.horizontal, Theme.Space.textInset)
-      .padding(.top, Theme.Space.l)
+      if names.isEmpty, !typeSize.isAccessibilitySize { Spacer(minLength: Theme.Space.s) }
+      UnitSwitch(unit: $volumeUnit)
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, Theme.Space.textInset)
+    .padding(.top, Theme.Space.l)
   }
 
   /// Make it, the page's one primary action, with the servings it makes (journey 2).
@@ -373,6 +389,8 @@ public struct RecipeDetailView: View {
       isMissing: line?.isMissing ?? false,
       status: line.flatMap { CoverageText.caption(for: $0) }, showsDivider: !isLast)
     let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
+    // Dashes, leaves and "top up" read the same in either unit: nothing to switch.
+    let isVolume = ingredient.followsVolumeUnit
     return Group {
       switch items.count {
       case 0:
@@ -393,6 +411,7 @@ public struct RecipeDetailView: View {
         .accessibilityIdentifier("ingredient.\(ingredient.name)")
       }
     }
+    .onAmountTap(switchUnitTitle, isEnabled: isVolume) { switchUnit() }
   }
 
   private func ingredientLink(_ row: IngredientRow, symbol: String = "chevron.right") -> some View {
@@ -520,3 +539,33 @@ struct DetailRoute: View {
   }
 }
 #endif
+
+/// "ml | oz" over the ingredients' amounts, the current unit lit. The whole thing is one target:
+/// a tap anywhere switches.
+struct UnitSwitch: View {
+  @Binding var unit: VolumeUnit
+
+  var body: some View {
+    Button {
+      withAnimation(Theme.Motion.snappy) { unit = unit == .ml ? .oz : .ml }
+    } label: {
+      HStack(spacing: Theme.Space.s) {
+        ForEach(VolumeUnit.allCases, id: \.self) { option in
+          Text(option.rawValue)
+            .foregroundStyle(option == unit ? Color.accent : Color.textTertiary)
+          if option == .ml { Text("|").foregroundStyle(Color.hairline) }
+        }
+      }
+      .textStyle(.unit)
+      .fixedSize()
+      // A fingertip's worth to tap, without making the line it sits on any taller.
+      .frame(minWidth: 56, minHeight: 44, alignment: .trailing)
+      .contentShape(.rect)
+      .padding(.vertical, -14)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("Units")
+    .accessibilityValue(unit.rawValue)
+    .accessibilityIdentifier("detail.unit-switch")
+  }
+}
