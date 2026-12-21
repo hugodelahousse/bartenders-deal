@@ -1046,9 +1046,9 @@ const capFirst = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 // Strength is how hard an ingredient tints per ml (clear spirits barely do, Campari or grenadine dominate).
 const INGREDIENT_COLOURS = [
   [/tomato/, '#b0261c', 1, 1], [/espresso|hot coffee/, '#2a160d', 1.3, .95], [/coffee liqueur/, '#2b140c', 1, .6], [/cola/, '#3b1a10', 1, .75],
-  [/irish cream/, '#c9a27a', .9, 1], [/coconut|cream|egg yolk|milk|butter/, '#f1e9d6', .9, 1], [/egg white/, '#f5f0e2', .1, .2], [/green crème de menthe/, '#2f9e57', 1, 0], [/white crème|vanilla vodka/, CLEAR, .05, 0],
+  [/irish cream/, '#c9a27a', .9, 1], [/coconut|cream|egg yolk|milk/, '#f1e9d6', .9, 1], [/butter/, '#e8b84a', .5, .5], [/egg white/, '#f5f0e2', .1, .2], [/green crème de menthe/, '#2f9e57', 1, 0], [/white crème|vanilla vodka/, CLEAR, .05, 0],
   [/crème de cacao/, '#5a2f17', .8, 0], [/violette/, '#8a7bb5', .7, 0],
-  [/blue curaçao/, '#1f8fd8', 1.4, 0], [/sour apple/, '#8fd14a', 1.2, 0], [/limoncello/, '#f2e04a', 1, .5], [/sloe gin/, '#8a1838', 1.2, 0],
+  [/blue curaçao/, '#1f8fd8', 3, 0], [/sour apple/, '#8fd14a', 1.2, 0], [/limoncello/, '#f2e04a', 1, .5], [/sloe gin/, '#8a1838', 1.2, 0],
   [/strawberr/, '#d8344a', 1.2, .6], [/campari/, '#c0141f', 1, .05], [/aperol/, '#f0561c', 1, .05],
   [/suze|yellow chartreuse|galliano/, '#e9cf3c', .6, 0], [/green chartreuse/, '#9cb33a', .7, 0],
   [/grenadine|raspberry|cassis|mûre|cherry (liqueur|brandy)/, '#9c0f2a', 1.3, 0], [/cranberry/, '#c41e3a', 1, .3],
