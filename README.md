@@ -7,10 +7,10 @@
 <p align="center"><b>The classics, poured right.</b><br>A cocktail app for iPhone.</p>
 
 <p align="center">
-  <img src="docs/readme/recipe.jpg" width="24%" alt="The Negroni recipe page">
-  <img src="docs/readme/tonight.jpg" width="24%" alt="Recipes: what your bar can make tonight">
-  <img src="docs/readme/make-it.jpg" width="24%" alt="Make it: step 2 of the Negroni, quantities inline">
-  <img src="docs/readme/taste.jpg" width="24%" alt="Explore: your taste and drinks you'd like">
+  <img src="docs/readme/tonight.jpg" width="24%" alt="What can I make tonight? The drinks your bottles make">
+  <img src="docs/readme/recipe.jpg" width="24%" alt="Over 180 classic cocktails: the Mojito's recipe page">
+  <img src="docs/readme/make-it.jpg" width="24%" alt="Learn how to make it: a Mojito step, also on the Lock Screen">
+  <img src="docs/readme/taste.jpg" width="24%" alt="Drinks you'd like, from your bar and your favorites">
 </p>
 
 Last Word is a cocktail book for home bars: every drink on the IBA list and the classics
