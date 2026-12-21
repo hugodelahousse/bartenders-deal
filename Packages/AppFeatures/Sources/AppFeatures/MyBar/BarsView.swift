@@ -14,6 +14,7 @@ struct BarsView: View {
   let model: MyBarModel
   @Environment(\.dismiss) private var dismiss
   @State private var editor: Editor?
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   /// The add / rename alert's fields.
   private struct Editor: Identifiable {
@@ -78,7 +79,7 @@ struct BarsView: View {
     let made = model.canMakeCount(bar.ingredients)
     let count = bar.ingredients.count
     return Button {
-      withAnimation(Theme.Motion.snappy) { model.bars.select(bar.id) }
+      withAnimation(motion) { model.bars.select(bar.id) }
     } label: {
       HStack(spacing: Theme.Space.m) {
         Text(bar.emoji ?? "")
@@ -130,7 +131,11 @@ struct BarsView: View {
   }
 
   private func delete(_ bar: Bar) {
-    withAnimation(Theme.Motion.snappy) { model.bars.delete(bar.id) }
+    withAnimation(motion) { model.bars.delete(bar.id) }
+  }
+
+  private var motion: Animation? {
+    Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)
   }
 
   private var isEditing: Binding<Bool> {
@@ -146,7 +151,7 @@ struct BarsView: View {
   private func commit() {
     guard let editor else { return }
     let bars = model.bars
-    withAnimation(Theme.Motion.snappy) {
+    withAnimation(motion) {
       switch editor.kind {
       case .add: bars.add(name: editor.name, emoji: editor.emoji)
       case .rename(let id): bars.rename(id, to: editor.name, emoji: editor.emoji)
@@ -166,6 +171,7 @@ struct BarMenu<Label: View>: View {
   let bars: BarStore
   let manage: () -> Void
   @ViewBuilder let label: () -> Label
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(bars: BarStore, manage: @escaping () -> Void, @ViewBuilder label: @escaping () -> Label) {
     self.bars = bars
@@ -188,7 +194,13 @@ struct BarMenu<Label: View>: View {
       "Bar",
       selection: Binding(
         get: { bars.currentID },
-        set: { id in withAnimation(Theme.Motion.snappy) { bars.select(id) } })
+        set: { id in
+          // Every list re-sorts for the new bar.
+          withAnimation(Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion))
+          {
+            bars.select(id)
+          }
+        })
     ) {
       ForEach(bars.bars) { bar in
         Text(bar.title).tag(bar.id)
