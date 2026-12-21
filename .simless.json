@@ -1,0 +1,20 @@
+{
+  "appTarget": "BartendersDeal",
+  "device": "iphone",
+  "kitDir": "App/Simless",
+  "packages": [
+    "Packages/MakeItKit",
+    "Packages/AppFeatures"
+  ],
+  "project": "BartendersDeal.xcodeproj",
+  "scheme": "BartendersDeal",
+  "sourceDirs": [
+    "App"
+  ],
+  "testTarget": "",
+  "tests": {
+    "simulatorOnly": {
+      "AppFeaturesTests/BarScanModelTests/visionReadsTheDrawnShelf()": "Vision is too slow on the Mac"
+    }
+  }
+}
