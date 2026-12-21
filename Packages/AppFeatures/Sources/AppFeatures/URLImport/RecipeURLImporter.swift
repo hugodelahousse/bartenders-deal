@@ -1,5 +1,6 @@
 import Foundation
 import RecipeKit
+import ShareInboxKit
 
 /// Imports a recipe from a link (#205): fetches the page on this iPhone, straight from the site
 /// (no server of ours in between), reads it (`WebRecipe`: structured data first, then the
@@ -81,7 +82,16 @@ final class RecipeURLImporter {
     guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
       url.host() != nil
     else { throw ImportError.notALink }
-    let page = try await load(Self.secure(url))
+    return try await read(try await load(Self.secure(url)))
+  }
+
+  /// A page from the share extension: read as Safari showed it, else fetched from its link.
+  func importRecipe(from shared: SharedPage) async throws -> Imported {
+    guard let html = shared.html else { return try await importRecipe(from: shared.url) }
+    return try await read(Page(html: html, url: shared.url))
+  }
+
+  private func read(_ page: Page) async throws -> Imported {
     var document = HTMLDocument(page.html)
     var finalURL = Self.untracked(page.url)
     var web = WebRecipe.read(document)

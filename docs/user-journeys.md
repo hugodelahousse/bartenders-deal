@@ -224,6 +224,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   in. A line names the site, and the saved recipe links to it. Pictures are never imported. When
   a site refuses apps or has no recipe we can read, the sheet says so and asks for the text.
   Three taps from "+" to review: Describe It, Paste, done.
+- **From Safari (#205).** Share › Last Word on a recipe's page opens the app with the
+  recipe ready to review (two taps). If iOS won't switch apps, it says so and the recipe opens
+  the next time the app does. The app reads the page as Safari shows it, so this also works on sites that refuse apps.
+  It never opens over a recipe being edited or made.
 - **From a menu.** In a blank editor, Scan Menu sits beside Describe It in the top bar.
   It offers Take Photo and Choose from Library directly. Without a camera it opens the photo
   picker. The phone reads the menu locally and shows the same illustrated rows as Recipes,
