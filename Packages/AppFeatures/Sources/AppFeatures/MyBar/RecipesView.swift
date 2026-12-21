@@ -58,6 +58,7 @@ struct RecipesView: View {
           substitutes
           oneAway
           missingMore
+          if mood == .any && Self.nothingInReach(model.results) { popularDrinks }
         }
       }
       .pageList()
@@ -427,6 +428,11 @@ struct RecipesView: View {
     case 1, 2: return "Makes " + ListFormatter.localizedString(byJoining: names)
     default: return "Makes \(names[0]), \(names[1]) and \(names.count - 2) more"
     }
+  }
+
+  /// A first ingredient or two that no drink is one bottle away from: the page would be blank.
+  static func nothingInReach(_ results: BarResults) -> Bool {
+    results.canMake.isEmpty && results.withSubstitutes.isEmpty && results.missingOne.isEmpty
   }
 
   /// Well-known drinks, each saying what it needs: something to aim for.

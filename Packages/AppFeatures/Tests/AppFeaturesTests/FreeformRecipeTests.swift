@@ -65,6 +65,17 @@ struct FreeformRecipeTests {
       ])
   }
 
+  /// The editor's parser: ounces typed by someone who uses ounces stay ounces (#187).
+  @Test func theEditorKeepsYourUnit() {
+    let text = "2oz rye, 3/4 oz sweet vermouth"
+    func amounts(_ unit: VolumeUnit) -> [Amount?] {
+      RecipeDraftParser(recipes: [], volumeUnit: unit).parseWithoutModel(text)
+        .ingredients.map(\.amount)
+    }
+    #expect(amounts(.oz) == [.measured(Measure(2, .oz)), .measured(Measure(0.75, .oz))])
+    #expect(amounts(.ml) == [.measured(Measure(60, .ml)), .measured(Measure(22.5, .ml))])
+  }
+
   // MARK: Whole recipes
 
   @Test func manhattanFromTheIssue() {
@@ -278,6 +289,21 @@ struct FreeformRecipeTests {
     #expect(parsed.uncertain.isSuperset(of: [.ingredient(1), .glass]))
     #expect(!parsed.uncertain.contains(.ingredient(0)))
     #expect(!parsed.uncertain.contains(.name))
+  }
+
+  @Test func aWhollyInventedRecipeIsRefused() async {
+    let invented = RecipeSketch(
+      name: "Old Fashioned",
+      ingredients: [
+        .init(text: "2 oz bourbon", nameHint: "bourbon"),
+        .init(text: "1 sugar cube", nameHint: "sugar"),
+      ])
+    #expect(!invented.isGrounded(in: ""))
+    #expect(!invented.isGrounded(in: "2 for tonight please"))
+    #expect(invented.isGrounded(in: "old fashioned but with BOURBON, a sugar cube"))
+    await #expect(throws: RecipeDraftParser.ParseError.nothingFound) {
+      try await RecipeDraftParser().parse("  \n")
+    }
   }
 
   @Test func unavailableModelFallsBackToTheTextAsDescription() {

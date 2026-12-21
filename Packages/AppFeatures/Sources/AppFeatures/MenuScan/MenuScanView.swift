@@ -9,8 +9,11 @@ struct MenuScanEntry: Identifiable, Hashable {
   let excerpt: UIImage?
   var id: RecipeID { recipe.id }
 
-  init(_ drink: MenuDrink, photo: CGImage? = nil, id: RecipeID = UserRecipes.newID()) {
-    draft = RecipeDraft(menuDrink: drink, id: id)
+  init(
+    _ drink: MenuDrink, photo: CGImage? = nil, id: RecipeID = UserRecipes.newID(),
+    volumeUnit: VolumeUnit = .preferred
+  ) {
+    draft = RecipeDraft(menuDrink: drink, id: id, volumeUnit: volumeUnit)
     recipe = draft.recipe()
     ingredients = drink.ingredients.joined(separator: ", ")
     excerpt = photo.flatMap(drink.excerpt)
@@ -68,7 +71,6 @@ struct MenuScanButton<Label: View>: View {
         capture = image
         camera = false
       }
-      .ignoresSafeArea()
     }
     .alert(
       "Couldn’t read menu",
@@ -185,6 +187,8 @@ enum MenuScanRoute {
       source: "bourbon, Campari, sweet vermouth"),
   ]
 
-  static let entries = drinks.enumerated().map { MenuScanEntry($1, id: "user.menu.\($0)") }
+  static let entries = drinks.enumerated().map {
+    MenuScanEntry($1, id: "user.menu.\($0)", volumeUnit: .ml)
+  }
 }
 #endif

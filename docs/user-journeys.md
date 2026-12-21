@@ -115,6 +115,9 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     name you searched for, with no extra line; searching an ingredient ("vodka") never renames a
     card. The recipe page is titled with our name and lists the others in one quiet line under
     it ("Also called Aperol Spritz"), so you know you landed on the right drink.
+  - Typos (#233): when nothing matches what you typed, search reads it as the closest words it
+    knows ("margerita", "negorni", "mai thai"), one or two letters off. Short words must be right,
+    and a search that matches anything never gets lookalikes.
 
 ### 3. Making it
 
@@ -129,7 +132,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   3. Servings and ml/oz, changeable mid-way without leaving.
   4. A timer only where you'd otherwise count (stir, shake).
 - **Finish:** the drink, "made", and one tap of feedback (again / fine / not for me) that feeds
-  journey 6. A note is optional, never required. "Again" on a third drink or later is the one
+  journey 6. Each make asks afresh; until you answer, the last make's answer stands. A note is
+  optional, never required. "Again" on a third drink or later is the one
   place the app asks for an App Store rating, once per version (`ReviewPrompt`, #186).
 - **Live Activity:** the same step text with inline quantities and a Next button on the Lock
   Screen; what to pour now in the compact island.
@@ -187,6 +191,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     bitter liqueur, vermouth; rarer bottles count more, a sibling from the same category counts
     part), so a lighter Negroni is the Americano, Sbagliato, Campari Soda or Spritz before a
     Gin & Tonic. "Search as keywords" turns that off. Other text searches as before.
+    A spirit, ingredient or method named with the taste ("bitter and stirred with gin") puts the
+    drinks that have it first, spirits and ingredients before the method (#233).
   - On a recipe, under the method: "Like this, but…" with three chips that move away from the
     drink (Lighter or Stronger, Drier or Sweeter, Less bitter / Less sour / More bitter). A tap
     opens Search with that phrase.

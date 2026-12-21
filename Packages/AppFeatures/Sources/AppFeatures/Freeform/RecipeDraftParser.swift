@@ -59,10 +59,11 @@ public final class RecipeDraftParser {
     usesModel = true
   }
 
-  /// Matches names against the catalog and every ingredient line in the library.
-  convenience init(recipes: [Recipe]) {
+  /// Matches names against the catalog and every ingredient line in the library; volumes in the
+  /// unit the user pours in, like the editor's new lines.
+  convenience init(recipes: [Recipe], volumeUnit: VolumeUnit = .preferred) {
     let names = Set(recipes.flatMap { $0.ingredients.map(\.name) })
-    self.init(knownIngredientNames: names.sorted())
+    self.init(knownIngredientNames: names.sorted(), volumeUnit: volumeUnit.measureUnit)
   }
 
   #if DEBUG || AUTOMATION
@@ -118,10 +119,13 @@ public final class RecipeDraftParser {
   ///   `ParseError.nothingFound` for text with no ingredients, or the model's own error.
   public func parse(_ text: String) async throws -> ParsedRecipe {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !text.isEmpty else { throw ParseError.nothingFound }
     let sketch: RecipeSketch
     if usesModel {
       if case .unavailable(let reason) = availability { throw ParseError.unavailable(reason) }
       sketch = try await generate(text).sketch
+      // Given little or nothing to read, the model answers with a classic of its own.
+      guard sketch.isGrounded(in: text) else { throw ParseError.nothingFound }
     } else {
       sketch = RecipeSketch.heuristic(text, matcher: assembler.matcher)
     }

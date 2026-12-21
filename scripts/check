@@ -14,6 +14,10 @@ lap lint
 if grep -rlE '^(@_[a-zA-Z]+ )?import (struct |class |enum )?PhotosUI\b' App Packages/*/Sources; then
   die "import PhotosUI in app code: use photoLibraryPicker (PhotoLibraryPicker.swift)"
 fi
+# StoreKit loads ~770 (#187): the rating prompt loads it on first use (ReviewRequest.swift).
+if grep -rlE '^(@_[a-zA-Z]+ )?import (struct |class |enum )?StoreKit\b' App Packages/*/Sources; then
+  die "import StoreKit in app code: use ReviewRequest (ReviewRequest.swift)"
+fi
 "$ROOT/scripts/test"
 # Hidden gestures, with touches a finger must reach (accessibility taps reach anything): seven
 # taps on the Recipes title open the art style (#176).

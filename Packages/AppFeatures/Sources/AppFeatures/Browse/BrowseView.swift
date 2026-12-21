@@ -49,6 +49,11 @@ final class BrowseModel {
   /// the first taste search.
   @ObservationIgnored private var kinship: DrinkKinship?
 
+  /// How to read a misspelled search. Built with the first one.
+  @ObservationIgnored private var spelling: SearchSpelling?
+  /// What the results matched, when the text as typed matched nothing.
+  @ObservationIgnored private var readings: [[String]]?
+
   @ObservationIgnored private let interpreter: any SearchInterpreter
   @ObservationIgnored private var vocabulary: IngredientVocabulary
   @ObservationIgnored private var interpretTask: Task<Void, Never>?
@@ -71,7 +76,8 @@ final class BrowseModel {
     vocabulary = IngredientVocabulary(recipes: recipes)
     self.interpreter = interpreter
     self.query = query
-    results = query.apply(to: items, favorites: favoriteIDs)
+    results = []
+    results = currentResults()
   }
 
   func isFavorite(_ id: RecipeID) -> Bool { favoriteIDs.contains(id) }
@@ -79,7 +85,8 @@ final class BrowseModel {
   /// The name a result's card shows: the one searched for when it's another name for the drink
   /// ("Aperol Spritz" for the Spritz), else its own.
   func shownName(_ item: BrowseItem) -> String {
-    guard tasteQuery == nil, case .alias(let alias) = item.match(query.searchTerms) else {
+    let terms = readings ?? query.searchTerms.map { [$0] }
+    guard tasteQuery == nil, case .alias(let alias) = item.match(terms) else {
       return item.recipe.name
     }
     return alias
@@ -117,6 +124,7 @@ final class BrowseModel {
   func update(recipes: [Recipe]) {
     items = recipes.map(BrowseItem.init)
     kinship = nil
+    spelling = nil
     facetOptions = Self.facetOptions(recipes)
     hasMine = recipes.contains(where: \.isUserRecipe)
     if !hasMine { query.onlyMine = false }
@@ -187,19 +195,31 @@ final class BrowseModel {
 
   /// The results for the current query: ranked by taste for a taste search, else matched.
   private func currentResults() -> [BrowseItem] {
-    guard let tasteQuery else { return query.apply(to: items, favorites: favoriteIDs) }
+    readings = nil
+    guard let tasteQuery else {
+      let matches = query.apply(to: items, favorites: favoriteIDs)
+      let terms = query.searchTerms
+      // Nothing by that spelling, whatever the filters: look for what it's close to.
+      guard matches.isEmpty, !terms.isEmpty, !items.contains(where: { $0.match(terms) != nil })
+      else { return matches }
+      readings = spellings(of: terms)
+      guard let readings else { return [] }
+      return query.apply(to: items, favorites: favoriteIDs, readings: readings)
+    }
     let byID = Dictionary(items.map { ($0.id, $0) }) { first, _ in first }
     var kinships: [RecipeID: Double] = [:]
     if let anchor = tasteQuery.anchor {
       if kinship == nil { kinship = DrinkKinship(recipes: items.map(\.recipe)) }
       kinships = kinship?.kinships(to: anchor) ?? [:]
     }
-    let ranked = tasteQuery.rank(tastes, kinship: kinships, limit: Self.tasteResultLimit)
-      .compactMap { byID[$0] }
+    let ranked = namedFirst(
+      tasteQuery.rank(tastes, kinship: kinships, limit: .max).compactMap { byID[$0] },
+      anchor: tasteQuery.anchor.flatMap { byID[$0] }
+    ).prefix(Self.tasteResultLimit)
     var filters = query
     filters.text = ""
     filters.interpretation = nil
-    let results = filters.apply(to: ranked, favorites: favoriteIDs)
+    let results = filters.apply(to: Array(ranked), favorites: favoriteIDs)
     let anchor = tasteQuery.anchor.flatMap { tastes[$0] }
     tasteNotes = Dictionary(
       uniqueKeysWithValues: results.compactMap { item -> (RecipeID, String)? in
@@ -212,6 +232,33 @@ final class BrowseModel {
         return words.isEmpty ? nil : (item.id, words.joined(separator: " · "))
       })
     return results
+  }
+
+  /// The taste results that have what the text names ("bitter and stirred with gin") first: a
+  /// spirit or an ingredient counts more than the method, and what it rules out ("no egg") goes
+  /// last. Equal ones keep their taste order.
+  private func namedFirst(_ ranked: [BrowseItem], anchor: BrowseItem?) -> [BrowseItem] {
+    var text = " " + BrowseItem.fold(query.text) + " "
+    // The gin in "like a gin fizz" is the drink's name, not a request.
+    for name in anchor?.recipe.allNames ?? [] {
+      text = text.replacingOccurrences(of: " " + BrowseItem.fold(name), with: " ")
+    }
+    var named = SearchInterpretation()
+    for clause in text.split(whereSeparator: { ",.;".contains($0) }) {
+      named.addMentions(in: String(clause), vocabulary: vocabulary)
+    }
+    guard !named.isEmpty else { return ranked }
+    let scored = ranked.enumerated().map {
+      (score: named.mentionScore($1), index: $0, item: $1)
+    }
+    return scored.sorted { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
+      .map(\.item)
+  }
+
+  private func spellings(of terms: [String]) -> [[String]]? {
+    let spelling = self.spelling ?? SearchSpelling(items)
+    self.spelling = spelling
+    return spelling.readings(of: terms)
   }
 
   static let tasteResultLimit = 20
@@ -236,11 +283,17 @@ final class BrowseModel {
   /// The text as a taste search, if it is one and taste searches are on.
   private func readTaste(_ text: String) -> TasteQuery? {
     guard !tastes.isEmpty, text != keywordText else { return nil }
-    // A drink's full name stays a name search, taste words and all ("Whiskey Sour").
-    let terms = BrowseQuery(text: text).searchTerms
-    if items.contains(where: { $0.isNamed(terms) }) { return nil }
     let names = Dictionary(items.map { ($0.id, $0.recipe.allNames) }) { first, _ in first }
-    return TasteQuery.parse(text, names: names)
+    guard let taste = TasteQuery.parse(text, names: names) else { return nil }
+    // A drink's full name stays a name search, taste words and all ("Whiskey Sour").
+    return isDrinkName(BrowseQuery(text: text).searchTerms) ? nil : taste
+  }
+
+  /// The terms are a drink's full name, give or take a typo ("wiskey sour").
+  private func isDrinkName(_ terms: [String]) -> Bool {
+    if items.contains(where: { $0.isNamed(terms) }) { return true }
+    guard let readings = spellings(of: terms) else { return false }
+    return items.contains { $0.isNamed(readings) }
   }
 
   private func show(_ interpretation: SearchInterpretation?) {
@@ -253,13 +306,14 @@ final class BrowseModel {
     else { return false }
     // A recipe name that happens to read like a sentence ("Between the Sheets") stays a search.
     let terms = BrowseQuery(text: text).searchTerms
-    // So does another name for a drink ("Rum and Coke").
-    return !items.contains {
+    // So does another name for a drink ("Rum and Coke"), or a misspelled one.
+    let matchesName = items.contains {
       switch $0.match(terms) {
       case .name, .alias: true
       case .ingredient, nil: false
       }
     }
+    return !matchesName && !isDrinkName(terms)
   }
 }
 
@@ -388,7 +442,7 @@ private struct BrowseContent: View {
         .padding(.horizontal, Theme.Space.gutter)
         if model.results.isEmpty && !model.isInterpreting && model.query.isOnlyFavorites {
           EmptyState(
-            "No favorites yet", systemImage: "heart",
+            "No favorites yet",
             message: "Tap the heart on a drink you love. Your favorites show here and in Recipes.",
             actionTitle: "Show all drinks"
           ) {
@@ -397,7 +451,7 @@ private struct BrowseContent: View {
           .padding(.top, Theme.Space.section)
         } else if model.results.isEmpty && !model.isInterpreting {
           EmptyState(
-            "Nothing on the menu", systemImage: "wineglass",
+            "Nothing on the menu",
             message: noResultsMessage,
             actionTitle: "Clear search and filters"
           ) {
@@ -568,8 +622,11 @@ private struct BrowseContent: View {
 
   private var countText: String {
     let count = model.results.count
-    let noun = count == 1 ? "drink" : "drinks"
-    return model.query.isEmpty ? "\(count) \(noun)" : "\(count) of \(model.items.count) \(noun)"
+    let total = model.items.count
+    // "1 of 187 drinks": the noun goes with the last number.
+    return model.query.isEmpty
+      ? (count == 1 ? "1 drink" : "\(count) drinks")
+      : "\(count) of \(total) \(total == 1 ? "drink" : "drinks")"
   }
 
   private var noResultsMessage: String {

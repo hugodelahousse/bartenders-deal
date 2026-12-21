@@ -95,7 +95,7 @@ struct IngredientsView: View {
     }
     if shelves.isEmpty {
       EmptyState(
-        "Not on the shelf", systemImage: "magnifyingglass",
+        "Not on the shelf",
         message: "No ingredient matches “\(model.search)”."
       )
       .pageListChrome()
@@ -183,7 +183,7 @@ struct IngredientsView: View {
         row(
           unlock.requirement.keys[0], title: title,
           subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")",
-          toggle: "Add to bar"
+          toggle: "Add \(title) to bar"
         ) {
           edits.perform("Added \(title) to \(model.bars.current.title)") {
             model.add(unlock.requirement)
@@ -220,7 +220,7 @@ struct IngredientsView: View {
   }
 
   /// One ingredient: a tap opens its page, the mark on the right adds or removes it (or, for
-  /// `toggle`'s rows, does that action: "Got it", "Add to bar").
+  /// `toggle`'s rows, does that action: "Add Tequila to bar").
   private func row(
     _ key: IngredientKey, title: String, subtitle: String? = nil, isOwned: Bool = false,
     toggle: String? = nil, action: @escaping () -> Void

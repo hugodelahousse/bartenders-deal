@@ -93,10 +93,12 @@ struct RecipeEditorView: View {
               .textStyle(.ingredient)
               .focused($focus, equals: .name)
               .submitLabel(.next)
+              .accessibilityLabel("Name")
               .accessibilityIdentifier("editor.name")
               .reviewHighlight(draft.uncertain.contains(.name))
             TextField("Short description (optional)", text: $draft.summary, axis: .vertical)
               .lineLimit(1...4)
+              .accessibilityLabel("Short description")
               .accessibilityIdentifier("editor.summary")
           }
           drinkSection
@@ -348,17 +350,25 @@ struct RecipeEditorView: View {
 
   private var drinkSection: some View {
     Section("Drink") {
-      Picker("Method", selection: servingBinding(\.technique, field: .technique)) {
+      DrinkPicker(
+        "Method", value: RecipeFormatting.participle(draft.technique),
+        selection: servingBinding(\.technique, field: .technique)
+      ) {
         ForEach(Technique.allCases, id: \.self) {
           Text(RecipeFormatting.participle($0)).tag($0)
         }
       }
       .reviewHighlight(draft.uncertain.contains(.technique))
-      Picker("Glass", selection: servingBinding(\.glass, field: .glass)) {
+      DrinkPicker(
+        "Glass", value: RecipeDetailText.glass(draft.glass),
+        selection: servingBinding(\.glass, field: .glass)
+      ) {
         ForEach(Glass.allCases, id: \.self) { Text(RecipeDetailText.glass($0)).tag($0) }
       }
       .reviewHighlight(draft.uncertain.contains(.glass))
-      Picker("Ice", selection: servingBinding(\.ice, field: .ice)) {
+      DrinkPicker(
+        "Ice", value: RecipeDetailText.ice(draft.ice), selection: servingBinding(\.ice, field: .ice)
+      ) {
         ForEach(Ice.allCases, id: \.self) { Text(RecipeDetailText.ice($0)).tag($0) }
       }
       .reviewHighlight(draft.uncertain.contains(.ice))
@@ -502,39 +512,93 @@ struct RecipeEditorView: View {
   }
 }
 
+/// A choice in the Drink section: the system's row, name and value side by side. At the accessibility
+/// sizes the value goes under the name, where it has the whole width and can wrap.
+private struct DrinkPicker<Value: Hashable, Options: View>: View {
+  let title: String
+  /// The chosen option's name.
+  let value: String
+  @Binding var selection: Value
+  let options: Options
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  init(
+    _ title: String, value: String, selection: Binding<Value>,
+    @ViewBuilder options: () -> Options
+  ) {
+    self.title = title
+    self.value = value
+    _selection = selection
+    self.options = options()
+  }
+
+  var body: some View {
+    if typeSize.isAccessibilitySize {
+      Menu {
+        Picker(title, selection: $selection) { options }
+      } label: {
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(title).foregroundStyle(.textPrimary)
+          HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
+            Text(value).multilineTextAlignment(.leading)
+            Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+          }
+          .foregroundStyle(.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+      }
+      .accessibilityLabel(title)
+      .accessibilityValue(value)
+    } else {
+      Picker(title, selection: $selection) { options }
+    }
+  }
+}
+
 /// "[30] [ml ⌄] Gin ›": quantity field, unit menu, and the name, which opens the picker.
 private struct IngredientLineRow: View {
   @Binding var line: RecipeDraft.Line
   var focus: FocusState<RecipeEditorView.Field?>.Binding
   let pickName: () -> Void
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private var isLarge: Bool { typeSize.isAccessibilitySize }
 
   var body: some View {
-    HStack(spacing: Theme.Space.s) {
-      if line.unit.takesQuantity {
-        TextField(line.unit == .measure(.ml) ? "30" : "1", text: $line.quantity)
-          .keyboardType(.numbersAndPunctuation)
-          .multilineTextAlignment(.trailing)
-          .textStyle(.quantity)
-          .foregroundStyle(.accent)
-          .frame(width: 52)
-          .focused(focus, equals: .quantity(line.id))
-          .accessibilityLabel("Quantity of \(line.name.isEmpty ? "ingredient" : line.name)")
-      }
-      Menu {
-        Picker("Unit", selection: $line.unit) {
-          ForEach(LineUnit.choices) { Text($0.title).tag($0) }
+    // At the accessibility sizes the name goes under the amount, so both read whole.
+    let row =
+      isLarge
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.xs))
+      : AnyLayout(HStackLayout(spacing: Theme.Space.s))
+    row {
+      HStack(spacing: Theme.Space.s) {
+        if line.unit.takesQuantity {
+          TextField(line.unit == .measure(.ml) ? "30" : "1", text: $line.quantity)
+            .keyboardType(.numbersAndPunctuation)
+            .multilineTextAlignment(isLarge ? .leading : .trailing)
+            .textStyle(.quantity)
+            .foregroundStyle(.accent)
+            .frame(width: isLarge ? 120 : 52)
+            .focused(focus, equals: .quantity(line.id))
+            .accessibilityLabel("Quantity of \(line.name.isEmpty ? "ingredient" : line.name)")
         }
-      } label: {
-        HStack(spacing: 2) {
-          Text(line.unit.shortTitle)
-          Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+        Menu {
+          Picker("Unit", selection: $line.unit) {
+            ForEach(LineUnit.choices) { Text($0.title).tag($0) }
+          }
+        } label: {
+          HStack(spacing: 2) {
+            Text(line.unit.shortTitle)
+            Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+          }
+          .textStyle(.unit)
+          .foregroundStyle(.textSecondary)
+          .fixedSize()
         }
-        .textStyle(.unit)
-        .foregroundStyle(.textSecondary)
-        .fixedSize()
+        .accessibilityLabel("Unit")
+        .accessibilityValue(line.unit.title)
       }
-      .accessibilityLabel("Unit")
-      .accessibilityValue(line.unit.title)
       Button(action: pickName) {
         HStack {
           Text(line.name.isEmpty ? "Choose ingredient" : line.name)

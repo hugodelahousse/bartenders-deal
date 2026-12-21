@@ -131,6 +131,7 @@ public struct ServingsStepper: View {
   @Binding var count: Int
   let range: ClosedRange<Int>
   let unit: (Int) -> String
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   public init(
     count: Binding<Int>, in range: ClosedRange<Int> = 1...12,
@@ -170,7 +171,9 @@ public struct ServingsStepper: View {
     _ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void
   ) -> some View {
     Button {
-      withAnimation(Theme.Motion.snappy) { action() }
+      withAnimation(Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)) {
+        action()
+      }
     } label: {
       Image(systemName: symbol)
         .font(.system(size: 17, weight: .semibold))
@@ -189,6 +192,7 @@ public struct SegmentedToggle<Value: Hashable>: View {
   let options: [(value: Value, title: String)]
   @Binding var selection: Value
   @Namespace private var namespace
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   public init(_ options: [(value: Value, title: String)], selection: Binding<Value>) {
     self.options = options
@@ -200,7 +204,10 @@ public struct SegmentedToggle<Value: Hashable>: View {
       ForEach(options, id: \.value) { option in
         let isOn = option.value == selection
         Button {
-          withAnimation(Theme.Motion.snappy) { selection = option.value }
+          withAnimation(Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion))
+          {
+            selection = option.value
+          }
         } label: {
           Text(option.title)
             .textStyle(.label)

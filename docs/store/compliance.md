@@ -17,7 +17,18 @@ leaves the phone changes, all three change in the same PR.
       environment; until it's deployed, sync fails there with "unknown record type".
 - [ ] **Privacy report** (optional check): Xcode › Organizer › the 1.0 archive › right-click ›
       Generate Privacy Report. It should list exactly what's under "Privacy manifest" below.
+- [ ] **TestFlight upload from CI** (#232), once the new signing is on `main`:
+      1. developer.apple.com › Certificates, Identifiers & Profiles › Certificates: revoke the
+         "Apple Development" certificates created by the API key. Keep your Mac's own (its serial
+         number is in Keychain Access) and every distribution certificate. Note how many are left.
+      2. Actions › TestFlight › Run workflow on `main`, with a version that has a `CHANGELOG.md`
+         section. Don't re-run the failed v0.4.0/v0.5.0 runs: they use the old script.
+      3. The run is green, the certificate count hasn't changed, and the build finishes processing.
+         In that build, check iCloud sync, a share link and Safari › Share › Last Word.
+      4. If signing fails: Run workflow with "development signing" ticked, then revoke the
+         certificate it made.
 - [ ] Fill in App Store Connect with the answers below.
+- [ ] Paste the review notes from `review-notes.md`.
 
 ## URLs for App Store Connect
 
@@ -142,8 +153,8 @@ pages and in the store description, and no drinking games or binge framing cover
 - **aps-environment**: `development` in `project.yml`; the App Store export (`scripts/testflight`,
   method `app-store-connect`) re-signs with the App Store profile, whose `aps-environment` is
   `production` (checked in the local "iOS Team Store Provisioning Profile:
-  com.hugodelahousse.BartendersDeal", December 2026). TestFlight uploads since v0.2.0 went through
-  this path.
+  com.hugodelahousse.BartendersDeal", December 2026). The script checks the exported app has it
+  before uploading.
 - **iCloud**: container `iCloud.com.hugodelahousse.BartendersDeal` (CloudKit) and the key-value
   store. Needs the schema deployed to Production (checklist above).
 - **Associated domains**: `applinks:lastwordbar.app`, plus the old

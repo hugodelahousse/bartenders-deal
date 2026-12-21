@@ -1,7 +1,6 @@
 import CocktailPlates
 import MakeItKit
 import RecipeKit
-import StoreKit
 import SwiftUI
 
 /// "Make it" mode, journey 3 in `docs/user-journeys.md`: one step per screen, read from across
@@ -37,7 +36,7 @@ struct MakeItView: View {
   @State private var plan: MakeItPlan?
   @State private var nextPlan: (MakeItPlan, DrinkPreparation)?
   @State private var preparation: DrinkPreparation?
-  @State private var feedback: MadeDrinks.Feedback?
+  @State private var question: MadeDrinks.Question
   /// The note being written on the finish screen; `nil` until "Add a note".
   @State private var note: String?
   @FocusState private var isNoteFocused: Bool
@@ -49,7 +48,6 @@ struct MakeItView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.reviewPrompt) private var reviewPrompt
-  @Environment(\.requestReview) private var requestReview
 
   init(
     recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit = .ml, center: MakeItCenter,
@@ -61,7 +59,7 @@ struct MakeItView: View {
     _servings = State(initialValue: servings)
     _volumeUnit = State(initialValue: volumeUnit)
     _isGathering = State(initialValue: gathering)
-    _feedback = State(initialValue: madeDrinks.entries[recipe.id]?.feedback)
+    _question = State(initialValue: madeDrinks.question(for: recipe.id))
   }
 
   private struct PlanKey: Equatable {
@@ -209,6 +207,8 @@ struct MakeItView: View {
       .animation(animation, value: session)
       .accessibilityHidden(true)
     }
+    // One row, like the bottom bar: larger, it takes the step's room and the servings lose words.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.s)
   }
@@ -234,6 +234,8 @@ struct MakeItView: View {
         .textStyle(.label)
         .foregroundStyle(.textPrimary)
         .contentTransition(.numericText())
+        .lineLimit(1)
+        .fixedSize()
         .padding(.horizontal, Theme.Space.l)
         .frame(height: Theme.Size.control)
         .glassControl()
@@ -316,13 +318,17 @@ struct MakeItView: View {
         Text("How was it?").textStyle(.eyebrow).foregroundStyle(.textTertiary)
         HStack(spacing: Theme.Space.s) {
           ForEach(MadeDrinks.Feedback.allCases, id: \.self) { option in
-            TagChip(option.title, systemImage: option.systemImage, isSelected: feedback == option) {
-              choose(feedback == option ? nil : option)
+            TagChip(
+              option.title, systemImage: option.systemImage, isSelected: question.answer == option
+            ) {
+              choose(option)
             }
             .accessibilityIdentifier("makeit.feedback.\(option.rawValue)")
           }
         }
-        if feedback == .again, favorites?.contains(recipe.id) == true {
+        // Three across: past this they lose their words.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        if question.answer == .again, favorites?.contains(recipe.id) == true {
           HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xs) {
             FavoriteGlyph().accessibilityHidden(true)
             Text("In your favorites").textStyle(.meta).foregroundStyle(.textSecondary)
@@ -338,29 +344,30 @@ struct MakeItView: View {
     }
     .frame(maxWidth: .infinity)
     .padding(.horizontal, Theme.Space.gutter)
-    .sensoryFeedback(.selection, trigger: feedback)
+    .sensoryFeedback(.selection, trigger: question.answer)
     .transition(.opacity)
   }
 
-  /// Records the feedback; "Again" makes the drink a favorite.
-  private func choose(_ option: MadeDrinks.Feedback?) {
+  /// Records the feedback, or takes it back; "Again" makes the drink a favorite.
+  private func choose(_ option: MadeDrinks.Feedback) {
     withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
-      feedback = option
+      question.tap(option)
     }
-    madeDrinks.setFeedback(option, for: recipe.id)
+    let answer = question.answer
+    madeDrinks.setFeedback(question.recorded, for: recipe.id)
     // A drink they'd make again is the happy moment to ask for a rating (#186). After the
     // thumbs-up settles, not over it.
-    reviewPrompt?.askIfReady(after: option, drinksMade: madeDrinks.totalMade) {
+    reviewPrompt?.askIfReady(after: answer, drinksMade: madeDrinks.totalMade) {
       Task {
         try? await Task.sleep(for: .seconds(1))
-        requestReview()
+        await ReviewRequest.show()
       }
     }
     guard let favorites else { return }
-    if option == .again, !favorites.contains(recipe.id) {
+    if answer == .again, !favorites.contains(recipe.id) {
       favorites.add(recipe.id)
       againAddedFavorite = true
-    } else if option != .again, againAddedFavorite {
+    } else if answer != .again, againAddedFavorite {
       favorites.remove(recipe.id)
       againAddedFavorite = false
     }
@@ -421,6 +428,8 @@ struct MakeItView: View {
       .buttonStyle(.primaryAction)
       .accessibilityIdentifier("makeit.primary")
     }
+    // Two buttons on one row: at the largest sizes they'd wrap letter by letter, off the screen.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.m)
     .padding(.bottom, Theme.Space.s)
