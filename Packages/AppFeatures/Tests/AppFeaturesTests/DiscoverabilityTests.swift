@@ -50,6 +50,12 @@ import Testing
     return (ReviewPrompt(defaults: defaults, version: version), defaults)
   }
 
+  /// StoreKit is reached by name, so a rename would otherwise go unnoticed (#187).
+  @Test func theRatingPromptExists() async throws {
+    let controller = try #require(await ReviewRequest.controllerClass())
+    #expect(controller.responds(to: ReviewRequest.request))
+  }
+
   @Test func asksOnlyAfterAgainOnTheThirdDrink() throws {
     let (prompt, _) = try prompt()
     #expect(!prompt.shouldAsk(after: .again, drinksMade: 1))
