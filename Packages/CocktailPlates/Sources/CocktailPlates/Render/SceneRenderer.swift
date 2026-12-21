@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import Synchronization
 
 /// Draws a `PlateScene` into a bitmap with CoreGraphics: the subset of SVG the styles use
 /// (paths, circles, text, clip paths, a vertical gradient, dot patterns, multiply, and the riso
@@ -17,6 +18,12 @@ final class SceneRenderer {
   /// Reused offscreen buffers for isolated groups, one per nesting level.
   private var offscreens: [CGContext] = []
   private var depth = 0
+
+  /// Held while painting a shape or text that mixes with what's under it. Core Graphics (macOS
+  /// 27) mixes up threads that do so at the same time, even in separate contexts: now and then
+  /// an edge takes another thread's colour (#235). Plain opaque paint is safe and most of the
+  /// work, halftone dots above all, so it stays outside and renders still overlap.
+  private static let mixing = Mutex(())
 
   init(_ scene: PlateScene, width: Int, height: Int) {
     self.scene = scene
@@ -77,7 +84,7 @@ final class SceneRenderer {
 
   private func draw(_ node: PlateNode, _ inherited: ResolvedStyle, _ ctx: CGContext) {
     let st = node.style
-    let rs = inherited.merged(st)
+    var rs = inherited.merged(st)
     ctx.saveGState()
     defer { ctx.restoreGState() }
     if let o = st.offset { ctx.translateBy(x: o.x, y: o.y) }
@@ -96,6 +103,7 @@ final class SceneRenderer {
     }
     if st.multiply { ctx.setBlendMode(inkBlend) }
     if let o = st.opacity { ctx.setAlpha(o) }
+    if st.multiply || st.opacity ?? 1 < 1 { rs.mixes = true }
     drawContent(node, rs, ctx)
   }
 
@@ -154,13 +162,13 @@ final class SceneRenderer {
     case .color(let c):
       ctx.setFillColor(cgColor(c, rs.fillOpacity))
       ctx.addPath(p)
-      ctx.fillPath()
+      paint(rs, rs.fillOpacity) { ctx.fillPath() }
     case .ref(let id):
       ctx.saveGState()
       ctx.addPath(p)
       ctx.clip()
       if rs.fillOpacity < 1 { ctx.setAlpha(rs.fillOpacity) }
-      paintServer(id, bounds: p.boundingBoxOfPath, ctx)
+      paintServer(id, bounds: p.boundingBoxOfPath, rs, ctx)
       ctx.restoreGState()
     }
     if case .color(let c) = rs.stroke, rs.strokeWidth > 0 {
@@ -171,11 +179,22 @@ final class SceneRenderer {
       ctx.setMiterLimit(4)
       if let dash = rs.dash { ctx.setLineDash(phase: 0, lengths: dash.map { CGFloat($0) }) }
       ctx.addPath(p)
-      ctx.strokePath()
+      paint(rs, rs.strokeOpacity) { ctx.strokePath() }
     }
   }
 
-  private func paintServer(_ id: String, bounds: CGRect, _ ctx: CGContext) {
+  /// Runs `draw`, one at a time across threads if its paint is translucent or blended (`mixing`).
+  private func paint(_ rs: ResolvedStyle, _ opacity: Double, _ draw: () -> Void) {
+    if rs.mixes || opacity < 1 {
+      Self.mixing.withLock { _ in draw() }
+    } else {
+      draw()
+    }
+  }
+
+  private func paintServer(
+    _ id: String, bounds: CGRect, _ rs: ResolvedStyle, _ ctx: CGContext
+  ) {
     switch defs[id] {
     case .linearGradient(_, let y1, let y2, let stops)?:
       let colors = stops.map { cgColor($0.1, 1) } as CFArray
@@ -204,7 +223,7 @@ final class SceneRenderer {
       }
       ctx.setFillColor(cgColor(color, 1))
       ctx.addPath(dots)
-      ctx.fillPath()
+      paint(rs, rs.fillOpacity) { ctx.fillPath() }
     default:
       break
     }
@@ -234,7 +253,7 @@ final class SceneRenderer {
     ctx.setFillColor(cgColor(c, rs.fillOpacity))
     ctx.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
     ctx.textPosition = CGPoint(x: x, y: p.y)
-    CTLineDraw(line, ctx)
+    paint(rs, rs.fillOpacity) { CTLineDraw(line, ctx) }
     ctx.restoreGState()
   }
 
@@ -315,6 +334,8 @@ private struct ResolvedStyle {
   var fontSize = 16.0
   var letterSpacing = 0.0
   var anchor: TextAnchor = .start
+  /// Drawn with a blend mode or faded, by itself or a group around it.
+  var mixes = false
 
   func merged(_ s: PlateStyle) -> ResolvedStyle {
     var r = self
