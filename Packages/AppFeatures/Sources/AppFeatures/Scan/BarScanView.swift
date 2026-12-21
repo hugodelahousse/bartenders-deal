@@ -9,6 +9,7 @@ struct BarScanView: View {
   @State private var isChoosingPhoto = false
   @State private var isTakingPhoto = false
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(model: BarScanModel) {
     _model = State(initialValue: model)
@@ -136,7 +137,11 @@ struct BarScanView: View {
             finding: finding, isInBar: model.isInBar(finding),
             isSelected: model.selected.contains(finding.key), barName: model.barName
           ) {
-            withAnimation(Theme.Motion.snappy) { model.toggle(finding) }
+            withAnimation(
+              Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)
+            ) {
+              model.toggle(finding)
+            }
           }
         }
       } footer: {
@@ -215,6 +220,7 @@ private struct FindingRow: View {
   let isSelected: Bool
   let barName: String
   let toggle: () -> Void
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Button(action: toggle) {
@@ -239,7 +245,7 @@ private struct FindingRow: View {
           Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(.title2)
             .foregroundStyle(isSelected ? Color.accent : Color.textTertiary)
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         }
       }
       .contentShape(Rectangle())

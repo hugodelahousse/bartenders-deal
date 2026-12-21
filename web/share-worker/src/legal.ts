@@ -69,8 +69,8 @@ are stored on your iPhone. We don't receive them.</p>
 isn't kept with the recipe or the bar.</p>
 
 <h3>Apple Intelligence</h3>
-<p>Reading a scanned menu, turning a description into a recipe, and plain-language search
-("like a Negroni, but lighter") use Apple's on-device model. That text is processed on your
+<p>Turning a description into a recipe, naming the bottles on a scanned shelf, and
+plain-language search ("something bitter with gin") use Apple's on-device model. That text is processed on your
 iPhone and isn't sent to us or to Apple by Last Word.</p>
 
 <h3>Siri and Shortcuts</h3>
@@ -158,9 +158,8 @@ specs follow the IBA list; descriptions and methods are written for Last Word. Y
 own, remix any drink, or scan a menu.</p>
 
 <h3>"Describe it" put my text in the description</h3>
-<p>Turning a description or a menu into a recipe works best with Apple Intelligence, on an iPhone
-that supports it with Apple Intelligence turned on in Settings. Without it, Last Word fills in
-what it can and leaves the rest of your text in the description.</p>
+<p>Turning a description into a recipe works best with Apple Intelligence, on an iPhone that
+supports it with Apple Intelligence turned on in Settings. Without it, Last Word fills in what it can and leaves the rest of your text in the description.</p>
 
 <h2>Privacy</h2>
 <p>See the <a href="/privacy">privacy policy</a>. In short: no accounts, no tracking, and your

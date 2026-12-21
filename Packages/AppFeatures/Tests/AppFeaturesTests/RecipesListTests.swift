@@ -76,6 +76,13 @@ import Testing
     #expect(RecipesView.makes(["A", "B", "C", "D"]) == "Makes A, B and 2 more")
   }
 
+  /// Basil alone is far from every drink: Recipes shows popular drinks, not a blank page.
+  @Test func aFirstIngredientOutOfReachOfEveryDrink() {
+    #expect(
+      RecipesView.nothingInReach(MyBarModel(recipes: recipes, bar: ["basil"]).results))
+    #expect(!RecipesView.nothingInReach(model.results))
+  }
+
   @Test func effortIsMinutes() {
     #expect(Effort.minutes(Fixtures.recipe("common.gin-and-tonic")) == 1)
     #expect(Effort.minutes(Fixtures.recipe("iba.negroni")) >= 1)

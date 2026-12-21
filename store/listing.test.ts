@@ -53,6 +53,13 @@ test("every field fits Apple's limit", () => {
   }
 });
 
+test("the review notes fit App Store Connect's limit", () => {
+  const notes = readFileSync(new URL("docs/store/review-notes.md", root), "utf8");
+  const text = notes.match(/```text\n([\s\S]*?)\n```/)?.[1] ?? "";
+  assert.ok(text.length > 0 && text.length <= 4000, `review notes: ${text.length} of 4000`);
+  assert.doesNotMatch(text, /#\d/, "an internal issue number");
+});
+
 test("name and keywords use their space", () => {
   assert.match(name, /^Last Word/);
   // Unused keyword characters are lost search terms.

@@ -24,6 +24,14 @@ struct RecipeDraft: Equatable {
     /// Kept from the source line so remixing doesn't lose it.
     var note: String?
     var isOptional: Bool
+    /// A highball's mixer, shown in ounces. Saved in ml until the user changes the amount, so the
+    /// recipe page still says "Top up" (`RecipeQuantities`).
+    fileprivate var flexible: Flexible?
+
+    fileprivate struct Flexible: Equatable {
+      let quantity: String
+      let saved: Measure
+    }
 
     init(
       id: UUID = UUID(), name: String = "", quantity: String = "", unit: LineUnit = .measure(.ml),
@@ -168,13 +176,31 @@ struct RecipeDraft: Equatable {
     return draft
   }
 
-  /// A copy of `parent` that links back to it.
-  static func remix(of parent: Recipe, id: RecipeID = UserRecipes.newID()) -> RecipeDraft {
-    RecipeDraft(mode: .remix(of: parent.id), recipe: parent.remix(id: id))
+  /// A copy of `parent` that links back to it. Its pours open as the recipe page shows them in
+  /// `unit`; without one they stay as written.
+  static func remix(
+    of parent: Recipe, id: RecipeID = UserRecipes.newID(), in unit: VolumeUnit? = nil
+  ) -> RecipeDraft {
+    var draft = RecipeDraft(mode: .remix(of: parent.id), recipe: parent.remix(id: id))
+    guard let unit else { return draft }
+    let quantities = RecipeQuantities(parent, volumeUnit: unit)
+    for (index, ingredient) in parent.mixIngredients.enumerated() {
+      draft.ingredients[index].show(ingredient, as: quantities, in: unit)
+    }
+    return draft
   }
 
-  /// Editing a user recipe.
-  static func edit(_ recipe: Recipe) -> RecipeDraft { RecipeDraft(mode: .edit, recipe: recipe) }
+  /// Editing a user recipe, in the units it was saved with. For someone reading in ounces, that
+  /// includes a remixed highball's mixer, which they saw in ounces.
+  static func edit(_ recipe: Recipe, in unit: VolumeUnit? = nil) -> RecipeDraft {
+    var draft = RecipeDraft(mode: .edit, recipe: recipe)
+    guard unit == .oz, recipe.mixIngredients.contains(where: { $0.amount?.measure?.unit == .oz }),
+      let mixer = RecipeQuantities(recipe, volumeUnit: .oz).mixer,
+      let index = recipe.mixIngredients.firstIndex(of: mixer.ingredient)
+    else { return draft }
+    draft.ingredients[index].showFlexible(mixer.guide, saving: mixer.ingredient.amount?.measure)
+    return draft
+  }
 
   var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -270,6 +296,38 @@ extension RecipeDraft.Line {
     }
   }
 
+  /// Takes the amount the recipe page shows for `ingredient`. Only ml and oz lines change unit:
+  /// spoons, counts and "top up" stay as written, and so does a line already in `unit`.
+  fileprivate mutating func show(
+    _ ingredient: RecipeIngredient, as quantities: RecipeQuantities, in unit: VolumeUnit
+  ) {
+    if let mixer = quantities.mixer, mixer.ingredient == ingredient {
+      showFlexible(mixer.guide, saving: mixer.guide.converted(to: .ml))
+      return
+    }
+    guard let written = ingredient.amount?.measure?.unit, written == .ml || written == .oz,
+      written != unit.measureUnit
+    else { return }
+    let shown = quantities[ingredient]
+    // 5 and 10 ml read as teaspoons in ounces.
+    let units: [MeasureUnit] = [.ml, .oz, .teaspoon]
+    let text = shown.quantity.replacingOccurrences(of: ",", with: "")
+    guard
+      let shownUnit = units.first(where: {
+        IngredientQuantity.unitName($0, plural: false) == shown.unit
+      }), QuantityText.parse(text) != nil
+    else { return }
+    quantity = text
+    self.unit = .measure(shownUnit)
+  }
+
+  fileprivate mutating func showFlexible(_ guide: Measure, saving saved: Measure?) {
+    guard let saved else { return }
+    quantity = QuantityText.format(guide)
+    unit = .measure(guide.unit)
+    flexible = Flexible(quantity: quantity, saved: saved)
+  }
+
   var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   /// `nil` when the name is blank. A quantity that doesn't parse leaves the amount out.
@@ -277,6 +335,8 @@ extension RecipeDraft.Line {
     guard !trimmedName.isEmpty else { return nil }
     let amount: Amount? =
       switch unit {
+      case .measure(.oz) where flexible?.quantity == quantity:
+        flexible.map { .measured($0.saved) }
       case .measure(let unit):
         QuantityText.parse(quantity).map { .measured(Measure($0.value, upTo: $0.upTo, unit)) }
       case .approximate(let approx, let unit): .approximate(approx, unit: unit)
@@ -307,12 +367,22 @@ enum QuantityText {
   }
 
   static func format(_ measure: Measure) -> String {
-    let value = RecipeFormatting.number(measure.value)
-    return measure.upTo.map { "\(value)–\(RecipeFormatting.number($0))" } ?? value
+    func text(_ value: Double) -> String {
+      // Ounces as a jigger marks them, when that's exactly the amount: "¾", not "0.75".
+      if measure.unit == .oz {
+        let marked = IngredientQuantity.fraction(value)
+        if number(marked) == value { return marked }
+      }
+      // No thousands separator: it would read back as a decimal point.
+      return RecipeFormatting.number(value).replacingOccurrences(of: ",", with: "")
+    }
+    let value = text(measure.value)
+    return measure.upTo.map { "\(value)–\(text($0))" } ?? value
   }
 
   private static let vulgar: [Character: Double] = [
     "¼": 0.25, "½": 0.5, "¾": 0.75, "⅓": 1.0 / 3, "⅔": 2.0 / 3, "⅛": 0.125,
+    "⅜": 0.375, "⅝": 0.625, "⅞": 0.875,
   ]
 
   private static func number(_ text: String) -> Double? {

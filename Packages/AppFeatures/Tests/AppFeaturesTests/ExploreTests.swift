@@ -136,6 +136,17 @@ import Testing
     #expect(BrowseModel.tasteNote(negroni, anchor: negroni, shifts: [:]) == nil)
   }
 
+  /// VoiceOver says "None" only for a bar that shows no length (#234).
+  @Test func tasteBarsSayWhatTheyShow() {
+    #expect(TasteBars.spoken(0) == "None")
+    #expect(TasteBars.spoken(0.01) == "None")
+    #expect(TasteBars.spoken(0.05) == "A little")
+    #expect(TasteBars.spoken(0.16) == "A little")
+    // The levels a drink's taste is entered in keep the editor's words.
+    let levels = RecipeTaste.levels.map { Double($0) / Double(RecipeTaste.levels.upperBound) }
+    #expect(levels.map(TasteBars.spoken) == ["None", "A little", "Clearly", "A lot"])
+  }
+
   @Test func likeThisButMovesAwayFromTheDrink() throws {
     let negroni = try #require(DrinkTaste.taste(of: Fixtures.recipe("iba.negroni")))
     #expect(LikeThisBut.shifts(for: negroni) == ["lighter", "drier", "less bitter"])
