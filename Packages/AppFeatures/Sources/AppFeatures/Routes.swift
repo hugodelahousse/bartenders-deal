@@ -396,8 +396,16 @@ public enum Routes {
         .environment(Fixtures.myLibrary)
     },
     Route("editor/menu/draft") {
-      RecipeEditorView(draft: .init(menuDrink: MenuScanRoute.drinks[0], id: "user.menu"))
-        .environment(Fixtures.myLibrary)
+      RecipeEditorView(
+        draft: .init(menuDrink: MenuScanRoute.drinks[0], id: "user.menu", volumeUnit: .ml)
+      )
+      .environment(Fixtures.myLibrary)
+    },
+    Route("editor/menu/draft/oz") {
+      RecipeEditorView(
+        draft: .init(menuDrink: MenuScanRoute.drinks[0], id: "user.menu", volumeUnit: .oz)
+      )
+      .environment(Fixtures.myLibrary)
     },
     Route("editor/describe") { EditorRoute(.new(id: "user.new"), describing: .init()) },
     Route("editor/describe/typed") {

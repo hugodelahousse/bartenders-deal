@@ -56,6 +56,25 @@ final class MadeDrinks {
     save()
   }
 
+  /// The finish page's question for one make of a drink. It starts unanswered, so a second make
+  /// asks again; the last make's answer stands until this one gets its own.
+  struct Question {
+    private let earlier: Feedback?
+    private(set) var answer: Feedback?
+
+    init(earlier: Feedback?) { self.earlier = earlier }
+
+    /// Chooses `option`, or takes it back if it's the answer.
+    mutating func tap(_ option: Feedback) {
+      answer = answer == option ? nil : option
+    }
+
+    /// What to remember: this make's answer, or the last one's when there's none.
+    var recorded: Feedback? { answer ?? earlier }
+  }
+
+  func question(for id: RecipeID) -> Question { Question(earlier: entries[id]?.feedback) }
+
   private func save() {
     defaults.set(try? JSONEncoder().encode(entries), forKey: Self.storageKey)
   }

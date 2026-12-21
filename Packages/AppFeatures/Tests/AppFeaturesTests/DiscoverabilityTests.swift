@@ -85,4 +85,28 @@ import Testing
     made.recordMade("iba.daiquiri")
     #expect(made.totalMade == 3)
   }
+
+  /// Making a drink again asks afresh, so "Again" is one tap and can ask for a rating; the last
+  /// answer stands until then (#235).
+  @Test func eachMakeAsksAgain() throws {
+    let defaults = try #require(UserDefaults(suiteName: "tests.madeAgain.\(UUID().uuidString)"))
+    let made = MadeDrinks(defaults: defaults)
+    made.setFeedback(.fine, for: "iba.negroni")
+    for _ in 1...3 { made.recordMade("iba.negroni") }
+
+    var question = made.question(for: "iba.negroni")
+    #expect(question.answer == nil)
+    #expect(made.entries["iba.negroni"]?.feedback == .fine)
+
+    question.tap(.again)
+    #expect(question.answer == .again && question.recorded == .again)
+    let (prompt, _) = try prompt()
+    #expect(prompt.shouldAsk(after: question.answer, drinksMade: made.totalMade))
+
+    // Taking it back leaves the last make's answer.
+    question.tap(.again)
+    #expect(question.answer == nil && question.recorded == .fine)
+    question.tap(.notForMe)
+    #expect(question.recorded == .notForMe)
+  }
 }
