@@ -12,6 +12,8 @@ and compiles them with the Swift 6.4.4 WebAssembly SDK in `~/.swift-wasm`.
     "$(cd native && swift build -c release --scratch-path ../build/.native --show-bin-path)/native" build/native
     node js/parity.mjs build/embedded.wasm
 
+`PLATE_PACKAGES=<another checkout>/Packages` before any of these draws that checkout's version.
+
 Then, all from this folder (results are on the issue):
 
 | Command | What it does |
