@@ -27,7 +27,7 @@
     {
       "id": "04-make-it",
       "journey": "3. Making it",
-      "headline": "Make it step by step",
+      "headline": "Learn how to make it",
       "subline": "Each step has its measures and shows on your Lock Screen.",
       "route": "makeit/iba.mojito/riso",
       "overlay": {
