@@ -12,7 +12,7 @@ public enum PlateGarnish: String, Codable, Hashable, Sendable, CaseIterable {
   case wheelGrapefruit = "wheel-grapefruit"
   case wedgeLime = "wedge-lime", wedgeLemon = "wedge-lemon", wedgeOrange = "wedge-orange"
   case wedgeGrapefruit = "wedge-grapefruit"
-  case cherry, olives, berry, mint, rosemary, celery, anise, beans
+  case cherry, olives, onions, berry, mint, rosemary, celery, anise, beans
 
   var isWheel: Bool { rawValue.hasPrefix("wheel") }
   /// The fruit of a wheel or wedge: lime, lemon, orange, grapefruit.

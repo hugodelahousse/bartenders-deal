@@ -219,7 +219,7 @@ final class Painter {
     "cherry-stem": "#8f8d56", "olive": "#81844f", "pimento": "#a26151", "berry": "#614456", "brass": "#948056",
     "bean": "#694c39", "anise": "#805d45", "seed": "#a78355", "rosemary": "#66795e", "wood": "#927652",
     "celery": "#82916b", "celery-pale": "#aab08c", "celery-shade": "#6c7956", "celery-leaf": "#7a865e",
-    "celery-leaf-shade": "#596745", "leaf-shade": "#445b42",
+    "celery-leaf-shade": "#596745", "leaf-shade": "#445b42", "onion": "#b9b096",
   ].mapValues { PlateColor($0) }
 
   // Saturated spot colours for a small print, with warm unbleached pith.
@@ -230,7 +230,7 @@ final class Painter {
     "pith": "#ead9b1", "leaf": "#418043", "leaf-under": "#86a853", "leaf-shade": "#195039", "stem": "#629055",
     "cherry": "#961528", "olive": "#919440", "pimento": "#bb472e", "berry": "#49304a",
     "brass": "#b59b68", "bean": "#492c25", "anise": "#85452d", "seed": "#b58846", "rosemary": "#527258",
-    "wood": "#986038", "celery": "#9eb361", "celery-pale": "#d6d68c",
+    "wood": "#986038", "celery": "#9eb361", "celery-pale": "#d6d68c", "onion": "#ebe1c8",
   ].mapValues { PlateColor($0) }
 
   // Garnish colours: natural (engraved, softened toward the paper) and riso spot inks.
@@ -242,7 +242,7 @@ final class Painter {
     "cherry-stem": "#6d5a2e", "olive": "#7d8a33", "pimento": "#c43a2a", "berry": "#2a1230", "brass": "#c9a456",
     "bean": "#4b2d18", "anise": "#7a4426", "seed": "#b0702f", "rosemary": "#4f6c47", "wood": "#8a5a32",
     "celery": "#c6d49a", "celery-pale": "#e4e6c0", "celery-shade": "#aebd84", "celery-leaf": "#859c5c",
-    "celery-leaf-shade": "#6c8550", "leaf-shade": "#4d6b42",
+    "celery-leaf-shade": "#6c8550", "leaf-shade": "#4d6b42", "onion": "#efe8d2",
   ]
   // swift-format-ignore
   static let riso: [String: String] = [
@@ -252,6 +252,6 @@ final class Painter {
     "cherry-stem": "#407060", "olive": "#93a03a", "pimento": "#f15060", "berry": "#5b3a78", "brass": "#d39a1e",
     "bean": "#7a4a2a", "anise": "#a2552c", "seed": "#e0a03a", "rosemary": "#407060", "wood": "#b0703a",
     "celery": "#bcd58e", "celery-pale": "#e4e7a6", "celery-shade": "#bcd58e", "celery-leaf": "#7fae6a",
-    "celery-leaf-shade": "#7fae6a", "leaf-shade": "#4f9a6a",
+    "celery-leaf-shade": "#7fae6a", "leaf-shade": "#4f9a6a", "onion": "#e9dccb",
   ]
 }

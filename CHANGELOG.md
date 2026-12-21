@@ -15,6 +15,7 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- 38 more cocktails, including the Limoncello Spritz, Tom Collins, Strawberry Daiquiri and Pegu Club.
 - Scan a cocktail menu: Last Word reads the photo on your iPhone and drafts a recipe for each
   drink, for you to check and save.
 - Import a recipe from a link: paste it in Describe It and Last Word reads the page on your iPhone,

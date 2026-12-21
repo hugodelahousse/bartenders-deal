@@ -321,14 +321,14 @@ const GNAT = {
   'rind-lime': '#5b8f30', 'flesh-lime': '#bdd468', 'rind-grapefruit': '#e4843f', 'flesh-grapefruit': '#e98276',
   pith: '#f7eedb', leaf: '#61814f', 'leaf-under': '#a3b78c', stem: '#7a7a45', cherry: '#4a0611', 'cherry-stem': '#6d5a2e', olive: '#7d8a33',
   pimento: '#c43a2a', berry: '#2a1230', brass: '#c9a456', bean: '#4b2d18', anise: '#7a4426', seed: '#b0702f',
-  rosemary: '#4f6c47', wood: '#8a5a32', celery: '#c6d49a', 'celery-pale': '#e4e6c0', 'celery-shade': '#aebd84', 'celery-leaf': '#859c5c', 'celery-leaf-shade': '#6c8550', 'leaf-shade': '#4d6b42',
+  rosemary: '#4f6c47', wood: '#8a5a32', celery: '#c6d49a', 'celery-pale': '#e4e6c0', 'celery-shade': '#aebd84', 'celery-leaf': '#859c5c', 'celery-leaf-shade': '#6c8550', 'leaf-shade': '#4d6b42', onion: '#efe8d2',
 };
 const GRISO = {
   'rind-orange': '#ff6c2f', 'flesh-orange': '#ffb511', 'rind-lemon': '#ffb511', 'flesh-lemon': '#ffe800',
   'rind-lime': '#00a95c', 'flesh-lime': '#e3ed55', 'rind-grapefruit': '#ff6c2f', 'flesh-grapefruit': '#ff7477',
   pith: '#f3ecdf', leaf: '#4f9a6a', 'leaf-under': '#9cc7a4', stem: '#407060', cherry: '#a3122a', 'cherry-stem': '#407060', olive: '#93a03a',
   pimento: '#f15060', berry: '#5b3a78', brass: '#d39a1e', bean: '#7a4a2a', anise: '#a2552c', seed: '#e0a03a',
-  rosemary: '#407060', wood: '#b0703a', celery: '#bcd58e', 'celery-pale': '#e4e7a6', 'celery-shade': '#bcd58e', 'celery-leaf': '#7fae6a', 'celery-leaf-shade': '#7fae6a', 'leaf-shade': '#4f9a6a',
+  rosemary: '#407060', wood: '#b0703a', celery: '#bcd58e', 'celery-pale': '#e4e7a6', 'celery-shade': '#bcd58e', 'celery-leaf': '#7fae6a', 'celery-leaf-shade': '#7fae6a', 'leaf-shade': '#4f9a6a', onion: '#e9dccb',
 };
 function ellPts(c, rx, ry, ang, n = 40) {
   const ca = Math.cos(ang), sa = Math.sin(ang), o = [];
@@ -609,6 +609,7 @@ function buildGarnish(M, name) {
   }
   if (name === 'cherry') pickWith([{ t: 0.7, b: 0.04, col: 'cherry', dimple: true }]);
   if (name === 'olives') pickWith([0.46, 0.63, 0.8].map(t => ({ t, a: 0.05, b: 0.038, col: 'olive', pimento: true })));
+  if (name === 'onions') pickWith([0.48, 0.65, 0.82].map(t => ({ t, b: 0.035, col: 'onion' })));
   if (name === 'berry') {
     const rest = Math.max(M.fillY, M.iceTop || 0), c = [-G.rAt(M.fillY) * 0.25, Math.min(rest, G.rimY + 0.02) + 0.03, G.rAt(M.fillY) * 0.25], n = 34;
     for (let i = 0; i < n; i++) { const yy = 1 - 2 * (i + 0.5) / n, rr = Math.sqrt(1 - yy * yy), a = i * 2.39996; prims.push(primBall({ c: add(c, [0.03 * rr * Math.cos(a), 0.037 * yy, 0.03 * rr * Math.sin(a)]), b: 0.0135, col: 'berry', w: 0.7 })); }
@@ -1045,8 +1046,10 @@ const capFirst = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 // Strength is how hard an ingredient tints per ml (clear spirits barely do, Campari or grenadine dominate).
 const INGREDIENT_COLOURS = [
   [/tomato/, '#b0261c', 1, 1], [/espresso|hot coffee/, '#2a160d', 1.3, .95], [/coffee liqueur/, '#2b140c', 1, .6], [/cola/, '#3b1a10', 1, .75],
-  [/coconut|cream|egg yolk/, '#f1e9d6', .9, 1], [/egg white/, '#f5f0e2', .1, .2], [/green crème de menthe/, '#2f9e57', 1, 0], [/white crème|vanilla vodka/, CLEAR, .05, 0],
-  [/crème de cacao/, '#5a2f17', .8, 0], [/violette/, '#8a7bb5', .7, 0], [/campari/, '#c0141f', 1, .05], [/aperol/, '#f0561c', 1, .05],
+  [/irish cream/, '#c9a27a', .9, 1], [/coconut|cream|egg yolk|milk/, '#f1e9d6', .9, 1], [/butter/, '#e8b84a', .5, .5], [/egg white/, '#f5f0e2', .1, .2], [/green crème de menthe/, '#2f9e57', 1, 0], [/white crème|vanilla vodka/, CLEAR, .05, 0],
+  [/crème de cacao/, '#5a2f17', .8, 0], [/violette/, '#8a7bb5', .7, 0],
+  [/blue curaçao/, '#1f8fd8', 3, 0], [/sour apple/, '#8fd14a', 1.2, 0], [/limoncello/, '#f2e04a', 1, .5], [/sloe gin/, '#8a1838', 1.2, 0],
+  [/strawberr/, '#d8344a', 1.2, .6], [/campari/, '#c0141f', 1, .05], [/aperol/, '#f0561c', 1, .05],
   [/suze|yellow chartreuse|galliano/, '#e9cf3c', .6, 0], [/green chartreuse/, '#9cb33a', .7, 0],
   [/grenadine|raspberry|cassis|mûre|cherry (liqueur|brandy)/, '#9c0f2a', 1.3, 0], [/cranberry/, '#c41e3a', 1, .3],
   [/passion fruit/, '#f2a42a', .8, .7], [/peach purée/, '#f6d6ae', .8, .9], [/peach/, '#e8b27a', .3, 0], [/orange juice/, '#f39a1e', 1, .85],
@@ -1060,8 +1063,8 @@ const INGREDIENT_COLOURS = [
   [/bénédictine|drambuie|frangelico|amaretto|grand marnier|apricot|orange curaçao|allspice/, '#c27a2a', .6, 0],
   [/fino|amontillado/, '#d9b360', .4, 0], [/dry vermouth|lillet|elderflower|chamomile/, '#efe6b8', .2, 0],
   [/absinthe|pernod/, '#b9c97a', .5, .2],
-  [/whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky|agricole/, '#b0621e', .55, 0],
-  [/mint|basil|pepper|salt|tabasco|hot sauce|worcestershire|sugar|ginger|vanilla extract|clove|olive brine/, null, 0, 0],
+  [/whisk|bourbon|rye|scotch|islay|cognac|brandy|calvados|aged|gold|amber|añejo|jamaican|demerara rum|profundo|smoky/, '#b0621e', .55, 0],
+  [/mint|basil|pepper|jalapeño|salt|tabasco|hot sauce|worcestershire|sugar|ginger|vanilla extract|clove|cinnamon|star anise|olive brine/, null, 0, 0],
   [/./, CLEAR, .12, 0],
 ];
 const SPARKLING = /soda|tonic|champagne|prosecco|sparkling|ginger beer|ginger ale|cola|lager/;
@@ -1094,6 +1097,7 @@ function garnishFromNames(names) {
     else if (/amargo bitters/.test(n)) out.bitters = true;
     else if (/celery/.test(n)) out.extra.push('celery');
     else if (/olive/.test(n)) out.pick = out.pick || 'olives';
+    else if (/onion/.test(n)) out.pick = out.pick || 'onions';
     else if (/coffee bean/.test(n)) out.extra.push('beans');
     else if (/mint/.test(n)) out.extra.push('mint');
     else if (/rosemary/.test(n)) out.extra.push('rosemary');
@@ -1162,7 +1166,7 @@ const GARNISHES = {
   peel: 'Orange peel', twist: 'Lemon twist',
   'wheel-orange': 'Orange wheel', 'wheel-lemon': 'Lemon wheel', 'wheel-lime': 'Lime wheel', 'wheel-grapefruit': 'Grapefruit wheel',
   'wedge-lime': 'Lime wedge', 'wedge-lemon': 'Lemon wedge', 'wedge-orange': 'Orange wedge', 'wedge-grapefruit': 'Grapefruit wedge',
-  cherry: 'Cherry on a pick', olives: 'Olives on a pick', berry: 'Blackberry', mint: 'Mint', rosemary: 'Rosemary',
+  cherry: 'Cherry on a pick', olives: 'Olives on a pick', onions: 'Cocktail onions on a pick', berry: 'Blackberry', mint: 'Mint', rosemary: 'Rosemary',
   celery: 'Celery stalk', anise: 'Star anise', beans: 'Coffee beans',
 };
 const ICE_TYPES = ['none', 'cubes', 'block', 'sphere', 'crushed'];

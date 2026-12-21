@@ -237,7 +237,7 @@ struct CommonSeedTests {
 
   /// A curated list (#104): everyday drinks that aren't on the IBA list.
   @Test func isACuratedList() {
-    #expect((40...60).contains(catalog.recipes.count))
+    #expect((70...100).contains(catalog.recipes.count))
   }
 
   @Test func classicsHaveNoIBAMetadata() {
