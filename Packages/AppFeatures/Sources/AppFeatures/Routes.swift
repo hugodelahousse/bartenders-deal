@@ -244,6 +244,9 @@ public enum Routes {
     },
 
     Route("detail/iba.negroni/bars") { DetailRoute("iba.negroni", bars: .threeBars()) },
+    Route("detail/iba.negroni/elsewhere") {
+      DetailRoute("iba.negroni", bars: .threeBars(current: 2)).environment(ShoppingList.preview())
+    },
     Route("detail/iba.whiskey-sour/coverage") {
       DetailRoute(
         "iba.whiskey-sour", startingAt: .ingredients,
@@ -257,6 +260,7 @@ public enum Routes {
       DetailRoute(
         "iba.americano", bars: BarStore(home: Fixtures.homeBar.subtracting(["tonic-water"]))
       )
+      .environment(ShoppingList.preview())
       .environment(ShoppingList.preview())
     },
     Route("detail/iba.manhattan/substitute") {

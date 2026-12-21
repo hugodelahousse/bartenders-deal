@@ -25,7 +25,7 @@ How to keep it (AGENTS.md, Releasing):
 - Share a recipe's page from Safari to Last Word, and it opens in the app ready to check.
 - Ounce measures keep a drink's proportions, anchored to the base spirit, and highballs show an
   estimated top-up for the soda or tonic.
-- Tap an ingredient's amount on a recipe to switch between ml and oz.
+- Switch between ml and oz right above a recipe's ingredients, or by tapping any amount.
 - Ingredients you add to your own recipes start in the unit you use, ml or oz.
 - Foam sits in the glass as one layer in the drink drawings, most visibly on an Espresso Martini.
 - Bottles in Ingredients are drawn as generic bottles, without brand labels.
