@@ -107,7 +107,7 @@ extension SiriAnswers {
           "Nothing exactly as written at \(barName), but with substitutes you can make "
           + "\(subs == 1 ? "one drink" : "\(subs) drinks"), like the \(SiriAnswers.list(near))."
       case 0 where missingOne.isEmpty:
-        return "There's nothing you can make at \(barName) yet. Add a few bottles in My Bar."
+        return "There's nothing you can make at \(barName) yet. Add a few bottles in Ingredients."
       case 0:
         let near = missingOne.prefix(Self.spokenCount).map {
           "\($0.recipe.name) needs \($0.missing)"

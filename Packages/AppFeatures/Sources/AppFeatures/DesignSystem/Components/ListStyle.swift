@@ -53,9 +53,9 @@ extension View {
 /// frame (the list starts under the bar). SwiftUI only gives the list the touches inside its own
 /// frame, so the title, "+" and bar switcher took no taps there (#176). This view sits over the
 /// bar's area and forwards a touch to the title item; anything else falls through, as if it
-/// weren't there. A control in the item gets at least a 44 pt target (the bar line's meta-size
+/// weren't there. It does the same for VoiceOver. A control in the item gets at least a 44 pt target (the bar line's meta-size
 /// "Home ⌄"), without changing the layout.
-private struct LargeTitleTouches: UIViewRepresentable {
+struct LargeTitleTouches: UIViewRepresentable {
   func makeUIView(context: Context) -> ForwardingView { ForwardingView() }
   func updateUIView(_ uiView: ForwardingView, context: Context) {}
 
@@ -64,9 +64,7 @@ private struct LargeTitleTouches: UIViewRepresentable {
     private weak var list: UICollectionView?
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-      guard let list = list ?? findList(),
-        let title = list.subviews.first(where: { Self.isLargeTitle($0) }), !title.isHidden
-      else { return nil }
+      guard let title = largeTitle else { return nil }
       let hit = title.hitTest(convert(point, to: title), with: event)
       if let hit, hit is UIControl || hit.superview is UIControl { return hit }
       return nearbyControl(in: title, at: convert(point, to: nil)) ?? hit
@@ -93,6 +91,22 @@ private struct LargeTitleTouches: UIViewRepresentable {
 
     private static func isLargeTitle(_ view: UIView) -> Bool {
       String(describing: type(of: view)).contains("LargeTitle")
+    }
+
+    /// The title item, while it shows.
+    private var largeTitle: UIView? {
+      (list ?? findList())?.subviews.first { Self.isLargeTitle($0) && !$0.isHidden }
+    }
+
+    /// The list leaves the title out of its accessibility elements too, so VoiceOver couldn't
+    /// reach the title, "+" and bar switcher (#187). This view stands in for it, first on the page.
+    override var accessibilityElements: [Any]? {
+      get {
+        guard let title = largeTitle, bounds.intersects(title.convert(title.bounds, to: self))
+        else { return [] }
+        return [title]
+      }
+      set {}
     }
 
     /// The nearest collection view: this page's list.

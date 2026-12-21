@@ -103,7 +103,26 @@ enum MenuRecipe {
     return Part(text, .other)
   }
 
-  static func recipe(for drink: MenuDrink) -> ParsedRecipe {
+  /// A pour in the user's unit, in measures a jigger has: ml to the half, ounces to the quarter,
+  /// and 5 or 10 ml as teaspoons, as `RecipeQuantities` shows them. Spoons and counts stay.
+  private static func pour(_ amount: Amount, in unit: VolumeUnit) -> Amount {
+    guard case .measured(let measure) = amount, measure.unit == .ml || measure.unit == .oz,
+      measure.unit != unit.measureUnit
+    else { return amount }
+    let spoons =
+      unit == .oz && measure.upTo == nil && RecipeQuantities.useTeaspoons(measure.value)
+    guard var poured = measure.converted(to: spoons ? .teaspoon : unit.measureUnit) else {
+      return amount
+    }
+    let steps = unit == .ml ? 2.0 : 4.0
+    func rounded(_ value: Double) -> Double { (value * steps).rounded() / steps }
+    poured.value = rounded(poured.value)
+    poured.upTo = poured.upTo.map(rounded).flatMap { $0 > poured.value ? $0 : nil }
+    // Too little for a jigger's smallest mark: leave it as printed.
+    return poured.value > 0 ? .measured(poured) : amount
+  }
+
+  static func recipe(for drink: MenuDrink, volumeUnit: VolumeUnit) -> ParsedRecipe {
     let agaveBase = drink.ingredients.contains { $0.contains("tequila") || $0.contains("mezcal") }
     var parts = drink.ingredients.map { part($0 == "citrus" && agaveBase ? "lime" : $0) }
     func count(_ role: Role) -> Int { parts.filter { $0.role == role }.count }
@@ -153,7 +172,8 @@ enum MenuRecipe {
       default: ml = 15
       }
       return ParsedIngredient(
-        name: RecipeAssembler.capitalized(part.name), amount: part.amount ?? .ml(ml))
+        name: RecipeAssembler.capitalized(part.name),
+        amount: pour(part.amount ?? .ml(ml), in: volumeUnit))
     }
 
     let technique: Technique = milkPunch ? .blend : stirred ? (fizzy ? .build : .stir) : .shake
@@ -213,8 +233,11 @@ enum MenuRecipe {
 }
 
 extension RecipeDraft {
-  init(menuDrink: MenuDrink, id: RecipeID = UserRecipes.newID()) {
-    self.init(parsed: MenuRecipe.recipe(for: menuDrink), id: id)
+  /// Volumes are in the unit the user pours in, like Describe It's.
+  init(
+    menuDrink: MenuDrink, id: RecipeID = UserRecipes.newID(), volumeUnit: VolumeUnit = .preferred
+  ) {
+    self.init(parsed: MenuRecipe.recipe(for: menuDrink, volumeUnit: volumeUnit), id: id)
     notice = "Estimated from the menu. Check the ingredients, amounts and method before saving."
   }
 }

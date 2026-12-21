@@ -9,6 +9,7 @@ struct BarScanView: View {
   @State private var isChoosingPhoto = false
   @State private var isTakingPhoto = false
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(model: BarScanModel) {
     _model = State(initialValue: model)
@@ -43,7 +44,6 @@ struct BarScanView: View {
         isTakingPhoto = false
         if let image { Task { await model.scan(image) } }
       }
-      .ignoresSafeArea()
     }
   }
 
@@ -64,7 +64,7 @@ struct BarScanView: View {
     ScrollView {
       VStack(spacing: Theme.Space.xxl) {
         EmptyState(
-          "Photograph your shelf", systemImage: "camera.viewfinder",
+          "Photograph your shelf",
           message:
             "Line the bottles up with their labels facing you. They're read on this iPhone and "
             + "matched to the catalog; you choose what goes into \(model.barName).")
@@ -137,7 +137,11 @@ struct BarScanView: View {
             finding: finding, isInBar: model.isInBar(finding),
             isSelected: model.selected.contains(finding.key), barName: model.barName
           ) {
-            withAnimation(Theme.Motion.snappy) { model.toggle(finding) }
+            withAnimation(
+              Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)
+            ) {
+              model.toggle(finding)
+            }
           }
         }
       } footer: {
@@ -189,7 +193,7 @@ struct BarScanView: View {
     ScrollView {
       VStack(spacing: Theme.Space.xl) {
         if model.photo != nil { photo(height: 180) }
-        EmptyState(title, systemImage: "text.viewfinder", message: message)
+        EmptyState(title, message: message)
         Button("Try Another Photo") { model.startOver() }
           .buttonStyle(.secondaryAction)
           .accessibilityIdentifier("scan.retry")
@@ -216,6 +220,7 @@ private struct FindingRow: View {
   let isSelected: Bool
   let barName: String
   let toggle: () -> Void
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Button(action: toggle) {
@@ -240,7 +245,7 @@ private struct FindingRow: View {
           Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(.title2)
             .foregroundStyle(isSelected ? Color.accent : Color.textTertiary)
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
         }
       }
       .contentShape(Rectangle())
@@ -282,38 +287,5 @@ private struct ScanThumbnail: View {
       loaded = (art, image)
     }
     .screenshotPending(image == nil && !finished)
-  }
-}
-
-/// The system camera, for one still photo.
-struct CameraPicker: UIViewControllerRepresentable {
-  let onFinish: (UIImage?) -> Void
-
-  func makeUIViewController(context: Context) -> UIImagePickerController {
-    let picker = UIImagePickerController()
-    picker.sourceType = .camera
-    picker.cameraCaptureMode = .photo
-    picker.delegate = context.coordinator
-    return picker
-  }
-
-  func updateUIViewController(_ picker: UIImagePickerController, context: Context) {}
-
-  func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
-
-  final class Coordinator: NSObject, UIImagePickerControllerDelegate,
-    UINavigationControllerDelegate
-  {
-    let onFinish: (UIImage?) -> Void
-    init(onFinish: @escaping (UIImage?) -> Void) { self.onFinish = onFinish }
-
-    func imagePickerController(
-      _ picker: UIImagePickerController,
-      didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
-    ) {
-      onFinish(info[.originalImage] as? UIImage)
-    }
-
-    func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { onFinish(nil) }
   }
 }

@@ -264,14 +264,21 @@ struct SharingTests {
       func create(payload: SharePayload, preview: SharePreviewText) async throws -> URL {
         throw URLError(.notConnectedToInternet)
       }
-      func payload(id: String) async throws -> SharePayload { throw ShareClientError.notFound }
+      let error: any Error
+      func payload(id: String) async throws -> SharePayload { throw error }
     }
-    let model = ShareImportModel(shareID: "Ab3dEf9h", library: Fixtures.library, client: Offline())
-    await model.load()
-    guard case .failed(let message) = model.phase else {
-      Issue.record("expected a failure")
-      return
+    for (error, expected) in [
+      (ShareClientError.notFound as any Error, "This link doesn't exist or was removed."),
+      (URLError(.notConnectedToInternet), "Check your connection, then open the link again."),
+    ] {
+      let model = ShareImportModel(
+        shareID: "Ab3dEf9h", library: Fixtures.library, client: Offline(error: error))
+      await model.load()
+      guard case .failed(let message) = model.phase else {
+        Issue.record("expected a failure")
+        return
+      }
+      #expect(message == expected)
     }
-    #expect(message == "This link doesn't exist or was removed.")
   }
 }

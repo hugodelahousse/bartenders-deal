@@ -2,11 +2,14 @@ import CatalogKit
 import RecipeKit
 
 /// One set of pours for the ingredient list and every step, including pours in later steps.
-/// Round after scaling. The stored recipe, editor and shared payload keep the original measures.
+/// Round after scaling. The stored recipe and shared payload keep the original measures; a remix
+/// starts from these (`RecipeDraft.remix`).
 struct RecipeQuantities {
   private let servings: Int
   private let volumeUnit: VolumeUnit
   private var adjusted: [RecipeIngredient: IngredientQuantity] = [:]
+  /// The highball mixer that reads "Top up", with its guide in ounces.
+  private(set) var mixer: (ingredient: RecipeIngredient, guide: Measure)?
 
   init(_ recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit) {
     self.servings = servings
@@ -47,9 +50,10 @@ struct RecipeQuantities {
         [lower, lower + half]
         .filter { abs($0 - ml) <= ml * Self.maxChange }
         .min { abs($0 - ideal) < abs($1 - ideal) } ?? ml
-      let guide = IngredientQuantity(Measure(estimate / MeasureUnit.millilitresPerOunce, .oz))
+      let guide = Measure(estimate / MeasureUnit.millilitresPerOunce, .oz)
+      self.mixer = (mixer.ingredient, guide)
       adjusted[mixer.ingredient] = IngredientQuantity(
-        quantity: "Top up", unit: nil, topUpGuide: guide.text)
+        quantity: "Top up", unit: nil, topUpGuide: IngredientQuantity(guide).text)
     }
   }
 
@@ -106,14 +110,18 @@ struct RecipeQuantities {
   }
 
   /// A long mixer in a built drink can fill the space left by the ice. Keep split juices,
-  /// equal parts and mixers poured before a float measured.
+  /// equal parts and mixers poured before a float measured. A mixer written in ounces is meant as
+  /// written; one in ml stays flexible beside an ounce base, which is how remixes store it.
   private static func highball(in recipe: Recipe, pours: [Pour]) -> (base: Pour, mixer: Pour)? {
     guard recipe.technique == .build, recipe.glass == .highball || recipe.glass == .copperMug,
-      let base = pours.first(where: { $0.alcoholic }), base.measure.unit == .ml,
+      let base = pours.first(where: { $0.alcoholic }),
+      base.measure.unit == .ml || base.measure.unit == .oz,
       pours.filter(\.alcoholic).count == 1
     else { return nil }
     let mixers = pours.filter { pour in
-      guard pour.ml >= 60, pour.ml > base.ml, pour.measure.unit == .ml else { return false }
+      // Rounding can bring a short mixer level with its base (50 and 60 ml, remixed at 2 oz).
+      let longer = base.measure.unit == .oz ? pour.ml >= base.ml : pour.ml > base.ml
+      guard pour.ml >= 60, longer, pour.measure.unit == .ml else { return false }
       if pour.shelf == .mixers { return !pour.keys.contains("water") }
       return pours.count == 2 && pour.shelf == .juiceAndFresh
         && pour.keys.allSatisfy {
@@ -132,7 +140,7 @@ struct RecipeQuantities {
     return (base, mixer)
   }
 
-  private static func useTeaspoons(_ ml: Double) -> Bool {
+  static func useTeaspoons(_ ml: Double) -> Bool {
     ml == 5 || ml == 10
   }
 
