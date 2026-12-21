@@ -97,6 +97,7 @@ func risoDrawing(
       }
       words = best!.1
     }
+    let title = risoTitleInk(m, key: key, liquid: liquidInk, dark: dark)
     let maxLen = Double(words.map(vlen).max() ?? 1)
     let fs = min(74, 252 / (0.43 * maxLen))
     let lines = words.enumerated().map { i, word in
@@ -108,7 +109,7 @@ func risoDrawing(
       .group(
         lines,
         PlateStyle(
-          fill: .color(key), face: .condensed, fontSize: fs, letterSpacing: -1, multiply: true,
+          fill: .color(title), face: .condensed, fontSize: fs, letterSpacing: -1, multiply: true,
           filter: grain)))
   }
   if m.gradient != nil { defs.append(gradientDef(id, v, m, paper, 0)) }
@@ -301,9 +302,15 @@ func risoDrawing(
 
   // Key ink: the glass
   let glassStart = o.count
-  var b: [PlateNode] = [
-    .path(PathData(sil, closed: true), paint(fill: .color(key), fillOpacity: 0.12))
-  ]
+  /// The stemmed glasses' foot as clear glass, its stem flaring into it (not the reference's).
+  let glassFoot = m.isNative && g.stemmed
+  var glassTint = PathData(sil, closed: true)
+  if glassFoot {
+    // The bowl and stem with the foot's disc, wound the same way, so they print as one tint.
+    glassTint = PathData(flaredBody(v, g), closed: true)
+    glassTint.add(v.ring(g.r0, 0.006, tau, 0), closed: true)
+  }
+  var b: [PlateNode] = [.path(glassTint, paint(fill: .color(key), fillOpacity: 0.12))]
   if !g.handle.isEmpty {
     let loop = g.handle.map { v.p(V3($0.x, $0.y, 0)) }
     b.append(
@@ -311,12 +318,18 @@ func risoDrawing(
         PathData(loop, closed: true),
         paint(fill: .color(key), fillOpacity: 0.24, stroke: key, width: 1.1)))
   }
-  let body = g.side.filter { $0.y > 0.01 }
+  let body = g.side.filter { $0.y > (glassFoot ? stemFlareTop : 0.01) }
   b.append(
     .path(PathData(bandOf(v, body, 0, 0.5, g), closed: true), paint(fill: .ref(id + "d2"))))
   b.append(
     .path(PathData(bandOf(v, body, 0, 0.22, g), closed: true), paint(fill: .ref(id + "d1"))))
-  if g.def.flutes != nil || g.def.kiriko != nil {
+  if m.isNative, let fl = g.def.flutes, g.stemmed {
+    for (poly, k) in risoFlutes(v, g, fl) {
+      b.append(
+        .path(
+          PathData(poly, closed: true), paint(fill: .color(key), fillOpacity: 0.32 + 0.1 * k)))
+    }
+  } else if g.def.flutes != nil || g.def.kiriko != nil {
     let orn = glassOrnament(v, g)
     for (poly, k) in orn.fills {
       b.append(
@@ -328,13 +341,25 @@ func risoDrawing(
         .path(multiPath(orn.lines + orn.light), paint(fill: .empty, stroke: key, width: 0.7)))
     }
   }
-  if g.stemmed {
+  if glassFoot {
+    // The foot's front lip, where the glass is seen edge on, prints deeper; the stem's solid
+    // core fades out down its flare.
+    b.append(
+      .path(
+        PathData(v.ring(g.r0, 0.006, 0, .pi) + v.ring(g.r0, 0, .pi, 0), closed: true),
+        paint(fill: .color(key), fillOpacity: 0.4)))
+    for (poly, k) in stemCore(v, g, stopAtBowl: false) {
+      b.append(.path(PathData(poly, closed: true), paint(fill: .color(key), fillOpacity: 0.45 * k)))
+    }
+  } else if g.stemmed {
     b.append(
       .path(
         PathData(v.ring(g.r0, 0.006, 0, tau), closed: true),
         paint(fill: .color(key), fillOpacity: 0.22)))
     b.append(
       .path(PathData(stemPoly(v, g), closed: true), paint(fill: .color(key), fillOpacity: 0.45)))
+  }
+  if g.stemmed {
     if let k = g.def.knop {
       let kp = g.side.filter { $0.y > k.y - k.h / 2 && $0.y < k.y + k.h / 2 }
       b.append(
@@ -351,10 +376,41 @@ func risoDrawing(
         ),
         paint(fill: .color(key), fillOpacity: 0.25)))
   }
-  b.append(
-    .path(
-      PathData(packed ? silhouette(v, g, backRim: false) : sil, closed: !packed),
-      paint(fill: .empty, stroke: key, width: 1.1, roundJoin: true)))
+  if glassFoot {
+    // The bowl and stem down to the flare, the flare thinning out onto the foot, and the
+    // foot's rim: full weight in front, finer behind the stem.
+    let side = g.side.filter { $0.y >= stemFlareTop }
+    b.append(
+      .path(
+        PathData(
+          side.map { v.p(V3($0.x, $0.y, 0)) }
+            + (packed ? [] : v.ring(g.rimR + g.t, g.rimY, 0, -.pi))
+            + side.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }),
+        paint(fill: .empty, stroke: key, width: 1.1, roundJoin: true)))
+    for (run, i) in flareStrokes(v, g) {
+      b.append(
+        .path(
+          PathData(run),
+          paint(fill: .empty, stroke: key, width: 1.1 - i * 0.25, strokeOpacity: 1 - i * 0.3)))
+    }
+    b.append(
+      .path(
+        PathData(v.ring(g.r0, 0.006, -0.02, .pi + 0.02)),
+        paint(fill: .empty, stroke: key, width: 1, roundCap: true)))
+    b.append(
+      .path(
+        PathData(v.ring(g.r0, 0.006, .pi, tau)),
+        paint(fill: .empty, stroke: key, width: 0.6, strokeOpacity: 0.6)))
+    b.append(
+      .path(
+        PathData(v.ring(g.r0, 0, 0.05, .pi - 0.05)),
+        paint(fill: .empty, stroke: key, width: 0.6, strokeOpacity: 0.7)))
+  } else {
+    b.append(
+      .path(
+        PathData(packed ? silhouette(v, g, backRim: false) : sil, closed: !packed),
+        paint(fill: .empty, stroke: key, width: 1.1, roundJoin: true)))
+  }
   b.append(
     .path(
       PathData(v.ring(g.rimR + g.t, g.rimY, 0, packed ? .pi : tau), closed: !packed),
@@ -483,4 +539,32 @@ func risoDrawing(
     scene: scene, view: v, liquidInk: liquidInk, key: key, liquidShift: shift, foamDots: foamDots,
     iceStart: iceStart, cubes: cubes,
     garnishStart: garnishStart, capStart: capStart, marksStart: marksStart)
+}
+
+/// A ribbed bowl's flutes, printed: every other flute a panel of key ink up to the rounded arch
+/// it ends in, with how far it turns to the light (0...1). The tone barely varies with it: heavier
+/// ink breaks up in the grain on the app icon's glass.
+private func risoFlutes(_ v: PlateView, _ g: GlassGeometry, _ fl: GlassDefinition.Flutes)
+  -> [(poly: [P2], k: Double)]
+{
+  let pitch = tau / fl.n
+  // The flute's top: an arch over each rib, as the engraving's scalloped line.
+  func top(_ th: Double) -> Double { fl.y1 - 0.04 + 0.034 * g.ribAt(th).squareRoot() }
+  func point(_ th: Double, _ y: Double) -> P2 {
+    let r = g.modR(g.rOut(y), y, th)
+    return v.p(V3(r * cos(th), y, r * sin(th)))
+  }
+  func side(_ th: Double) -> [P2] {
+    g.side.filter { $0.y >= fl.y0 && $0.y < top(th) }.map { point(th, $0.y) }
+  }
+  return stride(from: 0, to: Int(fl.n), by: 2).compactMap { k in
+    let start = Double(2 * k + 1) * .pi / fl.n
+    let a = max(start, 0.02), b = min(start + pitch, .pi - 0.02)
+    guard b > a + pitch * 0.3 else { return nil }
+    let arch = (0...12).map { i -> P2 in
+      let th = lerp(a, b, Double(i) / 12)
+      return point(th, top(th))
+    }
+    return (side(a) + arch + side(b).reversed(), max(0, cos((a + b) / 2)))
+  }
 }

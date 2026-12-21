@@ -1,7 +1,6 @@
 {
   "fill-specializations" : [
-    { "value" : { "solid" : "srgb:0.94510,0.92549,0.88235,1.00000" } },
-    { "appearance" : "dark", "value" : { "solid" : "srgb:0.00000,0.00000,0.00000,1.00000" } }
+    { "value" : { "solid" : "srgb:0.00000,0.00000,0.00000,1.00000" } }
   ],
   "groups" : [
     {
@@ -9,42 +8,14 @@
       "layers" : [
         {
           "glass" : true,
-          "hidden-specializations" : [
-            { "appearance" : "dark", "value" : true },
-            { "appearance" : "tinted", "value" : true }
-          ],
-          "image-name" : "glass-light.png",
-          "name" : "glass-light"
-        },
-        {
-          "glass" : true,
-          "hidden-specializations" : [
-            { "value" : true },
-            { "appearance" : "dark", "value" : false },
-            { "appearance" : "tinted", "value" : false }
-          ],
           "image-name" : "glass-dark.png",
-          "name" : "glass-dark"
+          "name" : "glass"
         }
         ,
         {
           "glass" : false,
-          "hidden-specializations" : [
-            { "appearance" : "dark", "value" : true },
-            { "appearance" : "tinted", "value" : true }
-          ],
-          "image-name" : "contents-light.png",
-          "name" : "contents-light"
-        },
-        {
-          "glass" : false,
-          "hidden-specializations" : [
-            { "value" : true },
-            { "appearance" : "dark", "value" : false },
-            { "appearance" : "tinted", "value" : false }
-          ],
           "image-name" : "contents-dark.png",
-          "name" : "contents-dark"
+          "name" : "contents"
         }
       ],
       "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
@@ -55,22 +26,9 @@
       "layers" : [
         {
           "glass" : false,
-          "hidden-specializations" : [
-            { "appearance" : "dark", "value" : true },
-            { "appearance" : "tinted", "value" : true }
-          ],
-          "image-name" : "ground-light.png",
-          "name" : "ground-light"
-        },
-        {
-          "glass" : false,
-          "hidden-specializations" : [
-            { "value" : true },
-            { "appearance" : "dark", "value" : false },
-            { "appearance" : "tinted", "value" : true }
-          ],
+          "hidden-specializations" : [ { "appearance" : "tinted", "value" : true } ],
           "image-name" : "ground-dark.png",
-          "name" : "ground-dark"
+          "name" : "ground"
         }
       ],
       "shadow" : { "kind" : "none", "opacity" : 0 },

@@ -446,3 +446,77 @@ func tumblerCuts(
     ]
   )
 }
+
+/// Where a stemmed glass's outline hands over to the flare into its foot (`stemEdge`).
+let stemFlareTop = 0.078
+
+/// A stem's side from where it starts to flare, curving out into the foot's upper face: the
+/// profile, rounded so the flare has no corner, ending a little way out on the foot.
+func stemEdge(_ g: GlassGeometry) -> [P2] {
+  var pts = Array(g.side.filter { $0.y >= 0.029 && $0.y <= stemFlareTop + 1e-9 }.reversed())
+  for _ in 0..<3 {
+    var out = [pts[0]]
+    for i in 0..<(pts.count - 1) {
+      out.append(pts[i] * 0.75 + pts[i + 1] * 0.25)
+      out.append(pts[i] * 0.25 + pts[i + 1] * 0.75)
+    }
+    out.append(pts[pts.count - 1])
+    pts = out
+  }
+  return pts
+}
+
+/// The x of a flare (`stemEdge`, running down) at height y.
+func flareX(_ flare: [P2], _ y: Double) -> Double {
+  for i in 1..<flare.count where flare[i].y <= y {
+    let a = flare[i - 1], b = flare[i]
+    return lerp(a.x, b.x, (a.y - y) / max(1e-9, a.y - b.y))
+  }
+  return flare[flare.count - 1].x
+}
+
+/// A stemmed glass's bowl and stem, its stem flaring into the foot (`stemEdge`) instead of
+/// running the profile out across it: the outline of the light or ink over the glass, without
+/// the foot's disc.
+func flaredBody(_ v: PlateView, _ g: GlassGeometry) -> [P2] {
+  let edge = stemEdge(g).reversed() + g.side.filter { $0.y > stemFlareTop }
+  return edge.map { v.p(V3($0.x, $0.y, 0)) } + v.ring(g.rimR + g.t, g.rimY, 0, -.pi)
+    + edge.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
+}
+
+/// A stem's solid core down to where it flares, then fading down the flare in fine bands:
+/// polygons with the share of `opacity` each takes.
+func stemCore(_ v: PlateView, _ g: GlassGeometry, stopAtBowl: Bool) -> [(poly: [P2], k: Double)] {
+  func mirrored(_ pts: [P2]) -> [P2] {
+    pts.map { v.p(V3($0.x, $0.y, 0)) } + pts.reversed().map { v.p(V3(-$0.x, $0.y, 0)) }
+  }
+  let stem = g.side.filter {
+    $0.y >= stemFlareTop && $0.x < 0.06 && (!stopAtBowl || $0.y < g.floorY)
+  }
+  var out: [([P2], Double)] = [(mirrored(stem), 1)]
+  let flare = stemEdge(g)
+  let end = flare[flare.count / 2].y, bands = 8
+  for k in 0..<bands {
+    let y0 = lerp(stemFlareTop, end, Double(k) / Double(bands))
+    let y1 = lerp(stemFlareTop, end, Double(k + 1) / Double(bands))
+    out.append(
+      (
+        mirrored([P2(flareX(flare, y0), y0), P2(flareX(flare, y1), y1)]),
+        1 - (Double(k) + 0.5) / Double(bands)
+      ))
+  }
+  return out
+}
+
+/// The flare's sides as runs that thin out onto the foot: (points, share of the stroke).
+func flareStrokes(_ v: PlateView, _ g: GlassGeometry) -> [(run: [P2], k: Double)] {
+  var out: [([P2], Double)] = []
+  for side in [1.0, -1] {
+    let edge = stemEdge(g).map { v.p(V3(side * $0.x, $0.y, 0)) }
+    let n = edge.count
+    for (i, run) in [(0, n / 3 + 1), (n / 3, 2 * n / 3 + 1), (2 * n / 3, n)].enumerated() {
+      out.append((Array(edge[run.0..<run.1]), Double(i)))
+    }
+  }
+  return out
+}
