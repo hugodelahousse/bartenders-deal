@@ -60,11 +60,14 @@ struct RecipeEditorView: View {
   ///   - describeParser: offers "describe it" (free text and dictation into the form) on a new
   ///     recipe; `nil` hides it.
   ///   - describing: open with the "describe it" sheet showing (routes).
+  ///   - volumeUnit: what new ingredient lines start in.
   init(
     draft: RecipeDraft, startsAt: StartSection? = nil, describeParser: RecipeDraftParser? = nil,
     describing: DescribeStart? = nil, menuPhoto: UIImage? = nil,
-    onSave: @escaping (Recipe) -> Void = { _ in }
+    volumeUnit: VolumeUnit = .preferred, onSave: @escaping (Recipe) -> Void = { _ in }
   ) {
+    var draft = draft
+    draft.startLines(in: volumeUnit.measureUnit)
     self.startsAt = startsAt
     self.menuPhoto = menuPhoto
     _draft = State(initialValue: draft)
@@ -475,7 +478,7 @@ struct RecipeEditorView: View {
         draft.ingredients[index].name = name
         focus = .quantity(draft.ingredients[index].id)
       } else {
-        let line = RecipeDraft.Line(name: name)
+        let line = RecipeDraft.Line(name: name, unit: .measure(draft.newLineUnit))
         draft.ingredients.append(line)
         focus = .quantity(line.id)
       }
@@ -508,7 +511,7 @@ private struct IngredientLineRow: View {
   var body: some View {
     HStack(spacing: Theme.Space.s) {
       if line.unit.takesQuantity {
-        TextField("30", text: $line.quantity)
+        TextField(line.unit == .measure(.ml) ? "30" : "1", text: $line.quantity)
           .keyboardType(.numbersAndPunctuation)
           .multilineTextAlignment(.trailing)
           .textStyle(.quantity)

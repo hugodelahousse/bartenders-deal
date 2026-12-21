@@ -119,6 +119,7 @@ public struct RecipeDetailView: View {
       if let initialSection { position.scrollTo(id: initialSection, anchor: .top) }
     }
     .scrollIndicators(.hidden)
+    .sensoryFeedback(.selection, trigger: volumeUnit)
     .ignoresSafeArea(edges: .top)
     .background(Color.dsBackground)
     .onScrollGeometryChange(for: Bool.self) { geometry in
@@ -173,12 +174,12 @@ public struct RecipeDetailView: View {
 
   // MARK: Remix, edit, delete
 
-  /// "…": ml/oz (a setting you rarely change, so it doesn't take a row of the page), Remix for
+  /// "…": ml/oz (a setting you rarely change, so it doesn't take a row of the page; tapping an
+  /// amount switches it too), Remix for
   /// every recipe; user recipes also get Edit and Delete. Without a library, only ml/oz.
   private var moreActions: some View {
     Menu {
-      let otherUnit: VolumeUnit = volumeUnit == .ml ? .oz : .ml
-      Button("Show in \(otherUnit.rawValue)", systemImage: "ruler") { volumeUnit = otherUnit }
+      Button(switchUnitTitle, systemImage: "ruler", action: switchUnit)
         .accessibilityIdentifier("detail.units")
       if library != nil {
         Divider()
@@ -196,6 +197,13 @@ public struct RecipeDetailView: View {
     }
     .accessibilityLabel("Recipe actions")
     .accessibilityIdentifier("detail.actions")
+  }
+
+  private var otherUnit: VolumeUnit { volumeUnit == .ml ? .oz : .ml }
+  private var switchUnitTitle: String { "Show in \(otherUnit.rawValue)" }
+
+  private func switchUnit() {
+    withAnimation(Theme.Motion.snappy) { volumeUnit = otherUnit }
   }
 
   private func presentEditor<Content: View>(_ content: Content) -> some View {
@@ -373,6 +381,8 @@ public struct RecipeDetailView: View {
       isMissing: line?.isMissing ?? false,
       status: line.flatMap { CoverageText.caption(for: $0) }, showsDivider: !isLast)
     let items = catalogContext?.catalog.items(forIngredient: ingredient.name) ?? []
+    // Dashes, leaves and "top up" read the same in either unit: nothing to switch.
+    let isVolume = ingredient.followsVolumeUnit
     return Group {
       switch items.count {
       case 0:
@@ -393,6 +403,7 @@ public struct RecipeDetailView: View {
         .accessibilityIdentifier("ingredient.\(ingredient.name)")
       }
     }
+    .onAmountTap(switchUnitTitle, isEnabled: isVolume) { switchUnit() }
   }
 
   private func ingredientLink(_ row: IngredientRow, symbol: String = "chevron.right") -> some View {

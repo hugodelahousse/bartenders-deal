@@ -49,6 +49,8 @@ struct RecipeDraft: Equatable {
   }
 
   let mode: Mode
+  /// What a new ingredient line is measured in (`startLines(in:)`).
+  private(set) var newLineUnit: MeasureUnit = .ml
   /// The recipe the draft started from: its ID, source, tags and anything the form doesn't show
   /// carry over.
   let base: Recipe
@@ -105,6 +107,22 @@ struct RecipeDraft: Equatable {
     draft.ingredients = [Line()]
     draft.steps = [Step()]
     return draft
+  }
+
+  /// New ingredient lines start in this unit: the one the user reads recipes in. Lines with
+  /// anything typed keep theirs.
+  mutating func startLines(in unit: MeasureUnit) {
+    for index in ingredients.indices where isUntouched(ingredients[index]) {
+      ingredients[index].unit = .measure(unit)
+    }
+    newLineUnit = unit
+  }
+
+  /// Whether an ingredient line is still as blank as it was added.
+  func isUntouched(_ line: Line) -> Bool {
+    line.trimmedName.isEmpty
+      && line.quantity.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      && line.unit == .measure(newLineUnit) && line.note == nil && !line.isOptional
   }
 
   /// A new recipe filled in from free text, its guesses marked for review.

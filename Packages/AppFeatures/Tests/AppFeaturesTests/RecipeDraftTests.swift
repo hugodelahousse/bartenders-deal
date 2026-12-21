@@ -23,6 +23,32 @@ struct RecipeDraftTests {
     #expect(QuantityText.parse(text) == nil)
   }
 
+  @Test func newLinesStartInTheUnitYouUse() {
+    var draft = RecipeDraft.new(id: "user.x")
+    draft.startLines(in: .oz)
+    #expect(draft.newLineUnit == .oz)
+    #expect(draft.ingredients.map(\.unit) == [.measure(.oz)])
+    // Still blank, so "describe it" may fill it.
+    #expect(draft.ingredients.allSatisfy(draft.isUntouched))
+
+    // A recipe's own lines stay as written.
+    var remix = RecipeDraft.remix(of: Fixtures.recipe("iba.negroni"), id: "user.remix")
+    remix.startLines(in: .oz)
+    #expect(remix.ingredients.allSatisfy { $0.unit == .measure(.ml) })
+    #expect(remix.newLineUnit == .oz)
+  }
+
+  @Test func onlyVolumesSwitchUnit() {
+    func switches(_ name: String, _ amount: Amount?) -> Bool {
+      RecipeIngredient(name: name, amount: amount).followsVolumeUnit
+    }
+    #expect(switches("Gin", .measured(Measure(30, .ml))))
+    #expect(switches("Gin", .measured(Measure(1, .oz))))
+    #expect(!switches("Angostura bitters", .measured(Measure(2, .dash))))
+    #expect(!switches("Soda water", .approximate(.topUp, unit: nil)))
+    #expect(!switches("Orange peel", nil))
+  }
+
   @Test func remixDraftRoundTripsTheRecipe() {
     let negroni = Fixtures.recipe("iba.negroni")
     let draft = RecipeDraft.remix(of: negroni, id: "user.remix")
