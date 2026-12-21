@@ -102,6 +102,7 @@ public struct PlateColor: Hashable, Sendable, Codable, CustomStringConvertible {
     return PlateColor(rounding: .init(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t)))
   }
 
+  #if !hasFeature(Embedded)  // no Codable in the website's build (Packages/PlateWasm)
   public init(from decoder: any Decoder) throws {
     let s = try decoder.singleValueContainer().decode(String.self)
     guard let c = PlateColor(hex: s) else {
@@ -115,6 +116,7 @@ public struct PlateColor: Hashable, Sendable, Codable, CustomStringConvertible {
     var c = encoder.singleValueContainer()
     try c.encode(hex)
   }
+  #endif
 }
 
 /// Stable sort (JS `Array.prototype.sort` is stable; Swift's isn't documented to be).
@@ -122,6 +124,6 @@ extension Array {
   func stableSorted(by key: (Element) -> Double) -> [Element] {
     enumerated().map { (key($0.element), $0.offset, $0.element) }
       .sorted { $0.0 != $1.0 ? $0.0 < $1.0 : $0.1 < $1.1 }
-      .map(\.2)
+      .map { $0.2 }
   }
 }

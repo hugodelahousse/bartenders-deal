@@ -1,35 +1,8 @@
 import Foundation
 import RecipeKit
-import Synchronization
 
 // Recipe → drink spec (`specFromRecipe` in the JS): glass, ice, liquid colour and opacity, foam,
 // layers and garnish, derived from a RecipeKit recipe.
-
-/// A compiled regular expression, cached by source: recipes are mapped often (every list row
-/// builds a spec), and compiling is the slow part.
-struct Pattern: @unchecked Sendable {
-  let re: NSRegularExpression
-  private static let cache = Mutex<[String: NSRegularExpression]>([:])
-
-  init(_ p: String, caseInsensitive: Bool = false) {
-    let key = (caseInsensitive ? "i:" : ":") + p
-    re = Self.cache.withLock { cache in
-      if let re = cache[key] { return re }
-      let re = try! NSRegularExpression(
-        pattern: p, options: caseInsensitive ? [.caseInsensitive] : [])
-      cache[key] = re
-      return re
-    }
-  }
-  func test(_ s: String) -> Bool {
-    re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil
-  }
-  func firstMatch(_ s: String) -> String? {
-    re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)).map {
-      String(s[Range($0.range, in: s)!])
-    }
-  }
-}
 
 private let clearColor = PlateColor("#f1eee4")
 
@@ -123,10 +96,10 @@ extension PlateSpec {
       Self.blend(amt.filter(f).map { ($0.n, $0.ml) })
     }
     let base = mixOf { !fl.contains($0.k) && !sk.contains($0.k) }
-    let names = amt.map(\.n).joined(separator: " ")
+    let names = amt.map { $0.n }.joined(separator: " ")
     let cloudy = r.technique == .shake && Pattern("juice|purée|cream|egg|pineapple").test(names)
     let opacity = min(1, base.op * 1.5 + (cloudy ? 0.12 : 0))
-    let gar = Self.garnish(fromNames: ings.filter(\.isGarnish).map(\.name))
+    let gar = Self.garnish(fromNames: ings.filter { $0.isGarnish }.map { $0.name })
     let ice: PlateIce =
       switch r.ice {
       case .none: .none
@@ -161,16 +134,18 @@ extension PlateSpec {
       case .swizzle: "Swizzled"
       }
     let notes = main.prefix(3).map { e -> String in
-      let n = e.element.name.replacingOccurrences(
-        of: "^fresh ", with: "", options: [.regularExpression, .caseInsensitive])
+      let name = e.element.name
+      let n = name.lowercased().hasPrefix("fresh ") ? String(name.dropFirst(6)) : name
       return n.prefix(1).uppercased() + n.dropFirst()
     }.joined(separator: " · ")
     self.init(
-      number: number.map { String(format: "%03d", $0) } ?? "", name: r.name,
+      number: number.map {
+        String(repeating: "0", count: max(0, 3 - String($0).count)) + String($0)
+      } ?? "", name: r.name,
       glass: Self.glass(for: r),
       color: base.color, opacity: opacity, ice: ice, garnish: Array(garnish.prefix(3)),
       sparkling: sparklingPattern.test(names),
-      salt: gar.salt || preparation.steps.contains(where: \.rim), method: method, notes: notes,
+      salt: gar.salt || preparation.steps.contains(where: { $0.rim }), method: method, notes: notes,
       ink: ink)
     if Pattern("egg white").test(names) {
       foam = true
@@ -308,13 +283,10 @@ extension PlateSpec {
   /// floated layer; "sink" makes them settle to the bottom.
   static func layerHints(_ steps: [String]) -> (float: Set<Int>, sink: Set<Int>) {
     var fl = Set<Int>(), sk = Set<Int>()
-    let token = try! NSRegularExpression(pattern: "\\{(\\d+):")
     let floats = Pattern("\\bfloat|\\blayer\\b|on top\\b", caseInsensitive: true)
     let sinks = Pattern("\\bsink|settle|to the bottom|drizzle", caseInsensitive: true)
     for st in steps {
-      let idx = token.matches(in: st, range: NSRange(st.startIndex..., in: st)).compactMap {
-        Int(st[Range($0.range(at: 1), in: st)!])
-      }
+      let idx = taggedIndices(st)
       if floats.test(st) { fl.formUnion(idx) }
       if sinks.test(st) { sk.formUnion(idx) }
     }

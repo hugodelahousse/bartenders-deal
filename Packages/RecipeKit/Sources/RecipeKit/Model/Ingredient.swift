@@ -30,6 +30,7 @@ public struct RecipeIngredient: Codable, Hashable, Sendable {
     return copy
   }
 
+  #if !hasFeature(Embedded)  // no Codable in the website's build (Packages/PlateWasm)
   enum CodingKeys: String, CodingKey {
     case name, amount, isOptional = "optional", isGarnish = "garnish", note
   }
@@ -51,4 +52,5 @@ public struct RecipeIngredient: Codable, Hashable, Sendable {
     if isGarnish { try c.encode(true, forKey: .isGarnish) }
     try c.encodeIfPresent(note, forKey: .note)
   }
+  #endif
 }
