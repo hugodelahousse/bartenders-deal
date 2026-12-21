@@ -8,6 +8,9 @@
 //   plate-art icon <out.png> <pixels> <layer.png>...
 //       the app icon's layers (`App/AppIcon.icon/Assets`), back to front, flat on black: the
 //       site's touch icon. The system rounds its corners.
+//   plate-art favicon <out.png> <pixels> <layer.png>...
+//       the same drawing for a browser tab: framed closer and lit brighter, so the rim and stem
+//       hold at 16 and 32 px, with its corners rounded.
 //
 // A <drink> is `<recipe id>[:<height>]`, its height (garnish included) as a fraction of the
 // tallest, or `empty` for a coupe with nothing in it. A `|` breaks the headline.
@@ -164,20 +167,43 @@ case "card" where arguments.count >= 5:
     tallest: tallest, gap: gap)
   write(context, to: arguments[2])
 
-case "icon" where arguments.count >= 5:
+case "icon" where arguments.count >= 5, "favicon" where arguments.count >= 5:
   guard let pixels = Int(arguments[3]) else { fail("bad size") }
-  let context = canvas(pixels, pixels, opaque: true)
-  let square = CGRect(x: 0, y: 0, width: pixels, height: pixels)
+  let isTab = arguments[1] == "favicon"
+  let drawing = 1024
+  // A tab icon keeps the glass and little of the ground around it (in the 1024 px layers).
+  let frame = isTab ? CGRect(x: 72, y: 8, width: 880, height: 880) : nil
+  let context = canvas(drawing, drawing, opaque: true)
+  let square = CGRect(x: 0, y: 0, width: drawing, height: drawing)
   context.setFillColor(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))
   context.fill(square)
+  if let frame {
+    context.scaleBy(x: square.width / frame.width, y: square.height / frame.height)
+    context.translateBy(x: -frame.minX, y: -frame.minY)
+  }
   for path in arguments[4...] {
     guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
       let layer = CGImageSourceCreateImageAtIndex(source, 0, nil)
     else { fail("no layer \(path)") }
     context.draw(layer, in: square)
   }
-  write(context, to: arguments[2])
+  if isTab, let data = context.data {
+    let count = context.bytesPerRow * drawing
+    let bytes = data.bindMemory(to: UInt8.self, capacity: count)
+    for i in 0..<count { bytes[i] = UInt8(min(255, Double(bytes[i]) * 1.6)) }
+  }
+  guard let icon = context.makeImage() else { fail("no icon") }
+  let small = canvas(pixels, pixels, opaque: !isTab)
+  let bounds = CGRect(x: 0, y: 0, width: pixels, height: pixels)
+  if isTab {
+    let radius = Double(pixels) * 0.22
+    small.addPath(
+      CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
+    small.clip()
+  }
+  small.draw(icon, in: bounds)
+  write(small, to: arguments[2])
 
 default:
-  fail("usage: plate-art drinks|card|icon … (see main.swift)")
+  fail("usage: plate-art drinks|card|icon|favicon … (see main.swift)")
 }

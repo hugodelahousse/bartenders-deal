@@ -425,7 +425,7 @@ test("every page has the icons, and everything pages load is a file of ours", as
   const share = new URL((await createShare(e)).url).pathname;
   for (const path of ["/", "/privacy", "/support", "/terms", share, "/r/AAAAAAAA"]) {
     const page = await html(path, e);
-    for (const icon of ["/favicon.ico", "/favicon.svg", "/apple-touch-icon.png"]) assert.ok(page.includes(`href="${icon}"`), path);
+    for (const icon of ["/favicon.ico", "/favicon.png", "/apple-touch-icon.png"]) assert.ok(page.includes(`href="${icon}"`), path);
     const loads = [...page.matchAll(/(?:src|srcset)="([^"]+)"|<link rel="(?:icon|preload|apple-touch-icon)" href="([^"]+)"|url\("([^"]+)"\)/g)]
       .map((m) => m[1] ?? m[2] ?? m[3]);
     assert.ok(loads.length > 4, path);
