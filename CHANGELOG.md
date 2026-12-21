@@ -28,6 +28,7 @@ How to keep it (AGENTS.md, Releasing):
   your sharing name and iCloud status.
 - Share Favorites now sits on the Favorites count in Search, where you can reach it.
 - Share links now use lastwordbar.app. Links you sent before still open.
+- Friends without the app can read every recipe in the favorites you share, not only their names.
 - Recipe rows drop the strength meter. Strength is still on the recipe page and in the filters.
 - The Painted art style is gone: drinks are drawn in Riso or Engraved, and the app is a much
   smaller download.

@@ -116,12 +116,13 @@ to Test" takes the same text; `scripts/testflight` prints it after an upload.
 
 ## Search outside the App Store
 
-- **Share pages** (`web/share-worker`): every shared recipe page has a title, description, Open
-  Graph and Twitter cards with the preview card, `schema.org/Recipe` JSON-LD, a canonical URL on
-  `lastwordbar.app`, and a Smart App Banner (`apple-itunes-app`, app id 6845817268) that offers
-  the app in Safari. Shared links aren't listed in the sitemap: they're the sender's, and
-  search engines only find the ones people post publicly. The landing page has the same tags and
-  the banner; `robots.txt` and `sitemap.xml` list the site's own pages.
+- **The website** (`web/share-worker`): the landing page presents the app with the store screenshots
+  and this copy (change them together), with a link preview image and a canonical URL. It says
+  "Coming soon to the App Store" until `APP_STORE` is switched to live on release day, which adds
+  Apple's badge and the Smart App Banner (`apple-itunes-app`, app id 6845817268). `robots.txt` and
+  `sitemap.xml` list the site's own pages.
+- **Share pages** have Open Graph and Twitter cards with the preview card and `schema.org/Recipe`
+  JSON-LD for recipe managers, but are `noindex`: they're the sender's link and can show their name.
 - **On the iPhone**: every recipe is in Spotlight (`RecipeEntity`, an `IndexedEntity`, with its
   ingredients as keywords). The recipe page tells the system which drink is on screen
   (`NSUserActivity` with the entity's identifier), for Handoff, Siri's on-screen awareness and
