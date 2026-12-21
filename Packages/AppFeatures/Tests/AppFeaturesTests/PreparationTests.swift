@@ -7,7 +7,8 @@ import Testing
 
 @MainActor
 @Suite struct PreparationTests {
-  @Test func paraphrasingEveryStepPreservesThePreparation() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func paraphrasingEveryStepPreservesThePreparation(style: PlateArtStyle) throws {
     let original = Fixtures.wholeShebang
     var draft = RecipeDraft.remix(of: original)
     draft.name = "A different highball"
@@ -34,8 +35,8 @@ import Testing
     let saved = try RecipeLibrary.inMemory().save(draft.recipe())
     #expect(!saved.steps.joined().contains("{"))
     for i in saved.steps.indices {
-      let a = DrinkStep(original, index: i)
-      let b = DrinkStep(saved, index: i)
+      let a = DrinkStep(original, index: i, style: style)
+      let b = DrinkStep(saved, index: i, style: style)
       let note = Comment(rawValue: saved.steps[i])
       #expect(b.hasAction, note)
       #expect(a.pours.map(\.fill) == b.pours.map(\.fill), note)
@@ -58,9 +59,9 @@ import Testing
     }
     #expect(StepTimer.seconds(saved, step: 10) == 10)
     let request = RecipePlates.request(
-      RecipePlates.spec(saved), slot: .centered, style: .riso, size: MakeItScene.plateSize, scale: 1
+      RecipePlates.spec(saved), slot: .centered, style: style, size: MakeItScene.plateSize, scale: 1
     )
-    let art = try #require(RisoPreparation(request))
+    let art = try #require(DrinkPreparation(request))
     #expect(art.halfRim && art.foamDots.count == 3 && art.foamCap != nil && !art.iceChips.isEmpty)
   }
 
@@ -111,14 +112,15 @@ import Testing
     }
   }
 
-  @Test func iceChannelKeepsTheHighballWallsFixedWhileStirring() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func iceChannelKeepsTheHighballWallsFixedWhileStirring(style: PlateArtStyle) throws {
     let drink = Fixtures.wholeShebang
     let request = RecipePlates.request(
-      RecipePlates.spec(drink), slot: .centered, style: .riso, size: MakeItScene.plateSize, scale: 1
+      RecipePlates.spec(drink), slot: .centered, style: style, size: MakeItScene.plateSize, scale: 1
     )
-    let art = try #require(RisoPreparation(request))
+    let art = try #require(DrinkPreparation(request))
     #expect(art.packedIce)
-    let step = DrinkStep(drink, index: 12)
+    let step = DrinkStep(drink, index: 12, style: style)
     #expect(step.stir && step.ice && step.iceMound == .reserved)
     let frame = DrinkFrame(
       step: step, art: art, time: step.toolStart + 0.3, timing: false,
@@ -153,12 +155,13 @@ import Testing
     }
   }
 
-  @Test func cubesFitTheirGlassAndKeepThePrintedCount() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func cubesFitTheirGlassAndKeepThePrintedCount(style: PlateArtStyle) throws {
     for r in Fixtures.library.recipes where RecipePlates.spec(r).hasLooseCubes {
       let request = RecipePlates.request(
-        RecipePlates.spec(r), slot: .centered, style: .riso,
+        RecipePlates.spec(r), slot: .centered, style: style,
         size: MakeItScene.plateSize, scale: 1)
-      let art = try #require(RisoPreparation(request))
+      let art = try #require(DrinkPreparation(request))
       #expect(!art.cubes.isEmpty, Comment(rawValue: r.name))
       #expect(art.cubes.map(\.rank).sorted() == Array(art.cubes.indices))
       for cube in art.cubes {

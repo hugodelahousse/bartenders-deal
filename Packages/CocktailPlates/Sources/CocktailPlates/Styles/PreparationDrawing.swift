@@ -2,9 +2,26 @@ import CoreGraphics
 import Foundation
 import RecipeKit
 
+/// Keep the same camera and ink passes when lifting the moving parts off the print.
+/// A settled plate always uses the original depth ordering, including submerged fruit.
+struct PreparationDrawing {
+  let scene: PlateScene
+  let view: PlateView
+  let liquidInk: PlateColor
+  let key: PlateColor
+  let liquidShift: P2
+  let foamDots: [CGRect]
+  let liquidStart: Int
+  let iceStart: Int
+  let cubes: [(IcePiece, [PlateNode])]
+  let garnishStart: Int
+  let capStart: Int
+  let marksStart: Int
+}
+
 /// Resting places measured from the center of the rim, in rim diameters.
 /// Fill the lower rows first so new arrivals always have support.
-public struct RisoIceChip: Sendable {
+public struct PreparationChip: Sendable {
   public let center: CGPoint
   public let radius: Double
   public let angle: Double
@@ -37,7 +54,7 @@ public struct RisoIceChip: Sendable {
     return chips
   }
 
-  func nodes(at c: P2, radius r: Double, angle: Double) -> [PlateNode] {
+  func nodes(at c: P2, radius r: Double, angle: Double, engraved: Bool = false) -> [PlateNode] {
     var shape = PathData()
     if rounded {
       shape.addEllipse(c, r, r * 0.87)
@@ -46,12 +63,13 @@ public struct RisoIceChip: Sendable {
       shape.add(
         [c - a - b * 0.6, c + a * 0.4 - b, c + a + b * 0.45, c - a * 0.28 + b], closed: true)
     }
-    let frost = PlateColor("#e6f4ff")
+    let frost = engraved ? PlateColor("#e9e2d4") : PlateColor("#e6f4ff")
     return [
       .path(
         shape,
         paint(
-          fill: .color(PlateColor("#accadb")), fillOpacity: 0.53, stroke: frost, width: r * 0.13,
+          fill: .color(PlateColor("#accadb")), fillOpacity: engraved ? 0.32 : 0.53, stroke: frost,
+          width: r * 0.13,
           strokeOpacity: 0.81)),
       .ellipse(
         c - P2(0.27, 0.3) * r, rx: r * 0.39, ry: r * 0.2, rotation: nil,

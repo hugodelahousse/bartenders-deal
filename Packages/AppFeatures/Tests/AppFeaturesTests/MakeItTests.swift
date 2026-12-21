@@ -374,12 +374,13 @@ final class FakeActivityClient: MakeItActivityClient {
 
 @MainActor
 @Suite struct MakeItSceneTests {
-  @Test func aHandwrittenHighballPlaysFromTheSavedRecipe() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func aHandwrittenHighballPlaysFromTheSavedRecipe(style: PlateArtStyle) throws {
     let library = RecipeLibrary.inMemory()
     let saved = try library.save(Fixtures.wholeShebang)
     let recipe = try #require(library.recipe(id: saved.id))
     #expect(recipe.isUserRecipe && !recipe.steps.joined().contains("{"))
-    let steps = recipe.steps.indices.map { DrinkStep(recipe, index: $0) }
+    let steps = recipe.steps.indices.map { DrinkStep(recipe, index: $0, style: style) }
     for (i, step) in steps.enumerated() {
       #expect(step.hasAction, "\(recipe.steps[i])")
     }
@@ -403,9 +404,11 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(
       steps[17].finishedDots && steps[17].garnish && steps[17].straws && steps[17].sidePour != nil)
     let request = RecipePlates.request(
-      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: MakeItScene.plateSize,
+      RecipePlates.spec(recipe), slot: .centered, style: style, size: MakeItScene.plateSize,
       scale: 1)
-    let art = try #require(RisoPreparation(request))
+    let art = try #require(DrinkPreparation(request))
+    #expect(art.style == style)
+    #expect((art.back != nil) == (style == .engraved))
     #expect(art.halfRim && art.foamCap != nil && art.garnish != nil)
     #expect(art.foamDots.count == 3 && art.foamDots.allSatisfy { $0.midY < art.rim.y })
   }
@@ -417,14 +420,15 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(finish.foamBitters && finish.pours.isEmpty && !finish.garnish)
   }
 
-  @Test func shakerClearsTheBackOfTheCoupeThroughoutTheStrain() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func shakerClearsTheBackOfTheCoupeThroughoutTheStrain(style: PlateArtStyle) throws {
     let recipe = Fixtures.recipe("common.gimlet")
-    let step = DrinkStep(recipe, index: 2)
+    let step = DrinkStep(recipe, index: 2, style: style)
     let pour = try #require(step.pours.first)
     let size = MakeItScene.plateSize
     let request = RecipePlates.request(
-      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
-    let art = try #require(RisoPreparation(request))
+      RecipePlates.spec(recipe), slot: .centered, style: style, size: size, scale: 1)
+    let art = try #require(DrinkPreparation(request))
     let frame = DrinkFrame(
       step: step, art: art, time: 0, timing: false, size: size, scale: 0.76, offset: 27)
     let back = frame.rect.minY + frame.rect.height * art.backRimY
@@ -432,19 +436,20 @@ final class FakeActivityClient: MakeItActivityClient {
       let motion = PourMotion(progress: Double(tick) / 100)
       let pose = try #require(motion.vessel(pour, shaker: true, backRim: back))
       let angle = CGAffineTransform(rotationAngle: pose.degrees * .pi / 180)
-      for part in [RisoBarTool.tin, .strainer] {
+      for part in [style.tools.tin, style.tools.strainer] {
         let bounds = part.frame.offsetBy(dx: -pose.pivot.x, dy: -pose.pivot.y).applying(angle)
         #expect(pose.y + bounds.maxY * pose.scale <= back - 10)
       }
     }
   }
 
-  @Test func mixersAndBittersUseTheirOwnBottles() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func mixersAndBittersUseTheirOwnBottles(style: PlateArtStyle) throws {
     let mojito = Fixtures.recipe("iba.mojito")
-    #expect(DrinkStep(mojito, index: 0).pressedMint)
-    #expect(DrinkStep(mojito, index: 1).iceAfterPour)
-    let splash = try #require(DrinkStep(mojito, index: 1).pours.first)
-    let topUp = DrinkStep(mojito, index: 2)
+    #expect(DrinkStep(mojito, index: 0, style: style).pressedMint)
+    #expect(DrinkStep(mojito, index: 1, style: style).iceAfterPour)
+    let splash = try #require(DrinkStep(mojito, index: 1, style: style).pours.first)
+    let topUp = DrinkStep(mojito, index: 2, style: style)
     #expect(splash.bottle?.image != nil && splash.dashes == 0)
     #expect(topUp.pours.first?.bottle == nil)
     #expect(topUp.pours.last?.bottle?.image != nil)
@@ -452,23 +457,37 @@ final class FakeActivityClient: MakeItActivityClient {
       ("iba.old-fashioned", 0, 3), ("iba.manhattan", 0, 1), ("iba.sazerac", 1, 2),
       ("iba.trinidad-sour", 0, 0),
     ] {
-      let step = DrinkStep(Fixtures.recipe(id), index: index)
+      let step = DrinkStep(Fixtures.recipe(id), index: index, style: style)
       let bitters = try #require(step.pours.first { $0.name.lowercased().contains("bitters") })
       #expect(bitters.bottle?.image != nil && bitters.dashes == count, "\(id)")
       #expect(bitters.bittersDash == (count > 0), "\(id)")
     }
   }
 
-  @Test func foamGetsThreeDistinctMarksWithoutAnotherPour() throws {
+  @Test func theSameMixerKeepsSeparatePrintsForEachStyle() throws {
+    let recipe = Fixtures.recipe("iba.mojito")
+    func soda(_ style: PlateArtStyle) throws -> CGImage {
+      let pour = DrinkStep(recipe, index: 2, style: style).pours.last
+      return try #require(pour?.bottle?.image)
+    }
+    let riso = try soda(.riso)
+    let engraved = try soda(.engraved)
+    #expect(riso !== engraved)
+    let replay = try soda(.engraved)
+    #expect(replay === engraved)
+  }
+
+  @Test(arguments: PlateArtStyle.allCases)
+  func foamGetsThreeDistinctMarksWithoutAnotherPour(style: PlateArtStyle) throws {
     let recipe = Fixtures.recipe("iba.pisco-sour")
-    let last = DrinkStep(recipe, index: 3)
+    let last = DrinkStep(recipe, index: 3, style: style)
     #expect(last.hasAction && last.foamBitters && last.pours.isEmpty)
     #expect(last.startFill == last.endFill && last.endFill == 1)
-    #expect(!DrinkStep(recipe, index: 2).foamBitters)
+    #expect(!DrinkStep(recipe, index: 2, style: style).foamBitters)
     let size = MakeItScene.plateSize
     let request = RecipePlates.request(
-      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
-    let art = try #require(RisoPreparation(request))
+      RecipePlates.spec(recipe), slot: .centered, style: style, size: size, scale: 1)
+    let art = try #require(DrinkPreparation(request))
     let surface = art.surface(at: 1, in: CGRect(x: 0, y: 0, width: 1, height: 1))
     let marks = art.foamDots
     try #require(marks.count == 3)
@@ -476,18 +495,19 @@ final class FakeActivityClient: MakeItActivityClient {
     #expect(marks[0].maxX < marks[1].minX && marks[1].maxX < marks[2].minX)
   }
 
-  @Test func rimStartsBareAndIceWaitsForTheGlassToTurnUpright() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func rimStartsBareAndIceWaitsForTheGlassToTurnUpright(style: PlateArtStyle) throws {
     for id in [
       "iba.margarita", "iba.grand-margarita", "common.michelada", "common.salty-dog",
       "iba.brandy-crusta",
     ] {
       let recipe = Fixtures.recipe(id)
-      let step = DrinkStep(recipe, index: 0)
+      let step = DrinkStep(recipe, index: 0, style: style)
       #expect(step.rim && step.sugarRim == (id == "iba.brandy-crusta"))
       let request = RecipePlates.request(
-        RecipePlates.spec(recipe), slot: .centered, style: .riso, size: MakeItScene.plateSize,
+        RecipePlates.spec(recipe), slot: .centered, style: style, size: MakeItScene.plateSize,
         scale: 1)
-      let art = try #require(RisoPreparation(request))
+      let art = try #require(DrinkPreparation(request))
       let bare = try #require(art.bareGlass)
       #expect(UIImage(cgImage: bare).pngData() != UIImage(cgImage: art.glass).pngData())
       #expect(art.halfRim == (id == "iba.margarita"))
@@ -498,18 +518,19 @@ final class FakeActivityClient: MakeItActivityClient {
     }
   }
 
-  @Test func toppingUpKeepsTheOriginalIceInPlace() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func toppingUpKeepsTheOriginalIceInPlace(style: PlateArtStyle) throws {
     for id in ["iba.chartreuse-swizzle", "iba.dons-special-daiquiri", "iba.three-dots-and-a-dash"] {
       let recipe = Fixtures.recipe(id)
-      let top = DrinkStep(recipe, index: 2)
-      #expect(DrinkStep(recipe, index: 1).iceMound == .reserved)
+      let top = DrinkStep(recipe, index: 2, style: style)
+      #expect(DrinkStep(recipe, index: 1, style: style).iceMound == .reserved)
       #expect(top.ice && top.toppingIce && !top.dropIce && top.hasAction)
       #expect(top.iceMound == (id == "iba.chartreuse-swizzle" ? .addingPebbles : .addingCrushed))
-      #expect(DrinkStep(recipe, index: 3).iceMound == .settled)
+      #expect(DrinkStep(recipe, index: 3, style: style).iceMound == .settled)
       let request = RecipePlates.request(
-        RecipePlates.spec(recipe), slot: .centered, style: .riso, size: MakeItScene.plateSize,
+        RecipePlates.spec(recipe), slot: .centered, style: style, size: MakeItScene.plateSize,
         scale: 1)
-      let art = try #require(RisoPreparation(request))
+      let art = try #require(DrinkPreparation(request))
       #expect(!art.iceChips.isEmpty)
       for chip in art.iceChips {
         #expect(chip.rounded == (recipe.ice == .pebble))
@@ -545,13 +566,14 @@ final class FakeActivityClient: MakeItActivityClient {
     }
   }
 
-  @Test func partialFillFollowsTheGlassProfileAndRimAngle() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func partialFillFollowsTheGlassProfileAndRimAngle(style: PlateArtStyle) throws {
     let size = MakeItScene.plateSize
     for id in ["iba.mojito", "common.gimlet"] {
       let recipe = Fixtures.recipe(id)
       let request = RecipePlates.request(
-        RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
-      let art = try #require(RisoPreparation(request))
+        RecipePlates.spec(recipe), slot: .centered, style: style, size: size, scale: 1)
+      let art = try #require(DrinkPreparation(request))
       let rect = CGRect(origin: .zero, size: size)
       let low = art.surface(at: 0.2, in: rect)
       let high = art.surface(at: 0.8, in: rect)
@@ -584,13 +606,14 @@ final class FakeActivityClient: MakeItActivityClient {
     }
   }
 
-  @Test func streamEntersTheTinWithoutRipplesOnTheRim() throws {
+  @Test(arguments: PlateArtStyle.allCases)
+  func streamEntersTheTinWithoutRipplesOnTheRim(style: PlateArtStyle) throws {
     let recipe = Fixtures.recipe("common.gimlet")
-    let step = DrinkStep(recipe, index: 0)
+    let step = DrinkStep(recipe, index: 0, style: style)
     let size = MakeItScene.plateSize
     let request = RecipePlates.request(
-      RecipePlates.spec(recipe), slot: .centered, style: .riso, size: size, scale: 1)
-    let art = try #require(RisoPreparation(request))
+      RecipePlates.spec(recipe), slot: .centered, style: style, size: size, scale: 1)
+    let art = try #require(DrinkPreparation(request))
     func frame(_ time: Double) throws -> CGImage {
       let canvas = Canvas { context, bounds in
         DrinkFrame(

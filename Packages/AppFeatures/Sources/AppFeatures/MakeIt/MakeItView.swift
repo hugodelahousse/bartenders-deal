@@ -35,8 +35,8 @@ struct MakeItView: View {
   @Namespace private var serving
   @Environment(\.preparationPlanner) private var planner
   @State private var plan: MakeItPlan?
-  @State private var nextPlan: (MakeItPlan, RisoPreparation)?
-  @State private var preparation: RisoPreparation?
+  @State private var nextPlan: (MakeItPlan, DrinkPreparation)?
+  @State private var preparation: DrinkPreparation?
   @State private var feedback: MadeDrinks.Feedback?
   /// The note being written on the finish screen; `nil` until "Add a note".
   @State private var note: String?
@@ -64,6 +64,11 @@ struct MakeItView: View {
     _feedback = State(initialValue: madeDrinks.entries[recipe.id]?.feedback)
   }
 
+  private struct PlanKey: Equatable {
+    let recipe: Recipe
+    let style: PlateArtStyle
+  }
+
   private var attributes: MakeItActivityAttributes {
     MakeItActivityAttributes(recipe: recipe, servings: servings, volumeUnit: volumeUnit)
   }
@@ -76,11 +81,12 @@ struct MakeItView: View {
 
   var body: some View {
     let session = session
-    let animate = Appearance.shared.current == .riso && !session.isFinished
+    let style = Appearance.shared.current.plate
+    let animate = !session.isFinished
     let request =
       animate
       ? RecipePlates.request(
-        plan?.plate ?? RecipePlates.spec(recipe), slot: .centered, style: .riso,
+        plan?.plate ?? RecipePlates.spec(recipe), slot: .centered, style: style,
         size: MakeItScene.plateSize, scale: displayScale) : nil
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     let steps = StepText.parts(recipe, quantities: quantities)
@@ -95,7 +101,7 @@ struct MakeItView: View {
           MakeItStep(
             recipe: recipe, index: step, parts: steps[step], plan: plan,
             serving: serving,
-            preparation: synchronous ? request.flatMap(RisoPreparation.init) : preparation,
+            preparation: synchronous ? request.flatMap(DrinkPreparation.init) : preparation,
             next: steps.indices.contains(step + 1) ? StepText.plain(steps[step + 1]) : nil,
             quantities: quantities
           )
@@ -111,25 +117,30 @@ struct MakeItView: View {
     .background(Color.dsBackground)
     // Prepare once while gathering. Back, replay and step changes reuse the same print.
     .task(id: request) {
-      guard !synchronous, let request, preparation == nil else { return }
-      let art = await Task.detached { RisoPreparation(request) }.value
-      guard !Task.isCancelled, preparation == nil else { return }
+      guard !synchronous, let request, preparation?.style != style else { return }
+      let art = await Task.detached {
+        // Rasterize the tool set off the main thread before the first moving frame.
+        _ = style.tools
+        return DrinkPreparation(request)
+      }.value
+      guard !Task.isCancelled, preparation?.style != style else { return }
       preparation = art
     }
-    .task(id: animate ? recipe : nil) {
-      guard animate, !synchronous, let planner, let resolved = await planner.plan(for: recipe),
+    .task(id: animate ? PlanKey(recipe: recipe, style: style) : nil) {
+      guard animate, !synchronous, plan == nil, let planner,
+        let resolved = await planner.plan(for: recipe),
         !Task.isCancelled
       else { return }
       let request = RecipePlates.request(
-        resolved.plate, slot: .centered, style: .riso,
+        resolved.plate, slot: .centered, style: style,
         size: MakeItScene.plateSize, scale: displayScale)
-      guard let art = await Task.detached(operation: { RisoPreparation(request) }).value,
+      guard let art = await Task.detached(operation: { DrinkPreparation(request) }).value,
         !Task.isCancelled
       else { return }
       // Never swap a running animation or change an active timer.
       let playing =
         self.session.currentStep.map {
-          DrinkStep(recipe, index: $0, preparation: plan?.method).hasAction
+          DrinkStep(recipe, index: $0, preparation: plan?.method, style: style).hasAction
         } ?? false
       if isGathering || preparation == nil || !playing {
         plan = resolved
@@ -138,8 +149,9 @@ struct MakeItView: View {
         nextPlan = (resolved, art)
       }
     }
+    .onChange(of: style) { _, _ in nextPlan = nil }
     .onChange(of: session.currentStep) { _, _ in
-      if let nextPlan {
+      if let nextPlan, nextPlan.1.style == style {
         (plan, preparation) = nextPlan
         self.nextPlan = nil
       }
@@ -234,8 +246,8 @@ struct MakeItView: View {
   // MARK: Before you start
 
   @ViewBuilder private var drinkArtwork: some View {
-    if let plan, Appearance.shared.current == .riso {
-      PlateArtView(spec: plan.plate, slot: .centered, style: .riso)
+    if let plan {
+      PlateArtView(spec: plan.plate, slot: .centered, style: Appearance.shared.current.plate)
     } else {
       ArtworkView(.recipeCentered(recipe))
     }
@@ -244,27 +256,17 @@ struct MakeItView: View {
   private func beforeYouStart(_ quantities: RecipeQuantities) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-        if Appearance.shared.current == .riso {
-          drinkArtwork
-            .frame(width: 158, height: 156)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 48)
-            .background(alignment: .top) { MakeItShelf(recipe: recipe) }
-            .accessibilityHidden(true)
-        }
-        HStack(alignment: .center, spacing: Theme.Space.l) {
-          if Appearance.shared.current != .riso {
-            ArtworkView(.recipeCentered(recipe))
-              .frame(width: 64, height: 76)
-              .clipShape(.rect(cornerRadius: Theme.Space.s))
-              .accessibilityHidden(true)
-          }
-          VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-            Text(RecipeDetailText.glass(recipe.glass))
-              .textStyle(.ingredient).foregroundStyle(.textPrimary)
-            Text(RecipeDetailText.ice(recipe.ice))
-              .textStyle(.meta).foregroundStyle(.textSecondary)
-          }
+        drinkArtwork
+          .frame(width: 158, height: 156)
+          .frame(maxWidth: .infinity)
+          .padding(.top, 48)
+          .background(alignment: .top) { MakeItShelf(recipe: recipe) }
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+          Text(RecipeDetailText.glass(recipe.glass))
+            .textStyle(.ingredient).foregroundStyle(.textPrimary)
+          Text(RecipeDetailText.ice(recipe.ice))
+            .textStyle(.meta).foregroundStyle(.textSecondary)
         }
         group("Pour", recipe.mixIngredients, quantities)
         if !recipe.garnishes.isEmpty { group("Garnish", recipe.garnishes, quantities) }
@@ -457,7 +459,7 @@ struct MakeItStep: View {
   let parts: [StepText.Part]
   let plan: MakeItPlan?
   let serving: Namespace.ID
-  let preparation: RisoPreparation?
+  let preparation: DrinkPreparation?
   /// The next step in plain words, shown dimmed.
   let next: String?
   let quantities: RecipeQuantities
@@ -466,30 +468,25 @@ struct MakeItStep: View {
 
   var body: some View {
     ViewThatFits(in: .vertical) {
-      if Appearance.shared.current == .riso {
-        VStack(spacing: 0) {
-          // Give the instructions their full height. A long step can still fit a smaller
-          // demonstration before moving it beside the step number.
-          GeometryReader { space in
-            MakeItScene(
-              recipe: recipe, index: index, timerEnd: timerEnd, preparation: preparation, plan: plan
-            )
-            .scaleEffect(space.size.height / MakeItScene.plateSize.height, anchor: .top)
-          }
-          .frame(minHeight: 144, idealHeight: 144, maxHeight: MakeItScene.plateSize.height)
-          .layoutPriority(1)
-          .matchedGeometryEffect(id: index, in: serving, properties: .position)
-          .padding(.top, Theme.Space.m)
-          content()
+      VStack(spacing: 0) {
+        // Give the instructions their full height. A long step can still fit a smaller
+        // demonstration before moving it beside the step number.
+        GeometryReader { space in
+          MakeItScene(
+            recipe: recipe, index: index, timerEnd: timerEnd, preparation: preparation, plan: plan
+          )
+          .scaleEffect(space.size.height / MakeItScene.plateSize.height, anchor: .top)
         }
-        // A long pour list can already need scrolling. Keep the demonstration
-        // beside the number so the first quantities stay above the fold.
-        content(compactScene: true).frame(maxHeight: .infinity)
-        ScrollView { content(compactScene: true) }.scrollIndicators(.hidden)
-      } else {
-        content().frame(maxHeight: .infinity)
-        ScrollView { content() }.scrollIndicators(.hidden)
+        .frame(minHeight: 144, idealHeight: 144, maxHeight: MakeItScene.plateSize.height)
+        .layoutPriority(1)
+        .matchedGeometryEffect(id: index, in: serving, properties: .position)
+        .padding(.top, Theme.Space.m)
+        content()
       }
+      // A long pour list can already need scrolling. Keep the demonstration
+      // beside the number so the first quantities stay above the fold.
+      content(compactScene: true).frame(maxHeight: .infinity)
+      ScrollView { content(compactScene: true) }.scrollIndicators(.hidden)
     }
     .accessibilityElement(children: .contain)
   }

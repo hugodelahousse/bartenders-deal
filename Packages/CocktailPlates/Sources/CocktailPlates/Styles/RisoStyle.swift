@@ -13,26 +13,10 @@ func risoScene(_ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGr
   risoDrawing(m, id: id, layout: layout, ground: ground).scene
 }
 
-/// Keep the same camera and ink passes when lifting the moving parts off the print.
-/// A settled plate always uses the original depth ordering, including submerged fruit.
-struct RisoDrawing {
-  let scene: PlateScene
-  let view: PlateView
-  let liquidInk: PlateColor
-  let key: PlateColor
-  let liquidShift: P2
-  let foamDots: [CGRect]
-  let iceStart: Int
-  let cubes: [(IcePiece, [PlateNode])]
-  let garnishStart: Int
-  let capStart: Int
-  let marksStart: Int
-}
-
 func risoDrawing(
   _ m: DrinkModel, id: String, layout: PlateLayout, ground: PlateGround,
   separateGarnish: Bool = false, bareRim: Bool = false
-) -> RisoDrawing {
+) -> PreparationDrawing {
   let w = 300.0, h = 400.0
   let dark = ground.isDark
   let paper = PlateColor("#efe7d9"), printKey = m.spec.ink ?? PlateColor("#2b4c9b")
@@ -199,7 +183,7 @@ func risoDrawing(
     o += packedIce(m, v, key: key, paper: paper, dark: dark)
     if !separateGarnish {
       let rim = v.p(V3(0, g.rimY, 0)), width = 2 * g.rimR * v.s
-      for chip in RisoIceChip.mound(m) {
+      for chip in PreparationChip.mound(m) {
         let center = rim + P2(chip.center.x, chip.center.y) * width
         o += chip.nodes(at: center, radius: chip.radius * width, angle: chip.angle)
       }
@@ -480,24 +464,7 @@ func risoDrawing(
   let capStart = o.count
   if packed, let bed = m.crushed, m.foam?.bitters == true {
     surfY = bed.top + bed.h
-    let center = v.p(V3(0, surfY, 0))
-    let r = bed.rt * v.s * 0.89
-    let cream = spec.foamColor ?? PlateColor("#f9edd4")
-    for i in 0...10 {
-      let x = Double(i - 5) / 5
-      let c = center + P2(x, 0.11 + 0.10 * x * x) * (r * 0.82)
-      o.append(
-        .circle(c, r * (0.21 + 0.03 * cos(x * 21)), paint(fill: .color(cream.mix(key, 0.13)))))
-    }
-    o.append(.ellipse(center, rx: r, ry: 0.23 * r, rotation: nil, paint(fill: .color(cream))))
-    for i in 0..<36 {
-      let a = Double(i) * 2.4
-      let c = center + P2(cos(a), sin(a) * 0.22) * (r * sqrt(Double(i) / 38))
-      o.append(
-        .circle(
-          c, r * (i.isMultiple(of: 3) ? 0.032 : 0.016), paint(fill: .color(key), fillOpacity: 0.24))
-      )
-    }
+    o += spoonedHead(v, at: surfY, radius: bed.rt, spec: spec, key: key)
   }
   let marksStart = o.count
   var foamDots: [CGRect] = []
@@ -535,9 +502,9 @@ func risoDrawing(
     viewBox: viewBox, defs: defs + s.defs, nodes: o, screen: dark, isClear: ground.isClear,
     glassStart: glassStart, overlayStart: overlayStart,
     fade: stemFade(m, v, layout: layout, frame: viewBox, color: ground.color ?? paper))
-  return RisoDrawing(
+  return PreparationDrawing(
     scene: scene, view: v, liquidInk: liquidInk, key: key, liquidShift: shift, foamDots: foamDots,
-    iceStart: iceStart, cubes: cubes,
+    liquidStart: 1, iceStart: iceStart, cubes: cubes,
     garnishStart: garnishStart, capStart: capStart, marksStart: marksStart)
 }
 

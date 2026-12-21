@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// A loose cube uses the same bevels, camera and resting orientation as its
 /// counterpart on the plate. Turn it in three dimensions while it's falling.
-public struct RisoIceCube: Sendable {
+public struct PreparationCube: Sendable {
   public struct Face: Sendable {
     public let points: [CGPoint]
     public let shadow: Bool

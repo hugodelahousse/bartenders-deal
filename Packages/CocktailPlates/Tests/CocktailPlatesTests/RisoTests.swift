@@ -114,7 +114,7 @@ import Testing
       spec: PlateSpec(recipe: recipe), style: .riso,
       layout: .glass(.init(aspect: 0.75, padding: 0.08)),
       ground: .black.untextured.clear, pixelWidth: 384)
-    let prep = try #require(RisoPreparation(request))
+    let prep = try #require(DrinkPreparation(request))
     let serving = try #require(PlateRenderer.image(request))
     let ice = try #require(prep.ice)
     let orange = try #require(prep.garnish)
@@ -137,7 +137,7 @@ import Testing
       let request = PlateRequest(
         spec: spec, style: .riso, layout: .glass(.init(aspect: 0.75)),
         ground: .black.untextured.clear, pixelWidth: 192)
-      return try #require(RisoPreparation(request)).color
+      return try #require(DrinkPreparation(request)).color
     }
     let basil = try color("iba.gin-basil-smash")
     #expect(basil.g > basil.r && basil.g > basil.b)

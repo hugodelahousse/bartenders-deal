@@ -104,7 +104,7 @@ public struct RecipeDetailView: View {
     }
     .scrollPosition($position)
     .task(id: recipe) {
-      guard Appearance.shared.current == .riso, recipe.isUserRecipe else { return }
+      guard recipe.isUserRecipe else { return }
       _ = await planner?.plan(for: recipe)
     }
     .safeAreaInset(edge: .bottom, spacing: 0) { makeBar }

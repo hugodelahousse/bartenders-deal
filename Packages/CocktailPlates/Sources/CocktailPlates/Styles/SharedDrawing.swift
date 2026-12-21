@@ -536,3 +536,28 @@ func flareStrokes(_ v: PlateView, _ g: GlassGeometry) -> [(run: [P2], k: Double)
   }
   return out
 }
+
+func spoonedHead(_ v: PlateView, at surfY: Double, radius: Double, spec: PlateSpec, key: PlateColor)
+  -> [PlateNode]
+{
+  var o = [PlateNode]()
+  let center = v.p(V3(0, surfY, 0))
+  let r = radius * v.s * 0.89
+  let cream = spec.foamColor ?? PlateColor("#f9edd4")
+  for i in 0...10 {
+    let x = Double(i - 5) / 5
+    let c = center + P2(x, 0.11 + 0.10 * x * x) * (r * 0.82)
+    o.append(
+      .circle(c, r * (0.21 + 0.03 * cos(x * 21)), paint(fill: .color(cream.mix(key, 0.13)))))
+  }
+  o.append(.ellipse(center, rx: r, ry: 0.23 * r, rotation: nil, paint(fill: .color(cream))))
+  for i in 0..<36 {
+    let a = Double(i) * 2.4
+    let c = center + P2(cos(a), sin(a) * 0.22) * (r * sqrt(Double(i) / 38))
+    o.append(
+      .circle(
+        c, r * (i.isMultiple(of: 3) ? 0.032 : 0.016), paint(fill: .color(key), fillOpacity: 0.24))
+    )
+  }
+  return o
+}

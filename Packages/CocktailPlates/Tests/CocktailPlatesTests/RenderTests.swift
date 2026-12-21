@@ -168,8 +168,10 @@ func iconLayersSplitThePlate(style: PlateArtStyle, ground: PlateGround) throws {
 }
 
 /// A shaker must admit ice behind the rim, then cover the opening with either lid.
-@Test func printedToolsKeepTheirMovingPartsRegistered() throws {
-  func coversOpening(_ part: RisoBarTool) throws -> Bool {
+@Test(arguments: [BarTools.riso, .engraved]) func printedToolsKeepTheirMovingPartsRegistered(
+  tools: BarTools
+) throws {
+  func coversOpening(_ part: BarTool) throws -> Bool {
     let image = try #require(part.image)
     #expect(cornerAlpha(image) == 0)
     let center = CGPoint(x: 0, y: -29)
@@ -178,19 +180,21 @@ func iconLayersSplitThePlate(style: PlateArtStyle, ground: PlateGround) throws {
     let row = Int((center.y - part.frame.minY) * CGFloat(image.height) / part.frame.height)
     return rgba(image)[4 * (row * image.width + column) + 3] > 0
   }
-  #expect(try !coversOpening(.tin))
-  #expect(try coversOpening(.mouth))
-  #expect(try coversOpening(.lid))
-  #expect(try coversOpening(.strainer))
-  let jigger = try #require(RisoBarTool.jigger.image)
+  #expect(try !coversOpening(tools.tin))
+  #expect(try coversOpening(tools.mouth))
+  #expect(try coversOpening(tools.lid))
+  #expect(try coversOpening(tools.strainer))
+  let jigger = try #require(tools.jigger.image)
   #expect(cornerAlpha(jigger) == 0)
   #expect(inkedPixels(jigger) > jigger.width * jigger.height / 4)
 }
 
 /// Grain can vary the colour of the metal, but it must never reveal the
 /// ice behind it. Sample across the curved lip and down the path of the cubes.
-@Test func shakerFrontBlocksIceBelowTheRim() throws {
-  let tin = RisoBarTool.tin
+@Test(arguments: [BarTools.riso, .engraved]) func shakerFrontBlocksIceBelowTheRim(tools: BarTools)
+  throws
+{
+  let tin = tools.tin
   let image = try #require(tin.image)
   let pixels = rgba(image)
   func alpha(_ x: Double, _ y: Double) -> UInt8 {

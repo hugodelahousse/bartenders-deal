@@ -40,7 +40,7 @@ extension DrinkFrame {
         width: rect.width * $0.width, height: rect.height * $0.height)
     }
     guard let first = marks.first else { return }
-    let amber = Color(red: 0.62, green: 0.215, blue: 0.14)
+    let amber = engraved ? RGBA(hex: 0x7a1d14).color : Color(red: 0.62, green: 0.215, blue: 0.14)
     if step.finishedDots {
       for mark in marks { context.fill(Path(ellipseIn: mark), with: .color(amber)) }
       return
@@ -75,7 +75,7 @@ extension DrinkFrame {
     pipette.rotate(by: .degrees(26))
     let scale = min(1, max(0.65, (y - 3) / 70))
     pipette.scaleBy(x: scale, y: scale)
-    draw(.dropper, in: &pipette)
+    draw(tools.dropper, in: &pipette)
   }
 
   // MARK: - Salt and sugar
@@ -93,7 +93,9 @@ extension DrinkFrame {
     let dishX = cx + (half ? reach : 0) + slide * (rect.width + reach + 75)
     let dish = oval(dishX, dishY, reach + 8, reach * 0.16 + 5)
     if slide < 1 {
-      context.fill(oval(dishX, dishY + 5, reach + 8, reach * 0.16 + 5), with: .color(.indigo))
+      context.fill(
+        oval(dishX, dishY + 5, reach + 8, reach * 0.16 + 5),
+        with: .color(engraved ? .gray : .indigo))
       context.fill(dish, with: .color(blue))
       context.stroke(dish, with: .color(paper), lineWidth: 1.2)
       let bed = oval(dishX, dishY, reach, reach * 0.16 + 2)
@@ -110,7 +112,8 @@ extension DrinkFrame {
     glass.translateBy(x: cx, y: pivot + (inverted - pivot) * turn - 26 * sin(turn * .pi) + 30 * dip)
     glass.rotate(by: .radians(.pi * turn))
     glass.translateBy(x: -cx, y: -pivot)
-    glass.blendMode = .screen
+    if let back = art.back { draw(back, in: &glass) }
+    if !engraved { glass.blendMode = .screen }
     draw(time < 2.29 ? art.bareGlass ?? art.glass : art.glass, in: &glass)
     if dip > 0 {
       var front = context
@@ -199,7 +202,7 @@ extension DrinkFrame {
         y: tipY + (y - tipY) * t * t - size * bounce)
       chip.rotate(by: .radians((piece.rounded ? 0 : piece.angle) - (1 - t) * 4 - (1 - settle)))
       chip.scaleBy(x: size / 6, y: size / 6)
-      draw(piece.rounded ? .pebble : .shard, in: &chip)
+      draw(piece.rounded ? tools.pebble : tools.shard, in: &chip)
     }
     guard !added else { return }
     let lift = 1 - ease(0, 0.42) + ease(1.5, 1.98)
@@ -207,14 +210,14 @@ extension DrinkFrame {
       var scoop = context
       scoop.translateBy(x: tipX - lift * 70, y: tipY - lift * (tipY + 35))
       scoop.rotate(by: .degrees(16 + 13 * ease(0.3, 1.5) - 32 * lift))
-      draw(.scoop, in: &scoop)
+      draw(tools.scoop, in: &scoop)
       let left = 1 - ease(0.4, 1.46)
       for i in 0..<Int(left * 14) {
         var piece = scoop
         let u = Double(i) / 14
         piece.translateBy(x: -17 - u * 46, y: -19 - 5 * sin(u * .pi) - 3 * sin(u * 37))
         piece.scaleBy(x: 0.68, y: 0.67)
-        draw(step.iceMound == .addingPebbles ? .pebble : .shard, in: &piece)
+        draw(step.iceMound == .addingPebbles ? tools.pebble : tools.shard, in: &piece)
       }
     }
   }
