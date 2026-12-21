@@ -34,21 +34,24 @@ searches: home bar, drinks, make (as in "what can I make").
 ## Keywords (≤100)
 
 ```text
-mixology,bartender,negroni,margarita,mojito,daiquiri,gin,whiskey,bourbon,rum,tequila,mezcal,shaker
+mixology,bartender,mixer,liquor,spirits,alcohol,booze,shaker,party,guide,classic,happy,hour,gin,rum
 ```
 
 Not repeated from the name or subtitle (last, word, cocktail, recipe, make, drink, from, your,
-home, bar). Chosen for what home bartenders type that the name and subtitle don't cover: the craft
-(mixology, bartender, shaker), the spirits people shop their bar by, and the most-searched generic
-classics. Left out on purpose: "martini" (also a vermouth brand), "IBA", any brand, and words Apple
+home, bar). General words over drink names (Hugo, on #186): the craft (mixology, bartender, mixer,
+shaker), what's in the bottle (liquor, spirits, alcohol, booze, plus the two commonest spirits),
+and the occasion (party, happy hour, classic, guide). Apple combines keywords, so "happy" and
+"hour" match "happy hour", and "cocktail guide" or "home bar party" match across fields. Left out
+on purpose: "martini" (also a vermouth brand), "IBA", any brand, and words Apple
 adds for free (app, iPhone, free) or that the category name covers (food).
 
 ## Promotional text (≤170)
 
-Can change any time without a new build. Use it for seasonal notes later.
+Can change any time without a new build. It walks the main journeys in order: what can I make,
+find a drink, make it, explore by taste (docs/user-journeys.md).
 
 ```text
-Tick the bottles you own and see which drinks you can make tonight. Then make one a step at a time, with the current step on your Lock Screen.
+See what you can make with the bottles you own. Look up a drink by name. Make it step by step, then find others that suit your taste.
 ```
 
 ## Description (≤4000)
@@ -82,12 +85,6 @@ Send a recipe, or all your favorites, as a link with a preview card. Friends wit
 
 SIRI AND SPOTLIGHT
 "What can I make with Last Word?" "How do I make a Daiquiri in Last Word?" Every recipe is in Spotlight too.
-
-TWO DRAWING STYLES
-Riso draws each drink in bright spot inks. Engraved draws it in fine white lines. The app icon changes to match.
-
-PRIVACY
-You don't need an account, and there are no ads or tracking. Your bars, recipes and favorites are stored on your iPhone and sync through your own iCloud.
 
 Reading a menu and filling in a recipe from a description work best on an iPhone with Apple Intelligence.
 
