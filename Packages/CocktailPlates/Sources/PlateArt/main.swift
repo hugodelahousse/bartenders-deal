@@ -117,7 +117,12 @@ func width(_ drinks: [Drink], tallest: Double, gap: Double) -> Double {
 }
 
 func write(_ context: CGContext, to path: String) {
-  guard let image = context.makeImage(),
+  guard let image = context.makeImage() else { fail("can't write \(path)") }
+  write(image, to: path)
+}
+
+func write(_ image: CGImage, to path: String) {
+  guard
     let destination = CGImageDestinationCreateWithURL(
       URL(fileURLWithPath: path) as CFURL, UTType.png.identifier as CFString, 1, nil)
   else { fail("can't write \(path)") }
@@ -166,13 +171,25 @@ struct Cocktail: Decodable {
   let ingredients: [Pour]
 }
 
-/// The drink standing on black, in a square.
+/// The drink on black, in a square: centered, and standing at the same height whatever its glass, so a
+/// row of them stands on one line.
 func portrait(_ recipe: Recipe, pixels: Int) -> CGImage {
   let request = PlateRequest(
     spec: PlateSpec(recipe: recipe), style: .riso,
-    layout: .glass(PlateFraming(aspect: 1, padding: 0.06)), ground: .black, pixelWidth: pixels)
+    layout: .glass(PlateFraming(aspect: 1, padding: 0.06)), ground: .black.clear, pixelWidth: pixels
+  )
   guard let plate = PlateRenderer.image(request) else { fail("can't draw \(recipe.id)") }
-  return plate
+  let drink = trimmed(plate)
+  let side = Double(pixels), margin = side * 0.06
+  let scale = (side - 2 * margin) / Double(max(drink.width, drink.height))
+  let size = CGSize(width: Double(drink.width) * scale, height: Double(drink.height) * scale)
+  let context = canvas(pixels, pixels, opaque: true)
+  context.setFillColor(black)
+  context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+  context.draw(
+    drink, in: CGRect(origin: CGPoint(x: (side - size.width) / 2, y: margin), size: size))
+  guard let image = context.makeImage() else { fail("no image") }
+  return image
 }
 
 /// The link preview: the drink, its name in the riso title style, and its measures.
@@ -335,9 +352,7 @@ case "cocktails" where arguments.count == 4:
       fail("no seed recipe \(cocktail.id)")
     }
     let drink = portrait(recipe, pixels: 1200)
-    let square = canvas(1200, 1200, opaque: true)
-    square.draw(drink, in: CGRect(x: 0, y: 0, width: 1200, height: 1200))
-    write(square, to: "\(folder)/\(cocktail.slug).png")
+    write(drink, to: "\(folder)/\(cocktail.slug).png")
     write(card(cocktail, drink: drink), to: "\(folder)/\(cocktail.slug)-card.png")
   }
 

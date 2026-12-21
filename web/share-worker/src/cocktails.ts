@@ -32,8 +32,15 @@ const styles = `
 .tiles { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 28px 12px;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .tiles a { display: block; color: var(--paper); text-decoration: none; }
-.tiles img { width: 100%; }
-.tiles .called { display: block; font: 800 21px/1.05 var(--title); text-transform: uppercase; margin-top: 10px; text-wrap: balance; }
+/* Glasses to scale, more or less, standing on one line. The drawings' own foot margin is 6%. */
+.shelfed { --size: 1; display: flex; align-items: end; justify-content: center; aspect-ratio: 1 / 1.12; overflow: hidden; }
+.shelfed img { flex: none; width: calc(100% * var(--size)); max-width: none; margin-bottom: calc(6% * (1 - var(--size))); }
+.shelfed.tall { --size: 1.18; }
+.shelfed.low { --size: .8; }
+/* The drawings are on black: blended, a drink on its way to its page doesn't bring a black square. */
+::view-transition-group(drink) { mix-blend-mode: lighten; }
+.tiles a { text-align: center; }
+.tiles .called { display: block; font: 800 21px/.98 var(--title); text-transform: uppercase; margin: 10px auto 0; text-wrap: balance; }
 .tiles a:hover .called { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .tiles .than { display: block; margin-top: 4px; }
 .tiles .than:empty { display: none; }
@@ -94,29 +101,45 @@ main.searching .all { margin-top: 12px; }
 @media (min-width: 900px) { .rows { grid-template-columns: 1fr 1fr; } .rows a { grid-template-columns: 112px 1fr; } }
 `;
 
-/** The drawing you tapped grows into the drink's page, and shrinks back when you return: both pages
- * give the same `view-transition-name` to one image just before the browser compares them. A page can
+/** The drawing and name you tapped grow into the drink's page, and shrink back when you return: both
+ * pages give the same `view-transition-name`s to one image and one title just before the browser compares them. A page can
  * show a drink twice and lists two hundred, so the names can't be in the CSS. Browsers without
  * cross-page view transitions ignore all of it. */
 const morph = `(() => {
   let tapped;
   addEventListener("click", (e) => { tapped = e.target.closest?.("a")?.querySelector("img"); });
+  const clear = () => {
+    for (const old of document.querySelectorAll("[style*=view-transition-name]")) old.style.viewTransitionName = old.style.width = "";
+  };
   const name = (url) => {
+    clear();
     const portrait = document.querySelector(".portrait");
-    for (const img of document.querySelectorAll("img[style*=view-transition-name]")) img.style.viewTransitionName = "";
     const path = url && new URL(url, location.href).pathname;
     const there = [...document.querySelectorAll("main a img")].filter((img) => img.closest("a").pathname === path);
     const seen = (img) => { const r = img.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
     const image = there.includes(tapped) ? tapped : there.find(seen) ?? portrait;
-    if (image) image.style.viewTransitionName = "drink";
+    if (!image) return;
+    image.style.viewTransitionName = "drink";
+    const title = image === portrait ? document.querySelector("h1") : image.closest("a").querySelector(".called");
+    if (!title) return;
+    title.style.viewTransitionName = "title";
+    // A name on two lines has a box wider than its text: without this it ghosts on the way.
+    const text = document.createRange();
+    text.selectNodeContents(title);
+    title.style.width = Math.ceil(text.getBoundingClientRect().width) + 1 + "px";
   };
   addEventListener("pageswap", (e) => { if (e.viewTransition) name(e.activation?.entry?.url ?? tapped?.closest("a").href); });
-  addEventListener("pagereveal", (e) => { if (e.viewTransition) name(globalThis.navigation?.activation?.from?.url ?? document.referrer); });
+  addEventListener("pagereveal", (e) => { if (e.viewTransition) name(globalThis.navigation?.activation?.from?.url ?? document.referrer); e.viewTransition?.finished.then(clear); });
 })()`;
 
+/** Every drawing fills its square, so side by side a tumbler would be as tall as a highball. */
+const tall = new Set(["Highball", "Hurricane", "Flute"]);
+// A copo or a tiki mug is drawn as whatever glass comes closest, so those keep their size.
+const low = new Set(["Rocks glass", "Double rocks", "Copper mug", "Julep cup"]);
+
 /** A drink's drawing. 240 px for lists, 800 for its own page. */
-const thumb = ({ slug }: Cocktail, eager: boolean) =>
-  `<img src="${picture(slug, "small")}" width="240" height="240" alt=""${eager ? "" : ' loading="lazy"'}>`;
+const thumb = ({ slug, glass }: Cocktail, eager: boolean) =>
+  `<span class="shelfed ${tall.has(glass) ? "tall" : low.has(glass) ? "low" : ""}"><img src="${picture(slug, "small")}" width="240" height="240" alt=""${eager ? "" : ' loading="lazy"'}></span>`;
 
 const tile = (drink: Cocktail, small = "", eager = false) =>
   `<li data-slug="${drink.slug}"><a href="/cocktails/${drink.slug}">${thumb(drink, eager)}<span class="called">${escape(drink.name)}</span> <span class="than mono">${escape(small)}</span></a></li>`;
