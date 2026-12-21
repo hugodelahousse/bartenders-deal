@@ -3971,7 +3971,7 @@
       "summary": "Vodka, spicy ginger beer and lime, traditionally served in a copper mug.",
       "technique": "build",
       "glass": "copperMug",
-      "ice": "cubes",
+      "ice": "crushed",
       "tags": {
         "baseSpirits": [
           "vodka"
@@ -4016,7 +4016,7 @@
         }
       ],
       "steps": [
-        "Fill a copper mule mug (or a rocks glass) with ice.",
+        "Fill a copper mule mug (or a rocks glass) with crushed ice.",
         "Add the {0:vodka} and {1:ginger beer}, then the {2:lime juice}.",
         "Stir gently.",
         "Garnish with {3:lime slice}."
