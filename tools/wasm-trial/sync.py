@@ -9,11 +9,12 @@ upstream that breaks one stops the build instead of drawing something else.
   sync.py core      no Foundation and no Codable: Shims/Core reads the JSON
   sync.py embedded  the same sources as core, for Embedded Swift
 """
-import pathlib, re, shutil, sys
+import os, pathlib, re, shutil, sys
 
 variant = sys.argv[1]
 here = pathlib.Path(__file__).parent
-packages = here.parent.parent / "Packages"
+# PLATE_PACKAGES: another checkout's Packages folder, to try a branch's drawing.
+packages = pathlib.Path(os.environ.get("PLATE_PACKAGES") or here.parent.parent / "Packages")
 plates = packages / "CocktailPlates/Sources/CocktailPlates"
 recipes = packages / "RecipeKit/Sources/RecipeKit"
 out = here / "Sources/PlateWasm/Generated"
@@ -123,6 +124,9 @@ for f in files:
             s = re.sub(r"(?<=[ (])\\((?:\.\w+)+)(?=[,)])", r"{ $0\1 }", s)
             if n == "SharedDrawing.swift":  # returning it as labelled tuples is a dynamic cast
                 s = once(s, "fills: [([P2], Double)] = []", "fills: [(poly: [P2], k: Double)] = []", n)
+                # The same for functions that return their list `out`.
+                s = re.sub(r"(-> (\[\(\w+: [^\n]*\)\])\s*\{\n(?:(?!\nfunc ).)*?  var out): \[\([^\n]*?\)\] = ",
+                           r"\1: \2 = ", s, flags=re.S)
         if n == "PlateSpec+Recipe.swift":
             s = cut(s, "/// A compiled regular expression, cached", "private let clearColor", n)
             s = once(s, """e.element.name.replacingOccurrences(
