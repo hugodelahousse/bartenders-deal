@@ -20,6 +20,8 @@ How to keep it (AGENTS.md, Releasing):
 - VoiceOver reaches the buttons beside the Recipes and Ingredients titles: new recipe, the shelf
   scanner and the bar switcher.
 - Describe a recipe in ounces and it stays in ounces, if that's what you use.
+- Scan a menu and the amounts come in ml or oz, whichever you use.
+- Make a drink again and Last Word asks how it was afresh. Your last answer stays until you give a new one.
 - Without camera access, scanning a menu or your shelf says how to turn it on.
 - At the largest text sizes, Make it and the finish screen's buttons stay whole and on the screen.
 - The recipe editor, make mode, the starter shelves and a recipe's notes read whole at the largest

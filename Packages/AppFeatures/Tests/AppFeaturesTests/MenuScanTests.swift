@@ -76,7 +76,7 @@ import UIKit
         continue
       }
       let drink = remaining.remove(at: index)
-      let draft = RecipeDraft(menuDrink: drink)
+      let draft = RecipeDraft(menuDrink: drink, volumeUnit: .ml)
       let recipe = draft.recipe()
       if name == recipe.name { exact += 1 }
       if serving[0] == recipe.technique.rawValue { methods += 1 }
@@ -155,10 +155,10 @@ extension MenuScanTests {
       row("Gin • Tonic Water", 0.6),
     ])
     #expect(drinks.map(\.name) == ["Night Train", "Gin & Tonic"])
-    let rye = MenuRecipe.recipe(for: try #require(drinks.first))
+    let rye = MenuRecipe.recipe(for: try #require(drinks.first), volumeUnit: .ml)
     #expect(rye.technique == .stir)
     #expect(rye.ingredients.last?.amount == .measured(Measure(2, .dash)))
-    let highball = MenuRecipe.recipe(for: try #require(drinks.last))
+    let highball = MenuRecipe.recipe(for: try #require(drinks.last), volumeUnit: .ml)
     #expect(highball.technique == .build)
     #expect(highball.glass == .highball)
     #expect(highball.steps.last?.hasPrefix("Top with tonic water") == true)
@@ -170,15 +170,34 @@ extension MenuScanTests {
       row("Copper Sky: 2 oz blanco tequila, 3/4 oz lime, salted plum syrup $17", 0.76),
     ])
     #expect(drinks.map(\.name) == ["French 75", "Copper Sky"])
-    let sparkling = MenuRecipe.recipe(for: try #require(drinks.first))
+    let sparkling = MenuRecipe.recipe(for: try #require(drinks.first), volumeUnit: .ml)
     #expect(sparkling.steps.last?.contains("champagne") == true)
     #expect(!sparkling.steps.dropLast().joined().contains("champagne"))
-    let plum = MenuRecipe.recipe(for: try #require(drinks.last))
+    let plum = MenuRecipe.recipe(for: try #require(drinks.last), volumeUnit: .ml)
     #expect(plum.ingredients.map(\.name) == ["Blanco tequila", "Lime juice", "Salted plum syrup"])
+    #expect(plum.ingredients.map(\.amount) == [.ml(60), .ml(22.5), .ml(20)])
+  }
+
+  /// Ounces come out as jigger measures, printed or estimated, never 0.67 oz (#235).
+  @Test func amountsAreInYourUnit() {
+    func amounts(_ ingredients: [String], _ unit: VolumeUnit) -> [Amount?] {
+      let drink = MenuDrink(name: "Test", ingredients: ingredients, source: "")
+      return RecipeDraft(menuDrink: drink, volumeUnit: unit).recipe().ingredients.map(\.amount)
+    }
+    func oz(_ value: Double) -> Amount { .measured(Measure(value, .oz)) }
+
+    let fizz = ["gin", "lime", "simple syrup", "egg white", "soda", "angostura bitters"]
+    let dashes = Amount.measured(Measure(2, .dash))
+    #expect(amounts(fizz, .oz) == [oz(1.5), oz(0.75), oz(0.75), oz(0.75), oz(2.5), dashes])
+    #expect(amounts(fizz, .ml) == [.ml(45), .ml(22.5), .ml(20), .ml(20), .ml(75), dashes])
+    // Two sours: 10 ml each is two teaspoons, not a third of an ounce.
     #expect(
-      plum.ingredients.map(\.amount) == [
-        .measured(Measure(2, .oz)), .measured(Measure(0.75, .oz)), .ml(20),
-      ])
+      amounts(["vodka", "lemon", "lime"], .oz).dropFirst().prefix(2)
+        == [.measured(Measure(2, .teaspoon)), .measured(Measure(2, .teaspoon))])
+    // Printed on the menu in the other unit.
+    #expect(amounts(["50 ml gin", "20 ml lime"], .oz).prefix(2) == [oz(1.75), oz(0.75)])
+    #expect(amounts(["2 oz gin", "3/4 oz lime"], .oz).prefix(2) == [oz(2), oz(0.75)])
+    #expect(amounts(["2 oz gin", "3/4 oz lime"], .ml).prefix(2) == [.ml(60), .ml(22.5)])
   }
 
   @Test func reviewAndScaling() throws {
@@ -186,7 +205,7 @@ extension MenuScanTests {
       MenuReader.drinks(in: [
         row("Apricot Fizz"), row("gin / apricot syrup / lemon / egg white / soda", 0.76),
       ]).first)
-    let draft = RecipeDraft(menuDrink: drink)
+    let draft = RecipeDraft(menuDrink: drink, volumeUnit: .ml)
     #expect(draft.notice?.contains("Estimated") == true)
     #expect(draft.uncertain.contains(.steps))
     #expect(draft.ingredients.allSatisfy { draft.uncertain.contains(.line($0.id)) })
