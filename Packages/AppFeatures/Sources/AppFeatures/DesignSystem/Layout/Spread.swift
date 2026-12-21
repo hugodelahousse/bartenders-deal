@@ -18,6 +18,10 @@ enum Spread: Equatable {
 
   /// Narrower than this, one page reads better than two.
   static let minimumWidth: CGFloat = 640
+  /// In a space shorter than `shortHeight` (a closed iPhone Duo on its side), stacking a drink over
+  /// its recipe leaves the recipe off screen: two pages from this width.
+  static let minimumShortWidth: CGFloat = 540
+  static let shortHeight: CGFloat = 480
   /// Two columns only suit a space this much wider than tall. In a taller one the first column is
   /// mostly empty; those pages lay themselves out across the whole width instead.
   static let columnsAspect: CGFloat = 1.2
@@ -42,7 +46,8 @@ enum Spread: Equatable {
         return
       }
     }
-    if size.width < Self.minimumWidth {
+    let isShort = size.height < Self.shortHeight
+    if size.width < (isShort ? Self.minimumShortWidth : Self.minimumWidth) {
       self = .single
     } else if stacksWhenTall, size.height > size.width {
       self = .rows(first: (size.height * fraction).rounded(), gap: 0)
@@ -62,6 +67,12 @@ struct Crease: Equatable {
 }
 
 extension GeometryProxy {
+  /// The page's size as if no keyboard were up, so typing a note doesn't rearrange the page.
+  var pageSize: CGSize {
+    let keyboard = safeAreaInsets.bottom > 160 ? safeAreaInsets.bottom : 0
+    return CGSize(width: size.width, height: size.height + keyboard)
+  }
+
   /// Where the display folds, if it folds in this view: the bent strip while it's part way open,
   /// the line in the middle of it once it's flat (nothing to keep clear of, but still where two
   /// pages should meet, so they don't jump as you open it).

@@ -39,6 +39,20 @@ import Testing
     #expect(Spread(size: CGSize(width: 976, height: 900), crease: nil) == .single)
   }
 
+  @Test func aShortSpaceSplitsSooner() {
+    // A closed iPhone Duo on its side.
+    #expect(Spread(size: CGSize(width: 594, height: 432), crease: nil) != .single)
+    #expect(Spread(size: CGSize(width: 594, height: 900), crease: nil) == .single)
+  }
+
+  @Test func onlyIPhoneDuoTurns() {
+    typealias Turns = OrientationDelegate
+    #expect(Turns.orientations(display: CGSize(width: 466, height: 678)) == .allButUpsideDown)
+    #expect(Turns.orientations(display: CGSize(width: 951, height: 669)) == .allButUpsideDown)
+    #expect(Turns.orientations(display: CGSize(width: 402, height: 874)) == .portrait)
+    #expect(Turns.orientations(display: CGSize(width: 375, height: 667)) == .portrait)
+  }
+
   @Test func makeModeStacksWhenTall() {
     #expect(
       Spread(

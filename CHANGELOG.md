@@ -16,10 +16,12 @@ How to keep it (AGENTS.md, Releasing):
 ## Unreleased
 
 - Last Word fills the screen on iPad. Your recipes stay on the left while the drink you picked opens
-  beside them, its ingredients next to its method.
+  beside them.
 - Made for iPhone Duo. Open it like a book and the two pages meet at the fold. Stand it on the
   counter and the drink is upright, with the step and Next on the flat half.
-- Fold or unfold iPhone Duo while making a drink and you stay on the same step, timer included.
+- Closed, iPhone Duo works on its side too: stand it up and the drink sits next to its recipe or
+  the step you're on.
+- Fold, unfold or turn iPhone Duo while making a drink and you stay on the same step, timer included.
 - On iPad and an open iPhone Duo, Ingredients shows your shopping list beside your shelf, and Search
   shows more drinks at once.
 - With a keyboard, the arrow keys move through the steps of a drink, Command-Return starts making it

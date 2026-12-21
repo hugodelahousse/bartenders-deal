@@ -135,7 +135,7 @@ struct RecipesView: View {
         }
         BarLine(model: model)
       }
-      .padding(.leading, Theme.Space.xs)
+      .padding(.leading, Theme.Space.xs + pane.titleLeading)
       .padding(.trailing, pane.titleInset)
       .offset(y: pane.titleDrop)
     }

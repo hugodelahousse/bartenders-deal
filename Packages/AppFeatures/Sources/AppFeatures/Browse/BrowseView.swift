@@ -480,6 +480,11 @@ private struct BrowseContent: View {
     .navigationTitle(title)
     .toolbarTitleDisplayMode(.inlineLarge)
     .toolbar { titleBar }
+    .onGeometryChange(for: Bool.self) {
+      $0.safeAreaInsets.leading > 0
+    } action: {
+      titleLeading = $0 ? Theme.Space.gutter : 0
+    }
     .background(Color.dsBackground)
   }
 
@@ -487,13 +492,16 @@ private struct BrowseContent: View {
   /// so it never shows this bar: anything you need there goes in the content, not here (#194). A real bar, not a hidden one with a
   /// header in the content: a hidden root bar loses the pushed page's bar when a zoom back-swipe
   /// is cancelled (#137).
+  /// As `DetailPane.titleLeading`: iPhone Duo's bar on the leading side takes the title's margin.
+  @State private var titleLeading: CGFloat = 0
+
   @ToolbarContentBuilder private var titleBar: some ToolbarContent {
     ToolbarItem(placement: .largeTitle) {
       Text(title)
         .textStyle(.display)
         .foregroundStyle(.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, Theme.Space.xs)
+        .padding(.leading, Theme.Space.xs + titleLeading)
         .accessibilityAddTraits(.isHeader)
     }
     if let create {

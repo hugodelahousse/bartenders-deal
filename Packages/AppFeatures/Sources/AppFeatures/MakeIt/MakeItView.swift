@@ -96,8 +96,10 @@ struct MakeItView: View {
     let steps = StepText.parts(recipe, quantities: quantities)
     let art = synchronous ? request.flatMap(DrinkPreparation.init) : preparation
     GeometryReader { proxy in
+      // A small page (iPhone Duo closed, on its side) gives the words the larger half.
       let spread = Spread(
-        size: proxy.size, crease: proxy.crease, fraction: 0.48, stacksWhenTall: true)
+        size: proxy.pageSize, crease: proxy.crease, fraction: proxy.size.width < 700 ? 0.4 : 0.48,
+        stacksWhenTall: true)
       // The drink on one page, the words and every control on the other. On an iPhone Duo stood on
       // the counter: the drink on the upright half, Next on the half lying flat.
       SpreadView(spread: spread) {
@@ -273,6 +275,8 @@ struct MakeItView: View {
           )
           .textStyle(.meta).foregroundStyle(.textSecondary)
           .contentTransition(.numericText())
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -413,6 +417,19 @@ struct MakeItView: View {
     .transition(.opacity)
   }
 
+  /// "Again · Fine · Not for me"; without their icons where the three don't fit on a row.
+  private func feedbackChips(icons: Bool) -> some View {
+    ForEach(MadeDrinks.Feedback.allCases, id: \.self) { option in
+      TagChip(
+        option.title, systemImage: icons ? option.systemImage : nil,
+        isSelected: question.answer == option
+      ) {
+        choose(option)
+      }
+      .accessibilityIdentifier("makeit.feedback.\(option.rawValue)")
+    }
+  }
+
   /// The drink's name, how it was, and a note.
   private var verdict: some View {
     VStack(spacing: Theme.Space.xl) {
@@ -424,15 +441,9 @@ struct MakeItView: View {
       .accessibilityElement(children: .combine)
       VStack(spacing: Theme.Space.m) {
         Text("How was it?").textStyle(.eyebrow).foregroundStyle(.textTertiary)
-        HStack(spacing: Theme.Space.s) {
-          ForEach(MadeDrinks.Feedback.allCases, id: \.self) { option in
-            TagChip(
-              option.title, systemImage: option.systemImage, isSelected: question.answer == option
-            ) {
-              choose(option)
-            }
-            .accessibilityIdentifier("makeit.feedback.\(option.rawValue)")
-          }
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: Theme.Space.s) { feedbackChips(icons: true).fixedSize() }
+          HStack(spacing: Theme.Space.s) { feedbackChips(icons: false) }
         }
         // Three across: past this they lose their words.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -526,6 +537,8 @@ struct MakeItView: View {
           withAnimation(animation) { note = "" }
         }
         .buttonStyle(.secondaryAction)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
         .accessibilityIdentifier("makeit.add-note")
       }
       Button {
@@ -586,6 +599,8 @@ struct MakeItStep: View {
   var showsScene = true
   /// The step's page is wide enough to read from across the kitchen.
   @State private var isWide = false
+  /// Short enough that a large step would push its timer off the page.
+  @State private var isShort = false
 
   var body: some View {
     Group {
@@ -602,6 +617,11 @@ struct MakeItStep: View {
           $0.size.width > 480 && $0.size.height > 520
         } action: {
           isWide = $0
+        }
+        .onGeometryChange(for: Bool.self) {
+          $0.size.height < 300
+        } action: {
+          isShort = $0
         }
       }
     }
@@ -698,7 +718,7 @@ struct MakeItStep: View {
   private var textSize: CGFloat {
     let length = StepText.plain(parts).count
     let size: CGFloat = length < 40 ? 38 : length < 90 ? 32 : 26
-    return isWide ? size * 1.4 : size
+    return isWide ? size * 1.4 : isShort ? min(size, 27) : size
   }
 }
 

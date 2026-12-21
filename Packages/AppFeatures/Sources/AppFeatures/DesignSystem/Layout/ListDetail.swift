@@ -14,6 +14,9 @@ final class DetailPane {
   fileprivate(set) var isSplit = false
   /// Keeps the title's button off iPhone Duo's crease, where the list's own margin is under the page.
   fileprivate(set) var titleInset: CGFloat = 0
+  /// Lines the title up with the list when iPhone Duo's bar stands on the leading side (closed, on
+  /// its side): the title's own margin is gone there.
+  fileprivate(set) var titleLeading: CGFloat = 0
   /// How far the list's title moves down to clear the top edge: a closed iPhone Duo keeps its
   /// clock at the side, so nothing else holds the title off it.
   fileprivate(set) var titleDrop: CGFloat = 0
@@ -107,9 +110,13 @@ struct ListDetail<Root: View, Placeholder: View>: View {
       }
       .onChange(of: columns != nil, initial: true) { _, isSplit in pane.isSplit = isSplit }
       .onChange(
-        of: widthClass == .compact && proxy.safeAreaInsets.top < Theme.Space.m, initial: true
+        of: widthClass == .compact && proxy.safeAreaInsets.top < Theme.Space.m
+          && proxy.size.height > proxy.size.width, initial: true
       ) {
         pane.titleDrop = $1 ? Theme.Space.l : 0
+      }
+      .onChange(of: columns == nil && proxy.safeAreaInsets.leading > 0, initial: true) {
+        pane.titleLeading = $1 ? Theme.Space.gutter : 0
       }
       .onChange(of: columns != nil && proxy.safeAreaInsets.trailing > 0, initial: true) {
         pane.titleInset = $1 ? Theme.Space.m : 0

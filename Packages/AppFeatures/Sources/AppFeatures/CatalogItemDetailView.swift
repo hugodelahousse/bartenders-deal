@@ -73,13 +73,13 @@ struct CatalogItemDetailView: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let spread = Spread(size: proxy.size, crease: proxy.crease)
+      let spread = Spread(size: proxy.pageSize, crease: proxy.crease)
       SpreadView(spread: spread) {
         poster
       } second: {
         page(
           header: spread != .single
-            ? .none : proxy.size.width >= Spread.minimumWidth ? .masthead : .stacked)
+            ? .none : proxy.pageSize.width >= Spread.minimumWidth ? .masthead : .stacked)
       }
     }
     .background(Color.dsBackground)

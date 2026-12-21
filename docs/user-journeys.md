@@ -356,11 +356,15 @@ Same journeys, same order of information; more room means fewer taps, not more t
 - **The list stays, the page opens beside it.** Recipes starts with tonight's top pick already open,
   so journey 1's answer takes 0 taps and make mode 1. Ingredients starts with the shopping list.
 - **Fill the page, don't float in it.** A tall or square page puts the name and the drink across the
-  top, then ingredients and method side by side. Only a space clearly wider than tall gets a poster
+  top, then ingredients and method: side by side in landscape, stacked in portrait, where the list
+  and two more columns would be three narrow ones. Only a space clearly wider than tall gets a poster
   opposite the recipe.
 - **Pages meet at the fold.** On iPhone Duo nothing you read or tap sits on the crease. Stood on
   the counter, the drink is on the upright half and the controls are on the flat one (journey 3).
-- **Folding never loses your place:** the open drink, the step, the timer, the servings and a recipe
+- **Any way up on iPhone Duo.** Closed and on its side (stood like a tent, across the counter) it's
+  short and wide, so the drink goes beside the recipe or the step instead of above it. An ordinary
+  iPhone stays portrait.
+- **Folding or turning never loses your place:** the open drink, the step, the timer, the servings and a recipe
   being edited stay as they were.
 - **The space decides, never the device.** A narrow iPad window and a closed iPhone Duo get the
   phone's page.

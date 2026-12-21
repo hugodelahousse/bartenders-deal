@@ -127,6 +127,9 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   stack), in `DesignSystem/Layout`. Intent: "Wide screens" in `docs/user-journeys.md`.
 - State that must survive folding or resizing (the open page, make mode, a recipe being edited)
   lives in `DetailPane`, above the layouts. A page inside them is rebuilt when they change.
+- `OrientationDelegate` lets iPhone Duo turn and keeps other iPhones in portrait, by the display's
+  shape; Info.plist can't tell them apart. Check closed and on its side too: 594×432 to lay out in,
+  with the bar at either edge.
 - Look at a screen on both: `scripts/peek <route> --device ipad --png`,
   `scripts/shot <route> --device "iPad Pro 13-inch (M5)"` and `--device "iPhone Duo"` (Xcode 27.3's
   own runtime; `BD_DUO_RUNTIME` overrides it). `shot` captures whichever Duo display is lit; fold it

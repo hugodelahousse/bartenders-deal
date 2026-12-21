@@ -64,7 +64,7 @@ struct OnboardingWelcome: View {
   var body: some View {
     GeometryReader { proxy in
       let spread = Spread(
-        size: proxy.size, crease: proxy.crease, fraction: 0.5, stacksWhenTall: true)
+        size: proxy.pageSize, crease: proxy.crease, fraction: 0.5, stacksWhenTall: true)
       SpreadView(spread: spread) {
         GeometryReader { page in
           drinks
@@ -435,9 +435,15 @@ private struct OnboardingFooter: View {
   let title: String
   let id: String
   let action: () -> Void
+  @Environment(\.verticalSizeClass) private var heightClass
 
   var body: some View {
-    VStack(alignment: .leading, spacing: Theme.Space.m) {
+    // One row on a short screen (a closed iPhone Duo on its side), to leave room for the shelf.
+    let layout =
+      heightClass == .compact
+      ? AnyLayout(HStackLayout(spacing: Theme.Space.l))
+      : AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.Space.m))
+    layout {
       if let count {
         MakeCount(count: count).padding(.horizontal, Theme.Space.xs)
       }

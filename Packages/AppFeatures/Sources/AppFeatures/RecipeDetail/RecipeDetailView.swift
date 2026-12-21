@@ -81,7 +81,7 @@ public struct RecipeDetailView: View {
     let isFavorite = book?.contains(recipe.id) ?? false
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     GeometryReader { proxy in
-      let spread = Spread(size: proxy.size, crease: proxy.crease)
+      let spread = Spread(size: proxy.pageSize, crease: proxy.crease)
       SpreadView(spread: spread) {
         RecipePoster(
           recipe: recipe, alsoCalled: recipe.aliases.map(AliasText.line),
@@ -91,10 +91,10 @@ public struct RecipeDetailView: View {
           quantities,
           layout: spread != .single
             ? .facingPoster
-            : proxy.size.width >= Spread.minimumWidth ? .broadsheet(proxy.size) : .phone)
+            : proxy.pageSize.width >= Spread.minimumWidth ? .broadsheet(proxy.pageSize) : .phone)
       }
       .onChange(
-        of: spread != .single || proxy.size.width >= Spread.minimumWidth, initial: true
+        of: spread != .single || proxy.pageSize.width >= Spread.minimumWidth, initial: true
       ) { isSpread = $1 }
     }
     .background(Color.dsBackground)
@@ -131,8 +131,14 @@ public struct RecipeDetailView: View {
     /// The recipe alone, opposite its poster (`Spread`).
     case facingPoster
     /// A tall or square page beside the list on iPad: the name and the drink across the top, then
-    /// what goes in and how to make it, side by side.
+    /// what goes in and how to make it.
     case broadsheet(CGSize)
+
+    /// Ingredients and method side by side. Not on iPad in portrait: with the list that makes
+    /// three narrow columns, and there's the height to stack them.
+    var pairsMethod: Bool {
+      if case .broadsheet(let size) = self { size.width >= 760 } else { false }
+    }
   }
 
   /// The recipe under its hero, or, opposite its poster, from the ingredients on.
@@ -163,7 +169,7 @@ public struct RecipeDetailView: View {
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
-        if case .broadsheet = layout, !typeSize.isAccessibilitySize, !recipe.steps.isEmpty {
+        if layout.pairsMethod, !typeSize.isAccessibilitySize, !recipe.steps.isEmpty {
           HStack(alignment: .top, spacing: Theme.Space.l) {
             VStack(alignment: .leading, spacing: 0) {
               availability
