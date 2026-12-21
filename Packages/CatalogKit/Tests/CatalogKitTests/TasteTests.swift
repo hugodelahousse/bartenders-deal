@@ -52,7 +52,7 @@ import Testing
     // Ties go to the more telling word.
     #expect(Taste([.sweet: 0.67, .bitter: 0.67, .boozy: 0.67]).headline() == [.bitter, .sweet])
     #expect(Taste([.sour: 0.6, .sweet: 0.5, .fruity: 0.4]).headline(limit: 3).count == 3)
-    // A little strength isn't a taste word; the strength meter shows it.
+    // A little strength isn't a taste word.
     #expect(Taste([.boozy: 0.33]).headline() == [])
     #expect(Taste([.sweet: 0.2, .sour: 0.1, .boozy: 0.33]).headline() == [.sweet])
   }

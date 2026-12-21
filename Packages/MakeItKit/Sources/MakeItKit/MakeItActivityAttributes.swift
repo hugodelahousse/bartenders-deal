@@ -125,7 +125,7 @@ extension MakeItSession {
 }
 
 /// A small drawing of the drink for the Lock Screen and Dynamic Island: the silhouette of its
-/// glass, filled with the drink's color. The app derives it from the procedural art (#31).
+/// glass, filled with the drink's color. The app derives it from the recipe's plate.
 public struct DrinkGlyph: Codable, Hashable, Sendable {
   public enum Vessel: String, Codable, Hashable, Sendable, CaseIterable {
     /// Cocktail glass / coupe: a V or bowl on a stem.

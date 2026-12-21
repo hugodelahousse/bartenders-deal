@@ -1,5 +1,7 @@
 import SwiftUI
 
+#if DEBUG || AUTOMATION
+
 /// Component gallery for direction C · Low Light. Each page is also its own route
 /// (`scripts/shot gallery-cards`), so it can be screenshotted and snapshot-tested directly.
 public enum GalleryPage: String, CaseIterable, Identifiable, Sendable {
@@ -351,3 +353,5 @@ struct CardsPage: View {
     }
   }
 }
+
+#endif

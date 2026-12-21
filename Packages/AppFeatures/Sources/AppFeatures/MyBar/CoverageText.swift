@@ -55,7 +55,7 @@ enum CoverageText {
   /// then the swaps in words. `nil` without stand-ins.
   static func swapsText(_ swaps: [(use: String, replaces: String)]) -> Text? {
     guard !swaps.isEmpty else { return nil }
-    return Text.inlineSymbol(swapSymbol, accent: true) + Text(" ") + Text(swapsLine(swaps))
+    return Text("\(Text.inlineSymbol(swapSymbol, accent: true)) \(swapsLine(swaps))")
   }
 
   /// "Bourbon for rye whiskey, ginger ale for ginger beer".
@@ -107,7 +107,7 @@ enum CoverageText {
       let swaps = swaps(in: match)
       let line = swapsLine(swaps)
       return (
-        Text("Can make it with ") + (swapsText(swaps) ?? Text(line)),
+        Text("Can make it with \(swapsText(swaps) ?? Text(line))"),
         "Can make it with \(spokenSwaps(swaps))"
       )
     case .missing:

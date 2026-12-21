@@ -27,6 +27,13 @@ public struct RGBA: Hashable, Sendable {
 
   public var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: alpha) }
 
+  /// Linear mix toward `other` by `amount` (0 = self). Keeps this color's alpha.
+  func mix(_ other: RGBA, _ amount: Double) -> RGBA {
+    RGBA(
+      red: red + (other.red - red) * amount, green: green + (other.green - green) * amount,
+      blue: blue + (other.blue - blue) * amount, alpha: alpha)
+  }
+
   /// This color composited over an opaque `background`.
   public func over(_ background: RGBA) -> RGBA {
     RGBA(

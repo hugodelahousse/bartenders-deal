@@ -4,7 +4,11 @@ Asset pipeline for #8: cocktail illustrations and the app icon.
 
 ## Cocktail illustrations
 
-> **Status:** 20 drinks are bundled; the full 102 run is cancelled (drinks will probably go procedural). Recipes without art show placeholder art via `Artwork.cocktail(recipe)`. The pipeline stays as is for one-off additions.
+> **Status:** not shipped. The Painted art style was dropped before 1.0 (#184): the app bundles no
+> illustrations and no Painted icon, and draws every drink as a `CocktailPlates` plate. The sources
+> (`Assets/cocktails/`) and this pipeline stay in the repo; `generate.py` still writes to the
+> removed `Cocktails.xcassets`, so bringing the style back means re-adding that resource and the
+> `ArtStyle` case.
 
 The style, prompts and generation scripts belong to the illustration style guide, [`docs/illustration-style.md`](../../docs/illustration-style.md) (#13). This pipeline reuses them as they are:
 
@@ -35,6 +39,6 @@ To add a drink: add the recipe in RecipeKit, add its line to `shots.json`, then 
 
 ## App icon
 
-`App/AppIcon-Painted.icon` (the Painted style's alternate icon) is an Icon Composer document: layered SVGs (a coupe glyph with ember liquid on a warm black gradient) + `icon.json`, with Liquid Glass and Default/Dark/Tinted/Clear appearances. Edit it in Icon Composer (Xcode ▸ Open Developer Tool) or by hand. The primary `App/AppIcon.icon` is the Riso one, drawn by `scripts/app-icons`.
+The Painted style's alternate icon (`App/AppIcon-Painted.icon`, removed in #184; it's in git history) was an Icon Composer document. The primary `App/AppIcon.icon` is the Riso one, drawn by `scripts/app-icons`.
 
 `render-icon.sh [out-dir]` renders every appearance of `App/AppIcon.icon` with Icon Composer's `ictool` into a preview strip (`artifacts/art/app-icon.png` by default).

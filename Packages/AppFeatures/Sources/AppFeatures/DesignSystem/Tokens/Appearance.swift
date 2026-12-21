@@ -4,9 +4,10 @@ import Observation
 
 /// How the app draws its cocktails. The user picks one for the whole app (the palette menu in
 /// the Library header, or a long-press on a recipe's art); it also picks the interface's `Skin`.
+///
+/// A third style, Painted (illustrations bundled per recipe), was dropped before 1.0 (#184): a
+/// stored "painted" reads as the default.
 public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
-  /// The painted illustrations (`Cocktails.xcassets`), procedural art where there is none.
-  case painted
   /// Plates: fine linework, white-line on black (`CocktailPlates`).
   case engraved
   /// Plates: spot inks, grain, misregistration. The interface prints like them too.
@@ -16,7 +17,6 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
 
   public var title: String {
     switch self {
-    case .painted: "Painted"
     case .engraved: "Engraved"
     case .riso: "Riso"
     }
@@ -24,7 +24,6 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
 
   public var systemImage: String {
     switch self {
-    case .painted: "paintbrush.pointed"
     case .engraved: "pencil.and.scribble"
     case .riso: "circle.hexagongrid"
     }
@@ -33,10 +32,9 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
   /// The interface that goes with it.
   public var skin: Skin { self == .riso ? .riso : .lowLight }
 
-  /// The plate style, for the two plate looks.
-  var plateStyle: PlateArtStyle? {
+  /// The plate style it draws in.
+  var plate: PlateArtStyle {
     switch self {
-    case .painted: nil
     case .engraved: .engraved
     case .riso: .riso
     }
@@ -48,7 +46,7 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
 
 /// The interface's look: which token values `Theme`, `TextStyle` and the components use.
 public enum Skin: Sendable {
-  /// Direction C: New York and SF on true black, tungsten and ember. Painted and engraved art.
+  /// Direction C: New York and SF on true black, tungsten and ember. Engraved art.
   case lowLight
   /// Low Light, printed: condensed caps and mono labels like the riso plates, spot-ink accents,
   /// an offset second ink under big titles, squarer corners.
