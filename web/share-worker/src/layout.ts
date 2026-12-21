@@ -54,6 +54,12 @@ h3 { font-size: 22px; line-height: 1.1; letter-spacing: .01em; }
 .top a:not(.mark) { font-size: 15px; color: var(--paper); text-decoration: none; padding: 10px 0; }
 .top a.pill { border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; }
 a:hover { text-decoration: underline; }
+/* Links to the pages of drinks by spirit. */
+.shelf { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
+.shelf a { font: 800 21px/1 var(--title); text-transform: uppercase; letter-spacing: .01em; color: var(--paper);
+  text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 12px 18px; }
+.shelf a:hover { border-color: var(--yellow); }
+.shelf [aria-current] { background: var(--paper); color: #000; }
 .foot { margin-top: 72px; border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 15px;
   color: var(--muted); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
@@ -139,7 +145,7 @@ ${head.join("\n")}
 <header class="wrap top"><a class="mark" href="/">Last Word</a>${page.action ?? ""}</header>
 ${page.body}
 <footer class="wrap"><div class="foot">
-<nav aria-label="Last Word"><a href="/">About the app</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+<nav aria-label="Last Word"><a href="/cocktails">Cocktails</a><a href="/">About the app</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 <p>Please drink responsibly.</p>
 </div></footer>
 </body>

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { bySlug, byTaste, cocktailPaths, cocktails, popular, spiritPages } from "../src/catalog.ts";
 import worker, { type Env } from "../src/index.ts";
+import { escape } from "../src/layout.ts";
 import { SUPPORT_EMAIL } from "../src/legal.ts";
 import { clip, splitPour } from "../src/page.ts";
 import { isShareID, newShareID, parseUpload } from "../src/shares.ts";
@@ -299,7 +301,7 @@ test("robots.txt and sitemap.xml", async () => {
   const sitemap = await worker.fetch(new Request("https://share.test/sitemap.xml"), env());
   assert.equal(sitemap.headers.get("content-type"), "application/xml; charset=utf-8");
   const locs = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, ["/", "/support", "/privacy", "/terms"].map((p) => `https://lastwordbar.app${p}`));
+  assert.deepEqual(locs, ["/", ...cocktailPaths, "/support", "/privacy", "/terms"].map((p) => `https://lastwordbar.app${p}`));
   // Every listed page answers.
   for (const loc of locs) {
     const path = new URL(loc).pathname;
@@ -436,4 +438,118 @@ test("every page has the icons, and everything pages load is a file of ours", as
     }
   }
   assert.ok(existsSync(new URL("../public/landing.jpg", import.meta.url)));
+});
+
+// The built-in cocktails (#216)
+
+const visit = async (path: string, e = env()) => worker.fetch(new Request(`https://share.test${path}`), e);
+const between = (html: string, tag: string) => html.match(new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`, "s"))?.[1] ?? "";
+
+test("every built-in recipe has a page with its measures, method and names", async () => {
+  assert.ok(cocktails.length > 100);
+  for (const drink of cocktails) {
+    const response = await visit(`/cocktails/${drink.slug}`);
+    assert.equal(response.status, 200, drink.slug);
+    assert.equal(response.headers.get("x-robots-tag"), null);
+    const html = await response.text();
+    assert.equal(between(html, "h1"), escape(drink.name));
+    for (const text of [drink.summary, drink.glass, ...drink.steps, ...(drink.aliases ?? []), ...drink.ingredients.map((i) => i.name)]) {
+      assert.ok(html.includes(escape(text)), `${drink.slug}: ${text}`);
+    }
+    assert.ok(drink.related.length >= 4, drink.slug);
+    for (const { slug } of drink.related) assert.ok(html.includes(`href="/cocktails/${slug}"`) && bySlug.has(slug), slug);
+    assert.doesNotMatch(html, /undefined|\bnull\b|NaN|noindex/);
+    // The IBA is credited on its own recipes, and only there.
+    assert.equal(html.includes("isn’t affiliated with the IBA"), drink.id.startsWith("iba."), drink.slug);
+  }
+});
+
+test("a drink's page has both units, and its schema.org/Recipe is complete", async () => {
+  const html = await (await visit("/cocktails/negroni")).text();
+  assert.match(html, /30 <small>ml<\/small> <span class="oz mono">1 oz<\/span>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/lastwordbar.app\/cocktails\/negroni">/);
+  for (const drink of cocktails) {
+    const [recipe, crumbs] = schemas(await (await visit(`/cocktails/${drink.slug}`)).text());
+    // What Google requires (name, image) and recommends, where we have it.
+    assert.equal(recipe["@type"], "Recipe");
+    assert.equal(recipe.name, drink.name);
+    assert.equal(recipe.url, `https://lastwordbar.app/cocktails/${drink.slug}`);
+    assert.equal(recipe.image.length, 2);
+    for (const key of ["description", "recipeCategory", "keywords", "recipeYield"]) assert.ok(recipe[key], `${drink.slug} ${key}`);
+    assert.equal(recipe.author.name, "Last Word");
+    assert.match(recipe.totalTime, /^PT\d+M$/);
+    assert.equal(recipe.recipeIngredient.length, drink.ingredients.length + drink.garnish.length);
+    assert.deepEqual(recipe.recipeInstructions.map((s: { text: string }) => s.text), drink.steps);
+    assert.equal(crumbs["@type"], "BreadcrumbList");
+    assert.deepEqual(crumbs.itemListElement.map((c: { position: number }) => c.position), [1, 2, 3].slice(0, crumbs.itemListElement.length));
+    assert.equal(crumbs.itemListElement.at(-1).item, recipe.url);
+  }
+  const [negroni] = schemas(html);
+  assert.deepEqual(negroni.recipeIngredient.slice(0, 2), ["30 ml (1 oz) Gin", "30 ml (1 oz) Campari"]);
+});
+
+test("the index and the spirit pages list their drinks", async () => {
+  const index = await (await visit("/cocktails")).text();
+  for (const { slug } of [...cocktails, ...spiritPages]) assert.ok(index.includes(`href="/cocktails/${slug}"`), slug);
+  assert.equal(popular.length, 12);
+  for (const spirit of spiritPages) {
+    assert.ok(spirit.drinks.length >= 10, `${spirit.slug} is too thin for a page`);
+    assert.ok(!bySlug.has(spirit.slug), "a spirit and a drink can't share an address");
+    const listed = byTaste(spirit.drinks).flatMap((g) => g.drinks);
+    assert.deepEqual(new Set(listed), new Set(spirit.drinks));
+    assert.equal(listed.length, spirit.drinks.length);
+    const html = await (await visit(`/cocktails/${spirit.slug}`)).text();
+    for (const drink of spirit.drinks) assert.ok(html.includes(`href="/cocktails/${drink.slug}"`));
+    assert.equal(schemas(html)[0].mainEntity.numberOfItems, spirit.drinks.length);
+  }
+});
+
+test("titles and descriptions are the pages' own, and fit a search result", async () => {
+  const seen = new Map<string, string>();
+  for (const path of ["/", ...cocktailPaths]) {
+    const html = await (await visit(path)).text();
+    const description = html.match(/<meta name="description" content="([^"]*)"/)![1];
+    for (const text of [between(html, "title"), description]) {
+      assert.equal(seen.get(text), undefined, `${path} repeats ${seen.get(text)}: ${text}`);
+      seen.set(text, path);
+    }
+    assert.ok(description.length > 60, path);
+  }
+});
+
+test("other names, capitals and trailing slashes lead to the one address", async () => {
+  for (const [from, to] of [
+    ["aperol-spritz", "spritz"],
+    ["Negroni", "negroni"],
+    ["negroni/", "negroni"],
+    ["martini", "dry-martini"],
+    ["pi%C3%B1a%20colada", "pina-colada"],
+    ["whisky", "whiskey"],
+  ]) {
+    const response = await visit(`/cocktails/${from}`);
+    assert.equal(response.status, 301, from);
+    assert.equal(response.headers.get("location"), `https://share.test/cocktails/${to}`);
+  }
+  assert.equal((await visit("/cocktails/")).status, 301);
+  for (const missing of ["nope", "%", "negroni/x", "../secret"]) {
+    assert.equal((await visit(`/cocktails/${missing}`)).status, 404, missing);
+  }
+  assert.equal((await visit("/cocktailsx")).status, 404);
+});
+
+test("the sitemap has every cocktail page, and each of them answers", async () => {
+  const xml = await (await visit("/sitemap.xml")).text();
+  const paths = [...xml.matchAll(/<loc>https:\/\/lastwordbar.app(.*?)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(new Set(paths).size, paths.length);
+  for (const path of cocktailPaths) assert.ok(paths.includes(path), path);
+  for (const path of paths) assert.equal((await visit(path)).status, 200, path);
+});
+
+test("cocktail pages follow the App Store setting and load nothing from elsewhere", async () => {
+  for (const path of ["/cocktails", "/cocktails/gin", "/cocktails/negroni"]) {
+    const pending = await (await visit(path)).text();
+    assert.doesNotMatch(pending, /apps\.apple\.com|apple-itunes-app/);
+    assert.match(await (await visit(path, env({ APP_STORE: "live" }))).text(), /apple-itunes-app/);
+    assert.doesNotMatch(pending, /(src|srcset)="(?!\/)|<script(?! type="application\/ld\+json")/);
+  }
 });

@@ -6,6 +6,7 @@
 //   GET  /r/<id>/card.jpg        the preview image the app rendered
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
 //   GET  /                                           the landing page (landing.ts)
+//   GET  /cocktails, /cocktails/<drink or spirit>    the built-in cocktails (cocktails.ts)
 //   GET  /privacy, /support, /terms                  the service's own pages (legal.ts)
 //   GET  /robots.txt, /sitemap.xml                   for search engines (seo.ts)
 //
@@ -15,6 +16,7 @@
 // host, which keeps answering for links sent before the move.
 //
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
+import { cocktailRoute } from "./cocktails.ts";
 import { landingPage } from "./landing.ts";
 import { legalPage, legalPaths } from "./legal.ts";
 import { notFoundPage, sharePage } from "./page.ts";
@@ -99,6 +101,15 @@ export default {
       const [body, type] = path === "/robots.txt" ? [robotsTxt, "text/plain"] : [sitemapXml(), "application/xml"];
       return new Response(method === "HEAD" ? null : body, {
         headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=86400" },
+      });
+    }
+
+    if (/^\/cocktails(\/|$)/.test(path) && (method === "GET" || method === "HEAD")) {
+      const route = cocktailRoute(path, live);
+      if (!route) return notFoundPage("page", live);
+      if ("redirect" in route) return Response.redirect(`${url.origin}${route.redirect}`, 301);
+      return new Response(method === "HEAD" ? null : route.html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
       });
     }
 
