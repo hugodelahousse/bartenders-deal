@@ -322,15 +322,12 @@ func risoDrawing(
     .path(PathData(bandOf(v, body, 0, 0.5, g), closed: true), paint(fill: .ref(id + "d2"))))
   b.append(
     .path(PathData(bandOf(v, body, 0, 0.22, g), closed: true), paint(fill: .ref(id + "d1"))))
-  var fluteLight: PathData? = nil
   if m.isNative, let fl = g.def.flutes, g.stemmed {
-    let flutes = risoFlutes(v, g, fl)
-    for (poly, k) in flutes.panels {
+    for (poly, k) in risoFlutes(v, g, fl) {
       b.append(
         .path(
-          PathData(poly, closed: true), paint(fill: .color(key), fillOpacity: 0.3 + 0.3 * k)))
+          PathData(poly, closed: true), paint(fill: .color(key), fillOpacity: 0.32 + 0.1 * k)))
     }
-    fluteLight = flutes.light
   } else if g.def.flutes != nil || g.def.kiriko != nil {
     let orn = glassOrnament(v, g)
     for (poly, k) in orn.fills {
@@ -434,9 +431,6 @@ func risoDrawing(
     b += cuts.reflections
   }
   o.append(inkPass(b))
-  if let fluteLight {
-    o.append(.path(fluteLight, paint(fill: .color(paper), fillOpacity: lightA(0.55, 0.3))))
-  }
   if m.crushed != nil && !packed {
     o += crushedDome(m, v, &rand, fill: paper, ink: key, fillOpacity: lightA(nil, 0.35)) {
       shardC($0, dome: true)
@@ -547,12 +541,12 @@ func risoDrawing(
 }
 
 /// A ribbed bowl's flutes, printed: every other flute a panel of key ink up to the rounded arch
-/// it ends in, darker where it turns to the light (k), with a floor so the ones at the sides
-/// still read; and a thin knocked-out sliver along each flute's lit edge.
+/// it ends in, with how far it turns to the light (0...1). The tone barely varies with it: heavier
+/// ink breaks up in the grain on the app icon's glass.
 private func risoFlutes(_ v: PlateView, _ g: GlassGeometry, _ fl: GlassDefinition.Flutes)
-  -> (panels: [(poly: [P2], k: Double)], light: PathData)
+  -> [(poly: [P2], k: Double)]
 {
-  let n = Int(fl.n), pitch = tau / fl.n
+  let pitch = tau / fl.n
   // The flute's top: an arch over each rib, as the engraving's scalloped line.
   func top(_ th: Double) -> Double { fl.y1 - 0.04 + 0.034 * g.ribAt(th).squareRoot() }
   func point(_ th: Double, _ y: Double) -> P2 {
@@ -560,27 +554,16 @@ private func risoFlutes(_ v: PlateView, _ g: GlassGeometry, _ fl: GlassDefinitio
     return v.p(V3(r * cos(th), y, r * sin(th)))
   }
   func side(_ th: Double) -> [P2] {
-    let y1 = top(th)
-    return g.side.filter { $0.y >= fl.y0 && $0.y < y1 }.map { point(th, $0.y) } + [point(th, y1)]
+    g.side.filter { $0.y >= fl.y0 && $0.y < top(th) }.map { point(th, $0.y) }
   }
-  var panels: [([P2], Double)] = [], light = PathData()
-  for k in 0..<n {
-    let a = Double(2 * k + 1) * .pi / fl.n, b = a + pitch
-    let a0 = max(a, 0.02), b0 = min(b, .pi - 0.02)
-    guard b0 > a0 + pitch * 0.3 else { continue }
-    let facing = max(0, cos((a0 + b0) / 2))
-    if k % 2 == 0 {
-      let arch = (0...12).map { i -> P2 in
-        let th = lerp(a0, b0, Double(i) / 12)
-        return point(th, top(th))
-      }
-      panels.append((side(a0) + arch.dropFirst() + side(b0).reversed().dropFirst(), facing))
+  return stride(from: 0, to: Int(fl.n), by: 2).compactMap { k in
+    let start = Double(2 * k + 1) * .pi / fl.n
+    let a = max(start, 0.02), b = min(start + pitch, .pi - 0.02)
+    guard b > a + pitch * 0.3 else { return nil }
+    let arch = (0...12).map { i -> P2 in
+      let th = lerp(a, b, Double(i) / 12)
+      return point(th, top(th))
     }
-    // The lit edge: the side of the flute turned to the light, on the right of the bowl.
-    if cos(a0) > 0.1 {
-      let w = pitch * 0.16
-      light.add(side(a0) + side(min(b0, a0 + w)).reversed(), closed: true)
-    }
+    return (side(a) + arch + side(b).reversed(), max(0, cos((a + b) / 2)))
   }
-  return (panels, light)
 }
