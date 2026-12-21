@@ -76,11 +76,11 @@ final class BrowseModel {
 
   func isFavorite(_ id: RecipeID) -> Bool { favoriteIDs.contains(id) }
 
-  /// The other name the search text found this result by, to explain why it's there ("Aperol
-  /// Spritz" on the Spritz). `nil` when its own name matched, or without a name search.
-  func matchedAlias(_ item: BrowseItem) -> String? {
+  /// The name a result's card shows: the one searched for when it's another name for the drink
+  /// ("Aperol Spritz" for the Spritz), else its own.
+  func shownName(_ item: BrowseItem) -> String {
     guard tasteQuery == nil, case .alias(let alias) = item.match(query.searchTerms) else {
-      return nil
+      return item.recipe.name
     }
     return alias
   }
@@ -447,8 +447,7 @@ private struct BrowseContent: View {
     let isFavorite = model.isFavorite(item.id)
     return CardNavigationLink(value: item.recipe, namespace: cardNamespace) {
       RecipeCard(
-        item.recipe.name, artwork: item.artwork,
-        alsoCalled: model.matchedAlias(item).map { AliasText.line([$0]) },
+        model.shownName(item), artwork: item.artwork,
         meta: model.tasteNotes[item.id] ?? availability?(item.id)
       ) {
         if item.recipe.isUserRecipe { MineMarker() }

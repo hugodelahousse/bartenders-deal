@@ -15,21 +15,18 @@ public struct RecipeCard<Accessory: View>: View {
   let artwork: Artwork
   let title: String
   var eyebrow: String?
-  /// Another name for the drink, quietly under the title ("Also called Aperol Spritz").
-  var alsoCalled: String?
   var meta: String?
   let size: Size
   let accessory: Accessory
 
   public init(
     _ title: String, artwork: Artwork, size: Size = .compact, eyebrow: String? = nil,
-    alsoCalled: String? = nil, meta: String? = nil, @ViewBuilder accessory: () -> Accessory
+    meta: String? = nil, @ViewBuilder accessory: () -> Accessory
   ) {
     self.title = title
     self.artwork = artwork
     self.size = size
     self.eyebrow = eyebrow
-    self.alsoCalled = alsoCalled
     self.meta = meta
     self.accessory = accessory()
   }
@@ -61,9 +58,6 @@ public struct RecipeCard<Accessory: View>: View {
         .foregroundStyle(.textPrimary)
         .lineLimit(size == .hero ? 2 : 4)
         .minimumScaleFactor(0.8)
-      if let alsoCalled {
-        Text(alsoCalled).textStyle(.meta).foregroundStyle(.textSecondary).lineLimit(2)
-      }
       if let meta {
         Text(meta).textStyle(.meta).foregroundStyle(.textSecondary).lineLimit(2)
       }
@@ -84,10 +78,10 @@ public struct RecipeCard<Accessory: View>: View {
 extension RecipeCard where Accessory == EmptyView {
   public init(
     _ title: String, artwork: Artwork, size: Size = .compact, eyebrow: String? = nil,
-    alsoCalled: String? = nil, meta: String? = nil
+    meta: String? = nil
   ) {
     self.init(
-      title, artwork: artwork, size: size, eyebrow: eyebrow, alsoCalled: alsoCalled, meta: meta
+      title, artwork: artwork, size: size, eyebrow: eyebrow, meta: meta
     ) { EmptyView() }
   }
 }
@@ -99,6 +93,7 @@ public struct RecipeHeader: View {
   let artwork: Artwork
   let title: String
   var eyebrow: String?
+  /// The drink's other names, quietly under the title ("Also called Papa Doble").
   var alsoCalled: String?
   var description: String?
 

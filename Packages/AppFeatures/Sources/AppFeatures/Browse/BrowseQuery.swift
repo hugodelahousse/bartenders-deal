@@ -142,9 +142,12 @@ struct BrowseItem: Identifiable, Sendable {
     case ingredient
   }
 
-  /// Every term in the name → `.name`; every term in one alias → `.alias`; every term in the name or some ingredient → `.ingredient`.
+  /// Every term in the name → `.name`; every term in one ingredient →
+  /// `.ingredient`; every term in one alias → `.alias`; every term in the name or some ingredient → `.ingredient`.
   func match(_ terms: [String]) -> Match? {
     if terms.allSatisfy(foldedName.contains) { return .name }
+    // One ingredient ("vodka") is an ingredient search, not half of "Vodka Mule".
+    if foldedIngredients.contains(where: { terms.allSatisfy($0.contains) }) { return .ingredient }
     if let index = foldedAliases.firstIndex(where: { terms.allSatisfy($0.contains) }) {
       return .alias(recipe.aliases![index])
     }

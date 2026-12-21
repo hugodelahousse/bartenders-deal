@@ -105,10 +105,10 @@ Don't design those out, but don't optimise for them at the priorities' expense.
     once, so it no longer takes a row; make mode keeps its own servings · units menu.
 
   - Other names (#207): people know our drinks by other names, so search, Siri and Spotlight also
-    match a drink's aliases ("Aperol Spritz", "Rum and Coke"). A result always shows our name; the
-    line "Also called Aperol Spritz" appears under it only when that name is why it matched, above
-    the availability line. The recipe page lists a drink's other names in one quiet line under the
-    title, so you know you landed on the right drink.
+    match a drink's aliases ("Aperol Spritz", "Rum and Coke"). The result's card then shows the
+    name you searched for, with no extra line; searching an ingredient ("vodka") never renames a
+    card. The recipe page is titled with our name and lists the others in one quiet line under
+    it ("Also called Aperol Spritz"), so you know you landed on the right drink.
 
 ### 3. Making it
 
