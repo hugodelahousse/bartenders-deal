@@ -5,15 +5,19 @@
 //   GET  /r/<id>                 web page with Open Graph tags (link previews) + readable recipe
 //   GET  /r/<id>/card.jpg        the preview image the app rendered
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
-//   GET  /, /privacy, /support, /terms               the service's own pages (legal.ts)
+//   GET  /                                           the landing page (landing.ts)
+//   GET  /privacy, /support, /terms                  the service's own pages (legal.ts)
 //   GET  /robots.txt, /sitemap.xml                   for search engines (seo.ts)
+//
+// Images, fonts and icons are static files in public/, which Cloudflare serves before this runs.
 //
 // Served at https://lastwordbar.app (www.lastwordbar.app redirects there) and the old workers.dev
 // host, which keeps answering for links sent before the move.
 //
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
+import { landingPage } from "./landing.ts";
 import { legalPage, legalPaths } from "./legal.ts";
-import { messagePage, sharePage } from "./page.ts";
+import { notFoundPage, sharePage } from "./page.ts";
 import { robotsTxt, sitemapXml } from "./seo.ts";
 import { isShareID, newShareID, parseUpload, UploadError, type StoredShare } from "./shares.ts";
 
@@ -24,6 +28,9 @@ export interface Env {
   APP_ID: string;
   /** Custom URL scheme, used by the page's "Open in Last Word" button. */
   APP_SCHEME: string;
+  /** "live" once the app is on the App Store: every page then links to it. Anything else is
+   * "pending", and pages say it's coming. */
+  APP_STORE?: string;
 }
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -31,6 +38,10 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
     status,
     headers: { "content-type": "application/json", ...headers },
   });
+
+/** Share pages and their pictures stay out of search results. A header, not robots.txt: chat apps
+ * obey robots.txt too, and they need the page for its link preview. */
+const unlisted = { "x-robots-tag": "noindex" };
 
 const immutable = { "cache-control": "public, max-age=31536000, immutable" };
 
@@ -43,6 +54,7 @@ export default {
     }
     const path = url.pathname;
     const method = request.method;
+    const live = env.APP_STORE === "live";
 
     if (path === "/.well-known/apple-app-site-association" || path === "/apple-app-site-association") {
       return json(
@@ -70,18 +82,16 @@ export default {
       const card = await env.SHARES.get(`card:${match[1]}`, "arrayBuffer");
       if (!card) return new Response("Not found", { status: 404 });
       return new Response(method === "HEAD" ? null : card, {
-        headers: { "content-type": "image/jpeg", "content-length": String(card.byteLength), ...immutable },
+        headers: { "content-type": "image/jpeg", "content-length": String(card.byteLength), ...unlisted, ...immutable },
       });
     }
 
     match = path.match(/^\/r\/([^/]+)\/?$/);
     if (match && (method === "GET" || method === "HEAD")) {
       const share = await load(env, match[1]);
-      if (!share) {
-        return messagePage("Link not found", "This share link doesn't exist or was removed.", 404);
-      }
-      return new Response(sharePage(share, match[1], env.APP_SCHEME), {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+      if (!share) return notFoundPage("share", live);
+      return new Response(sharePage(share, match[1], env.APP_SCHEME, live), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600", ...unlisted },
       });
     }
 
@@ -92,12 +102,14 @@ export default {
       });
     }
 
-    const page = legalPaths[path.length > 1 ? path.replace(/\/$/, "") : path];
-    if (page && (method === "GET" || method === "HEAD")) {
-      return new Response(method === "HEAD" ? null : legalPage(page), {
+    const page = legalPaths[path.replace(/\/$/, "")];
+    if ((page || path === "/") && (method === "GET" || method === "HEAD")) {
+      const html = page ? legalPage(page, live) : landingPage(live);
+      return new Response(method === "HEAD" ? null : html, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
       });
     }
+    if (method === "GET" && !path.startsWith("/api/")) return notFoundPage("page", live);
     return json({ error: "not found" }, 404);
   },
 } satisfies ExportedHandler<Env>;

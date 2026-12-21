@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "seed": "node dev/seed.ts",
     "deploy": "wrangler deploy",
     "test": "node --test test/*.test.ts"
   },

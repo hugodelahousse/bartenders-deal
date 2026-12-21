@@ -22,12 +22,24 @@ export interface SharePayload {
   sharedAt: string;
 }
 
-/** Display text for the web page, formatted by the app (amounts, units, step text). */
-export interface Preview {
+export interface Section {
+  heading: string;
+  lines: string[];
+  numbered?: boolean;
+}
+
+/** A recipe (or a book's title and list of drinks) as text. */
+export interface RecipeText {
   title: string;
   subtitle: string;
   description: string;
-  sections: { heading: string; lines: string[]; numbered?: boolean }[];
+  sections: Section[];
+}
+
+/** Display text for the web page, formatted by the app (amounts, units, step text). */
+export interface Preview extends RecipeText {
+  /** A book's drinks in full (#215). Missing in shares from older apps. */
+  recipes?: RecipeText[];
 }
 
 /** What a share id points at in KV (`share:<id>`); the card is stored at `card:<id>`. */
@@ -41,6 +53,7 @@ export interface StoredShare {
 export const limits = {
   uploadBytes: 1_500_000,
   payloadBytes: 512 * 1024,
+  previewBytes: 512 * 1024,
   cardBytes: 800_000,
   shortText: 200,
   name: 40,
@@ -57,6 +70,28 @@ function check(condition: unknown, message: string): asserts condition {
 
 function isText(value: unknown, max: number): value is string {
   return typeof value === "string" && value.length <= max;
+}
+
+/** Checks a recipe's (or book's) text and keeps only the fields the page shows. */
+function cleanText(text: RecipeText, missing: string): RecipeText {
+  check(text && typeof text === "object", missing);
+  check(isText(text.title, limits.shortText) && text.title.trim() !== "", "bad title");
+  check(isText(text.subtitle, limits.shortText), "bad subtitle");
+  check(isText(text.description, limits.longText), "bad description");
+  check(Array.isArray(text.sections) && text.sections.length <= limits.sections, "bad sections");
+  let lineCount = 0;
+  for (const section of text.sections) {
+    check(section && isText(section.heading, limits.shortText), "bad section heading");
+    check(Array.isArray(section.lines) && section.lines.every((l) => isText(l, limits.longText)), "bad lines");
+    lineCount += section.lines.length;
+  }
+  check(lineCount <= limits.lines, "too many lines");
+  return {
+    title: text.title,
+    subtitle: text.subtitle,
+    description: text.description,
+    sections: text.sections.map((s) => ({ heading: s.heading, lines: s.lines, numbered: s.numbered === true })),
+  };
 }
 
 /** Parses an upload body, or throws `UploadError` with a reason safe to return to the client. */
@@ -81,25 +116,13 @@ export function parseUpload(body: string): { share: Omit<StoredShare, "createdAt
   check(payload.sharedBy === undefined || payload.sharedBy === null || isText(payload.sharedBy, limits.name), "bad sharedBy");
   check(new TextEncoder().encode(JSON.stringify(payload)).length <= limits.payloadBytes, "payload too large");
 
-  check(preview && typeof preview === "object", "missing preview");
-  check(isText(preview.title, limits.shortText) && preview.title.trim() !== "", "bad title");
-  check(isText(preview.subtitle, limits.shortText), "bad subtitle");
-  check(isText(preview.description, limits.longText), "bad description");
-  check(Array.isArray(preview.sections) && preview.sections.length <= limits.sections, "bad sections");
-  let lineCount = 0;
-  for (const section of preview.sections) {
-    check(section && isText(section.heading, limits.shortText), "bad section heading");
-    check(Array.isArray(section.lines) && section.lines.every((l) => isText(l, limits.longText)), "bad lines");
-    lineCount += section.lines.length;
+  const cleanPreview: Preview = cleanText(preview, "missing preview");
+  if (preview.recipes !== undefined && preview.recipes !== null) {
+    check(payload.kind === "book" && Array.isArray(preview.recipes), "bad preview recipes");
+    check(preview.recipes.length <= payload.recipes.length, "too many preview recipes");
+    cleanPreview.recipes = preview.recipes.map((r) => cleanText(r, "bad preview recipe"));
   }
-  check(lineCount <= limits.lines, "too many lines");
-
-  const cleanPreview: Preview = {
-    title: preview.title,
-    subtitle: preview.subtitle,
-    description: preview.description,
-    sections: preview.sections.map((s) => ({ heading: s.heading, lines: s.lines, numbered: s.numbered === true })),
-  };
+  check(new TextEncoder().encode(JSON.stringify(cleanPreview)).length <= limits.previewBytes, "preview too large");
 
   let card: Uint8Array | undefined;
   if (upload.card !== undefined) {
