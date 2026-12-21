@@ -1516,7 +1516,7 @@
       "name": "Daiquiri",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Rum, lime and sugar in balance. The simplest sour, and a test of any bartender.",
       "technique": "shake",
       "glass": "cocktail",
@@ -1533,7 +1533,7 @@
       },
       "taste": {
         "sweet": 1,
-        "sour": 3,
+        "sour": 2,
         "boozy": 2
       },
       "ingredients": [
@@ -4093,7 +4093,7 @@
       "name": "Negroni",
       "source": "iba",
       "ibaCategory": "unforgettables",
-      "revision": 4,
+      "revision": 5,
       "summary": "Equal parts gin, Campari and sweet vermouth. Bitter, sweet and strong, the Florentine classic.",
       "technique": "build",
       "glass": "rocks",
@@ -4112,7 +4112,7 @@
       "taste": {
         "sweet": 2,
         "bitter": 3,
-        "boozy": 2,
+        "boozy": 3,
         "herbal": 1
       },
       "ingredients": [
