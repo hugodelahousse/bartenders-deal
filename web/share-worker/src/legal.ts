@@ -3,8 +3,10 @@
 //
 // Static HTML in the Riso look of the app (paper on black, Riso Yellow, a Fluorescent Pink offset
 // under titles), no scripts, no web fonts, no trackers. Links are relative, so the pages work on
-// whichever domain serves the Worker.
+// whichever domain serves the Worker; only the <head>'s canonical and Open Graph URLs name the
+// canonical site (seo.ts, #186). The landing page's one <script> is JSON-LD: data, not code.
 import { escape } from "./page.ts";
+import { appSchema, jsonLD, SITE, smartAppBanner } from "./seo.ts";
 
 /** The support address (Cloudflare Email Routing forwards it, README). Every page reads it from here. */
 export const SUPPORT_EMAIL = "support@lastwordbar.app";
@@ -64,7 +66,7 @@ const titles: Record<LegalPage, string> = {
 };
 
 const descriptions: Record<LegalPage, string> = {
-  home: "Last Word: cocktails you can make with the bottles you have. An iPhone app.",
+  home: "Last Word is a cocktail recipe app for your home bar. Tick the bottles you own, see which drinks you can make tonight, then make one a step at a time. For iPhone.",
   privacy: "How Last Word handles your data: on your iPhone and in your iCloud, no tracking.",
   support: "Help with Last Word, the iPhone cocktail app, and how to reach us.",
   terms: "The terms for using Last Word and its share links.",
@@ -236,7 +238,10 @@ export function legalPage(page: LegalPage): string {
       return `<a href="${href}"${p === page ? ' aria-current="page"' : ""}>${label}</a>`;
     })
     .join("");
-  const title = page === "home" ? "Last Word" : `${titles[page]} · Last Word`;
+  const title = page === "home" ? "Last Word: Cocktail Recipes for Your Home Bar" : `${titles[page]} · Last Word`;
+  const url = `${SITE}${page === "home" ? "/" : `/${page}`}`;
+  // The banner offers the app where people come looking for it, not over the legal text.
+  const banner = page === "home" || page === "support" ? `\n${smartAppBanner()}` : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -244,7 +249,14 @@ export function legalPage(page: LegalPage): string {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(descriptions[page])}">
-<meta name="theme-color" content="#000000">
+<link rel="canonical" href="${url}">${banner}
+<meta property="og:site_name" content="Last Word">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${escape(title)}">
+<meta property="og:description" content="${escape(descriptions[page])}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#000000">${page === "home" ? `\n${jsonLD(appSchema)}` : ""}
 <style>${riso}</style>
 </head>
 <body>

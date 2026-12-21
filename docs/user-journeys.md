@@ -117,7 +117,8 @@ Don't design those out, but don't optimise for them at the priorities' expense.
   3. Servings and ml/oz, changeable mid-way without leaving.
   4. A timer only where you'd otherwise count (stir, shake).
 - **Finish:** the drink, "made", and one tap of feedback (again / fine / not for me) that feeds
-  journey 6. A note is optional, never required.
+  journey 6. A note is optional, never required. "Again" on a third drink or later is the one
+  place the app asks for an App Store rating, once per version (`ReviewPrompt`, #186).
 - **Live Activity:** the same step text with inline quantities and a Next button on the Lock
   Screen; what to pour now in the compact island.
 - **Leave out:** tick-every-ingredient chores, scrolling lists of finished steps, anything that

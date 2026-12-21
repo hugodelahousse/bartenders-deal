@@ -126,6 +126,7 @@ public struct RecipeDetailView: View {
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
     .navigationTitle(recipe.name)
+    .recipeActivity(recipe)
     .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
     .toolbarBackgroundVisibility(.hidden, for: .navigationBar)

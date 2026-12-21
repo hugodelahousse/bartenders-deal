@@ -6,6 +6,7 @@
 //   GET  /r/<id>/card.jpg        the preview image the app rendered
 //   GET  /.well-known/apple-app-site-association   universal links for /r/*
 //   GET  /, /privacy, /support, /terms               the service's own pages (legal.ts)
+//   GET  /robots.txt, /sitemap.xml                   for search engines (seo.ts)
 //
 // Served at https://lastwordbar.app (www.lastwordbar.app redirects there) and the old workers.dev
 // host, which keeps answering for links sent before the move.
@@ -13,6 +14,7 @@
 // Shares are immutable. No accounts: anyone with a link can read it, like a photo link.
 import { legalPage, legalPaths } from "./legal.ts";
 import { messagePage, sharePage } from "./page.ts";
+import { robotsTxt, sitemapXml } from "./seo.ts";
 import { isShareID, newShareID, parseUpload, UploadError, type StoredShare } from "./shares.ts";
 
 export interface Env {
@@ -78,8 +80,15 @@ export default {
       if (!share) {
         return messagePage("Link not found", "This share link doesn't exist or was removed.", 404);
       }
-      return new Response(sharePage(share, match[1], url.origin, env.APP_SCHEME), {
+      return new Response(sharePage(share, match[1], env.APP_SCHEME), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
+      });
+    }
+
+    if ((path === "/robots.txt" || path === "/sitemap.xml") && (method === "GET" || method === "HEAD")) {
+      const [body, type] = path === "/robots.txt" ? [robotsTxt, "text/plain"] : [sitemapXml(), "application/xml"];
+      return new Response(method === "HEAD" ? null : body, {
+        headers: { "content-type": `${type}; charset=utf-8`, "cache-control": "public, max-age=86400" },
       });
     }
 

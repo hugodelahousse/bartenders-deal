@@ -1,6 +1,7 @@
 import CocktailPlates
 import MakeItKit
 import RecipeKit
+import StoreKit
 import SwiftUI
 
 /// "Make it" mode, journey 3 in `docs/user-journeys.md`: one step per screen, read from across
@@ -47,6 +48,8 @@ struct MakeItView: View {
   @State private var againAddedFavorite = false
   @Environment(\.dismiss) private var dismiss
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.reviewPrompt) private var reviewPrompt
+  @Environment(\.requestReview) private var requestReview
 
   init(
     recipe: Recipe, servings: Int = 1, volumeUnit: VolumeUnit = .ml, center: MakeItCenter,
@@ -343,6 +346,14 @@ struct MakeItView: View {
       feedback = option
     }
     madeDrinks.setFeedback(option, for: recipe.id)
+    // A drink they'd make again is the happy moment to ask for a rating (#186). After the
+    // thumbs-up settles, not over it.
+    reviewPrompt?.askIfReady(after: option, drinksMade: madeDrinks.totalMade) {
+      Task {
+        try? await Task.sleep(for: .seconds(1))
+        requestReview()
+      }
+    }
     guard let favorites else { return }
     if option == .again, !favorites.contains(recipe.id) {
       favorites.add(recipe.id)
