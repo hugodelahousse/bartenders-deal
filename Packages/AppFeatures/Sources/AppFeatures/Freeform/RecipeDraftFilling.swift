@@ -48,7 +48,7 @@ extension RecipeDraft {
     my dad swaps in bourbon when he's out of rye
     """
 
-  static let unavailableReason = "This iPhone doesn't support Apple Intelligence."
+  static let unavailableReason = "This device doesn't support Apple Intelligence."
 
   /// `editor/freeform/parsed`: the sample read into the editor, guesses highlighted.
   static func parsedDraft() -> RecipeDraft {

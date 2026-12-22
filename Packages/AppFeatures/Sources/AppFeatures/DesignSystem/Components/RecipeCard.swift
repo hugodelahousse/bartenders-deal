@@ -1,4 +1,5 @@
 import CocktailPlates
+import RecipeKit
 import SwiftUI
 
 /// Recipe card: frameless artwork with the name set on it.
@@ -199,5 +200,91 @@ public struct RecipeHeader: View {
       .padding(.top, Theme.Space.m)
       .legibilityScrim(fade: 60, bleed: .init(top: 0, leading: 40, bottom: 0, trailing: 40))
     }
+  }
+}
+
+/// The recipe's page opposite the recipe itself, on a full-width iPad page and an open iPhone Duo:
+/// the whole drink, as large as the page allows, over its name and description. It stays put while
+/// the recipe scrolls beside (or under) it.
+struct RecipePoster: View {
+  let recipe: Recipe
+  var alsoCalled: String?
+  var description: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.l) {
+      ArtworkView(.recipeCentered(recipe))
+        .aspectRatio(3 / 4, contentMode: .fit)
+        .frame(maxWidth: 560)
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
+        .contextMenu { ArtStylePicker() }
+      RecipeTitleBlock(
+        name: recipe.name, style: .recipeTitle, alsoCalled: alsoCalled, description: description
+      )
+      // The words keep their room; the drink takes what's left.
+      .layoutPriority(1)
+    }
+    .frame(maxHeight: .infinity)
+    .padding(.horizontal, Theme.Space.xxl)
+    .padding(.bottom, Theme.Space.xxl)
+  }
+}
+
+/// The top of a recipe on a tall or square page (beside the list on iPad): its name and
+/// description, and the drink next to them.
+struct RecipeMasthead: View {
+  let recipe: Recipe
+  var alsoCalled: String?
+  var description: String?
+  let height: CGFloat
+
+  /// A good part of the page, leaving the ingredients and the first steps in view under it.
+  static func height(in page: CGSize) -> CGFloat {
+    min(560, max(280, min(page.width * 0.62, page.height * 0.44))).rounded()
+  }
+
+  var body: some View {
+    HStack(spacing: Theme.Space.l) {
+      RecipeTitleBlock(
+        name: recipe.name, style: .displayLarge, alsoCalled: alsoCalled, description: description)
+      ArtworkView(.recipeCentered(recipe))
+        .aspectRatio(3 / 4, contentMode: .fit)
+        // The plate leaves room around its glass: let that run past the header, so the glass
+        // itself fills it.
+        .frame(height: height * 1.22)
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .contentShape(.rect)
+        .contextMenu { ArtStylePicker() }
+    }
+    .frame(height: height)
+    .padding(.horizontal, Theme.Space.textInset)
+  }
+}
+
+/// A recipe's name, its other names and its description.
+private struct RecipeTitleBlock: View {
+  let name: String
+  let style: TextStyle
+  var alsoCalled: String?
+  var description: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: Theme.Space.s) {
+      Text(name)
+        .textStyle(style)
+        .foregroundStyle(.textPrimary)
+        .minimumScaleFactor(0.6)
+        .accessibilityAddTraits(.isHeader)
+      if let alsoCalled {
+        Text(alsoCalled).textStyle(.meta).foregroundStyle(.textSecondary)
+      }
+      if let description {
+        Text(description).textStyle(.lede).foregroundStyle(.textSecondary)
+      }
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

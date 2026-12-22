@@ -72,24 +72,68 @@ struct CatalogItemDetailView: View {
   }
 
   var body: some View {
+    GeometryReader { proxy in
+      let spread = Spread(size: proxy.pageSize, crease: proxy.crease)
+      SpreadView(spread: spread) {
+        poster
+      } second: {
+        page(
+          header: spread != .single
+            ? .none : proxy.pageSize.width >= Spread.minimumWidth ? .masthead : .stacked)
+      }
+    }
+    .background(Color.dsBackground)
+    .navigationTitle(item.name)
+    .navigationBarTitleDisplayMode(.inline)
+  }
+
+  /// The bottle on a page of its own, opposite what it's for (iPad, an open iPhone Duo).
+  private var poster: some View {
+    GeometryReader { space in
+      VStack(alignment: .leading, spacing: Theme.Space.xl) {
+        CatalogThumbnailView(item: item, height: min(460, max(140, space.size.height - 210)))
+          .frame(maxWidth: .infinity)
+        itemDescription
+          .fixedSize(horizontal: false, vertical: true)
+          .layoutPriority(1)
+      }
+      .frame(maxHeight: .infinity)
+    }
+    .padding(.horizontal, Theme.Space.xxl)
+    .padding(.bottom, Theme.Space.xxl)
+  }
+
+  private enum Header { case none, stacked, masthead }
+
+  private func page(header: Header) -> some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Theme.Space.xl) {
-        CatalogThumbnailView(item: item)
-          .clipShape(.rect(cornerRadius: Theme.Radius.heroCard))
-        itemDescription
+        switch header {
+        case .none:
+          EmptyView()
+        case .stacked:
+          CatalogThumbnailView(item: item)
+            .clipShape(.rect(cornerRadius: Theme.Radius.heroCard))
+          itemDescription
+        case .masthead:
+          // A tall or square page (beside the shelf on iPad): the bottle next to its words.
+          HStack(spacing: Theme.Space.l) {
+            itemDescription.frame(maxWidth: .infinity, alignment: .leading)
+            CatalogThumbnailView(item: item, height: 340).frame(maxWidth: .infinity)
+          }
+        }
         if !brands.isEmpty || item.lookFor != nil { brandsSection }
         if let bars, !keys.isEmpty {
-          barSection(bars)
+          barSection(bars, asGrid: header != .stacked)
         } else {
-          drinks(Self.usedInTitle, related.map { ($0, nil) }, id: "catalog.recipe")
+          drinks(
+            Self.usedInTitle, related.map { ($0, nil) }, id: "catalog.recipe",
+            asGrid: header != .stacked)
         }
       }
       .padding(.horizontal, Theme.Space.textInset)
       .padding(.vertical, Theme.Space.xl)
     }
-    .background(Color.dsBackground)
-    .navigationTitle(item.name)
-    .navigationBarTitleDisplayMode(.inline)
   }
 
   private var itemDescription: some View {
@@ -139,7 +183,7 @@ struct CatalogItemDetailView: View {
   /// The item at the current bar: whether you own it (a toggle), then drinks as cards. Owned, the
   /// drinks the bar makes with it; not owned, the drinks adding it would unlock. Then every other
   /// drink that uses it, closest to makeable first.
-  private func barSection(_ bars: BarStore) -> some View {
+  private func barSection(_ bars: BarStore, asGrid: Bool) -> some View {
     let bar = bars.current
     let owned = Set(keys).isSubset(of: bar.ingredients)
     let graph = index.matcher.graph
@@ -191,49 +235,66 @@ struct CatalogItemDetailView: View {
           .foregroundStyle(Color.textSecondary)
           .accessibilityIdentifier("catalog.unlocks.summary")
         if !drinks.isEmpty {
-          carousel(drinks, id: "catalog.unlocks")
+          cards(drinks, id: "catalog.unlocks", asGrid: asGrid)
             .padding(.top, Theme.Space.xs)
         }
       }
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("catalog.bar")
       self.drinks(
-        drinks.isEmpty ? Self.usedInTitle : "Also \(Self.usedInTitle)", rest, id: "catalog.recipe")
+        drinks.isEmpty ? Self.usedInTitle : "Also \(Self.usedInTitle)", rest, id: "catalog.recipe",
+        asGrid: asGrid)
     }
   }
 
   /// A titled carousel of drinks; nothing when there are none.
   @ViewBuilder private func drinks(
-    _ title: String, _ drinks: [(recipe: Recipe, meta: String?)], id: String
+    _ title: String, _ drinks: [(recipe: Recipe, meta: String?)], id: String,
+    asGrid: Bool
   ) -> some View {
     if !drinks.isEmpty {
       VStack(alignment: .leading, spacing: Theme.Space.m) {
         SectionHeader(title, detail: "\(drinks.count)")
-        carousel(drinks, id: id)
+        cards(drinks, id: id, asGrid: asGrid)
       }
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("\(id)s")
     }
   }
 
-  /// Recipe cards in a row that scrolls sideways, edge to edge; a tap opens the drink.
-  private func carousel(_ drinks: [(recipe: Recipe, meta: String?)], id: String) -> some View {
-    ScrollView(.horizontal) {
-      LazyHStack(spacing: Theme.Space.cardGap) {
-        ForEach(drinks, id: \.recipe.id) { drink in
-          CardNavigationLink(value: drink.recipe, namespace: cardNamespace) {
-            RecipeCard(drink.recipe.name, artwork: .recipe(drink.recipe), meta: drink.meta)
-              .frame(width: Self.cardWidth)
-              .cardZoomSource(drink.recipe.id, in: cardNamespace)
-          }
-          .buttonStyle(.plain)
-          .accessibilityIdentifier("\(id).\(drink.recipe.id)")
-        }
+  /// Recipe cards; a tap opens the drink. On a phone, a row that scrolls sideways, edge to edge;
+  /// with more room, all of them.
+  @ViewBuilder private func cards(
+    _ drinks: [(recipe: Recipe, meta: String?)], id: String, asGrid: Bool
+  ) -> some View {
+    if asGrid {
+      LazyVGrid(
+        columns: [
+          GridItem(.adaptive(minimum: 140), spacing: Theme.Space.cardGap, alignment: .top)
+        ],
+        spacing: Theme.Space.cardGap
+      ) {
+        ForEach(drinks, id: \.recipe.id) { card($0, id: id) }
       }
-      .padding(.horizontal, Theme.Space.textInset)
+    } else {
+      ScrollView(.horizontal) {
+        LazyHStack(spacing: Theme.Space.cardGap) {
+          ForEach(drinks, id: \.recipe.id) { card($0, id: id).frame(width: Self.cardWidth) }
+        }
+        .padding(.horizontal, Theme.Space.textInset)
+      }
+      .scrollIndicators(.hidden)
+      .padding(.horizontal, -Theme.Space.textInset)
     }
-    .scrollIndicators(.hidden)
-    .padding(.horizontal, -Theme.Space.textInset)
+  }
+
+  private func card(_ drink: (recipe: Recipe, meta: String?), id: String) -> some View {
+    CardNavigationLink(value: drink.recipe, namespace: cardNamespace) {
+      RecipeCard(drink.recipe.name, artwork: .recipe(drink.recipe), meta: drink.meta)
+        .cardZoomSource(drink.recipe.id, in: cardNamespace)
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("\(id).\(drink.recipe.id)")
   }
 
   /// As wide as Explore's cards.

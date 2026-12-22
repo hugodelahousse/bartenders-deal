@@ -122,6 +122,7 @@ public struct ChipRow<Content: View>: View {
           .padding(.horizontal, Theme.Space.gutter)
       }
     }
+    .fadesAtListEdge()
     .scrollIndicators(.hidden)
   }
 }

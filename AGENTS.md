@@ -121,6 +121,21 @@ Build output goes to `artifacts/logs/*.log`; on failure the scripts print only t
   (missing ones are recorded on first run; `--record` re-records; diffs in `artifacts/snapshot-failures/`).
   It's off by default until we commit references, starting with design-system components.
 
+## iPad and iPhone Duo
+- Layouts follow the space, never the device or its orientation: `Spread` (two pages, which always
+  meet at iPhone Duo's crease) and `ListDetail` (a list with its page beside it, or the phone's one
+  stack), in `DesignSystem/Layout`. Intent: "Wide screens" in `docs/user-journeys.md`.
+- State that must survive folding or resizing (the open page, make mode, a recipe being edited)
+  lives in `DetailPane`, above the layouts. A page inside them is rebuilt when they change.
+- `OrientationDelegate` lets iPhone Duo turn and keeps other iPhones in portrait, by the display's
+  shape; Info.plist can't tell them apart. Check closed and on its side too: 594×432 to lay out in,
+  with the bar at either edge.
+- Look at a screen on both: `scripts/peek <route> --device ipad --png`,
+  `scripts/shot <route> --device "iPad Pro 13-inch (M5)"` and `--device "iPhone Duo"` (Xcode 27.3's
+  own runtime; `BD_DUO_RUNTIME` overrides it). `shot` captures whichever Duo display is lit; fold it
+  in Simulator's Device menu. Tap controls near the crease for real: what's drawn there can miss
+  touches.
+
 ## Recipe data
 - The app opens `RecipeLibrary.live()` at launch: RecipeKit's on-disk SwiftData store, with the
   bundled seeds (IBA + common classics) imported every launch (idempotent; only new or newer-revision recipes are written).

@@ -361,6 +361,7 @@ struct BrowseView: View {
         .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
+    .fadesChipRowsAtBar()
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
     .task(id: recipes.count) { if let explore { model.tastes = explore.model.tastes } }
@@ -418,8 +419,15 @@ private struct BrowseContent: View {
   @Namespace private var cardNamespace
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private let columns = Array(
-    repeating: GridItem(.flexible(), spacing: Theme.Space.cardGap, alignment: .top), count: 2)
+  @Environment(\.horizontalSizeClass) private var widthClass
+
+  /// Two cards across on a phone; as many as fit on iPad and an open iPhone Duo.
+  private var columns: [GridItem] {
+    widthClass == .regular
+      ? [GridItem(.adaptive(minimum: 190), spacing: Theme.Space.cardGap, alignment: .top)]
+      : Array(
+        repeating: GridItem(.flexible(), spacing: Theme.Space.cardGap, alignment: .top), count: 2)
+  }
 
   var body: some View {
     ScrollView {
@@ -473,6 +481,11 @@ private struct BrowseContent: View {
     .navigationTitle(title)
     .toolbarTitleDisplayMode(.inlineLarge)
     .toolbar { titleBar }
+    .onGeometryChange(for: Bool.self) {
+      $0.safeAreaInsets.leading > 0
+    } action: {
+      titleLeading = $0 ? Theme.Space.gutter : 0
+    }
     .background(Color.dsBackground)
   }
 
@@ -480,13 +493,16 @@ private struct BrowseContent: View {
   /// so it never shows this bar: anything you need there goes in the content, not here (#194). A real bar, not a hidden one with a
   /// header in the content: a hidden root bar loses the pushed page's bar when a zoom back-swipe
   /// is cancelled (#137).
+  /// As `DetailPane.titleLeading`: iPhone Duo's bar on the leading side takes the title's margin.
+  @State private var titleLeading: CGFloat = 0
+
   @ToolbarContentBuilder private var titleBar: some ToolbarContent {
     ToolbarItem(placement: .largeTitle) {
       Text(title)
         .textStyle(.display)
         .foregroundStyle(.textPrimary)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, Theme.Space.xs)
+        .padding(.leading, Theme.Space.xs + titleLeading)
         .accessibilityAddTraits(.isHeader)
     }
     if let create {
@@ -507,6 +523,7 @@ private struct BrowseContent: View {
         if item.recipe.isUserRecipe { MineMarker() }
       }
       .cardZoomSource(item.recipe.id, in: cardNamespace)
+      .hoverEffect(.lift)
     }
     .buttonStyle(.plain)
     .overlay(alignment: .topTrailing) {

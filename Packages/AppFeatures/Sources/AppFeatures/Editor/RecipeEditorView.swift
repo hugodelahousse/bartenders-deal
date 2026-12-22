@@ -113,6 +113,7 @@ struct RecipeEditorView: View {
           if let startsAt { proxy.scrollTo(startsAt.rawValue, anchor: UnitPoint(x: 0, y: 0.15)) }
         }
       }
+      .readableRows()
       .scrollContentBackground(.hidden)
       .background(Color.dsBackground)
       .scrollDismissesKeyboard(.interactively)

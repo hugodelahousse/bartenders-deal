@@ -7,7 +7,8 @@ import SwiftUI
 /// bottles and produce in the wings. It never owns a touch or tracks progress.
 struct MakeItShelf: View {
   let recipe: Recipe
-  private let height: CGFloat = 126
+  var zoom: CGFloat = 1
+  private var height: CGFloat { 126 * zoom }
 
   @MainActor
   static func items(for recipe: Recipe) -> [CatalogItem] {
@@ -62,8 +63,8 @@ struct MakeItShelf: View {
     return CatalogThumbnailView(item: item, height: height)
       .frame(width: height * CatalogArtRenderer.aspect)
       .scaleEffect(drawingHeight / height, anchor: .bottom)
-      .offset(y: drawingHeight * foot - 8)
-      .frame(minWidth: 0, maxWidth: 84, maxHeight: height, alignment: .bottom)
+      .offset(y: drawingHeight * foot - 8 * zoom)
+      .frame(minWidth: 0, maxWidth: 84 * zoom, maxHeight: height, alignment: .bottom)
   }
 
   private var ledge: some View {

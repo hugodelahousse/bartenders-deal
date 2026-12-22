@@ -36,6 +36,8 @@ public struct RecipeDetailView: View {
   private let initialSection: Section?
   private let initialNoteDraft: RecipeNotesSection.Draft?
   @State private var showsTitle = false
+  /// Laid out for a wide space: the art keeps clear of the bar instead of running under it.
+  @State private var isSpread = false
   @State private var selectedIngredientItem: CatalogItem?
   @State private var isMaking = false
   @State private var editorDraft: RecipeDraft?
@@ -43,6 +45,9 @@ public struct RecipeDetailView: View {
   @State private var pushedRemix: Recipe?
   @State private var confirmsDelete = false
   @Environment(\.dismiss) private var dismiss
+  /// Beside a list, or one that can be: make mode and the editor open from there, so they stay up
+  /// when iPhone Duo opens or closes and this page moves.
+  @Environment(\.detailPane) private var pane
 
   /// The library's current copy, so edits to a user recipe show up here.
   private var recipe: Recipe { library?.recipe(id: initialRecipe.id) ?? initialRecipe }
@@ -75,21 +80,112 @@ public struct RecipeDetailView: View {
   @ViewBuilder private var page: some View {
     let isFavorite = book?.contains(recipe.id) ?? false
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
-    ScrollView {
+    GeometryReader { proxy in
+      let spread = Spread(size: proxy.pageSize, crease: proxy.crease)
+      SpreadView(spread: spread) {
+        RecipePoster(
+          recipe: recipe, alsoCalled: recipe.aliases.map(AliasText.line),
+          description: recipe.summary)
+      } second: {
+        recipeScroll(
+          quantities,
+          layout: spread != .single
+            ? .facingPoster
+            : proxy.pageSize.width >= Spread.minimumWidth ? .broadsheet(proxy.pageSize) : .phone)
+      }
+      .onChange(
+        of: spread != .single || proxy.pageSize.width >= Spread.minimumWidth, initial: true
+      ) { isSpread = $1 }
+    }
+    .background(Color.dsBackground)
+    .task(id: recipe) {
+      guard recipe.isUserRecipe else { return }
+      _ = await planner?.plan(for: recipe)
+    }
+    .fullScreenCover(isPresented: $isMaking) {
+      MakeItView(
+        recipe: recipe, servings: servings, volumeUnit: volumeUnit, center: .shared,
+        gathering: MakeItCenter.shared.session.map { $0.recipeID != recipe.id || $0.isFinished }
+          ?? true
+      )
+      .lowLightTheme()
+    }
+    .onAppear {
+      if let kept = pane?.servings[recipe.id] { servings = kept }
+    }
+    .onChange(of: servings) { _, servings in pane?.servings[recipe.id] = servings }
+    .sensoryFeedback(.selection, trigger: volumeUnit)
+    .navigationTitle(recipe.name)
+    .recipeActivity(recipe)
+    .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+    // The art is the top of the page: no edge blur over it until content scrolls under the bar.
+    .scrollEdgeEffectHidden(!showsTitle && !isSpread, for: .top)
+    .toolbar { toolbar(isFavorite: isFavorite) }
+  }
+
+  private enum PageLayout: Equatable {
+    /// One column under the hero.
+    case phone
+    /// The recipe alone, opposite its poster (`Spread`).
+    case facingPoster
+    /// A tall or square page beside the list on iPad: the name and the drink across the top, then
+    /// what goes in and how to make it.
+    case broadsheet(CGSize)
+
+    /// Ingredients and method side by side. Not on iPad in portrait: with the list that makes
+    /// three narrow columns, and there's the height to stack them.
+    var pairsMethod: Bool {
+      if case .broadsheet(let size) = self { size.width >= 760 } else { false }
+    }
+  }
+
+  /// The recipe under its hero, or, opposite its poster, from the ingredients on.
+  private func recipeScroll(_ quantities: RecipeQuantities, layout: PageLayout) -> some View {
+    let titleBottom: CGFloat =
+      switch layout {
+      case .phone: RecipeHeader.textTop - 40
+      case .facingPoster: .infinity
+      case .broadsheet(let size): RecipeMasthead.height(in: size) * 0.6
+      }
+    return ScrollView {
       VStack(alignment: .leading, spacing: 0) {
-        RecipeHeader(
-          recipe.name, artwork: .recipeHero(recipe),
-          alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.summary)
+        switch layout {
+        case .phone:
+          RecipeHeader(
+            recipe.name, artwork: .recipeHero(recipe),
+            alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.summary)
+        case .broadsheet(let size):
+          RecipeMasthead(
+            recipe: recipe, alsoCalled: recipe.aliases.map(AliasText.line),
+            description: recipe.summary, height: RecipeMasthead.height(in: size))
+        case .facingPoster:
+          EmptyView()
+        }
         if let name = recipe.importedFrom?.sharedBy {
           SharedByLine(name: name)
         }
         if let library, let parent = library.parent(of: recipe) {
           RemixLineage(parent: parent)
         }
-        availability
-        ingredients(quantities).id(Section.ingredients)
-        if !recipe.garnishes.isEmpty { garnish(quantities) }
-        if !recipe.steps.isEmpty { method(quantities).id(Section.method) }
+        if layout.pairsMethod, !typeSize.isAccessibilitySize, !recipe.steps.isEmpty {
+          HStack(alignment: .top, spacing: Theme.Space.l) {
+            VStack(alignment: .leading, spacing: 0) {
+              availability
+              ingredients(quantities).id(Section.ingredients)
+              if !recipe.garnishes.isEmpty { garnish(quantities) }
+            }
+            .frame(maxWidth: .infinity)
+            method(quantities, top: Theme.Space.l).id(Section.method)
+              .frame(maxWidth: .infinity)
+          }
+        } else {
+          availability
+          ingredients(quantities).id(Section.ingredients)
+          if !recipe.garnishes.isEmpty { garnish(quantities) }
+          if !recipe.steps.isEmpty { method(quantities).id(Section.method) }
+        }
         likeThisBut
         if let library, !library.remixes(of: recipe.id).isEmpty {
           RemixList(remixes: library.remixes(of: recipe.id))
@@ -104,74 +200,54 @@ public struct RecipeDetailView: View {
       .padding(.bottom, Theme.Space.xxl)
     }
     .scrollPosition($position)
-    .task(id: recipe) {
-      guard recipe.isUserRecipe else { return }
-      _ = await planner?.plan(for: recipe)
-    }
     .safeAreaInset(edge: .bottom, spacing: 0) { makeBar }
-    .fullScreenCover(isPresented: $isMaking) {
-      MakeItView(
-        recipe: recipe, servings: servings, volumeUnit: volumeUnit, center: .shared,
-        gathering: MakeItCenter.shared.session.map { $0.recipeID != recipe.id || $0.isFinished }
-          ?? true
-      )
-      .lowLightTheme()
-    }
     .onAppear {
       if let initialSection { position.scrollTo(id: initialSection, anchor: .top) }
     }
     .scrollIndicators(.hidden)
-    .sensoryFeedback(.selection, trigger: volumeUnit)
-    .ignoresSafeArea(edges: .top)
-    .background(Color.dsBackground)
+    .ignoresSafeArea(edges: layout == .phone ? .top : [])
     .onScrollGeometryChange(for: Bool.self) { geometry in
       // Show the name in the bar once the big title has scrolled under it.
-      geometry.contentOffset.y > RecipeHeader.textTop - 40
+      geometry.contentOffset.y > titleBottom
     } action: { _, isPastTitle in
       withAnimation(Theme.Motion.snappy) { showsTitle = isPastTitle }
     }
-    .navigationTitle(recipe.name)
-    .recipeActivity(recipe)
-    .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
-    .navigationBarTitleDisplayMode(.inline)
-    .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-    // The art is the top of the page: no edge blur over it until content scrolls under the bar.
-    .scrollEdgeEffectHidden(!showsTitle, for: .top)
-    .toolbar {
-      ToolbarItem(placement: .principal) {
-        Text(recipe.name)
-          .textStyle(.label)
-          .foregroundStyle(.textPrimary)
-          .opacity(showsTitle ? 1 : 0)
-          .accessibilityHidden(!showsTitle)
-      }
-      // Plain toolbar buttons: the bar sets them in Liquid Glass itself. The heart (Favorites)
-      // stands alone; sharing and the recipe's other actions ("…") share a group.
-      if let book {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button {
-            book.toggle(recipe.id)
-          } label: {
-            Image(systemName: isFavorite ? "heart.fill" : "heart")
-              .foregroundStyle(isFavorite ? Color.action : Color.textPrimary)
-              .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-          }
-          .accessibilityLabel(Favorites.title(isFavorite: isFavorite))
-          .accessibilityAddTraits(isFavorite ? .isSelected : [])
-          .accessibilityIdentifier("detail.favorite")
-          .sensoryFeedback(.selection, trigger: isFavorite)
-        }
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
-      }
-      ToolbarItem(placement: .topBarTrailing) {
-        ShareButton(request: { .recipe(recipe) }, volumeUnit: volumeUnit) {
-          Image(systemName: "square.and.arrow.up")
-        }
-        .accessibilityLabel("Share recipe")
-        .accessibilityIdentifier("detail.share")
-      }
-      ToolbarItem(placement: .topBarTrailing) { moreActions }
+  }
+
+  @ToolbarContentBuilder private func toolbar(isFavorite: Bool) -> some ToolbarContent {
+    ToolbarItem(placement: .principal) {
+      Text(recipe.name)
+        .textStyle(.label)
+        .foregroundStyle(.textPrimary)
+        .opacity(showsTitle ? 1 : 0)
+        .accessibilityHidden(!showsTitle)
     }
+    // Plain toolbar buttons: the bar sets them in Liquid Glass itself. The heart (Favorites)
+    // stands alone; sharing and the recipe's other actions ("…") share a group.
+    if let book {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button {
+          book.toggle(recipe.id)
+        } label: {
+          Image(systemName: isFavorite ? "heart.fill" : "heart")
+            .foregroundStyle(isFavorite ? Color.action : Color.textPrimary)
+            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+        }
+        .accessibilityLabel(Favorites.title(isFavorite: isFavorite))
+        .accessibilityAddTraits(isFavorite ? .isSelected : [])
+        .accessibilityIdentifier("detail.favorite")
+        .sensoryFeedback(.selection, trigger: isFavorite)
+      }
+      ToolbarSpacer(.fixed, placement: .topBarTrailing)
+    }
+    ToolbarItem(placement: .topBarTrailing) {
+      ShareButton(request: { .recipe(recipe) }, volumeUnit: volumeUnit) {
+        Image(systemName: "square.and.arrow.up")
+      }
+      .accessibilityLabel("Share recipe")
+      .accessibilityIdentifier("detail.share")
+    }
+    ToolbarItem(placement: .topBarTrailing) { moreActions }
   }
 
   // MARK: Remix, edit, delete
@@ -186,12 +262,12 @@ public struct RecipeDetailView: View {
       if library != nil {
         Divider()
         Button("Remix", systemImage: "arrow.triangle.branch") {
-          editorDraft = .remix(of: recipe, in: volumeUnit)
+          edit(.remix(of: recipe, in: volumeUnit))
         }
       }
       if library != nil, recipe.isUserRecipe {
         Button("Edit", systemImage: "pencil") {
-          editorDraft = .edit(recipe, in: volumeUnit)
+          edit(.edit(recipe, in: volumeUnit))
         }
         Divider()
         Button("Delete Recipe", systemImage: "trash", role: .destructive) {
@@ -203,6 +279,18 @@ public struct RecipeDetailView: View {
     }
     .accessibilityLabel("Recipe actions")
     .accessibilityIdentifier("detail.actions")
+  }
+
+  private func edit(_ draft: RecipeDraft) {
+    if let pane { pane.editing = draft } else { editorDraft = draft }
+  }
+
+  private func make() {
+    if let pane {
+      pane.making = .init(recipe: recipe, servings: servings, volumeUnit: volumeUnit)
+    } else {
+      isMaking = true
+    }
   }
 
   private var otherUnit: VolumeUnit { volumeUnit == .ml ? .oz : .ml }
@@ -324,16 +412,18 @@ public struct RecipeDetailView: View {
     HStack(spacing: Theme.Space.m) {
       ServingsStepper(count: $servings)
       Button {
-        isMaking = true
+        make()
       } label: {
         Label("Make it", systemImage: "play.fill").lineLimit(1).minimumScaleFactor(0.6)
       }
       .buttonStyle(.primaryAction)
+      .keyboardShortcut(.return)
       .accessibilityIdentifier("detail.make-it")
     }
     // One row over the recipe, like the tab bar under it: at the largest sizes it would wrap letter
     // by letter and cover the page.
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    .readableWidth()
     .padding(.horizontal, Theme.Space.gutter)
     .padding(.top, Theme.Space.l)
     .padding(.bottom, Theme.Space.s)
@@ -444,7 +534,9 @@ public struct RecipeDetailView: View {
   /// Steps are read from a phone propped on the back bar: bigger than body copy, high contrast,
   /// each ingredient's quantity in the sentence at the servings and unit chosen above, so nobody
   /// scrolls back up mid-pour (journey 3).
-  private func method(_ quantities: RecipeQuantities) -> some View {
+  private func method(
+    _ quantities: RecipeQuantities, top: CGFloat = Theme.Space.section
+  ) -> some View {
     let steps = StepText.parts(recipe, quantities: quantities)
     return VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
@@ -461,7 +553,7 @@ public struct RecipeDetailView: View {
       }
     }
     .padding(.horizontal, Theme.Space.textInset)
-    .padding(.top, Theme.Space.section)
+    .padding(.top, top)
   }
 
   // MARK: Footer

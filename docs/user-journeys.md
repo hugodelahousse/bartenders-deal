@@ -349,6 +349,26 @@ tab or a journey's path.
 - **Same thing, same look.** Quantities, coverage marks, strength and taste render the same in
   lists, detail, make mode and the Live Activity.
 
+## Wide screens: iPad and iPhone Duo
+
+Same journeys, same order of information; more room means fewer taps, not more things.
+
+- **The list stays, the page opens beside it.** Recipes starts with tonight's top pick already open,
+  so journey 1's answer takes 0 taps and make mode 1. Ingredients starts with the shopping list.
+- **Fill the page, don't float in it.** A tall or square page puts the name and the drink across the
+  top, then ingredients and method: side by side in landscape, stacked in portrait, where the list
+  and two more columns would be three narrow ones. Only a space clearly wider than tall gets a poster
+  opposite the recipe.
+- **Pages meet at the fold.** On iPhone Duo nothing you read or tap sits on the crease. Stood on
+  the counter, the drink is on the upright half and the controls are on the flat one (journey 3).
+- **Any way up on iPhone Duo.** Closed and on its side (stood like a tent, across the counter) it's
+  short and wide, so the drink goes beside the recipe or the step instead of above it. An ordinary
+  iPhone stays portrait.
+- **Folding or turning never loses your place:** the open drink, the step, the timer, the servings and a recipe
+  being edited stay as they were.
+- **The space decides, never the device.** A narrow iPad window and a closed iPhone Duo get the
+  phone's page.
+
 ## Checklist before shipping a UI change
 
 Copy this into the PR and answer each line:
@@ -360,4 +380,5 @@ Copy this into the PR and answer each line:
 5. **Consistency:** do quantities, coverage, strength and taste look and read like they do
    elsewhere (same words for match quality, no numbers, glyph-sized icons)?
 6. **Context:** does it work one-handed, at arm's length (journey 3), at 2 servings and in oz?
-7. **Proof:** screenshots of the affected journey (`scripts/shot`), light and dark.
+7. **Wide screens:** does it use the room on iPad and an open iPhone Duo, and stay off the fold?
+8. **Proof:** screenshots of the affected journey (`scripts/shot`), light and dark.

@@ -41,13 +41,14 @@ struct RecipesView: View {
   @Environment(AppNavigator.self) private var navigator: AppNavigator?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var cardNamespace
-  @State private var path = NavigationPath()
+  @State private var pane = DetailPane()
+  @Environment(\.horizontalSizeClass) private var widthClass
   @State private var creatingRecipe = false
   @State private var titleTaps = SecretTaps()
   @State private var pickingArtStyle = false
 
   var body: some View {
-    NavigationStack(path: $path) {
+    ListDetail(pane: pane) {
       List {
         if model.bar.isEmpty {
           startYourBar
@@ -66,21 +67,45 @@ struct RecipesView: View {
       .toolbarTitleDisplayMode(.inlineLarge)
       .toolbar { toolbar }
       .catalogRecipeDestinations(recipes: recipes)
+    } placeholder: {
+      // Journey 1's answer, already open: the first drink you can make.
+      if let tonight {
+        RecipeDetailView(recipe: tonight)
+          .onAppear { pane.shown = AnyHashable(tonight.id) }
+          .id(tonight.id)
+          .catalogRecipeDestinations(recipes: recipes)
+      } else {
+        Color.dsBackground.ignoresSafeArea()
+      }
     }
     .onChange(of: isSelected ? navigator?.pending : nil, initial: true) { _, pending in
       guard case .recipe(let id) = pending else { return }
       if let recipe = recipes.first(where: { $0.id == id }) {
-        path = NavigationPath([recipe])
+        pane.path = NavigationPath([recipe])
       }
       navigator?.pending = nil
     }
     .sheet(isPresented: $creatingRecipe) {
-      RecipeEditorView(newFrom: recipes) { saved in path.append(saved) }
+      RecipeEditorView(newFrom: recipes) { saved in pane.path.append(saved) }
         .lowLightTheme()
     }
     .sheet(isPresented: $pickingArtStyle) { ArtStyleSheet() }
     .sensoryFeedback(.impact(weight: .light), trigger: pickingArtStyle) { _, open in open }
   }
+
+  /// The drink at the top of the list.
+  private var tonight: Recipe? {
+    filtered(model.ranked(model.results.canMake, signals: signals)).first?.recipe
+      ?? filtered(model.results.withSubstitutes).first?.recipe
+      ?? Explore.starterIDs.lazy.compactMap(model.match(for:)).first?.recipe
+  }
+
+  /// The drink on the page beside the list.
+  private func isOpen(_ id: RecipeID) -> Bool { pane.isSplit && pane.shown == AnyHashable(id) }
+
+  /// A wide page with no list column (iPhone Duo stood on its crease, a narrow iPad window): the
+  /// status icons can sit where the title's "+" would, so it goes in the bar, which avoids them.
+  private var putsNewInBar: Bool { widthClass == .regular && !pane.isSplit }
 
   // MARK: Header
 
@@ -102,14 +127,25 @@ struct RecipesView: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityAction { tapTitle() }
             .accessibilityIdentifier("recipes.title")
-          if library != nil {
+          if library != nil, !putsNewInBar {
             GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
+              .keyboardShortcut("n")
               .accessibilityIdentifier("recipes.new")
           }
         }
         BarLine(model: model)
       }
-      .padding(.leading, Theme.Space.xs)
+      .padding(.leading, Theme.Space.xs + pane.titleLeading)
+      .padding(.trailing, pane.titleInset)
+      .offset(y: pane.titleDrop)
+    }
+    if library != nil, putsNewInBar {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button("New recipe", systemImage: "plus") { creatingRecipe = true }
+          .tint(.textPrimary)
+          .keyboardShortcut("n")
+          .accessibilityIdentifier("recipes.new")
+      }
     }
   }
 
@@ -173,6 +209,7 @@ struct RecipesView: View {
       }
       .padding(.horizontal, Theme.Space.gutter)
     }
+    .fadesAtListEdge()
     .scrollIndicators(.hidden)
   }
 
@@ -463,7 +500,7 @@ struct RecipesView: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("recipes.row.\(match.id)")
-    .pageListRow()
+    .pageListRow(isSelected: isOpen(match.id))
     .swipeActions(edge: .leading) {
       if let book {
         Button(

@@ -15,9 +15,11 @@ struct IngredientsView: View {
   @State private var showingAbout = false
   /// A row's bottle zooms into its page.
   @Namespace private var cardNamespace
+  @State private var pane = DetailPane()
+  @Environment(\.horizontalSizeClass) private var widthClass
 
   var body: some View {
-    NavigationStack {
+    ListDetail(pane: pane) {
       ScrollViewReader { proxy in
         List {
           SearchField(text: $model.search, prompt: "Search ingredients")
@@ -45,6 +47,15 @@ struct IngredientsView: View {
           IngredientArtworkIndex.shared.items.values,
           height: IngredientArtworkIndex.height, style: style)
       }
+    } placeholder: {
+      // The shelf and what's missing from it, side by side.
+      if let shoppingList {
+        ShoppingListView(model: model, list: shoppingList)
+          .onAppear { pane.shown = AnyHashable(ShoppingListPage()) }
+          .catalogRecipeDestinations(recipes: model.recipes)
+      } else {
+        Color.dsBackground.ignoresSafeArea()
+      }
     }
     .sheet(isPresented: $showingAbout) { AboutView() }
     .sheet(isPresented: $isScanning) {
@@ -67,14 +78,28 @@ struct IngredientsView: View {
             .textStyle(.display)
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.s)
-          GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
-            .accessibilityIdentifier("bar.scan")
+          if !putsScanInBar {
+            GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+              .accessibilityIdentifier("bar.scan")
+          }
         }
         BarLine(model: model)
       }
-      .padding(.leading, Theme.Space.xs)
+      .padding(.leading, Theme.Space.xs + pane.titleLeading)
+      .padding(.trailing, pane.titleInset)
+      .offset(y: pane.titleDrop)
+    }
+    if putsScanInBar {
+      ToolbarItem(placement: .topBarTrailing) {
+        Button("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
+          .tint(.textPrimary)
+          .accessibilityIdentifier("bar.scan")
+      }
     }
   }
+
+  /// As on Recipes: clear of the status icons on a wide page with no list column.
+  private var putsScanInBar: Bool { widthClass == .regular && !pane.isSplit }
 
   private var motion: Animation {
     Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)
@@ -139,7 +164,7 @@ struct IngredientsView: View {
     let names = list.toBuy.map { model.shelfName($0, style: Appearance.shared.current) }
     let ticked = list.basket.count
     return Section {
-      NavigationLink(value: ShoppingListPage()) {
+      ShoppingListLink {
         HStack(spacing: Theme.Space.m) {
           VStack(alignment: .leading, spacing: Theme.Space.xxs) {
             Text(names.isEmpty ? "All in the basket" : ShoppingListView.shortList(names))
@@ -163,11 +188,10 @@ struct IngredientsView: View {
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .navigationLinkIndicatorVisibility(.hidden)
       .accessibilityHint("Opens the shopping list")
       .accessibilityIdentifier("ingredients.shopping")
       .padding(.leading, Theme.Space.xs)
-      .pageListRow()
+      .pageListRow(isSelected: pane.isSplit && pane.shown == AnyHashable(ShoppingListPage()))
     } header: {
       shelfHeader("Shopping list", detail: "\(list.items.count)")
     }
@@ -275,9 +299,26 @@ struct IngredientsView: View {
       .accessibilityIdentifier("ingredients.toggle.\(key.rawValue)")
     }
     .padding(.leading, Theme.Space.xs)
-    .pageListRow()
+    .pageListRow(
+      isSelected: pane.isSplit && item.map { pane.shown == AnyHashable($0.id) } ?? false
+    )
     // The bottle art is tall: the system's row inset on top of it would fit a shelf less.
     .listRowInsets(.vertical, Theme.Space.xs)
+  }
+}
+
+/// Opens the shopping list: pushed on a phone, back in its place beside the shelf with room for it.
+private struct ShoppingListLink<Label: View>: View {
+  @ViewBuilder let label: () -> Label
+  @Environment(\.opensInPane) private var pane
+
+  var body: some View {
+    if let pane {
+      Button(action: { pane.closePage() }, label: label)
+    } else {
+      NavigationLink(value: ShoppingListPage(), label: label)
+        .navigationLinkIndicatorVisibility(.hidden)
+    }
   }
 }
 

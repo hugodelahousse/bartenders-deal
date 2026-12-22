@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct BartendersDealApp: App {
+  @UIApplicationDelegateAdaptor(OrientationDelegate.self) private var orientations
+
   init() {
     AutomationHarness.prepare()
   }

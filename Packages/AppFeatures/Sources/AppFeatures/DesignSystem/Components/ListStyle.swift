@@ -7,24 +7,17 @@ import UIKit
 
 extension View {
   /// A plain list on the page's background.
-  func pageList() -> some View {
-    GeometryReader { proxy in
-      listStyle(.plain)
-        .listSectionSpacing(Theme.Space.l)
-        .scrollContentBackground(.hidden)
-        .background(Color.dsBackground)
-        .overlay(alignment: .top) {
-          LargeTitleTouches()
-            .frame(height: proxy.safeAreaInsets.top)
-            .offset(y: -proxy.safeAreaInsets.top)
-        }
-    }
-  }
+  func pageList() -> some View { modifier(PageList()) }
 
   /// An item of a `pageList`: inset by the gutter, a hairline under it.
-  func pageListRow() -> some View {
+  /// `isSelected`: its page is open beside the list.
+  func pageListRow(isSelected: Bool = false) -> some View {
     listRowInsets(.horizontal, Theme.Space.gutter)
-      .listRowBackground(Color.clear)
+      .listRowBackground(
+        RoundedRectangle(cornerRadius: Theme.Radius.surface, style: .continuous)
+          .fill(isSelected ? Color.dsSurface : Color.clear)
+          .padding(.horizontal, Theme.Space.s)
+      )
       .listRowSeparatorTint(Color.hairline)
   }
 
@@ -44,6 +37,26 @@ extension View {
     padding(.horizontal, Theme.Space.xs)
       .listRowInsets(.horizontal, Theme.Space.gutter)
       .listRowInsets(.vertical, Theme.Space.s)
+  }
+}
+
+private struct PageList: ViewModifier {
+  @Environment(\.titleDrop) private var titleDrop
+
+  func body(content: Content) -> some View {
+    GeometryReader { proxy in
+      content
+        .listStyle(.plain)
+        .listSectionSpacing(Theme.Space.l)
+        .contentMargins(.top, titleDrop, for: .scrollContent)
+        .scrollContentBackground(.hidden)
+        .background(Color.dsBackground)
+        .overlay(alignment: .top) {
+          LargeTitleTouches()
+            .frame(height: proxy.safeAreaInsets.top + titleDrop)
+            .offset(y: -proxy.safeAreaInsets.top)
+        }
+    }
   }
 }
 

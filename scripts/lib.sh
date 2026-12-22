@@ -58,6 +58,8 @@ branch_key() {
   b="$(git -C "$ROOT" symbolic-ref --short -q HEAD || basename "$ROOT")"
   printf '%s' "$b" | tr -c 'A-Za-z0-9._-' '-'
 }
+# iPhone Duo has a runtime build of its own; every other device uses SIM_RUNTIME.
+use_runtime_for() { case "$1" in "iPhone Duo") SIM_RUNTIME="${BD_DUO_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4}" ;; esac; }
 sim_name() { echo "bd/$(branch_key)/${1:-$DEFAULT_DEVICE}"; }
 template_name() { echo "bd-template/$1/${SIM_RUNTIME##*.}"; }
 
@@ -89,6 +91,7 @@ _ensure_template() { # <device> -> template UDID on stdout. Caller holds sim.loc
 # ensure_sim [device] [--async] -> sets SIM_UDID, SIM_NAME; clones + boots on first use.
 # --async boots in the background (overlapping the build); call wait_sim before using the device.
 ensure_sim() {
+  use_runtime_for "${1:-$DEFAULT_DEVICE}"
   SIM_NAME="$(sim_name "${1:-}")"
   local found
   found="$(sim_lookup "$SIM_NAME")"
