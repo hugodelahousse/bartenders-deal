@@ -23,6 +23,6 @@
     "APP_SCHEME": "bartendersdeal",
     // "pending" or "live". The day the app is on the App Store, set "live" and deploy: every page
     // then has the App Store badge and Safari's banner instead of "Coming soon".
-    "APP_STORE": "pending"
+    "APP_STORE": "live"
   }
 }
