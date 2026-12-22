@@ -35,6 +35,7 @@ struct ShoppingListView: View {
       suggestions
     }
     .pageList()
+    .readableRows()
     .navigationTitle("Shopping list")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { toolbar }
@@ -312,6 +313,7 @@ struct ShoppingListView: View {
           systemImage: "checkmark")
       }
       .buttonStyle(.primaryAction)
+      .readableWidth()
       .padding(.horizontal, Theme.Space.gutter)
       .padding(.bottom, Theme.Space.s)
       .accessibilityIdentifier("shopping.checkout")

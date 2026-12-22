@@ -121,4 +121,25 @@ extension View {
   func readableWidth(_ width: CGFloat = Theme.Size.readableWidth) -> some View {
     frame(maxWidth: width).frame(maxWidth: .infinity)
   }
+
+  /// The same for a list or a form: its rows stay at a comfortable width in the middle of a wide
+  /// page, which still scrolls from edge to edge.
+  func readableRows(_ width: CGFloat = 640) -> some View { modifier(ReadableRows(width: width)) }
+}
+
+private struct ReadableRows: ViewModifier {
+  let width: CGFloat
+  @State private var margin: CGFloat = 0
+
+  func body(content: Content) -> some View {
+    content
+      // Not content margins: a plain list's section headers ignore those.
+      .safeAreaPadding(.horizontal, margin)
+      .onGeometryChange(for: CGFloat.self) { [width] proxy in
+        let margin = ((proxy.size.width - width) / 2).rounded()
+        return margin > Theme.Space.gutter ? margin : 0
+      } action: {
+        margin = $0
+      }
+  }
 }

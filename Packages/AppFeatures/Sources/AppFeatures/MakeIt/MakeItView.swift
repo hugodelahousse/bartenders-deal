@@ -96,9 +96,13 @@ struct MakeItView: View {
     let steps = StepText.parts(recipe, quantities: quantities)
     let art = synchronous ? request.flatMap(DrinkPreparation.init) : preparation
     GeometryReader { proxy in
+      // iPad: read from further away, with room for larger words and a wider page of them.
+      let isLarge = min(proxy.pageSize.width, proxy.pageSize.height) >= 800
       // A small page (iPhone Duo closed, on its side) gives the words the larger half.
       let spread = Spread(
-        size: proxy.pageSize, crease: proxy.crease, fraction: proxy.size.width < 700 ? 0.4 : 0.48,
+        size: proxy.pageSize, crease: proxy.crease,
+        // Done has little left to say: the drink takes the room.
+        fraction: proxy.size.width < 700 ? 0.4 : session.isFinished && isLarge ? 0.58 : 0.48,
         stacksWhenTall: true)
       // The drink on one page, the words and every control on the other. On an iPhone Duo stood on
       // the counter: the drink on the upright half, Next on the half lying flat.
@@ -109,7 +113,7 @@ struct MakeItView: View {
           if !session.isFinished { topBar(session) }
           Group {
             if session.isFinished {
-              if spread == .single { finish } else { facingPage { verdict } }
+              if spread == .single { finish } else { facingPage { verdict(isLarge: isLarge) } }
             } else if isGathering {
               beforeYouStart(quantities, showsDrink: spread == .single)
             } else if let step = session.currentStep {
@@ -128,7 +132,8 @@ struct MakeItView: View {
           .frame(maxHeight: .infinity)
           bottomBar(session)
         }
-        .frame(maxWidth: spread == .single ? .infinity : Self.pageWidth)
+        .dynamicTypeSize((isLarge ? .xxxLarge : .xSmall)...DynamicTypeSize.accessibility5)
+        .frame(maxWidth: spread == .single ? .infinity : isLarge ? 800 : Self.pageWidth)
       }
     }
     .background(Color.dsBackground)
@@ -212,7 +217,7 @@ struct MakeItView: View {
     GeometryReader { page in
       let size = MakeItScene.plateSize
       let zoom = min(
-        2.6,
+        3,
         max(
           0.5, min(page.size.width / (size.width * 1.35), page.size.height / (size.height * 1.12))))
       Group {
@@ -410,7 +415,7 @@ struct MakeItView: View {
         )
         .matchedGeometryEffect(id: recipe.steps.count - 1, in: serving, properties: .position)
         .accessibilityHidden(true)
-      verdict
+      verdict()
       Spacer(minLength: Theme.Space.l)
     }
     .frame(maxWidth: .infinity)
@@ -431,11 +436,13 @@ struct MakeItView: View {
   }
 
   /// The drink's name, how it was, and a note.
-  private var verdict: some View {
+  private func verdict(isLarge: Bool = false) -> some View {
     VStack(spacing: Theme.Space.xl) {
       VStack(spacing: Theme.Space.s) {
-        Text(recipe.name).textStyle(.display).foregroundStyle(.textPrimary)
-          .multilineTextAlignment(.center)
+        Text(recipe.name).textStyle(isLarge ? .displayLarge : .display).foregroundStyle(
+          .textPrimary
+        )
+        .multilineTextAlignment(.center)
         Text("Made. Cheers.").textStyle(.lede).foregroundStyle(.textSecondary)
       }
       .accessibilityElement(children: .combine)
@@ -614,7 +621,7 @@ struct MakeItStep: View {
           ScrollView { content(showsNext: false) }.scrollIndicators(.hidden)
         }
         .onGeometryChange(for: Bool.self) {
-          $0.size.width > 480 && $0.size.height > 520
+          $0.size.width > 480 && $0.size.height > 440
         } action: {
           isWide = $0
         }

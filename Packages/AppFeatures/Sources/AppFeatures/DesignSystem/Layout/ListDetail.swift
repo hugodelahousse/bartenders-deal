@@ -155,6 +155,23 @@ extension EnvironmentValues {
 extension View {
   /// For a row that scrolls sideways in a list: see `fadesChipRows`.
   func fadesAtListEdge() -> some View { modifier(ListEdgeFade()) }
+
+  /// Sets `fadesChipRows` for a whole page while iPhone Duo's bar stands at its trailing side.
+  func fadesChipRowsAtBar() -> some View { modifier(BarEdge()) }
+}
+
+private struct BarEdge: ViewModifier {
+  @State private var isAtTrailing = false
+
+  func body(content: Content) -> some View {
+    content
+      .environment(\.fadesChipRows, isAtTrailing)
+      .onGeometryChange(for: Bool.self) {
+        $0.safeAreaInsets.trailing > 0
+      } action: {
+        isAtTrailing = $0
+      }
+  }
 }
 
 private struct ListEdgeFade: ViewModifier {

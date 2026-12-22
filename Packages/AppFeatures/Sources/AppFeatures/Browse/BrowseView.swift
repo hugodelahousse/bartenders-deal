@@ -361,6 +361,7 @@ struct BrowseView: View {
         .catalogRecipeDestinations(recipes: recipes)
     }
     .environment(\.recipeBook, model.book)
+    .fadesChipRowsAtBar()
     .onChange(of: model.book?.entries) { model.bookDidChange() }
     .onChange(of: recipes) { _, recipes in model.update(recipes: recipes) }
     .task(id: recipes.count) { if let explore { model.tastes = explore.model.tastes } }

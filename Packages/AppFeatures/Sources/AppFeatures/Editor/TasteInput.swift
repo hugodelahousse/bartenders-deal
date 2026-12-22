@@ -23,10 +23,14 @@ struct TasteInput: View {
     Theme.Motion.unlessReduced(Theme.Motion.snappy, reduceMotion: reduceMotion)
   }
 
-  /// One profile per line at the accessibility sizes: side by side they lose their names.
+  /// Too narrow for three chips with their names whole (a closed iPhone Duo).
+  @State private var isNarrow = false
+
+  /// Three by two, or two by three; one profile per line at the accessibility sizes. Never more
+  /// than three across, however wide the form: smaller chips lose their names.
   private var columns: [GridItem] {
-    typeSize.isAccessibilitySize
-      ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 100), spacing: Theme.Space.s)]
+    let count = typeSize.isAccessibilitySize ? 1 : isNarrow ? 2 : 3
+    return Array(repeating: GridItem(.flexible(), spacing: Theme.Space.s), count: count)
   }
 
   var body: some View {
@@ -59,6 +63,11 @@ struct TasteInput: View {
         }
       }
     }
+    .onGeometryChange(for: Bool.self) {
+      $0.size.width < 316
+    } action: {
+      isNarrow = $0
+    }
     .padding(.vertical, Theme.Space.xs)
   }
 }
@@ -79,6 +88,7 @@ private struct TasteLevelChip: View {
         Text(TasteAxis(profile).title)
           .textStyle(.label)
           .lineLimit(1)
+          .minimumScaleFactor(0.85)
         Spacer(minLength: 0)
         HStack(spacing: 3) {
           ForEach(1...RecipeTaste.levels.upperBound, id: \.self) { dot in
@@ -91,7 +101,7 @@ private struct TasteLevelChip: View {
       .foregroundStyle(
         isOn ? Color.onSelection : (level > 0 ? Color.textPrimary : Color.textSecondary)
       )
-      .padding(.horizontal, 14)
+      .padding(.horizontal, Theme.Space.m)
       .frame(minHeight: Theme.Size.control)
       .background {
         if isOn { Capsule().fill(Color.selection) }
