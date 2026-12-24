@@ -15,6 +15,9 @@ How to keep it (AGENTS.md, Releasing):
 
 ## Unreleased
 
+- Last Word speaks French: the app, its recipes and ingredients follow your iPhone's language, with
+  amounts in centilitres. Search finds drinks and ingredients by their French or English names.
+
 ## 1.1.0 (2026-12-22)
 
 - Last Word fills the screen on iPad. Your recipes stay on the left while the drink you picked opens
