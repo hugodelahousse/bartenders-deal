@@ -81,9 +81,13 @@ struct IngredientRelationshipTests {
     let index = matcher.index(Fixtures.substitutesRecipes)
     let improvements = index.improvements(adding: ["rye"], to: Fixtures.substitutesDemoBar)
     #expect(improvements.map(\.id).contains("iba.manhattan"))
-    #expect(
-      CatalogItemDetailView.unlockSummary(improvements, closer: 0)
-        == "Adding it means 1 drink no longer needs a substitute.")
+    // The singular comes from the app's String Catalog, which only a test run hosted in the app
+    // loads (simless); unhosted simulator runs read the plural key as written.
+    if Bundle.main.url(forResource: "Localizable", withExtension: "stringsdict") != nil {
+      #expect(
+        CatalogItemDetailView.unlockSummary(improvements, closer: 0)
+          == "Adding it means 1 drink no longer needs a substitute.")
+    }
     #expect(CatalogItemDetailView.unlockDetail(improvements[0]) == "No substitute needed")
   }
 
