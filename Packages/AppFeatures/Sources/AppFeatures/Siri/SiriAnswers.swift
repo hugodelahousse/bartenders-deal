@@ -98,32 +98,56 @@ extension SiriAnswers {
     var dialog: String {
       let names = canMake.prefix(Self.spokenCount).map(\.name)
       let subs = withSubstitutes.count
-      let andSubs =
-        subs == 0 ? "" : " With a substitute or two, \(subs == 1 ? "one more" : "\(subs) more")."
       switch canMake.count {
       case 0 where subs > 0:
-        let near = withSubstitutes.prefix(Self.spokenCount).map(\.name)
-        return
-          "Nothing exactly as written at \(barName), but with substitutes you can make "
-          + "\(subs == 1 ? "one drink" : "\(subs) drinks"), like the \(SiriAnswers.list(near))."
+        let near = SiriAnswers.list(withSubstitutes.prefix(Self.spokenCount).map(\.name))
+        return String(
+          localized: """
+            Nothing exactly as written at \(barName), but with substitutes you can make \
+            \(subs) drinks, like the \(near).
+            """,
+          comment: "Siri: the bar makes no drink as written; the list names a few drinks")
       case 0 where missingOne.isEmpty:
-        return "There's nothing you can make at \(barName) yet. Add a few bottles in Ingredients."
+        return String(
+          localized:
+            "There's nothing you can make at \(barName) yet. Add a few bottles in Ingredients.")
       case 0:
         let near = missingOne.prefix(Self.spokenCount).map {
-          "\($0.recipe.name) needs \($0.missing)"
+          String(
+            localized: "\($0.recipe.name) needs \($0.missing)",
+            comment: "Siri: a drink and the one ingredient it lacks, e.g. Negroni needs Campari")
         }
         let count = missingOne.count
-        return
-          "Nothing yet at \(barName), but \(count == 1 ? "one drink is" : "\(count) drinks are")"
-          + " one ingredient away: \(SiriAnswers.list(near))."
+        let list = SiriAnswers.list(near)
+        return String(
+          localized:
+            "Nothing yet at \(barName), but \(count) drinks are one ingredient away: \(list).",
+          comment: "Siri: the bar makes nothing; the list says what each close drink lacks")
       case 1:
-        return "At \(barName) you can make one drink: the \(names[0]).\(andSubs)"
+        return addingSubstitutes(
+          String(localized: "At \(barName) you can make one drink: the \(names[0])."), subs)
       default:
-        let more = canMake.count > names.count ? "including the" : "the"
-        return
-          "At \(barName) you can make \(canMake.count) drinks, \(more) \(SiriAnswers.list(names))."
-          + andSubs
+        let list = SiriAnswers.list(names)
+        let count = canMake.count
+        return addingSubstitutes(
+          canMake.count > names.count
+            ? String(
+              localized: "At \(barName) you can make \(count) drinks, including the \(list).",
+              comment: "Siri: how many drinks the bar makes, naming the first few")
+            : String(
+              localized: "At \(barName) you can make \(count) drinks, the \(list).",
+              comment: "Siri: how many drinks the bar makes, naming them all"),
+          subs)
       }
+    }
+
+    /// `sentence`, then how many more drinks substitutes make, if any.
+    private func addingSubstitutes(_ sentence: String, _ subs: Int) -> String {
+      guard subs > 0 else { return sentence }
+      return sentence + " "
+        + String(
+          localized: "With a substitute or two, \(subs) more.",
+          comment: "Siri: how many more drinks the bar makes with stand-in ingredients")
     }
   }
 }
@@ -135,14 +159,23 @@ extension SiriAnswers {
   static func howTo(_ recipe: Recipe, volumeUnit: VolumeUnit = .ml) -> String {
     let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
     let lines = recipe.mixIngredients.map { spokenLine($0, quantity: quantities[$0]) }
-    var text = "For \(article(recipe.name)) \(recipe.name), you need \(list(lines))."
-    let glass = RecipeFormatting.name(recipe.glass).lowercased()
-    text +=
-      " \(RecipeFormatting.participle(recipe.technique)), served in \(article(glass)) \(glass)"
-    if let garnish = recipe.garnishes.first?.name.lowercased() {
-      text += ", garnished with \(article(garnish)) \(garnish)"
-    }
-    return text + "."
+    let ingredients = String(
+      localized: "For \(withArticle(recipe.name)), you need \(list(lines)).",
+      comment: "Siri: a drink's ingredients, e.g. For a Negroni, you need 30 ml Gin, …")
+    let method = RecipeFormatting.participle(recipe.technique)
+    let glass = withArticle(RecipeFormatting.name(recipe.glass).lowercased())
+    let serving =
+      if let garnish = recipe.garnishes.first?.name.lowercased() {
+        String(
+          localized: "\(method), served in \(glass), garnished with \(withArticle(garnish)).",
+          comment: "Siri: how a drink is made and served, e.g. Stirred, served in a rocks glass, …"
+        )
+      } else {
+        String(
+          localized: "\(method), served in \(glass).",
+          comment: "Siri: how a drink is made and served, e.g. Shaken, served in a coupe.")
+      }
+    return ingredients + " " + serving
   }
 
   /// "an" before a vowel sound (roughly: a vowel letter), else "a".
@@ -150,13 +183,35 @@ extension SiriAnswers {
     "aeiou".contains(word.lowercased().first ?? "x") ? "an" : "a"
   }
 
+  /// The word after its indefinite article: "a Negroni", "an orange peel".
+  static func withArticle(_ word: String) -> String {
+    article(word) == "an"
+      ? String(
+        localized: "an \(word)",
+        comment: "Siri: a drink, glass or garnish after 'an' (English: before a vowel)")
+      : String(
+        localized: "a \(word)",
+        comment: "Siri: a drink, glass or garnish after 'a' (English: before a consonant)")
+  }
+
   /// "30 ml Gin", "2 dashes Angostura bitters", "Soda water, to top up".
   static func spokenLine(_ ingredient: RecipeIngredient, quantity q: IngredientQuantity) -> String {
-    if let guide = q.topUpGuide { return "about \(guide) \(ingredient.name) to top up" }
+    if let guide = q.topUpGuide {
+      return String(
+        localized: "about \(guide) \(ingredient.name) to top up",
+        comment: "Siri: an ingredient poured to fill the glass, e.g. about 4 oz Soda water")
+    }
     switch ingredient.amount {
-    case .approximate(.topUp, _)?: return "\(ingredient.name), to top up"
-    case .approximate(.toTaste, _)?: return "\(ingredient.name), to taste"
-    case .approximate(.splash, _)?: return "a splash of \(ingredient.name)"
+    case .approximate(.topUp, _)?:
+      return String(
+        localized: "\(ingredient.name), to top up",
+        comment: "Siri: an ingredient poured to fill the glass")
+    case .approximate(.toTaste, _)?:
+      return String(
+        localized: "\(ingredient.name), to taste", comment: "Siri: an ingredient added to taste")
+    case .approximate(.splash, _)?:
+      return String(
+        localized: "a splash of \(ingredient.name)", comment: "Siri: a splash of an ingredient")
     default:
       return ([q.quantity, q.unit ?? ""].filter { !$0.isEmpty } + [ingredient.name])
         .joined(separator: " ")
@@ -168,7 +223,10 @@ extension SiriAnswers {
     switch items.count {
     case 0: ""
     case 1: items[0]
-    default: items.dropLast().joined(separator: ", ") + " and " + items[items.count - 1]
+    default:
+      String(
+        localized: "\(items.dropLast().joined(separator: ", ")) and \(items[items.count - 1])",
+        comment: "Siri: a spoken list, the items before the last, then the last one")
     }
   }
 }
@@ -190,18 +248,28 @@ extension SiriAnswers {
 
     var dialog: String {
       switch (change, wasNoOp) {
-      case (.add, true): return "\(ingredient) is already in \(barName)."
-      case (.remove, true): return "\(ingredient) wasn't in \(barName)."
+      case (.add, true):
+        return String(
+          localized: "\(ingredient) is already in \(barName).",
+          comment: "Siri: adding an ingredient the bar already has")
+      case (.remove, true):
+        return String(
+          localized: "\(ingredient) wasn't in \(barName).",
+          comment: "Siri: removing an ingredient the bar doesn't have")
       case (.add, false):
-        let unlocked =
-          drinkDelta > 0
-          ? " That's \(drinkDelta) more \(drinkDelta == 1 ? "drink" : "drinks")." : ""
-        return "Added \(ingredient) to \(barName).\(unlocked)"
+        let added = String(localized: "Added \(ingredient) to \(barName).")
+        guard drinkDelta > 0 else { return added }
+        return added + " "
+          + String(
+            localized: "That's \(drinkDelta) more drinks.",
+            comment: "Siri, after adding an ingredient to a bar: how many more drinks it makes")
       case (.remove, false):
-        let lost =
-          drinkDelta > 0
-          ? " You can't make \(drinkDelta) \(drinkDelta == 1 ? "drink" : "drinks") there now." : ""
-        return "Removed \(ingredient) from \(barName).\(lost)"
+        let removed = String(localized: "Removed \(ingredient) from \(barName).")
+        guard drinkDelta > 0 else { return removed }
+        return removed + " "
+          + String(
+            localized: "You can't make \(drinkDelta) drinks there now.",
+            comment: "Siri, after removing an ingredient from a bar: how many drinks it loses")
       }
     }
   }

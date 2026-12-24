@@ -147,7 +147,9 @@ final class Sharer {
     } catch {
       Self.log.error("Creating a share link failed: \(error)")
       fallback = content
-      state = .failed("Couldn't create a link. Check your connection, or share the recipe as text.")
+      state = .failed(
+        String(
+          localized: "Couldn't create a link. Check your connection, or share the recipe as text."))
     }
   }
 
@@ -258,7 +260,8 @@ private struct ShareAlerts: ViewModifier {
   func body(content: Content) -> some View {
     content
       .alert(
-        isSharing ? "Who's Sharing?" : "Your Sharing Name",
+        isSharing
+          ? String(localized: "Who's Sharing?") : String(localized: "Your Sharing Name"),
         isPresented: Binding(
           get: { isAskingName },
           // The buttons answer the prompt; dismissal alone must not count as "Not Now".
@@ -266,19 +269,30 @@ private struct ShareAlerts: ViewModifier {
       ) {
         TextField("Your name", text: $name)
           .textContentType(.givenName)
-        Button(isSharing ? "Share" : "Save") {
+        Button(
+          isSharing
+            ? String(localized: "Share", comment: "Button: share with the name just typed")
+            : String(localized: "Save", comment: "Button: save the sharing name")
+        ) {
           Task { await sharer.finishAskingName(name) }
         }
         .disabled(SharePayload.displayName(name) == nil)
         .keyboardShortcut(.defaultAction)
         .accessibilityIdentifier("share.name.confirm")
-        Button(isSharing ? "Not Now" : "Cancel", role: .cancel) {
+        Button(
+          isSharing ? String(localized: "Not Now") : String(localized: "Cancel"), role: .cancel
+        ) {
           Task { await sharer.finishAskingName(nil) }
         }
       } message: {
+        let example = ShareText.bookTitle(
+          by: name.isEmpty
+            ? String(localized: "Sam", comment: "An example first name, for a shared title") : name)
         Text(
-          "Friends see it on what you share, like “\(ShareText.bookTitle(by: name.isEmpty ? "Sam" : name))”. "
-            + "Change it any time in About, at the foot of Ingredients.")
+          """
+          Friends see it on what you share, like “\(example)”. \
+          Change it any time in About, at the foot of Ingredients.
+          """)
       }
       .onChange(of: isAskingName) { _, asking in
         if asking { name = sharer.displayName ?? "" }

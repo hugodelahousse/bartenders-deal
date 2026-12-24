@@ -226,15 +226,33 @@ final class MyBarModel {
   /// The shelf describes the bottle. Recipes, stored bar keys and scan results
   /// retain the specific product so changing styles never changes a match.
   private static let genericNames: [IngredientKey: String] = [
-    "campari": "Red bitter aperitif", "aperol": "Orange aperitif",
-    "cynar": "Artichoke amaro", "fernet-branca": "Fernet",
-    "amaro-nonino": "Grappa amaro", "averna": "Sicilian amaro",
-    "green-chartreuse": "Green herbal liqueur", "yellow-chartreuse": "Yellow herbal liqueur",
-    "benedictine": "Herbal honey liqueur", "drambuie": "Honey whisky liqueur",
-    "frangelico": "Hazelnut liqueur", "galliano": "Vanilla & anise liqueur",
-    "pimms": "Gin fruit cup", "suze": "Gentian aperitif",
-    "lillet-blanc": "White aperitif wine", "angostura": "Aromatic bitters",
-    "peychauds": "Creole bitters", "donns-mix": "Grapefruit & cinnamon mix",
+    "campari": String(
+      localized: "Red bitter aperitif", comment: "Generic name of a branded bottle"),
+    "aperol": String(localized: "Orange aperitif", comment: "Generic name of a branded bottle"),
+    "cynar": String(localized: "Artichoke amaro", comment: "Generic name of a branded bottle"),
+    "fernet-branca": String(localized: "Fernet", comment: "Generic name of a branded bottle"),
+    "amaro-nonino": String(localized: "Grappa amaro", comment: "Generic name of a branded bottle"),
+    "averna": String(localized: "Sicilian amaro", comment: "Generic name of a branded bottle"),
+    "green-chartreuse": String(
+      localized: "Green herbal liqueur", comment: "Generic name of a branded bottle"),
+    "yellow-chartreuse": String(
+      localized: "Yellow herbal liqueur", comment: "Generic name of a branded bottle"),
+    "benedictine": String(
+      localized: "Herbal honey liqueur", comment: "Generic name of a branded bottle"),
+    "drambuie": String(
+      localized: "Honey whisky liqueur", comment: "Generic name of a branded bottle"),
+    "frangelico": String(
+      localized: "Hazelnut liqueur", comment: "Generic name of a branded bottle"),
+    "galliano": String(
+      localized: "Vanilla & anise liqueur", comment: "Generic name of a branded bottle"),
+    "pimms": String(localized: "Gin fruit cup", comment: "Generic name of a branded bottle"),
+    "suze": String(localized: "Gentian aperitif", comment: "Generic name of a branded bottle"),
+    "lillet-blanc": String(
+      localized: "White aperitif wine", comment: "Generic name of a branded bottle"),
+    "angostura": String(localized: "Aromatic bitters", comment: "Generic name of a branded bottle"),
+    "peychauds": String(localized: "Creole bitters", comment: "Generic name of a branded bottle"),
+    "donns-mix": String(
+      localized: "Grapefruit & cinnamon mix", comment: "Generic name of a branded bottle"),
   ]
 
   func shelfName(_ key: IngredientKey, style: ArtStyle) -> String {

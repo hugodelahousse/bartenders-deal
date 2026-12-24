@@ -100,7 +100,7 @@ final class BarScanModel {
     do {
       texts = try await readText(image)
     } catch {
-      phase = .failed("Couldn't read that photo. Try another one.")
+      phase = .failed(String(localized: "Couldn't read that photo. Try another one."))
       return
     }
     let labels = ScanLabel.group(texts)

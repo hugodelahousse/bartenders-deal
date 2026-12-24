@@ -22,21 +22,42 @@ enum CoverageText {
   ) -> IngredientRow.Status? {
     guard let coverage = line.coverage else {
       // Optional lines already say so in their note.
-      return line.isMissing ? .init("Not in your bar") : nil
+      return line.isMissing
+        ? .init(
+          String(
+            localized: "Not in your bar",
+            comment: "Caption under a recipe ingredient the current bar lacks"))
+        : nil
     }
     let name = catalog.displayName(of: coverage.key)
     switch coverage.relation {
     case .exact:
       guard case .derived(let derivation) = coverage.source else { return nil }
-      return .init(derivation.how ?? "From your \(inputs(derivation, catalog))")
+      return .init(
+        derivation.how
+          ?? String(
+            localized: "From your \(inputs(derivation, catalog))",
+            comment: "Caption under a recipe ingredient made from owned ones; a list"))
     case .kind, .parent:
-      return .init("Your \(name) works")
+      return .init(
+        String(
+          localized: "Your \(name) works",
+          comment: "Caption under a recipe ingredient: an owned kind of it does the job"))
     case .substitute(let substitution):
-      let pinch = coverage.fit == .lastResort ? "in a pinch" : nil
+      let pinch =
+        coverage.fit == .lastResort
+        ? String(
+          localized: "in a pinch",
+          comment: "Caption fragment after a last-resort substitute's name, between · separators")
+        : nil
       return .init(
         join(name, pinch, substitution.note), symbol: swapSymbol,
         spoken: join(
-          pinch == nil ? "Use \(name) instead" : "In a pinch, use \(name)",
+          pinch == nil
+            ? String(localized: "Use \(name) instead", comment: "VoiceOver: a substitute to use")
+            : String(
+              localized: "In a pinch, use \(name)",
+              comment: "VoiceOver: a last-resort substitute to use"),
           substitution.note
         ).replacingOccurrences(of: " · ", with: ", "))
     }
@@ -62,7 +83,9 @@ enum CoverageText {
   static func swapsLine(_ swaps: [(use: String, replaces: String)]) -> String {
     swaps.enumerated().map { index, swap in
       let use = index == 0 ? swap.use : midSentence(swap.use)
-      return "\(use) for \(midSentence(swap.replaces))"
+      return String(
+        localized: "\(use) for \(midSentence(swap.replaces))",
+        comment: "A substitution: the ingredient you pour, then the one it replaces")
     }.joined(separator: ", ")
   }
 
@@ -79,7 +102,11 @@ enum CoverageText {
 
   /// "Bourbon instead of Rye whiskey, Aperol instead of Campari": the same, for VoiceOver.
   static func spokenSwaps(_ swaps: [(use: String, replaces: String)]) -> String {
-    swaps.map { "\($0.use) instead of \($0.replaces)" }.joined(separator: ", ")
+    swaps.map {
+      String(
+        localized: "\($0.use) instead of \($0.replaces)",
+        comment: "VoiceOver: the ingredient you pour, then the one it replaces")
+    }.joined(separator: ", ")
   }
 
   /// A search result's line (journey 2): "Can make", "Can make with a substitute",
@@ -87,12 +114,18 @@ enum CoverageText {
   static func resultLine(for match: BarMatch, barIsEmpty: Bool) -> String? {
     guard !barIsEmpty else { return nil }
     switch match.tier {
-    case .makeable: return "Can make"
-    case .substitutes: return "Can make with a substitute"
+    case .makeable:
+      return String(localized: "Can make", comment: "Search result: the current bar makes it")
+    case .substitutes:
+      return String(
+        localized: "Can make with a substitute",
+        comment: "Search result: the current bar makes it with a stand-in")
     case .missing(let count):
       return count <= 2
-        ? "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
-        : "Missing \(count) ingredients"
+        ? String(
+          localized: "Missing: \(match.missing.map(\.name).joined(separator: ", "))",
+          comment: "Search result, recipe status: what the bar lacks, comma-separated")
+        : String(localized: "Missing \(count) ingredients", comment: "Search result")
     }
   }
 
@@ -101,17 +134,24 @@ enum CoverageText {
   static func status(for match: BarMatch, barName: String) -> (text: Text, spoken: String) {
     switch match.tier {
     case .makeable:
-      let text = "Can make it at \(barName)"
+      let text = String(
+        localized: "Can make it at \(barName)", comment: "Recipe page status; the bar's name")
       return (Text(text), text)
     case .substitutes:
       let swaps = swaps(in: match)
       let line = swapsLine(swaps)
       return (
-        Text("Can make it with \(swapsText(swaps) ?? Text(line))"),
-        "Can make it with \(spokenSwaps(swaps))"
+        Text(
+          "Can make it with \(swapsText(swaps) ?? Text(line))",
+          comment: "Recipe page status; the substitutions it uses"),
+        String(
+          localized: "Can make it with \(spokenSwaps(swaps))",
+          comment: "Recipe page status; the substitutions it uses")
       )
     case .missing:
-      let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+      let text = String(
+        localized: "Missing: \(match.missing.map(\.name).joined(separator: ", "))",
+        comment: "Search result, recipe status: what the bar lacks, comma-separated")
       return (Text(text), text)
     }
   }
@@ -119,10 +159,12 @@ enum CoverageText {
   /// How good a stand-in is, in words.
   static func label(_ fit: Fit) -> String {
     switch fit {
-    case .equivalent: "Perfect swap"
-    case .close: "Close match"
-    case .works: "Works"
-    case .lastResort: "In a pinch"
+    case .equivalent:
+      String(localized: "Perfect swap", comment: "How good a substitute is: equivalent")
+    case .close: String(localized: "Close match", comment: "How good a substitute is: close")
+    case .works: String(localized: "Works", comment: "How good a substitute is: workable")
+    case .lastResort:
+      String(localized: "In a pinch", comment: "How good a substitute is: last resort")
     }
   }
 

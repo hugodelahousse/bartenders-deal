@@ -214,11 +214,12 @@ enum BrowseFacet: String, CaseIterable, Identifiable, Sendable {
 
   var title: String {
     switch self {
-    case .spirit: "Spirit"
-    case .source: "Source"
-    case .category: "Category"
-    case .flavor: "Flavor"
-    case .strength: "Strength"
+    case .spirit: String(localized: "Spirit", comment: "Filter chip on Browse: base spirit")
+    case .source: String(localized: "Source", comment: "Filter chip on Browse: IBA or classic")
+    case .category: String(localized: "Category", comment: "Filter chip on Browse: IBA category")
+    case .flavor: String(localized: "Flavor", comment: "Filter chip on Browse: flavor profile")
+    case .strength:
+      String(localized: "Strength", comment: "Filter chip on Browse: how alcoholic a drink is")
     }
   }
 
@@ -258,7 +259,16 @@ enum BrowseFilterValue: Hashable, Sendable {
     case .source(let source): RecipeFormatting.name(source)
     case .category(let category): category.displayName
     case .flavor(let flavor): RecipeFormatting.name(flavor)
-    case .strength(let strength): strength.rawValue.capitalized
+    case .strength(let strength): Self.title(strength)
+    }
+  }
+
+  /// A strength as a filter value or chip ("Light", "Medium", "Strong").
+  static func title(_ strength: Strength) -> String {
+    switch strength {
+    case .light: String(localized: "Light", comment: "Strength filter value: low-alcohol drinks")
+    case .medium: String(localized: "Medium", comment: "Strength filter value: medium alcohol")
+    case .strong: String(localized: "Strong", comment: "Strength filter value: boozy drinks")
     }
   }
 

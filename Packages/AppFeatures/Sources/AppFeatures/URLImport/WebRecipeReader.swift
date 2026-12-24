@@ -54,7 +54,11 @@ struct WebRecipeReader: Sendable {
         }
         return ingredient
       }
-      parsed.notes.insert("The page's amounts were for \(servings) drinks.", at: 0)
+      parsed.notes.insert(
+        String(
+          localized: "The page's amounts were for \(servings) drinks.",
+          comment: "Note on an imported recipe whose page gave amounts for a batch"),
+        at: 0)
     }
     return parsed
   }

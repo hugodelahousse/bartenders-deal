@@ -34,7 +34,7 @@ public final class RecipeDraftParser {
     public var errorDescription: String? {
       switch self {
       case .unavailable(let reason): reason
-      case .nothingFound: "Couldn't find a recipe in that text."
+      case .nothingFound: String(localized: "Couldn't find a recipe in that text.")
       }
     }
   }
@@ -94,15 +94,18 @@ public final class RecipeDraftParser {
     switch model.availability {
     case .available:
       return model.supportsLocale()
-        ? .available : .unavailable("Apple Intelligence doesn't support your language yet.")
+        ? .available
+        : .unavailable(String(localized: "Apple Intelligence doesn't support your language yet."))
     case .unavailable(.deviceNotEligible):
-      return .unavailable("This device doesn't support Apple Intelligence.")
+      return .unavailable(String(localized: "This device doesn't support Apple Intelligence."))
     case .unavailable(.appleIntelligenceNotEnabled):
-      return .unavailable("Apple Intelligence is turned off in Settings.")
+      return .unavailable(String(localized: "Apple Intelligence is turned off in Settings."))
     case .unavailable(.modelNotReady):
-      return .unavailable("Apple Intelligence is still getting ready. Try again in a little while.")
+      return .unavailable(
+        String(
+          localized: "Apple Intelligence is still getting ready. Try again in a little while."))
     case .unavailable:
-      return .unavailable("Apple Intelligence isn't available right now.")
+      return .unavailable(String(localized: "Apple Intelligence isn't available right now."))
     }
   }
 

@@ -83,7 +83,7 @@ struct Explore {
 
   /// "Bitter · Sweet", a drink's taste in words.
   func words(_ id: RecipeID) -> String? {
-    guard let words = tastes[id]?.headline().map(\.title), !words.isEmpty else { return nil }
+    guard let words = tastes[id]?.headline().map(\.displayName), !words.isEmpty else { return nil }
     return words.joined(separator: " · ")
   }
 }
@@ -137,15 +137,16 @@ struct ExploreSections: View {
 
   private var yourTaste: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader("Your taste")
+      SectionHeader(
+        String(localized: "Your taste", comment: "Section on Explore: the taste profile"))
       if let taste = explore.taste {
         TasteBars(taste: taste)
       }
       if !explore.profile.isConfident {
         Text(
           explore.taste == nil
-            ? "Tap a few drinks you love and we'll learn what you like."
-            : "A first guess from your bar. Tap drinks you love to sharpen it."
+            ? String(localized: "Tap a few drinks you love and we'll learn what you like.")
+            : String(localized: "A first guess from your bar. Tap drinks you love to sharpen it.")
         )
         .textStyle(.meta)
         .foregroundStyle(.textSecondary)
@@ -159,7 +160,7 @@ struct ExploreSections: View {
 
   private var starters: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader("Tap drinks you already love")
+      SectionHeader(String(localized: "Tap drinks you already love"))
         .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
       ScrollView(.horizontal) {
         HStack(spacing: Theme.Space.s) {
@@ -198,7 +199,9 @@ struct ExploreSections: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel(recipe.name)
-    .accessibilityValue(isLoved ? "Favorite" : "")
+    .accessibilityValue(
+      isLoved ? String(localized: "Favorite", comment: "VoiceOver value of a favorite drink") : ""
+    )
     .accessibilityAddTraits(isLoved ? .isSelected : [])
     .accessibilityHint("Adds it to your favorites")
     .accessibilityIdentifier("explore.love.\(recipe.id)")
@@ -208,8 +211,10 @@ struct ExploreSections: View {
 
   private var youdLike: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
-      SectionHeader("You'd like")
-        .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
+      SectionHeader(
+        String(localized: "You'd like", comment: "Section on Explore: drinks suggested for you")
+      )
+      .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
       ScrollView(.horizontal) {
         HStack(spacing: Theme.Space.cardGap) {
           ForEach(explore.youdLike) { recipe in
@@ -232,7 +237,8 @@ struct ExploreSections: View {
 
   private var buyNext: some View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("Buy next")
+      SectionHeader(
+        String(localized: "Buy next", comment: "Section on Explore: bottles worth buying next"))
       ForEach(explore.buyNext) { bottle in
         bottleRow(bottle)
       }
@@ -259,7 +265,9 @@ struct ExploreSections: View {
           let name = bottle.requirement.name
           withAnimation(motion) {
             edits.perform(
-              isListed ? "Removed \(name) from your list" : "Added \(name) to your list"
+              isListed
+                ? String(localized: "Removed \(name) from your list")
+                : String(localized: "Added \(name) to your list")
             ) {
               shoppingList.toggle(key)
             }
@@ -287,8 +295,14 @@ struct ExploreSections: View {
   static func unlocks(_ names: [String]) -> String {
     switch names.count {
     case 0: return ""
-    case 1, 2: return "Unlocks " + ListFormatter.localizedString(byJoining: names)
-    default: return "Unlocks \(names[0]), \(names[1]) and \(names.count - 2) more"
+    case 1, 2:
+      return String(
+        localized: "Unlocks \(names.formatted(.list(type: .and)))",
+        comment: "Under a bottle to buy: the drinks it lets you make")
+    default:
+      return String(
+        localized: "Unlocks \(names[0]), \(names[1]) and \(names.count - 2) more",
+        comment: "Under a bottle to buy: two drinks it lets you make, then how many others")
     }
   }
 
@@ -306,11 +320,11 @@ struct TasteBars: View {
     Grid(alignment: .leading, horizontalSpacing: Theme.Space.m, verticalSpacing: Theme.Space.s) {
       ForEach(TasteAxis.allCases) { axis in
         GridRow {
-          Text(axis.title)
+          Text(axis.displayName)
             .textStyle(.meta)
             .foregroundStyle(.textSecondary)
             // On the name alone: on the row, VoiceOver would read every taste twice.
-            .accessibilityLabel(axis.title)
+            .accessibilityLabel(axis.displayName)
             .accessibilityValue(Self.spoken(taste[axis]))
           GeometryReader { proxy in
             ZStack(alignment: .leading) {
@@ -330,10 +344,10 @@ struct TasteBars: View {
   /// as soon as it shows some length, there's a little.
   static func spoken(_ value: Double) -> String {
     switch value {
-    case ..<0.02: "None"
-    case ..<0.5: "A little"
-    case ..<0.84: "Clearly"
-    default: "A lot"
+    case ..<0.02: String(localized: "None", comment: "VoiceOver value of a taste bar: not at all")
+    case ..<0.5: String(localized: "A little", comment: "VoiceOver value of a taste bar")
+    case ..<0.84: String(localized: "Clearly", comment: "VoiceOver value of a taste bar")
+    default: String(localized: "A lot", comment: "VoiceOver value of a taste bar")
     }
   }
 }

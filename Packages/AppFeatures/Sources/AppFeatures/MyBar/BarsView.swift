@@ -26,9 +26,11 @@ struct BarsView: View {
 
     var title: String {
       switch kind {
-      case .add: "New bar"
-      case .rename: "Rename bar"
-      case .duplicate: "Duplicate bar"
+      case .add: String(localized: "New bar", comment: "Title of the alert that adds a bar")
+      case .rename:
+        String(localized: "Rename bar", comment: "Title of the alert that renames a bar")
+      case .duplicate:
+        String(localized: "Duplicate bar", comment: "Title of the alert that copies a bar")
       }
     }
   }
@@ -78,6 +80,10 @@ struct BarsView: View {
   private func row(_ bar: Bar, isCurrent: Bool) -> some View {
     let made = model.canMakeCount(bar.ingredients)
     let count = bar.ingredients.count
+    let ingredients = String(
+      localized: "\(count) ingredients", comment: "How many ingredients a bar holds")
+    let makes = String(
+      localized: "makes \(made) drinks", comment: "Bars list: how many drinks a bar makes")
     return Button {
       withAnimation(motion) { model.bars.select(bar.id) }
     } label: {
@@ -88,11 +94,9 @@ struct BarsView: View {
           .accessibilityHidden(true)
         VStack(alignment: .leading, spacing: Theme.Space.xxs) {
           Text(bar.name).textStyle(.label).foregroundStyle(.textPrimary)
-          Text(
-            "\(count) \(count == 1 ? "ingredient" : "ingredients") · makes \(made) \(made == 1 ? "drink" : "drinks")"
-          )
-          .textStyle(.meta)
-          .foregroundStyle(.textSecondary)
+          Text(verbatim: "\(ingredients) · \(makes)")
+            .textStyle(.meta)
+            .foregroundStyle(.textSecondary)
         }
         Spacer(minLength: Theme.Space.s)
         if isCurrent {
@@ -127,7 +131,10 @@ struct BarsView: View {
   }
 
   private func startDuplicate(_ bar: Bar) {
-    editor = Editor(kind: .duplicate(bar.id), name: "\(bar.name) copy", emoji: bar.emoji ?? "")
+    editor = Editor(
+      kind: .duplicate(bar.id),
+      name: String(localized: "\(bar.name) copy", comment: "Default name of a duplicated bar"),
+      emoji: bar.emoji ?? "")
   }
 
   private func delete(_ bar: Bar) {
@@ -223,9 +230,15 @@ struct BarLine: View {
   /// What follows the bar's name: "21 ingredients · can make 25".
   private var detail: String {
     let count = model.bar.count
-    guard count > 0 else { return "nothing in it yet" }
+    guard count > 0 else {
+      return String(localized: "nothing in it yet", comment: "After the bar's name: an empty bar")
+    }
     let drinks = model.results.canMake.count
-    return "\(count) \(count == 1 ? "ingredient" : "ingredients") · can make \(drinks)"
+    let ingredients = String(
+      localized: "\(count) ingredients", comment: "How many ingredients a bar holds")
+    let makes = String(
+      localized: "can make \(drinks)", comment: "After the bar's name: how many drinks it makes")
+    return "\(ingredients) · \(makes)"
   }
 
   var body: some View {

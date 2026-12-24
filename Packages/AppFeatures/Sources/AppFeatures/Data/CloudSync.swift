@@ -26,16 +26,17 @@ public final class CloudSync {
     /// The settings line: "Syncing with iCloud", "iCloud off".
     public var title: String {
       switch self {
-      case .checking, .syncing: "Syncing with iCloud"
-      case .off: "iCloud off"
-      case .unavailable: "iCloud unavailable"
+      case .checking, .syncing: String(localized: "Syncing with iCloud")
+      case .off: String(localized: "iCloud off", comment: "Settings: iCloud sync is turned off")
+      case .unavailable: String(localized: "iCloud unavailable")
       }
     }
 
     public var detail: String? {
       switch self {
       case .checking, .syncing: nil
-      case .off, .unavailable: "Saved on this device"
+      case .off, .unavailable:
+        String(localized: "Saved on this device", comment: "Settings: recipes aren't synced")
       }
     }
 

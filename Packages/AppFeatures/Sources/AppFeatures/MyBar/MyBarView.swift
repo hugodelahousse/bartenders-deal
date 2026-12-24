@@ -22,7 +22,7 @@ struct IngredientsView: View {
     ListDetail(pane: pane) {
       ScrollViewReader { proxy in
         List {
-          SearchField(text: $model.search, prompt: "Search ingredients")
+          SearchField(text: $model.search, prompt: String(localized: "Search ingredients"))
             .pageListChrome()
           picker
         }
@@ -79,8 +79,10 @@ struct IngredientsView: View {
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: Theme.Space.s)
           if !putsScanInBar {
-            GlassIconButton("Scan bottles", systemImage: "camera.viewfinder") { isScanning = true }
-              .accessibilityIdentifier("bar.scan")
+            GlassIconButton(String(localized: "Scan bottles"), systemImage: "camera.viewfinder") {
+              isScanning = true
+            }
+            .accessibilityIdentifier("bar.scan")
           }
         }
         BarLine(model: model)
@@ -110,18 +112,25 @@ struct IngredientsView: View {
     let showsAll = model.search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     if showsAll {
       if let shoppingList, !shoppingList.items.isEmpty { shopping(shoppingList) }
-      shelf("Most used", detail: nil, keys: model.mostUsed)
+      shelf(
+        String(localized: "Most used", comment: "Ingredients shelf: the most needed ones"),
+        detail: nil, keys: model.mostUsed)
     }
     ForEach(shelves) { shelf in
       let selected = shelf.keys.filter(model.contains).count
       self.shelf(
-        shelf.group.title, detail: selected > 0 ? "\(selected) in your bar" : nil,
+        shelf.group.title,
+        detail: selected > 0
+          ? String(
+            localized: "\(selected) in your bar",
+            comment: "Shelf header detail: how many of its ingredients the bar holds")
+          : nil,
         keys: shelf.keys)
     }
     if shelves.isEmpty {
       EmptyState(
-        "Not on the shelf",
-        message: "No ingredient matches “\(model.search)”."
+        String(localized: "Not on the shelf", comment: "Ingredients search found nothing"),
+        message: String(localized: "No ingredient matches “\(model.search)”.")
       )
       .pageListChrome()
     }
@@ -131,7 +140,9 @@ struct IngredientsView: View {
       if !model.bar.isEmpty {
         Button("Empty the bar") {
           withAnimation(motion) {
-            edits.perform("Emptied \(model.bars.current.title)") { model.bar = [] }
+            edits.perform(
+              String(localized: "Emptied \(model.bars.current.title)", comment: "Undo toast")
+            ) { model.bar = [] }
           }
         }
         .buttonStyle(.textAction)
@@ -167,10 +178,16 @@ struct IngredientsView: View {
       ShoppingListLink {
         HStack(spacing: Theme.Space.m) {
           VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-            Text(names.isEmpty ? "All in the basket" : ShoppingListView.shortList(names))
-              .textStyle(.ingredient)
-              .foregroundStyle(.textPrimary)
-              .lineLimit(2)
+            Text(
+              names.isEmpty
+                ? String(
+                  localized: "All in the basket",
+                  comment: "Shopping list row: everything on the list is ticked")
+                : ShoppingListView.shortList(names)
+            )
+            .textStyle(.ingredient)
+            .foregroundStyle(.textPrimary)
+            .lineLimit(2)
             if ticked > 0 {
               Text("\(ticked) in the basket, ready to add to \(model.bars.current.title)")
                 .textStyle(.meta)
@@ -193,7 +210,7 @@ struct IngredientsView: View {
       .padding(.leading, Theme.Space.xs)
       .pageListRow(isSelected: pane.isSplit && pane.shown == AnyHashable(ShoppingListPage()))
     } header: {
-      shelfHeader("Shopping list", detail: "\(list.items.count)")
+      shelfHeader(String(localized: "Shopping list"), detail: "\(list.items.count)")
     }
   }
 
@@ -206,16 +223,26 @@ struct IngredientsView: View {
           : unlock.requirement.name
         row(
           unlock.requirement.keys[0], title: title,
-          subtitle: "Unlocks \(unlock.count) \(unlock.count == 1 ? "drink" : "drinks")",
-          toggle: "Add \(title) to bar"
+          subtitle: String(
+            localized: "Unlocks \(unlock.count) drinks",
+            comment: "Under an ingredient: how many drinks buying it makes possible"),
+          toggle: String(localized: "Add \(title) to bar", comment: "VoiceOver: button on a row")
         ) {
-          edits.perform("Added \(title) to \(model.bars.current.title)") {
+          edits.perform(
+            String(
+              localized: "Added \(title) to \(model.bars.current.title)",
+              comment: "Undo toast: an ingredient, then a bar")
+          ) {
             model.add(unlock.requirement)
           }
         }
       }
     } header: {
-      shelfHeader("One ingredient away", detail: nil)
+      shelfHeader(
+        String(
+          localized: "One ingredient away",
+          comment: "Ingredients shelf: buys that each unlock a drink"),
+        detail: nil)
     }
   }
 
@@ -228,7 +255,13 @@ struct IngredientsView: View {
         row(item.key, title: name, isOwned: model.contains(item.key)) {
           let bar = model.bars.current.title
           edits.perform(
-            model.contains(item.key) ? "Took \(name) out of \(bar)" : "Added \(name) to \(bar)"
+            model.contains(item.key)
+              ? String(
+                localized: "Took \(name) out of \(bar)",
+                comment: "Undo toast: an ingredient, then a bar")
+              : String(
+                localized: "Added \(name) to \(bar)",
+                comment: "Undo toast: an ingredient, then a bar")
           ) {
             model.toggle(item.key)
           }
@@ -294,7 +327,14 @@ struct IngredientsView: View {
       .buttonStyle(.plain)
       .sensoryFeedback(.selection, trigger: isOwned)
       .accessibilityLabel(toggle ?? title)
-      .accessibilityValue(toggle == nil ? (isOwned ? "Owned" : "Not owned") : "")
+      .accessibilityValue(
+        toggle == nil
+          ? (isOwned
+            ? String(localized: "Owned", comment: "VoiceOver value: the ingredient is in the bar")
+            : String(
+              localized: "Not owned", comment: "VoiceOver value: the ingredient isn't in the bar"))
+          : ""
+      )
       .accessibilityAddTraits(toggle == nil ? .isToggle : [])
       .accessibilityIdentifier("ingredients.toggle.\(key.rawValue)")
     }

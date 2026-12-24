@@ -35,10 +35,13 @@ struct CameraPicker: View {
     NavigationStack {
       ScrollView {
         EmptyState(
-          "Camera access is off",
-          message: "Turn on Camera for Last Word in Settings, or go back and choose a photo from "
-            + "your library.",
-          actionTitle: "Open Settings"
+          String(localized: "Camera access is off"),
+          message: String(
+            localized: """
+              Turn on Camera for Last Word in Settings, or go back and choose a photo from \
+              your library.
+              """),
+          actionTitle: String(localized: "Open Settings")
         ) {
           guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
           UIApplication.shared.open(url)

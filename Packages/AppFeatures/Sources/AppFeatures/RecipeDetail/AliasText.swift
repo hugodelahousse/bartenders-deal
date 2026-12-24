@@ -4,6 +4,6 @@ import Foundation
 enum AliasText {
   /// "Also called Hemingway Daiquiri or Papa Doble".
   static func line(_ aliases: [String]) -> String {
-    "Also called " + aliases.formatted(.list(type: .or))
+    String(localized: "Also called \(aliases.formatted(.list(type: .or)))")
   }
 }

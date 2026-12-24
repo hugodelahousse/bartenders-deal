@@ -44,7 +44,11 @@ enum StepText {
           guard mentioned.insert(index).inserted else { return .ingredient(label, pour: nil) }
           let q = quantities[recipe.ingredients[index]]
           if let guide = q.topUpGuide {
-            return .ingredient("\(label) (about \(guide))", pour: nil)
+            return .ingredient(
+              String(
+                localized: "\(label) (about \(guide))",
+                comment: "Ingredient in a method step, with a guide amount: soda (about 6 oz)"),
+              pour: nil)
           }
           return .ingredient(label, pour: pour(index, of: recipe, label: label, quantity: q))
         }

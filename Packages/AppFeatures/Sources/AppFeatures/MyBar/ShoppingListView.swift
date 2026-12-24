@@ -21,16 +21,22 @@ struct ShoppingListView: View {
     List {
       if list.isEmpty {
         EmptyState(
-          "Nothing to buy",
-          message: "Tap the cart on a drink that's missing something, and the bottle lands here."
+          String(localized: "Nothing to buy", comment: "Empty shopping list"),
+          message: String(
+            localized:
+              "Tap the cart on a drink that's missing something, and the bottle lands here.")
         )
         .padding(.vertical, Theme.Space.l)
         .pageListChrome()
         .accessibilityIdentifier("shopping.empty")
       } else {
         summary
-        section("To buy", list.toBuy)
-        section("In the basket", list.inBasket)
+        section(
+          String(localized: "To buy", comment: "Shopping list section: not yet ticked"),
+          list.toBuy)
+        section(
+          String(localized: "In the basket", comment: "Shopping list section: ticked"),
+          list.inBasket)
       }
       suggestions
     }
@@ -43,8 +49,12 @@ struct ShoppingListView: View {
     .confirmationDialog(
       "Clear the shopping list?", isPresented: $confirmingClear, titleVisibility: .visible
     ) {
-      Button("Clear \(itemCount(list.items.count))", role: .destructive) {
-        withAnimation(motion) { edits.perform("Cleared your list") { list.clear() } }
+      Button("Clear \(list.items.count) items", role: .destructive) {
+        withAnimation(motion) {
+          edits.perform(String(localized: "Cleared your list", comment: "Undo toast")) {
+            list.clear()
+          }
+        }
       }
     }
     .sensoryFeedback(.selection, trigger: list.basket)
@@ -70,7 +80,11 @@ struct ShoppingListView: View {
         Menu("More", systemImage: "ellipsis") {
           if !list.basket.isEmpty {
             Button("Untick all", systemImage: "circle") {
-              withAnimation(motion) { edits.perform("Unticked everything") { list.untickAll() } }
+              withAnimation(motion) {
+                edits.perform(String(localized: "Unticked everything", comment: "Undo toast")) {
+                  list.untickAll()
+                }
+              }
             }
           }
           Button("Clear list", systemImage: "trash", role: .destructive) {
@@ -91,10 +105,15 @@ struct ShoppingListView: View {
     let bar = model.bars.current.title
     Text(
       newDrinks == 0
-        ? "For \(bar)."
+        ? String(
+          localized: "For \(bar).", comment: "Shopping list summary: the bar it's for, nothing new")
         : list.items.count == 1
-          ? "It lets you make \(moreDrinks(newDrinks)) at \(bar)."
-          : "Everything here lets you make \(moreDrinks(newDrinks)) at \(bar)."
+          ? String(
+            localized: "It lets you make \(newDrinks) more drinks at \(bar).",
+            comment: "Shopping list summary, one item: how many drinks it unlocks, then the bar")
+          : String(
+            localized: "Everything here lets you make \(newDrinks) more drinks at \(bar).",
+            comment: "Shopping list summary: how many drinks the list unlocks, then the bar")
     )
     .textStyle(.body)
     .foregroundStyle(.textSecondary)
@@ -171,7 +190,11 @@ struct ShoppingListView: View {
       }
       .buttonStyle(.plain)
       .accessibilityLabel("\(name) in the basket")
-      .accessibilityValue(inBasket ? "Ticked" : "Not ticked")
+      .accessibilityValue(
+        inBasket
+          ? String(localized: "Ticked", comment: "VoiceOver value: in the shopping basket")
+          : String(localized: "Not ticked", comment: "VoiceOver value: not in the basket yet")
+      )
       .accessibilityAddTraits(.isToggle)
       .accessibilityIdentifier("shopping.tick.\(key.rawValue)")
     }
@@ -179,7 +202,12 @@ struct ShoppingListView: View {
     .pageListRow()
     .listRowInsets(.vertical, Theme.Space.xs)
     .swipeActions(edge: .leading) {
-      Button(inBasket ? "Untick" : "Got it", systemImage: inBasket ? "circle" : "checkmark") {
+      Button(
+        inBasket
+          ? String(localized: "Untick", comment: "Swipe action: take out of the basket")
+          : String(localized: "Got it", comment: "Swipe action: tick into the basket"),
+        systemImage: inBasket ? "circle" : "checkmark"
+      ) {
         withAnimation(motion) { list.toggleBasket(key) }
       }
       .tint(.accent)
@@ -187,14 +215,22 @@ struct ShoppingListView: View {
     .swipeActions(edge: .trailing) {
       Button("Remove", systemImage: "cart.badge.minus", role: .destructive) {
         withAnimation(motion) {
-          edits.perform("Removed \(name) from your list") { list.remove(key) }
+          edits.perform(
+            String(localized: "Removed \(name) from your list", comment: "Undo toast")
+          ) {
+            list.remove(key)
+          }
         }
       }
     }
     .contextMenu {
       Button("Add to \(model.bars.current.title) now", systemImage: "plus.circle") {
         withAnimation(motion) {
-          edits.perform("Added \(name) to \(model.bars.current.title)") {
+          edits.perform(
+            String(
+              localized: "Added \(name) to \(model.bars.current.title)",
+              comment: "Undo toast: an ingredient, then a bar")
+          ) {
             model.bar.insert(key)
             list.remove(key)
           }
@@ -202,7 +238,11 @@ struct ShoppingListView: View {
       }
       Button("Remove from list", systemImage: "cart.badge.minus", role: .destructive) {
         withAnimation(motion) {
-          edits.perform("Removed \(name) from your list") { list.remove(key) }
+          edits.perform(
+            String(localized: "Removed \(name) from your list", comment: "Undo toast")
+          ) {
+            list.remove(key)
+          }
         }
       }
     }
@@ -213,15 +253,28 @@ struct ShoppingListView: View {
   private func reason(for key: IngredientKey) -> String? {
     let improvements = model.improvements(adding: [key])
     let names = Self.newlyMakeable(improvements).map(\.after.recipe.name)
-    if !names.isEmpty { return "For " + Self.shortList(names) }
+    if !names.isEmpty {
+      return String(
+        localized: "For \(Self.shortList(names))",
+        comment: "Shopping list row: the drinks a bottle makes possible")
+    }
     let upgraded = improvements.filter { $0.after.canMake && !$0.before.canMake }
     if !upgraded.isEmpty {
-      return "No substitute needed in " + Self.shortList(upgraded.map(\.after.recipe.name))
+      return String(
+        localized: "No substitute needed in \(Self.shortList(upgraded.map(\.after.recipe.name)))",
+        comment: "Shopping list row: drinks that no longer need a stand-in")
     }
-    if !improvements.isEmpty { return "Gets \(drinkCount(improvements.count)) closer" }
+    if !improvements.isEmpty {
+      return String(
+        localized: "Gets \(improvements.count) drinks closer",
+        comment: "Shopping list row: how many drinks need one bottle fewer")
+    }
     guard let item = model.item(for: key), let catalog = CatalogData.bundled else { return nil }
     let uses = CatalogData.recipes(using: item, catalog: catalog, recipes: model.recipes).count
-    return uses == 0 ? nil : "In \(drinkCount(uses))"
+    return uses == 0
+      ? nil
+      : String(
+        localized: "In \(uses) drinks", comment: "Shopping list row: how many drinks use it")
   }
 
   // MARK: Suggestions
@@ -237,7 +290,10 @@ struct ShoppingListView: View {
           suggestion(unlock.requirement, count: unlock.count)
         }
       } header: {
-        SectionHeader("Buy next").pageListSectionHeader()
+        SectionHeader(
+          String(localized: "Buy next", comment: "Shopping list section: bottles worth adding")
+        )
+        .pageListSectionHeader()
       }
     }
   }
@@ -255,7 +311,12 @@ struct ShoppingListView: View {
       .matchedTransitionSource(id: item?.id ?? key.rawValue, in: cardNamespace)
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
         Text(name).textStyle(.ingredient).foregroundStyle(.textPrimary)
-        Text("Unlocks \(drinkCount(count))").textStyle(.meta).foregroundStyle(.textSecondary)
+        Text(
+          "Unlocks \(count) drinks",
+          comment: "Under an ingredient: how many drinks buying it makes possible"
+        )
+        .textStyle(.meta)
+        .foregroundStyle(.textSecondary)
       }
       .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
       Spacer(minLength: Theme.Space.xs)
@@ -272,7 +333,9 @@ struct ShoppingListView: View {
       }
       Button {
         withAnimation(motion) {
-          edits.perform("Added \(name) to your list") { list.add(key) }
+          edits.perform(String(localized: "Added \(name) to your list", comment: "Undo toast")) {
+            list.add(key)
+          }
         }
       } label: {
         Image(systemName: "cart.badge.plus")
@@ -301,15 +364,28 @@ struct ShoppingListView: View {
     if !ticked.isEmpty {
       Button {
         withAnimation(motion) {
+          let bar = model.bars.current.title
           let title =
-            ticked.count == 1 ? model.name(ticked[0]) : "\(ticked.count) bottles"
-          edits.perform("Added \(title) to \(model.bars.current.title)") {
+            ticked.count == 1
+            ? String(
+              localized: "Added \(model.name(ticked[0])) to \(bar)",
+              comment: "Undo toast: an ingredient, then a bar")
+            : String(
+              localized: "Added \(ticked.count) bottles to \(bar)",
+              comment: "Undo toast: how many bottles, then a bar")
+          edits.perform(title) {
             model.bar.formUnion(list.checkOut())
           }
         }
       } label: {
         Label(
-          "Add \(ticked.count == 1 ? model.name(ticked[0]) : "\(ticked.count) bottles") to \(model.bars.current.title)",
+          ticked.count == 1
+            ? String(
+              localized: "Add \(model.name(ticked[0])) to \(model.bars.current.title)",
+              comment: "Shopping list button: a ticked ingredient goes into a bar")
+            : String(
+              localized: "Add \(ticked.count) bottles to \(model.bars.current.title)",
+              comment: "Shopping list button: how many ticked bottles go into a bar"),
           systemImage: "checkmark")
       }
       .buttonStyle(.primaryAction)
@@ -325,20 +401,12 @@ struct ShoppingListView: View {
 
   private var shareText: String {
     list.text(name: model.name) { key in
-      model.item(for: key).flatMap { $0.commonBrands.first.map { "e.g. \($0)" } }
+      model.item(for: key).flatMap {
+        $0.commonBrands.first.map {
+          String(localized: "e.g. \($0)", comment: "A usual brand to look for")
+        }
+      }
     }
-  }
-
-  private func drinkCount(_ count: Int) -> String {
-    count == 1 ? "1 drink" : "\(count) drinks"
-  }
-
-  private func moreDrinks(_ count: Int) -> String {
-    count == 1 ? "1 more drink" : "\(count) more drinks"
-  }
-
-  private func itemCount(_ count: Int) -> String {
-    count == 1 ? "1 item" : "\(count) items"
   }
 
   /// Drinks the bar couldn't make before, even with a substitute, and can after.
@@ -351,9 +419,14 @@ struct ShoppingListView: View {
     switch names.count {
     case 0: ""
     case 1: names[0]
-    case 2: "\(names[0]) and \(names[1])"
-    case 3: "\(names[0]), \(names[1]) and \(names[2])"
-    default: "\(names[0]), \(names[1]) and \(names.count - 2) more"
+    case 2:
+      String(localized: "\(names[0]) and \(names[1])", comment: "Two drink names")
+    case 3:
+      String(localized: "\(names[0]), \(names[1]) and \(names[2])", comment: "Three drink names")
+    default:
+      String(
+        localized: "\(names[0]), \(names[1]) and \(names.count - 2) more",
+        comment: "Two drink names, then how many others")
     }
   }
 }
@@ -374,7 +447,11 @@ extension CatalogItem {
   var shoppingHint: String? {
     if let lookFor { return lookFor }
     let brands = commonBrands.prefix(2)
-    return brands.isEmpty ? nil : "e.g. " + brands.joined(separator: ", ")
+    return brands.isEmpty
+      ? nil
+      : String(
+        localized: "e.g. \(brands.joined(separator: ", "))",
+        comment: "A usual brand to look for")
   }
 }
 

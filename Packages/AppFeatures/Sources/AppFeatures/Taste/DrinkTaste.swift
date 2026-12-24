@@ -128,3 +128,49 @@ extension RecipeTaste.Profile {
 extension TasteAxis {
   init(_ profile: RecipeTaste.Profile) { self = Self(rawValue: profile.rawValue)! }
 }
+
+extension TasteAxis {
+  /// The axis as the app shows it ("Sweet", "Boozy"), localized. CatalogKit's `title` stays
+  /// English: it's also the website's and the search vocabulary's.
+  var displayName: String {
+    switch self {
+    case .sweet: String(localized: "Sweet", comment: "Taste axis: how sweet a drink is")
+    case .sour: String(localized: "Sour", comment: "Taste axis: how sour a drink is")
+    case .bitter: String(localized: "Bitter", comment: "Taste axis: how bitter a drink is")
+    case .boozy: String(localized: "Boozy", comment: "Taste axis: how strong in alcohol a drink is")
+    case .herbal: String(localized: "Herbal", comment: "Taste axis: how herbal a drink is")
+    case .fruity: String(localized: "Fruity", comment: "Taste axis: how fruity a drink is")
+    }
+  }
+
+  /// How a drink compares with another on this axis, as shown under a result ("lighter",
+  /// "more bitter"), localized. Lowercase: it can follow another one after " · ".
+  func displayComparison(_ direction: TasteDirection) -> String {
+    switch (self, direction) {
+    case (.boozy, .less):
+      String(localized: "lighter", comment: "Taste comparison with another drink: less alcohol")
+    case (.boozy, .more):
+      String(localized: "stronger", comment: "Taste comparison with another drink: more alcohol")
+    case (.sweet, .less):
+      String(localized: "drier", comment: "Taste comparison with another drink: less sweet")
+    case (.sweet, .more):
+      String(localized: "sweeter", comment: "Taste comparison with another drink")
+    case (.sour, .less):
+      String(localized: "less sour", comment: "Taste comparison with another drink")
+    case (.sour, .more):
+      String(localized: "more sour", comment: "Taste comparison with another drink")
+    case (.bitter, .less):
+      String(localized: "less bitter", comment: "Taste comparison with another drink")
+    case (.bitter, .more):
+      String(localized: "more bitter", comment: "Taste comparison with another drink")
+    case (.herbal, .less):
+      String(localized: "less herbal", comment: "Taste comparison with another drink")
+    case (.herbal, .more):
+      String(localized: "more herbal", comment: "Taste comparison with another drink")
+    case (.fruity, .less):
+      String(localized: "less fruity", comment: "Taste comparison with another drink")
+    case (.fruity, .more):
+      String(localized: "fruitier", comment: "Taste comparison with another drink")
+    }
+  }
+}

@@ -102,7 +102,8 @@ struct HomeView: View {
       Tab(value: .search, role: .search) {
         BrowseView(
           recipes: library.recipes, query: searchQuery, book: book,
-          interpreter: interpreter, title: "Search",
+          interpreter: interpreter,
+          title: String(localized: "Search", comment: "Title of the Search tab"),
           usesTabSearch: true,
           availability: { [myBar] id in
             // Journey 2: results say whether the current bar makes them.

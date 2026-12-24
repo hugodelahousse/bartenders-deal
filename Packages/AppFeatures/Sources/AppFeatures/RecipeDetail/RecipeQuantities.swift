@@ -53,7 +53,7 @@ struct RecipeQuantities {
       let guide = Measure(estimate / MeasureUnit.millilitresPerOunce, .oz)
       self.mixer = (mixer.ingredient, guide)
       adjusted[mixer.ingredient] = IngredientQuantity(
-        quantity: "Top up", unit: nil, topUpGuide: IngredientQuantity(guide).text)
+        quantity: IngredientQuantity.topUp, unit: nil, topUpGuide: IngredientQuantity(guide).text)
     }
   }
 

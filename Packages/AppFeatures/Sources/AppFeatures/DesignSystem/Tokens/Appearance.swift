@@ -17,8 +17,8 @@ public enum ArtStyle: String, CaseIterable, Identifiable, Sendable {
 
   public var title: String {
     switch self {
-    case .engraved: "Engraved"
-    case .riso: "Riso"
+    case .engraved: String(localized: "Engraved", comment: "Art style: fine engraved linework")
+    case .riso: String(localized: "Riso", comment: "Art style: risograph print look")
     }
   }
 

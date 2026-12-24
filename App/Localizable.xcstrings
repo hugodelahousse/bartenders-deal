@@ -1,0 +1,2397 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {},
+    " · %@" : {},
+    "%@" : {},
+    "%@ " : {},
+    "%@ %@" : {},
+    "%@ (%lld with substitutes)" : {
+      "comment" : "Ingredient page: the new drinks, then how many need stand-ins"
+    },
+    "%@ (about %@)" : {
+      "comment" : "Ingredient in a method step, with a guide amount: soda (about 6 oz)"
+    },
+    "%@ (optional)" : {
+      "comment" : "Ingredient line, marked as optional"
+    },
+    "%@ +%lld" : {
+      "comment" : "Filter chip with several values: the first and how many more, e.g. Gin +1"
+    },
+    "%@ ABV" : {},
+    "%@ Your text is in the description." : {
+      "comment" : "Editor notice; the placeholder is why Apple Intelligence can't run"
+    },
+    "%@ and %@" : {
+      "comment" : "Siri: a spoken list, the items before the last, then the last one"
+    },
+    "%@ and %lld more" : {
+      "comment" : "Drinks in shared Favorites: the first few names, then how many others"
+    },
+    "%@ copy" : {
+      "comment" : "Default name of a duplicated bar"
+    },
+    "%@ doesn't let apps read its pages. Copy the recipe's text from the page and paste it here instead." : {
+      "comment" : "Link import error; the placeholder is the site, e.g. punchdrink.com"
+    },
+    "%@ for %@" : {
+      "comment" : "A substitution: the ingredient you pour, then the one it replaces"
+    },
+    "%@ in the basket" : {},
+    "%@ instead of %@" : {
+      "comment" : "VoiceOver: the ingredient you pour, then the one it replaces"
+    },
+    "%@ is already in %@." : {
+      "comment" : "Siri: adding an ingredient the bar already has"
+    },
+    "%@ needs %@" : {
+      "comment" : "Siri: a drink and the one ingredient it lacks, e.g. Negroni needs Campari"
+    },
+    "%@ wasn't in %@." : {
+      "comment" : "Siri: removing an ingredient the bar doesn't have"
+    },
+    "%@ with substitutes" : {
+      "comment" : "Ingredient page: the new drinks, all with stand-ins"
+    },
+    "%@ · " : {},
+    "%@ · %lld drinks" : {
+      "comment" : "Siri snippet eyebrow: the bar, then how many drinks it makes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@ · %lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ · Added to Favorites" : {
+      "comment" : "Shared Favorites after adding them: how many drinks, then what happened"
+    },
+    "%@ · SIL Open Font License 1.1" : {},
+    "%@ · edited" : {
+      "comment" : "Note date, once the note was changed"
+    },
+    "%@%@" : {},
+    "%@%@%@" : {},
+    "%@%@%@%@%@" : {},
+    "%@%@%@%@%@%@" : {},
+    "%@, %@ and %@" : {
+      "comment" : "Three drink names"
+    },
+    "%@, %@ and %lld more" : {
+      "comment" : "Two drink names, then how many others",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %@ and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %@ and %lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, served in %@, garnished with %@." : {
+      "comment" : "Siri: how a drink is made and served, e.g. Stirred, served in a rocks glass, …"
+    },
+    "%@, served in %@." : {
+      "comment" : "Siri: how a drink is made and served, e.g. Shaken, served in a coupe."
+    },
+    "%@, to taste" : {
+      "comment" : "Siri: an ingredient added to taste"
+    },
+    "%@, to top up" : {
+      "comment" : "Ingredient line: the ingredient fills the glass to the top"
+    },
+    "%@. Undo available." : {
+      "comment" : "VoiceOver announcement after an undoable edit; what was done"
+    },
+    "%@: makes %lld drinks, %@" : {
+      "comment" : "VoiceOver: a starter kit, how many drinks it makes, their names",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@: makes %lld drink, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@: makes %lld drinks, %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@: makes %lld more drinks, %@" : {
+      "comment" : "VoiceOver: an ingredient, how many drinks it unlocks, their names",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@: makes %lld more drink, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@: makes %lld more drinks, %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@’s Favorites" : {
+      "comment" : "Title of someone's shared Favorites"
+    },
+    "%lld" : {},
+    "%lld bars" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bottles found" : {
+      "comment" : "Scan Your Bar: bottles read in the photo",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bottle found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bottles found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld bottles · %@" : {
+      "comment" : "Starter kit row: how many bottles, then the drinks it makes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bottle · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bottles · %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld cocktails" : {
+      "comment" : "How many drinks shared Favorites hold",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cocktail"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cocktails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld drinks" : {
+      "comment" : "Result count on Browse",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld drinks no longer need a substitute" : {
+      "comment" : "Ingredient page: drinks adding it upgrades",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drink no longer needs a substitute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drinks no longer need a substitute"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld drinks · %@" : {
+      "comment" : "Make it: servings · ml/oz",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drink · %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drinks · %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld drinks, %@" : {
+      "comment" : "Servings, then ml/oz",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drink, %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld drinks, %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld in the basket, ready to add to %@" : {},
+    "%lld in your bar" : {
+      "comment" : "Shelf header detail: how many of its ingredients the bar holds"
+    },
+    "%lld ingredients" : {
+      "comment" : "How many ingredients a bar holds",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ingredient"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ingredients"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ingredients away" : {
+      "comment" : "Under a drink card",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ingredient away"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ingredients away"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "comment" : "Minutes it takes to make a drink"
+    },
+    "%lld more drinks" : {
+      "comment" : "Ingredient page: how many new drinks adding it makes possible",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more get closer." : {
+      "comment" : "Ingredient page, after what adding it makes: how many others get closer",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more gets closer."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more get closer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld new to you" : {
+      "comment" : "Shared Favorites: how many drinks aren't in your library"
+    },
+    "%lld notes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld note"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld notes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld drinks" : {
+      "comment" : "Result count on Browse: results of all drinks; the noun agrees with the total",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of %lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld of %lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld remixes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld remix"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld remixes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld s timer" : {
+      "comment" : "Step timer button, in seconds"
+    },
+    "%lld steps" : {
+      "comment" : "Over the recipe's method",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld step"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld steps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld updated" : {
+      "comment" : "Shared Favorites: how many drinks are newer than your copy"
+    },
+    "+ %lld more" : {
+      "comment" : "Last line of a list: how many others"
+    },
+    "+%lld" : {},
+    "1" : {},
+    "2oz rye, ¾ sweet vermouth, couple dashes Angostura. Stir, coupe, cherry." : {},
+    "30" : {},
+    "A better substitute" : {
+      "comment" : "Under a drink card: a closer stand-in now"
+    },
+    "A bit more lime…" : {},
+    "A few" : {
+      "comment" : "Ingredient amount column, e.g. A few drops"
+    },
+    "A few %@" : {
+      "comment" : "Ingredient line"
+    },
+    "A few %@ %@" : {
+      "comment" : "Ingredient line: unit (plural), then ingredient, e.g. A few drops Saline"
+    },
+    "A first guess from your bar. Tap drinks you love to sharpen it." : {},
+    "A guess from the ingredients. Tap to adjust." : {},
+    "A little" : {
+      "comment" : "VoiceOver value of a taste bar"
+    },
+    "A lot" : {
+      "comment" : "VoiceOver value of a taste bar"
+    },
+    "A splash of %@" : {},
+    "About" : {},
+    "About %@" : {
+      "comment" : "Ingredient note: a guide amount, e.g. About 6 oz"
+    },
+    "About Last Word" : {},
+    "Acknowledgements" : {},
+    "Add" : {},
+    "Add %@ to %@" : {
+      "comment" : "Shopping list button: a ticked ingredient goes into a bar"
+    },
+    "Add %@ to bar" : {
+      "comment" : "VoiceOver: button on a row"
+    },
+    "Add %@ to the shopping list" : {},
+    "Add %lld bottles to %@" : {
+      "comment" : "Shopping list button: how many ticked bottles go into a bar",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld bottle to %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld bottles to %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add %lld to %@" : {
+      "comment" : "Scan Your Bar button: add this many bottles to the named bar"
+    },
+    "Add a Cocktail" : {},
+    "Add a few bottles in Ingredients." : {},
+    "Add a note" : {},
+    "Add garnish" : {},
+    "Add ingredient" : {},
+    "Add note" : {},
+    "Add step" : {},
+    "Add to %@ now" : {},
+    "Add to Favorites" : {},
+    "Add to My Bar" : {},
+    "Add to My Recipes" : {},
+    "Add to list" : {},
+    "Add to shopping list" : {},
+    "Add what you own in Ingredients to see which you can make." : {},
+    "Added" : {
+      "comment" : "Badge on a shared drink: it was just added"
+    },
+    "Added %@ to %@" : {
+      "comment" : "Undo toast: an ingredient, then a bar"
+    },
+    "Added %@ to %@." : {},
+    "Added %@ to your list" : {
+      "comment" : "Undo toast"
+    },
+    "Added %lld bottles to %@" : {
+      "comment" : "Undo toast: how many bottles, then a bar",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld bottle to %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Added %lld bottles to %@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Added to My Recipes." : {},
+    "Adding it lets you make %@ and means %@." : {
+      "comment" : "Ingredient page: the new drinks, then the upgraded ones"
+    },
+    "Adding it lets you make %@." : {
+      "comment" : "Ingredient page: the new drinks"
+    },
+    "Adding it means %@." : {
+      "comment" : "Ingredient page: the upgraded drinks"
+    },
+    "Adding it wouldn't change what you can make." : {},
+    "Adds %@ to your bar" : {
+      "comment" : "VoiceOver: the bottles in a starter kit, comma-separated"
+    },
+    "Adds an ingredient to a bar and says how many more drinks that makes." : {},
+    "Adds it to your favorites" : {},
+    "Again" : {
+      "comment" : "Make it, finish: I'd make this drink again"
+    },
+    "Aguardiente" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "All drinks" : {
+      "comment" : "Section on the Search tab"
+    },
+    "All in the basket" : {
+      "comment" : "Shopping list row: everything on the list is ticked"
+    },
+    "Already in %@" : {},
+    "Already in Favorites" : {},
+    "Already in your library." : {},
+    "Already in your recipes." : {},
+    "Also Called" : {},
+    "Also Used In" : {
+      "comment" : "Ingredient page section: other drinks that use it, after the bar's"
+    },
+    "Also called %@" : {},
+    "Any" : {
+      "comment" : "VoiceOver value of a filter chip with no selection"
+    },
+    "Any %@" : {
+      "comment" : "Filter menu row that clears the facet, e.g. Any spirit"
+    },
+    "Apple Intelligence couldn't read this, so it was filled in roughly. Check every field." : {},
+    "Apple Intelligence doesn't support your language yet." : {},
+    "Apple Intelligence is still getting ready. Try again in a little while." : {},
+    "Apple Intelligence is turned off in Settings." : {},
+    "Apple Intelligence isn't available right now." : {},
+    "Aromatic bitters" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Art Style" : {},
+    "Artichoke amaro" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "At %@" : {
+      "comment" : "Ingredient page section: the current bar"
+    },
+    "At %@ you can make %lld drinks, including the %@." : {
+      "comment" : "Siri: how many drinks the bar makes, naming the first few",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At %@ you can make %lld drink, including the %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At %@ you can make %lld drinks, including the %@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "At %@ you can make %lld drinks, the %@." : {
+      "comment" : "Siri: how many drinks the bar makes, naming them all",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At %@ you can make %lld drink, the %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At %@ you can make %lld drinks, the %@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "At %@ you can make one drink: the %@." : {},
+    "Back" : {},
+    "Bar" : {},
+    "Bar: %@" : {},
+    "Bars" : {},
+    "Before you start" : {
+      "comment" : "Make it: checklist before step 1"
+    },
+    "Best guess" : {},
+    "Bitter" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Bitter & stirred" : {
+      "comment" : "Starter kit of bottles: Campari, vermouths, rye"
+    },
+    "Bitter & vermouth" : {
+      "comment" : "Onboarding shelf"
+    },
+    "Bitter/liqueur" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Blend" : {
+      "comment" : "Technique, as a noun or verb: how the drink is mixed"
+    },
+    "Blended" : {
+      "comment" : "Technique, past participle: card eyebrow"
+    },
+    "Boozy" : {
+      "comment" : "Taste axis: how strong in alcohol a drink is"
+    },
+    "Brandy" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Build" : {
+      "comment" : "Technique, as a noun or verb: how the drink is mixed"
+    },
+    "Built" : {
+      "comment" : "Technique, past participle: card eyebrow"
+    },
+    "Buy next" : {
+      "comment" : "Section on Explore: bottles worth buying next"
+    },
+    "Cachaça" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Camera access is off" : {},
+    "Can make" : {
+      "comment" : "Search result: the current bar makes it"
+    },
+    "Can make it at %@" : {
+      "comment" : "Recipe page status; the bar's name"
+    },
+    "Can make it with %@" : {
+      "comment" : "Recipe page status; the substitutions it uses"
+    },
+    "Can make with a substitute" : {
+      "comment" : "Search result: the current bar makes it with a stand-in"
+    },
+    "Can't Open This Link" : {},
+    "Cancel" : {},
+    "Category" : {
+      "comment" : "Filter chip on Browse: IBA category"
+    },
+    "Check your connection, then open the link again." : {},
+    "Cheers." : {},
+    "Cheers. Your %@ is ready." : {},
+    "Choose a drink to review its estimated recipe." : {},
+    "Choose another photo or try again." : {},
+    "Choose from Library" : {},
+    "Choose from your bar's ingredients or type any name" : {},
+    "Choose ingredient" : {},
+    "Citrus" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Classic" : {
+      "comment" : "Recipe source: a classic not on the IBA list"
+    },
+    "Clay cup" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Clear %lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clear %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Clear %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Clear filters" : {},
+    "Clear list" : {},
+    "Clear search" : {},
+    "Clear search and filters" : {},
+    "Clear the shopping list?" : {},
+    "Cleared your list" : {
+      "comment" : "Undo toast"
+    },
+    "Clearly" : {
+      "comment" : "VoiceOver value of a taste bar"
+    },
+    "Close" : {},
+    "Close match" : {
+      "comment" : "How good a substitute is: close"
+    },
+    "Cocktail" : {},
+    "Cocktail glass" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Coffee" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Common Brands" : {
+      "comment" : "Ingredient page section: usual bottlings"
+    },
+    "Complete Step" : {},
+    "Copo" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Copper mug" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Couldn't Share Link" : {},
+    "Couldn't create a link. Check your connection, or share the recipe as text." : {},
+    "Couldn't find a recipe in that text." : {},
+    "Couldn't find a recipe in that, so it's in the description." : {},
+    "Couldn't find a recipe on that %@ page. Copy the ingredients and method from it and paste them here instead." : {
+      "comment" : "Link import error; the placeholder is the site, e.g. punchdrink.com"
+    },
+    "Couldn't find any ingredients in that. Try listing them with their amounts." : {},
+    "Couldn't open that page. Check the link and your connection." : {},
+    "Couldn't place %@. Add those from Ingredients." : {},
+    "Couldn't read that" : {},
+    "Couldn't read that photo. Try another one." : {},
+    "Couldn't read the photo" : {},
+    "Couldn't save" : {},
+    "Couldn't save the recipes. %@" : {},
+    "Couldn’t read menu" : {},
+    "Cracked ice" : {
+      "comment" : "How a drink is iced"
+    },
+    "Creamy" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Creole bitters" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Crushed ice" : {
+      "comment" : "How a drink is iced"
+    },
+    "Cubed ice" : {
+      "comment" : "How a drink is iced"
+    },
+    "Current" : {},
+    "Current bar" : {},
+    "Delete" : {},
+    "Delete Recipe" : {},
+    "Delete “%@”?" : {},
+    "Describe It" : {},
+    "Description" : {},
+    "Dictate a recipe the way you'd scribble it, then review it in the editor before saving." : {},
+    "Didn't fit a field. Saved as a note with the recipe; clear it to drop it." : {},
+    "Discard changes" : {},
+    "Discard your changes?" : {},
+    "Done" : {
+      "comment" : "Live Activity: the drink is made"
+    },
+    "Double rocks" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Draft recipes from a photo of a cocktail menu" : {},
+    "Drier" : {
+      "comment" : "Like this, but… chip: less sweet"
+    },
+    "Drink" : {},
+    "Drinks" : {
+      "comment" : "Scan Menu: header over the drinks found"
+    },
+    "Drinks you love" : {},
+    "Duplicate" : {},
+    "Duplicate bar" : {
+      "comment" : "Title of the alert that copies a bar"
+    },
+    "Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar." : {},
+    "Edit" : {},
+    "Edit Recipe" : {},
+    "Edits this note" : {},
+    "Emoji (optional)" : {},
+    "Emptied %@" : {
+      "comment" : "Undo toast"
+    },
+    "Empty the bar" : {},
+    "Engraved" : {
+      "comment" : "Art style: fine engraved linework"
+    },
+    "Estimated from the menu. Check the ingredients, amounts and method before saving." : {},
+    "Everything here is already in %@." : {},
+    "Everything here lets you make %lld more drinks at %@." : {
+      "comment" : "Shopping list summary: how many drinks the list unlocks, then the bar",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Everything here lets you make %lld more drink at %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Everything here lets you make %lld more drinks at %@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Favorite" : {
+      "comment" : "VoiceOver value of a favorite drink"
+    },
+    "Favorite Cocktails" : {
+      "comment" : "Title of shared Favorites"
+    },
+    "Favorites" : {
+      "comment" : "Mood chip on Recipes: favorite drinks"
+    },
+    "Favorites %lld" : {
+      "comment" : "Filter chip on Browse: favorites only, with how many there are"
+    },
+    "Fernet" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Fewer" : {
+      "comment" : "Servings stepper: one drink less"
+    },
+    "Fill In" : {
+      "comment" : "Describe It sheet: fill the form from text"
+    },
+    "Filled in automatically; check it" : {},
+    "Filled in from %@. Check it before saving." : {
+      "comment" : "Editor notice after importing a recipe page; the placeholder is the site's name"
+    },
+    "Filled in from %@. Check the highlighted fields before saving." : {
+      "comment" : "Editor notice after importing a recipe page; the placeholder is the site's name"
+    },
+    "Filled in from your text. Check it before saving." : {},
+    "Filled in from your text. Check the highlighted fields before saving." : {},
+    "Fine" : {
+      "comment" : "Make it, finish: the drink was all right"
+    },
+    "Finish" : {
+      "comment" : "Live Activity button: complete the last step"
+    },
+    "Flavor" : {
+      "comment" : "Filter chip on Browse: flavor profile"
+    },
+    "Floral" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Flute" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "For %@" : {
+      "comment" : "Shopping list row: the drinks a bottle makes possible"
+    },
+    "For %@, you need %@." : {
+      "comment" : "Siri: a drink's ingredients, e.g. For a Negroni, you need 30 ml Gin, …"
+    },
+    "For %@." : {
+      "comment" : "Shopping list summary: the bar it's for, nothing new"
+    },
+    "Fresh" : {
+      "comment" : "Onboarding shelf: citrus, mint, eggs"
+    },
+    "Friends see it on what you share, like “%@”. Change it any time in About, at the foot of Ingredients." : {},
+    "Friends see your name on the drinks and favorites you share." : {},
+    "From %@" : {
+      "comment" : "Who shared the recipe"
+    },
+    "From the page" : {
+      "comment" : "Editor section header: leftover text"
+    },
+    "From your %@" : {
+      "comment" : "Caption under a recipe ingredient made from owned ones; a list"
+    },
+    "From your text" : {
+      "comment" : "Editor section header: leftover text"
+    },
+    "Fruity" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Garnish" : {
+      "comment" : "Recipe page section: the garnishes"
+    },
+    "Garnish, e.g. Orange peel" : {},
+    "Gentian aperitif" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Gets %lld drinks closer" : {
+      "comment" : "Shopping list row: how many drinks need one bottle fewer",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gets %lld drink closer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Gets %lld drinks closer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Gin" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Gin fruit cup" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Glass" : {
+      "comment" : "Editor picker: the drink's glass"
+    },
+    "Goblet" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Got it" : {
+      "comment" : "Swipe action: tick into the basket"
+    },
+    "Grapefruit & cinnamon mix" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Grappa" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Grappa amaro" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Green herbal liqueur" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Hazelnut liqueur" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Heart a few. They start your favorites." : {},
+    "Herbal" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Herbal honey liqueur" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Here it is to review." : {},
+    "Here's your %@ to review." : {},
+    "Hides the drinks" : {
+      "comment" : "VoiceOver hint on a One away row"
+    },
+    "Highball" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Hold and drag to reorder. Swipe to delete." : {},
+    "Home" : {
+      "comment" : "Name of the bar created on first launch"
+    },
+    "Home bar" : {
+      "comment" : "Starter kit of bottles: a stocked home bar"
+    },
+    "Honey whisky liqueur" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "How Do I Make…" : {},
+    "How was it?" : {},
+    "Hurricane" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "I couldn't find that cocktail." : {},
+    "IBA Official Cocktails" : {},
+    "Ice" : {
+      "comment" : "Editor picker: the drink's ice"
+    },
+    "Import" : {
+      "comment" : "Describe It sheet: import a pasted link"
+    },
+    "In %@" : {},
+    "In %lld drinks" : {
+      "comment" : "Shopping list row: how many drinks use it",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "In a pinch" : {
+      "comment" : "How good a substitute is: last resort"
+    },
+    "In a pinch, use %@" : {
+      "comment" : "VoiceOver: a last-resort substitute to use"
+    },
+    "In library" : {
+      "comment" : "Badge on a shared drink you have"
+    },
+    "In the basket" : {
+      "comment" : "Shopping list section: ticked"
+    },
+    "In your bar" : {
+      "comment" : "Ingredient page toggle: owned"
+    },
+    "In your favorites" : {},
+    "Ingredient" : {},
+    "Ingredients" : {
+      "comment" : "Section of a recipe: what goes in it"
+    },
+    "Interpreted as" : {},
+    "Irish coffee glass" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "It lets you make %lld more drinks at %@." : {
+      "comment" : "Shopping list summary, one item: how many drinks it unlocks, then the bar",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It lets you make %lld more drink at %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "It lets you make %lld more drinks at %@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Item unavailable" : {},
+    "Its notes are deleted too. This can't be undone." : {},
+    "Julep cup" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Keep Mine" : {},
+    "Keep editing" : {},
+    "Keep tweaks here: a bit more lime, a different vermouth, who liked it." : {},
+    "Kept what you'd already filled in: %@. The rest is from your text." : {
+      "comment" : "Editor notice; the placeholder lists form parts, e.g. \"name, glass, ice\""
+    },
+    "Kind" : {},
+    "Last Word" : {},
+    "Leave" : {
+      "comment" : "Make it: close the screen"
+    },
+    "Less bitter" : {
+      "comment" : "Like this, but… chip"
+    },
+    "Less sour" : {
+      "comment" : "Like this, but… chip"
+    },
+    "Library" : {
+      "comment" : "Title of the screen of every drink"
+    },
+    "Light" : {
+      "comment" : "Strength filter value: low-alcohol drinks"
+    },
+    "Lighter" : {
+      "comment" : "Like this, but… chip: less alcohol"
+    },
+    "Like a Negroni, but lighter…" : {
+      "comment" : "Search tab's field prompt"
+    },
+    "Like this, but…" : {},
+    "Line the bottles up with their labels facing you. They're read on this device and matched to the catalog; you choose what goes into %@." : {
+      "comment" : "Scan Your Bar intro; the placeholder is the bar's name"
+    },
+    "Liqueurs" : {
+      "comment" : "Onboarding shelf"
+    },
+    "Lists the drinks you can make with what's in a bar, or the ones a single ingredient away." : {},
+    "Looks right" : {},
+    "Made. Cheers." : {},
+    "Make it" : {},
+    "Makes %@" : {
+      "comment" : "The drinks a starter kit makes: one or two names"
+    },
+    "Makes %@, %@ and %lld more" : {
+      "comment" : "The drinks a starter kit makes: two names, then how many others",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Makes %@, %@ and %lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Makes %@, %@ and %lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Manage Bars…" : {},
+    "Medium" : {
+      "comment" : "Strength filter value: medium alcohol"
+    },
+    "Method" : {
+      "comment" : "Recipe page section: the steps"
+    },
+    "Mezcal" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Mine" : {
+      "comment" : "Recipe source: recipes the user wrote"
+    },
+    "Missing %lld ingredients" : {
+      "comment" : "Search result",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Missing %lld ingredient"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Missing %lld ingredients"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Missing more" : {
+      "comment" : "Recipes section under Favorites: two or more bottles away"
+    },
+    "Missing: %@" : {
+      "comment" : "Search result, recipe status: what the bar lacks, comma-separated"
+    },
+    "More" : {
+      "comment" : "Servings stepper: one drink more"
+    },
+    "More bitter" : {
+      "comment" : "Like this, but… chip"
+    },
+    "More bottles" : {},
+    "Most used" : {
+      "comment" : "Ingredients shelf: the most needed ones"
+    },
+    "Muddle" : {
+      "comment" : "Technique, as a noun or verb: how the drink is mixed"
+    },
+    "Muddled" : {
+      "comment" : "Technique, past participle: card eyebrow"
+    },
+    "My Recipe" : {},
+    "My recipe" : {},
+    "Name" : {},
+    "Needs %@" : {
+      "comment" : "Siri snippet row: the one ingredient a drink lacks"
+    },
+    "Needs: %@" : {
+      "comment" : "Under a drink: the ingredients it takes, comma-separated"
+    },
+    "New" : {
+      "comment" : "Badge on a shared drink: not in your library"
+    },
+    "New Photo" : {},
+    "New Recipe" : {},
+    "New bar" : {
+      "comment" : "Name of a bar added without a name"
+    },
+    "New recipe" : {},
+    "Next" : {
+      "comment" : "Onboarding button: to the next step"
+    },
+    "Next step" : {},
+    "No" : {
+      "comment" : "VoiceOver value: not on the shopping list"
+    },
+    "No %@" : {
+      "comment" : "Search filter chip: an ingredient the drink must not have, e.g. No egg"
+    },
+    "No bottles recognized" : {},
+    "No drinks fit all of that. Remove a filter or search as keywords." : {},
+    "No drinks match these filters. Try fewer filters." : {},
+    "No drinks match “%@” with these filters. Try fewer filters." : {},
+    "No drinks match “%@”. Try another spelling." : {},
+    "No favorites yet" : {},
+    "No favorites yet. Swipe right on a drink, or tap ♥ on its page." : {},
+    "No ingredient matches “%@”." : {},
+    "No label text in that photo. Get closer, with the labels facing the camera." : {},
+    "No new drinks yet, but %lld get closer." : {
+      "comment" : "Ingredient page: how many drinks adding it brings closer",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No new drinks yet, but %lld gets closer."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No new drinks yet, but %lld get closer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "No substitute needed" : {
+      "comment" : "Under a drink card: no stand-in now"
+    },
+    "No substitute needed in %@" : {
+      "comment" : "Shopping list row: drinks that no longer need a stand-in"
+    },
+    "None" : {
+      "comment" : "VoiceOver value of a taste bar: not at all"
+    },
+    "None of your favorites on hand. Here's what they need." : {},
+    "Not %@" : {
+      "comment" : "Search filter chip: a flavor the drink must not have, e.g. Not sweet"
+    },
+    "Not Now" : {},
+    "Not for me" : {
+      "comment" : "Make it, finish: didn't like it"
+    },
+    "Not in your bar" : {
+      "comment" : "Ingredient page toggle: not owned"
+    },
+    "Not on the shelf" : {
+      "comment" : "Ingredients search found nothing"
+    },
+    "Not owned" : {
+      "comment" : "VoiceOver value: the ingredient isn't in the bar"
+    },
+    "Not ticked" : {
+      "comment" : "VoiceOver value: not in the basket yet"
+    },
+    "Note" : {},
+    "Note options" : {},
+    "Notes" : {
+      "comment" : "Recipe page section: the user's notes"
+    },
+    "Nothing any on hand." : {
+      "comment" : "Recipes, Can make: nothing in the bar"
+    },
+    "Nothing bitter on hand." : {
+      "comment" : "Recipes, Can make, Bitter mood: empty"
+    },
+    "Nothing exactly as written at %@, but with substitutes you can make %lld drinks, like the %@." : {
+      "comment" : "Siri: the bar makes no drink as written; the list names a few drinks",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing exactly as written at %@, but with substitutes you can make one drink, like the %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing exactly as written at %@, but with substitutes you can make %lld drinks, like the %@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Nothing fruity on hand." : {
+      "comment" : "Recipes, Can make, Fruity mood: empty"
+    },
+    "Nothing light on hand." : {
+      "comment" : "Recipes, Can make, Light mood: empty"
+    },
+    "Nothing on the menu" : {
+      "comment" : "Title when a search finds nothing"
+    },
+    "Nothing quick on hand." : {
+      "comment" : "Recipes, Can make, Quick mood: empty"
+    },
+    "Nothing sour on hand." : {
+      "comment" : "Recipes, Can make, Sour mood: empty"
+    },
+    "Nothing strong on hand." : {
+      "comment" : "Recipes, Can make, Strong mood: empty"
+    },
+    "Nothing to Add" : {},
+    "Nothing to buy" : {
+      "comment" : "Empty shopping list"
+    },
+    "Nothing to make yet" : {},
+    "Nothing yet at %@, but %lld drinks are one ingredient away: %@." : {
+      "comment" : "Siri: the bar makes nothing; the list says what each close drink lacks",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing yet at %@, but one drink is one ingredient away: %@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nothing yet at %@, but %lld drinks are one ingredient away: %@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Nothing yet. Add what you own in Ingredients." : {},
+    "Nothing you can make uses it yet." : {},
+    "OK" : {},
+    "On your list" : {},
+    "On your shopping list" : {},
+    "One ingredient away" : {
+      "comment" : "Under a drink card"
+    },
+    "Open Cocktail" : {},
+    "Open Last Word to check the recipe from %@ and save it." : {},
+    "Open Recipe" : {},
+    "Open Settings" : {},
+    "Opening link…" : {},
+    "Opens Make it for a cocktail and starts its step-by-step Live Activity." : {},
+    "Opens a cocktail's recipe in the app." : {},
+    "Opens its page" : {},
+    "Opens the shopping list" : {},
+    "Optional" : {
+      "comment" : "Ingredient note: the ingredient can be left out"
+    },
+    "Orange aperitif" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Original menu entry" : {},
+    "Owned" : {
+      "comment" : "VoiceOver value: the ingredient is in the bar"
+    },
+    "Pebble ice" : {
+      "comment" : "How a drink is iced"
+    },
+    "Perfect swap" : {
+      "comment" : "How good a substitute is: equivalent"
+    },
+    "Photograph your shelf" : {},
+    "Pick a set to start with. Fine-tune it in Ingredients any time." : {},
+    "Pick bottles one by one" : {},
+    "Pisco" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Popular drinks" : {
+      "comment" : "Recipes section: well-known drinks"
+    },
+    "Pour" : {
+      "comment" : "Make it checklist heading over the ingredients"
+    },
+    "Pour %@ %@" : {},
+    "Pour %@ %@, %lld times" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pour %@ %@, %lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pour %@ %@, %lld times"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Previous Step" : {},
+    "Previous step" : {},
+    "Privacy Policy" : {},
+    "Product and brand names are trademarks of their respective owners and are used only to describe ingredients. Last Word is not affiliated with, sponsored or endorsed by any of them, or by the International Bartenders Association, whose published specs the IBA recipes follow." : {},
+    "Quantity of %@" : {},
+    "Quantity of ingredient" : {},
+    "Quick" : {
+      "comment" : "Mood chip on Recipes: drinks made in two minutes"
+    },
+    "Read %@, but none of it matches the catalog. Try a closer photo, or add bottles from Ingredients." : {
+      "comment" : "Scan Your Bar; the placeholder is the quoted label text that was read"
+    },
+    "Reading %@…" : {
+      "comment" : "Status while importing a recipe page; the placeholder is the site"
+    },
+    "Reading labels…" : {},
+    "Reading menu" : {},
+    "Reading your recipe…" : {},
+    "Reading your search" : {},
+    "Reads out a cocktail's ingredients and how it's made, with a button to start making it." : {},
+    "Ready to review" : {},
+    "Recipe" : {},
+    "Recipe actions" : {},
+    "Recipe text" : {},
+    "Recipes" : {
+      "comment" : "Shared Favorites page: list of drinks",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recettes"
+          }
+        }
+      }
+    },
+    "Red bitter aperitif" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Refreshing" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Remix" : {
+      "comment" : "Editor title when remixing a recipe (noun)"
+    },
+    "Remix of %@" : {},
+    "Remixes" : {
+      "comment" : "Recipe page section: drinks remixed from this one"
+    },
+    "Remove" : {},
+    "Remove %@ from the shopping list" : {},
+    "Remove from Favorites" : {},
+    "Remove from My Bar" : {},
+    "Remove from list" : {},
+    "Removed %@ from %@." : {},
+    "Removed %@ from your list" : {
+      "comment" : "Undo toast"
+    },
+    "Removes this filter" : {},
+    "Rename" : {},
+    "Rename bar" : {
+      "comment" : "Title of the alert that renames a bar"
+    },
+    "Replay step animation" : {},
+    "Rhum agricole" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Riso" : {
+      "comment" : "Art style: risograph print look"
+    },
+    "Rocks" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Rocks glass" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Rum" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "SHARED BY %@ · %@" : {
+      "comment" : "Footer of a shared recipe's preview image: who shared it, then the app's name"
+    },
+    "SIL Open Font License" : {},
+    "Sam" : {
+      "comment" : "An example first name, for a shared title"
+    },
+    "Save" : {
+      "comment" : "Button: save the sharing name"
+    },
+    "Saved" : {},
+    "Saved on this device" : {
+      "comment" : "Settings: recipes aren't synced"
+    },
+    "Scan Menu" : {},
+    "Scan Your Bar" : {},
+    "Scan bottles" : {},
+    "Scotch" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Search" : {
+      "comment" : "Title of the Search tab"
+    },
+    "Search as keywords" : {},
+    "Search drinks or ingredients" : {},
+    "Search drinks, spirits, moods" : {},
+    "Search ingredients" : {},
+    "Search or type any ingredient" : {},
+    "Servings" : {},
+    "Servings and units" : {},
+    "Shake" : {
+      "comment" : "Technique, as a noun or verb: how the drink is mixed"
+    },
+    "Shaken" : {
+      "comment" : "Technique, past participle: card eyebrow"
+    },
+    "Share" : {
+      "comment" : "Button: share with the name just typed"
+    },
+    "Share Favorites" : {},
+    "Share a recipe's web page, or copy its text into Describe It in Last Word." : {},
+    "Share as Text" : {},
+    "Share list" : {},
+    "Share recipe" : {},
+    "Shared by %@" : {},
+    "Shared with you" : {},
+    "Sharing & iCloud" : {},
+    "Sharing name" : {},
+    "Shopping list" : {
+      "comment" : "Title of the shared shopping list"
+    },
+    "Short description" : {},
+    "Short description (optional)" : {},
+    "Show all drinks" : {},
+    "Show in %@" : {
+      "comment" : "Menu: show amounts in oz/ml"
+    },
+    "Show me drinks" : {
+      "comment" : "Onboarding's last button"
+    },
+    "Shows only recipes you wrote or remixed" : {},
+    "Shows the drinks" : {
+      "comment" : "VoiceOver hint on a One away row"
+    },
+    "Sicilian amaro" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Skip" : {},
+    "Smoky" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Sour" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Source" : {
+      "comment" : "Link to the page a recipe comes from"
+    },
+    "Sours & margaritas" : {
+      "comment" : "Starter kit of bottles: tequila, citrus"
+    },
+    "Sparkling" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Specs for the IBA official cocktails follow the International Bartenders Association's list. Descriptions and methods are written for Last Word." : {},
+    "Spicy" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Spirit" : {
+      "comment" : "Filter chip on Browse: base spirit"
+    },
+    "Spirit-forward" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Spirits" : {
+      "comment" : "Onboarding shelf"
+    },
+    "Splash" : {
+      "comment" : "Ingredient amount column: a splash of it"
+    },
+    "Start" : {
+      "comment" : "Make it: go to step 1"
+    },
+    "Start Making…" : {},
+    "Start your bar" : {
+      "comment" : "Recipes section for an empty bar"
+    },
+    "Starting out" : {
+      "comment" : "Starter kit of bottles: a few spirits, citrus, mixers"
+    },
+    "Step" : {},
+    "Step %lld" : {},
+    "Step %lld of %lld" : {},
+    "Step %lld. %@" : {},
+    "Stir" : {
+      "comment" : "Technique, as a noun or verb: how the drink is mixed"
+    },
+    "Stirred" : {
+      "comment" : "Technique, past participle: card eyebrow"
+    },
+    "Stock my bar" : {
+      "comment" : "Onboarding welcome button"
+    },
+    "Strength" : {
+      "comment" : "Filter chip on Browse: how alcoholic a drink is"
+    },
+    "Strong" : {
+      "comment" : "Strength filter value: boozy drinks"
+    },
+    "Stronger" : {
+      "comment" : "Like this, but… chip: more alcohol"
+    },
+    "Style" : {},
+    "Sugar & mixers" : {
+      "comment" : "Onboarding shelf"
+    },
+    "Support" : {},
+    "Sweet" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Sweeter" : {
+      "comment" : "Like this, but… chip"
+    },
+    "Swizzle" : {
+      "comment" : "Technique, as a noun or verb: how the drink is mixed"
+    },
+    "Swizzled" : {
+      "comment" : "Technique, past participle: card eyebrow"
+    },
+    "Syncing with iCloud" : {},
+    "Take Photo" : {},
+    "Takes an ingredient you've run out of out of a bar." : {},
+    "Tap a few drinks you love and we'll learn what you like." : {},
+    "Tap drinks you already love" : {},
+    "Tap the cart on a drink that's missing something, and the bottle lands here." : {},
+    "Tap the heart on a drink you love. Your favorites show here and in Recipes." : {},
+    "Tap to change how much" : {},
+    "Taste" : {},
+    "Tell us what's on your shelf. We'll show you what to pour." : {},
+    "Tequila" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Terms of Use" : {},
+    "That doesn't look like a link to a web page." : {},
+    "That link isn't a web page." : {},
+    "That page is too big to read. Copy the recipe's text and paste it here instead." : {},
+    "That's %lld more drinks." : {
+      "comment" : "Siri, after adding an ingredient to a bar: how many more drinks it makes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "That's %lld more drink."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "That's %lld more drinks."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The page's amounts were for %lld drinks." : {
+      "comment" : "Note on an imported recipe whose page gave amounts for a batch",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The page's amounts were for %lld drink."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The page's amounts were for %lld drinks."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The share service answered %lld." : {
+      "comment" : "Error opening a shared link; the number is an HTTP status code"
+    },
+    "There's nothing you can make at %@ yet. Add a few bottles in Ingredients." : {},
+    "This device doesn't support Apple Intelligence." : {},
+    "This link doesn't contain a recipe the app can read." : {},
+    "This link doesn't exist or was removed." : {},
+    "This was shared from a newer version of Last Word. Update the app to open it." : {},
+    "Ticked" : {
+      "comment" : "VoiceOver value: in the shopping basket"
+    },
+    "Tiki" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "Tiki mug" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "To buy" : {
+      "comment" : "Shopping list section: not yet ticked"
+    },
+    "To taste" : {
+      "comment" : "Ingredient amount column"
+    },
+    "Took %@ out of %@" : {
+      "comment" : "Undo toast: an ingredient, then a bar"
+    },
+    "Top up" : {
+      "comment" : "Ingredient amount column: fill the glass with it"
+    },
+    "Top up with %@" : {
+      "comment" : "Shared recipe's ingredient line: poured to fill the glass"
+    },
+    "Top up with %@ (about %@)" : {
+      "comment" : "Ingredient line: fill the glass with the mixer; the amount is a guide, e.g. 6 oz"
+    },
+    "Trademarks" : {
+      "comment" : "About screen: heading of the trademark notice"
+    },
+    "Tropical" : {
+      "comment" : "Flavour profile, as a filter chip"
+    },
+    "Try Another Photo" : {},
+    "Try a closer photo that includes drink names and ingredients." : {},
+    "Turn on Camera for Last Word in Settings, or go back and choose a photo from your library." : {},
+    "Type, dictate or paste the recipe, or a link to it, to fill in the empty fields" : {},
+    "Undo" : {},
+    "Unfavorite" : {
+      "comment" : "Swipe action: remove from favorites"
+    },
+    "Unit" : {},
+    "Units" : {},
+    "Unknown route “%@”" : {},
+    "Unlocks %@" : {
+      "comment" : "Under a bottle to buy: the drinks it lets you make"
+    },
+    "Unlocks %@, %@ and %lld more" : {
+      "comment" : "Under a bottle to buy: two drinks it lets you make, then how many others"
+    },
+    "Unlocks %lld drinks" : {
+      "comment" : "Under an ingredient: how many drinks buying it makes possible",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Unlocks %lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Unlocks %lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Untick" : {
+      "comment" : "Swipe action: take out of the basket"
+    },
+    "Untick all" : {},
+    "Untick anything that's wrong. Only what's ticked goes into %@." : {},
+    "Unticked everything" : {
+      "comment" : "Undo toast"
+    },
+    "Up" : {
+      "comment" : "Ice: served without ice"
+    },
+    "Update" : {
+      "comment" : "Badge on a shared drink: newer than your copy"
+    },
+    "Update My Copy" : {},
+    "Updated" : {
+      "comment" : "Badge on a shared drink: now up to date"
+    },
+    "Use %@ instead" : {
+      "comment" : "VoiceOver: a substitute to use"
+    },
+    "Use “%@”" : {},
+    "Used In" : {
+      "comment" : "Ingredient page section: drinks that use it"
+    },
+    "Vanilla & anise liqueur" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Version %@" : {},
+    "Vodka" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "What Can I Make?" : {},
+    "What are you out of?" : {},
+    "What can I make tonight?" : {},
+    "What did you get?" : {},
+    "What's the recipe?" : {},
+    "Which cocktail?" : {},
+    "Whiskey" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "White aperitif wine" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Who's Sharing?" : {},
+    "Wine" : {
+      "comment" : "Base spirit: filter chip, subtitle"
+    },
+    "Wine glass" : {
+      "comment" : "Glass a drink is served in"
+    },
+    "With a substitute" : {
+      "comment" : "Under a drink card: made with a stand-in"
+    },
+    "With a substitute or two, %lld more." : {
+      "comment" : "Siri: how many more drinks the bar makes with stand-in ingredients",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "With a substitute or two, one more."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "With a substitute or two, %lld more."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "With substitutes" : {
+      "comment" : "Recipes section: drinks the bar makes with stand-ins"
+    },
+    "Works" : {
+      "comment" : "How good a substitute is: workable"
+    },
+    "Write it the way you'd scribble it, dictate it, or paste a link to a recipe. It fills the fields you haven't." : {},
+    "Yellow herbal liqueur" : {
+      "comment" : "Generic name of a branded bottle"
+    },
+    "Yes" : {
+      "comment" : "VoiceOver value: on the shopping list"
+    },
+    "You added this before. The shared version is newer." : {},
+    "You can make %lld drinks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can make %lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can make %lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You can make %lld drinks with it." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can make %lld drink with it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can make %lld drinks with it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You can make it from your %@." : {
+      "comment" : "Ingredient page: it's made from what you own; a list of ingredients"
+    },
+    "You can't make %lld drinks there now." : {
+      "comment" : "Siri, after removing an ingredient from a bar: how many drinks it loses",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can't make %lld drink there now."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can't make %lld drinks there now."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You'd like" : {
+      "comment" : "Section on Explore: drinks suggested for you"
+    },
+    "Your %@ is ready." : {},
+    "Your %@ works" : {
+      "comment" : "Caption under a recipe ingredient: an owned kind of it does the job"
+    },
+    "Your Sharing Name" : {},
+    "Your copy is up to date." : {},
+    "Your current bar if you don't say." : {},
+    "Your drink" : {
+      "comment" : "Editor preview of a drink with no name yet"
+    },
+    "Your name" : {},
+    "Your photo" : {},
+    "Your shelf" : {},
+    "Your taste" : {
+      "comment" : "Section on Explore: the taste profile"
+    },
+    "a %@" : {
+      "comment" : "Siri: a drink, glass or garnish after 'a' (English: before a consonant)"
+    },
+    "a few" : {
+      "comment" : "Editor unit menu: an approximate amount"
+    },
+    "a few %@" : {
+      "comment" : "Editor unit menu; the placeholder is a plural unit, e.g. \"a few dashes\""
+    },
+    "a splash" : {
+      "comment" : "Editor unit menu: an approximate amount"
+    },
+    "a splash of %@" : {
+      "comment" : "Siri: a splash of an ingredient"
+    },
+    "about %@ %@ to top up" : {
+      "comment" : "Siri: an ingredient poured to fill the glass, e.g. about 4 oz Soda water"
+    },
+    "an %@" : {
+      "comment" : "Siri: a drink, glass or garnish after 'an' (English: before a vowel)"
+    },
+    "bar spoon" : {
+      "comment" : "Recipe unit, singular: 1 bar spoon"
+    },
+    "bar spoons" : {
+      "comment" : "Recipe unit, plural: 2 bar spoons"
+    },
+    "can make %lld" : {
+      "comment" : "After the bar's name: how many drinks it makes"
+    },
+    "cocktail" : {
+      "comment" : "Spotlight search keyword"
+    },
+    "cube" : {
+      "comment" : "Recipe unit, singular: 1 cube"
+    },
+    "cubes" : {
+      "comment" : "Recipe unit, plural: 2 cubes"
+    },
+    "dash" : {
+      "comment" : "Recipe unit, singular: 1 dash"
+    },
+    "dashes" : {
+      "comment" : "Recipe unit, plural: 2 dashes"
+    },
+    "drier" : {
+      "comment" : "Taste comparison with another drink: less sweet"
+    },
+    "drink" : {
+      "comment" : "Spotlight search keyword"
+    },
+    "drink you can make" : {
+      "comment" : "After a big number: one drink"
+    },
+    "drinks you can make" : {
+      "comment" : "After a big number: drinks"
+    },
+    "drop" : {
+      "comment" : "Recipe unit, singular: 1 drop"
+    },
+    "drops" : {
+      "comment" : "Recipe unit, plural: 2 drops"
+    },
+    "e.g. %@" : {
+      "comment" : "A usual brand to look for"
+    },
+    "fruitier" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "garnish" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "glass" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "iCloud off" : {
+      "comment" : "Settings: iCloud sync is turned off"
+    },
+    "iCloud unavailable" : {},
+    "ice" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "in a pinch" : {
+      "comment" : "Caption fragment after a last-resort substitute's name, between · separators"
+    },
+    "ingredients" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "leaf" : {
+      "comment" : "Recipe unit, singular: 1 leaf"
+    },
+    "leaves" : {
+      "comment" : "Recipe unit, plural: 2 leaves"
+    },
+    "less bitter" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "less fruity" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "less herbal" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "less sour" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "lighter" : {
+      "comment" : "Taste comparison with another drink: less alcohol"
+    },
+    "makes %lld drinks" : {
+      "comment" : "Bars list: how many drinks a bar makes",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "makes %lld drink"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "makes %lld drinks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "more bitter" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "more herbal" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "more sour" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "name" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "no amount" : {
+      "comment" : "Editor unit menu: a line without amount"
+    },
+    "nothing in it yet" : {
+      "comment" : "After the bar's name: an empty bar"
+    },
+    "piece" : {
+      "comment" : "Recipe unit, singular: 1 piece"
+    },
+    "pieces" : {
+      "comment" : "Recipe unit, plural: 2 pieces"
+    },
+    "pinch" : {
+      "comment" : "Recipe unit, singular: 1 pinch"
+    },
+    "pinches" : {
+      "comment" : "Recipe unit, plural: 2 pinches"
+    },
+    "recipe" : {
+      "comment" : "Spotlight search keyword"
+    },
+    "slice" : {
+      "comment" : "Recipe unit, singular: 1 slice"
+    },
+    "slices" : {
+      "comment" : "Recipe unit, plural: 2 slices"
+    },
+    "sprig" : {
+      "comment" : "Recipe unit, singular: 1 sprig"
+    },
+    "sprigs" : {
+      "comment" : "Recipe unit, plural: 2 sprigs"
+    },
+    "steps" : {
+      "comment" : "Editor notice: a part of the form kept as typed"
+    },
+    "stronger" : {
+      "comment" : "Taste comparison with another drink: more alcohol"
+    },
+    "sweeter" : {
+      "comment" : "Taste comparison with another drink"
+    },
+    "tablespoon" : {
+      "comment" : "Recipe unit, singular: 1 tablespoon"
+    },
+    "tablespoons" : {
+      "comment" : "Recipe unit, plural: 2 tablespoons"
+    },
+    "tbsp" : {
+      "comment" : "Unit abbreviation: tablespoon(s)"
+    },
+    "teaspoon" : {
+      "comment" : "Recipe unit, singular: 1 teaspoon"
+    },
+    "teaspoons" : {
+      "comment" : "Recipe unit, plural: 2 teaspoons"
+    },
+    "to taste" : {
+      "comment" : "Editor unit menu: an approximate amount"
+    },
+    "top up" : {
+      "comment" : "Editor unit menu: fill the glass with this mixer"
+    },
+    "tsp" : {
+      "comment" : "Unit abbreviation: teaspoon(s)"
+    },
+    "wedge" : {
+      "comment" : "Recipe unit, singular: 1 wedge"
+    },
+    "wedges" : {
+      "comment" : "Recipe unit, plural: 2 wedges"
+    },
+    "|" : {},
+    "“%@”" : {}
+  },
+  "version" : "1.0"
+}

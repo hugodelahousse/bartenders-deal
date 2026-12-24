@@ -35,8 +35,8 @@ struct RecipeNotesSection: View {
         : AnyLayout(HStackLayout(alignment: .lastTextBaseline))
       line {
         SectionHeader(
-          "Notes",
-          eyebrow: notes.isEmpty ? nil : "\(notes.count) \(notes.count == 1 ? "note" : "notes")")
+          String(localized: "Notes", comment: "Recipe page section: the user's notes"),
+          eyebrow: notes.isEmpty ? nil : String(localized: "\(notes.count) notes"))
         if !typeSize.isAccessibilitySize { Spacer(minLength: Theme.Space.m) }
         if draft != nil {
           // Above the field, so the keyboard never covers them.
@@ -172,6 +172,8 @@ struct RecipeNotesSection: View {
   /// "Dec 8, 2026", plus "· edited" once changed. Absolute, so routes render the same any day.
   static func dateText(_ note: RecipeNote) -> String {
     let date = note.createdAt.formatted(.dateTime.month(.abbreviated).day().year())
-    return note.isEdited ? "\(date) · edited" : date
+    return note.isEdited
+      ? String(localized: "\(date) · edited", comment: "Note date, once the note was changed")
+      : date
   }
 }

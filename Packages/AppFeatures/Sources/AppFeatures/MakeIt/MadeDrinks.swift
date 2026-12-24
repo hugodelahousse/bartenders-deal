@@ -10,9 +10,9 @@ final class MadeDrinks {
 
     var title: String {
       switch self {
-      case .again: "Again"
-      case .fine: "Fine"
-      case .notForMe: "Not for me"
+      case .again: String(localized: "Again", comment: "Make it, finish: I'd make this drink again")
+      case .fine: String(localized: "Fine", comment: "Make it, finish: the drink was all right")
+      case .notForMe: String(localized: "Not for me", comment: "Make it, finish: didn't like it")
       }
     }
 

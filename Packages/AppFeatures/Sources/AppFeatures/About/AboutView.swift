@@ -124,7 +124,7 @@ struct AboutView: View {
     }
   }
 
-  private func header(_ title: String) -> some View {
+  private func header(_ title: LocalizedStringKey) -> some View {
     Text(title).textStyle(.eyebrow).foregroundStyle(.textSecondary)
   }
 
@@ -146,7 +146,7 @@ struct AboutView: View {
   }
 
   /// A row that opens a web page, with the system's "leaves the app" arrow.
-  private func link(_ title: String, systemImage: String, to url: URL) -> some View {
+  private func link(_ title: LocalizedStringKey, systemImage: String, to url: URL) -> some View {
     Link(destination: url) {
       HStack {
         Label(title, systemImage: systemImage)

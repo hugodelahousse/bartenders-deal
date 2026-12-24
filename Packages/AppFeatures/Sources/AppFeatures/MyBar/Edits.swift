@@ -102,7 +102,11 @@ final class Edits {
   private func show(_ title: String) {
     hideTask?.cancel()
     withAnimation(Theme.Motion.snappy) { toast = Toast(title: title) }
-    AccessibilityNotification.Announcement("\(title). Undo available.").post()
+    AccessibilityNotification.Announcement(
+      String(
+        localized: "\(title). Undo available.",
+        comment: "VoiceOver announcement after an undoable edit; what was done")
+    ).post()
     hideTask = Task { [weak self] in
       try? await Task.sleep(for: Self.toastDuration)
       guard !Task.isCancelled else { return }

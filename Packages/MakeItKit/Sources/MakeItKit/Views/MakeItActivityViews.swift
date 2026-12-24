@@ -125,7 +125,9 @@ public enum MakeItIsland {
       .lineLimit(1)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
-        "Pour \(pour.quantity) \(pour.unit ?? "")\(pour.times > 1 ? ", \(pour.times) times" : "")")
+        pour.times > 1
+          ? Text("Pour \(pour.quantity) \(pour.unit ?? ""), \(pour.times) times")
+          : Text("Pour \(pour.quantity) \(pour.unit ?? "")"))
     }
   }
 
@@ -168,7 +170,8 @@ public enum MakeItIsland {
     public var body: some View {
       Group {
         if content.isFinished {
-          Text("Done").font(MakeItStyle.eyebrow).tracking(1.1).textCase(.uppercase)
+          Text("Done", comment: "Live Activity: the drink is made")
+            .font(MakeItStyle.eyebrow).tracking(1.1).textCase(.uppercase)
         } else {
           Text(content.progress).font(MakeItStyle.serif(22, .medium)).monospacedDigit()
         }
@@ -300,7 +303,11 @@ struct NextButton: View {
         .background(Circle().fill(MakeItStyle.action))
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(content.isLastStep ? "Finish" : "Next step")
+    .accessibilityLabel(
+      content.isLastStep
+        ? Text("Finish", comment: "Live Activity button: complete the last step")
+        : Text("Next step")
+    )
     .accessibilityIdentifier("makeit.activity.next")
   }
 }

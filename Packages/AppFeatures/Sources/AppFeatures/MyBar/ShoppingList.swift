@@ -150,7 +150,8 @@ final class ShoppingList {
     let lines = toBuy.map { key in
       "• " + name(key) + (hint(key).map { " (\($0))" } ?? "")
     }
-    return (["Shopping list"] + lines).joined(separator: "\n")
+    let title = String(localized: "Shopping list", comment: "Title of the shared shopping list")
+    return ([title] + lines).joined(separator: "\n")
   }
 
   private static func read(_ defaults: UserDefaults) -> ([IngredientKey], Set<IngredientKey>) {

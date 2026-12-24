@@ -51,12 +51,18 @@ struct SearchInterpretation: Hashable, Sendable {
       case .spirit(let v): RecipeFormatting.name(v)
       case .category(let v): v.displayName
       case .flavor(let v): RecipeFormatting.name(v)
-      case .avoidedFlavor(let v): "Not \(RecipeFormatting.name(v).lowercased())"
-      case .strength(let v): v.rawValue.capitalized
+      case .avoidedFlavor(let v):
+        String(
+          localized: "Not \(RecipeFormatting.name(v).lowercased())",
+          comment: "Search filter chip: a flavor the drink must not have, e.g. Not sweet")
+      case .strength(let v): BrowseFilterValue.title(v)
       case .technique(let v): RecipeFormatting.participle(v)
       case .glass(let v): RecipeFormatting.name(v)
       case .ingredient(let v): v.prefix(1).uppercased() + v.dropFirst()
-      case .avoidedIngredient(let v): "No \(v)"
+      case .avoidedIngredient(let v):
+        String(
+          localized: "No \(v)",
+          comment: "Search filter chip: an ingredient the drink must not have, e.g. No egg")
       }
     }
   }

@@ -31,7 +31,11 @@ struct IngredientQuantity: Equatable {
   var topUpGuide: String?
 
   func line(for name: String) -> String {
-    if let topUpGuide { return "Top up with \(name) (about \(topUpGuide))" }
+    if let topUpGuide {
+      return String(
+        localized: "Top up with \(name) (about \(topUpGuide))",
+        comment: "Ingredient line: fill the glass with the mixer; the amount is a guide, e.g. 6 oz")
+    }
     return text.isEmpty ? name : "\(text) \(name)"
   }
 
@@ -58,13 +62,18 @@ struct IngredientQuantity: Equatable {
         self.init(measure)
       }
     case .approximate(.few, let unit)?:
-      self.init(quantity: "A few", unit: unit.map { Self.unitName($0, plural: true) })
+      self.init(
+        quantity: String(localized: "A few", comment: "Ingredient amount column, e.g. A few drops"),
+        unit: unit.map { Self.unitName($0, plural: true) })
     case .approximate(.splash, _)?:
-      self.init(quantity: "Splash", unit: nil)
+      self.init(
+        quantity: String(localized: "Splash", comment: "Ingredient amount column: a splash of it"),
+        unit: nil)
     case .approximate(.topUp, _)?:
-      self.init(quantity: "Top up", unit: nil)
+      self.init(quantity: Self.topUp, unit: nil)
     case .approximate(.toTaste, _)?:
-      self.init(quantity: "To taste", unit: nil)
+      self.init(
+        quantity: String(localized: "To taste", comment: "Ingredient amount column"), unit: nil)
     }
   }
 
@@ -83,6 +92,11 @@ struct IngredientQuantity: Equatable {
       measure.upTo.map { "\(format(measure.value))–\(format($0))" } ?? format(measure.value)
     let plural = (measure.upTo ?? measure.value) > 1
     unit = Self.unitName(measure.unit, plural: plural)
+  }
+
+  /// The amount column of a mixer that fills the glass.
+  static var topUp: String {
+    String(localized: "Top up", comment: "Ingredient amount column: fill the glass with it")
   }
 
   /// Words that make an ingredient measured dry or solid, by the spoon: "White cane sugar",
@@ -117,8 +131,8 @@ struct IngredientQuantity: Equatable {
 
   static func unitName(_ unit: MeasureUnit, plural: Bool) -> String {
     switch unit {
-    case .teaspoon: "tsp"
-    case .tablespoon: "tbsp"
+    case .teaspoon: String(localized: "tsp", comment: "Unit abbreviation: teaspoon(s)")
+    case .tablespoon: String(localized: "tbsp", comment: "Unit abbreviation: tablespoon(s)")
     default: RecipeFormatting.unitName(unit, plural: plural)
     }
   }
@@ -134,37 +148,44 @@ enum RecipeDetailText {
 
   static func glass(_ glass: Glass) -> String {
     switch glass {
-    case .cocktail: "Cocktail glass"
-    case .rocks: "Rocks"
-    case .doubleRocks: "Double rocks"
-    case .highball: "Highball"
-    case .flute: "Flute"
-    case .wine: "Wine glass"
-    case .goblet: "Goblet"
-    case .hurricane: "Hurricane"
-    case .copo: "Copo"
-    case .tiki: "Tiki mug"
-    case .julepCup: "Julep cup"
-    case .copperMug: "Copper mug"
-    case .irishCoffee: "Irish coffee glass"
-    case .clayCup: "Clay cup"
+    case .cocktail: String(localized: "Cocktail glass", comment: "Glass a drink is served in")
+    case .rocks: String(localized: "Rocks", comment: "Glass a drink is served in")
+    case .doubleRocks: String(localized: "Double rocks", comment: "Glass a drink is served in")
+    case .highball: String(localized: "Highball", comment: "Glass a drink is served in")
+    case .flute: String(localized: "Flute", comment: "Glass a drink is served in")
+    case .wine: String(localized: "Wine glass", comment: "Glass a drink is served in")
+    case .goblet: String(localized: "Goblet", comment: "Glass a drink is served in")
+    case .hurricane: String(localized: "Hurricane", comment: "Glass a drink is served in")
+    case .copo: String(localized: "Copo", comment: "Glass a drink is served in")
+    case .tiki: String(localized: "Tiki mug", comment: "Glass a drink is served in")
+    case .julepCup: String(localized: "Julep cup", comment: "Glass a drink is served in")
+    case .copperMug: String(localized: "Copper mug", comment: "Glass a drink is served in")
+    case .irishCoffee:
+      String(localized: "Irish coffee glass", comment: "Glass a drink is served in")
+    case .clayCup: String(localized: "Clay cup", comment: "Glass a drink is served in")
     }
   }
 
   static func ice(_ ice: Ice) -> String {
     switch ice {
-    case .none: "Up"
-    case .cubes: "Cubed ice"
-    case .crushed: "Crushed ice"
-    case .cracked: "Cracked ice"
-    case .pebble: "Pebble ice"
+    case .none: String(localized: "Up", comment: "Ice: served without ice")
+    case .cubes: String(localized: "Cubed ice", comment: "How a drink is iced")
+    case .crushed: String(localized: "Crushed ice", comment: "How a drink is iced")
+    case .cracked: String(localized: "Cracked ice", comment: "How a drink is iced")
+    case .pebble: String(localized: "Pebble ice", comment: "How a drink is iced")
     }
   }
 
   /// Name, then any qualifiers ("molasses-based, not agricole · Optional").
   static func note(_ ingredient: RecipeIngredient, quantity: IngredientQuantity) -> String? {
-    let guide = quantity.topUpGuide.map { "About \($0)" }
-    let parts = [guide, ingredient.note, ingredient.isOptional ? "Optional" : nil].compactMap { $0 }
+    let guide = quantity.topUpGuide.map {
+      String(localized: "About \($0)", comment: "Ingredient note: a guide amount, e.g. About 6 oz")
+    }
+    let optional =
+      ingredient.isOptional
+      ? String(localized: "Optional", comment: "Ingredient note: the ingredient can be left out")
+      : nil
+    let parts = [guide, ingredient.note, optional].compactMap { $0 }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
@@ -177,7 +198,9 @@ enum RecipeDetailText {
     var lines = [recipe.name + (servings > 1 ? " (×\(servings))" : ""), ""]
     lines += recipe.mixIngredients.map(line)
     if !recipe.garnishes.isEmpty {
-      lines += ["", "Garnish"] + recipe.garnishes.map(line)
+      lines +=
+        ["", String(localized: "Garnish", comment: "Share text: heading over the garnishes")]
+        + recipe.garnishes.map(line)
     }
     lines += [""] + recipe.plainTextSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }
     return lines.joined(separator: "\n")

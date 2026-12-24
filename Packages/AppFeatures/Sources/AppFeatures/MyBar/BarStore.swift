@@ -56,7 +56,7 @@ final class BarStore {
     _ snapshot: Snapshot, save: @escaping (Snapshot) -> Void = { _ in },
     delete: @escaping (Bar.ID) -> Void = { _ in }
   ) {
-    let bars = snapshot.bars.isEmpty ? [Bar(name: "Home")] : snapshot.bars
+    let bars = snapshot.bars.isEmpty ? [Self.newHome] : snapshot.bars
     self.bars = bars
     currentID = bars.contains { $0.id == snapshot.currentID } ? snapshot.currentID : bars[0].id
     self.save = save
@@ -71,9 +71,14 @@ final class BarStore {
       bars = snapshot.bars
     } else if bars.count > 1 || bars.first?.ingredients.isEmpty == false {
       // Every bar was deleted elsewhere: back to an empty Home.
-      bars = [Bar(name: "Home")]
+      bars = [Self.newHome]
     }
     currentID = bars.contains { $0.id == snapshot.currentID } ? snapshot.currentID : bars[0].id
+  }
+
+  /// The empty bar shown when there are none.
+  private static var newHome: Bar {
+    Bar(name: String(localized: "Home", comment: "Name of the bar created on first launch"))
   }
 
   /// One bar holding `ingredients`: the single-bar case, for routes and tests.
@@ -107,7 +112,10 @@ final class BarStore {
   /// Adds an empty bar at the end and makes it current.
   @discardableResult
   func add(name: String, emoji: String? = nil) -> Bar {
-    let bar = Bar(name: Self.clean(name) ?? "New bar", emoji: Self.clean(emoji))
+    let bar = Bar(
+      name: Self.clean(name)
+        ?? String(localized: "New bar", comment: "Name of a bar added without a name"),
+      emoji: Self.clean(emoji))
     bars.append(bar)
     currentID = bar.id
     return bar
@@ -119,7 +127,10 @@ final class BarStore {
     guard let index = bars.firstIndex(where: { $0.id == id }) else { return nil }
     let source = bars[index]
     let copy = Bar(
-      name: Self.clean(name) ?? "\(source.name) copy", emoji: source.emoji,
+      name: Self.clean(name)
+        ?? String(
+          localized: "\(source.name) copy", comment: "Default name of a duplicated bar"),
+      emoji: source.emoji,
       ingredients: source.ingredients)
     bars.insert(copy, at: index + 1)
     currentID = copy.id
@@ -233,7 +244,9 @@ enum BarStorage {
       return snapshot
     }
     guard let legacy = defaults.stringArray(forKey: legacyKey) else { return nil }
-    let home = Bar(name: "Home", emoji: "🏠", ingredients: Set(legacy.map { IngredientKey($0) }))
+    let home = Bar(
+      name: String(localized: "Home", comment: "Name of the bar created on first launch"),
+      emoji: "🏠", ingredients: Set(legacy.map { IngredientKey($0) }))
     return BarStore.Snapshot(bars: [home], currentID: home.id)
   }
 

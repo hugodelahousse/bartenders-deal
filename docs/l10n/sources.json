@@ -1,0 +1,2351 @@
+{
+  "": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:57",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:59",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:262",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:680"
+  ],
+  " · %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:258"
+  ],
+  "%@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:35",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:37",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:156",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:214",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:44",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:76",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:198",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:231"
+  ],
+  "%@ ": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:59"
+  ],
+  "%@ %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:79"
+  ],
+  "%@ (%lld with substitutes)": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:437"
+  ],
+  "%@ (about %@)": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/StepText.swift:49"
+  ],
+  "%@ (optional)": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:41"
+  ],
+  "%@ +%lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:778"
+  ],
+  "%@ ABV": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:149"
+  ],
+  "%@ Your text is in the description.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift:21"
+  ],
+  "%@ and %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:422",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:228"
+  ],
+  "%@ and %lld more": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:147"
+  ],
+  "%@ copy": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift:132",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:136"
+  ],
+  "%@ doesn't let apps read its pages. Copy the recipe's text from the page and paste it here instead.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift:35"
+  ],
+  "%@ for %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:87"
+  ],
+  "%@ in the basket": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:192"
+  ],
+  "%@ instead of %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:107"
+  ],
+  "%@ is already in %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:253"
+  ],
+  "%@ needs %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:117"
+  ],
+  "%@ wasn't in %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:257"
+  ],
+  "%@ with substitutes": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:434"
+  ],
+  "%@ · ": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:57"
+  ],
+  "%@ · %lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:53"
+  ],
+  "%@ · Added to Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:125"
+  ],
+  "%@ · SIL Open Font License 1.1": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:102"
+  ],
+  "%@ · edited": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:176"
+  ],
+  "%@%@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Book/BookPageView.swift:89",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/StepText.swift:106",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/StepText.swift:109",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:251",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:253"
+  ],
+  "%@%@%@": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:60"
+  ],
+  "%@%@%@%@%@": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/StepText.swift:115"
+  ],
+  "%@%@%@%@%@%@": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:264"
+  ],
+  "%@, %@ and %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:424"
+  ],
+  "%@, %@ and %lld more": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:427"
+  ],
+  "%@, served in %@, garnished with %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:170"
+  ],
+  "%@, served in %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:175"
+  ],
+  "%@, to taste": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:35",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:211"
+  ],
+  "%@, to top up": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:33",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:207"
+  ],
+  "%@. Undo available.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/Edits.swift:107"
+  ],
+  "%@: makes %lld drinks, %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:533"
+  ],
+  "%@: makes %lld more drinks, %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:414"
+  ],
+  "%@’s Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:129"
+  ],
+  "%lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:583",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:147",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:460",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:687",
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:504"
+  ],
+  "%lld bars": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:145"
+  ],
+  "%lld bottles found": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:125"
+  ],
+  "%lld bottles · %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:510"
+  ],
+  "%lld cocktails": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:139",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:17"
+  ],
+  "%lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:658",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:141",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:321"
+  ],
+  "%lld drinks no longer need a substitute": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:443"
+  ],
+  "%lld drinks · %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:328"
+  ],
+  "%lld drinks, %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:340"
+  ],
+  "%lld in the basket, ready to add to %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:191"
+  ],
+  "%lld in your bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:125"
+  ],
+  "%lld ingredients": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:84",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:238",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:206"
+  ],
+  "%lld ingredients away": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:492"
+  ],
+  "%lld min": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:641"
+  ],
+  "%lld more drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:427"
+  ],
+  "%lld more get closer.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:467"
+  ],
+  "%lld new to you": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:132"
+  ],
+  "%lld notes": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:39"
+  ],
+  "%lld of %lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:660"
+  ],
+  "%lld remixes": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RemixViews.swift:35"
+  ],
+  "%lld s timer": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:788"
+  ],
+  "%lld steps": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:562"
+  ],
+  "%lld updated": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:136"
+  ],
+  "+ %lld more": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareCardView.swift:143",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:70"
+  ],
+  "+%lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:403",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:517"
+  ],
+  "1": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:602"
+  ],
+  "2oz rye, ¾ sweet vermouth, couple dashes Angostura. Stir, coupe, cherry.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:111"
+  ],
+  "30": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:602"
+  ],
+  "A better substitute": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:485"
+  ],
+  "A bit more lime…": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:514",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:124"
+  ],
+  "A few": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:66"
+  ],
+  "A few %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:28"
+  ],
+  "A few %@ %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:25"
+  ],
+  "A first guess from your bar. Tap drinks you love to sharpen it.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:149"
+  ],
+  "A guess from the ingredients. Tap to adjust.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:56"
+  ],
+  "A little": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:123",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:346"
+  ],
+  "A lot": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:125",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:348"
+  ],
+  "A splash of %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:30"
+  ],
+  "About": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:116"
+  ],
+  "About %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:182",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:99"
+  ],
+  "About Last Word": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:158"
+  ],
+  "Acknowledgements": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:111"
+  ],
+  "Add": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:46"
+  ],
+  "Add %@ to %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:383"
+  ],
+  "Add %@ to bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:228"
+  ],
+  "Add %@ to the shopping list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:425",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:350"
+  ],
+  "Add %lld bottles to %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:386"
+  ],
+  "Add %lld to %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:176"
+  ],
+  "Add a Cocktail": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:139"
+  ],
+  "Add a few bottles in Ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:42"
+  ],
+  "Add a note": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:556"
+  ],
+  "Add garnish": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:447"
+  ],
+  "Add ingredient": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:424"
+  ],
+  "Add note": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:55"
+  ],
+  "Add step": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:480"
+  ],
+  "Add to %@ now": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:226"
+  ],
+  "Add to Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:257",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift:11"
+  ],
+  "Add to My Bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:171"
+  ],
+  "Add to My Recipes": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:231"
+  ],
+  "Add to list": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:399"
+  ],
+  "Add to shopping list": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:393",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:281"
+  ],
+  "Add what you own in Ingredients to see which you can make.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:280"
+  ],
+  "Added": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:181"
+  ],
+  "Added %@ to %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:331",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:232",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:262",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:499",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:230",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:370"
+  ],
+  "Added %@ to %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:260"
+  ],
+  "Added %@ to your list": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:383",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:432",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:335",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:390",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:268"
+  ],
+  "Added %lld bottles to %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:373"
+  ],
+  "Added to My Recipes.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:205"
+  ],
+  "Adding it lets you make %@ and means %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:450"
+  ],
+  "Adding it lets you make %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:454"
+  ],
+  "Adding it means %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:457"
+  ],
+  "Adding it wouldn't change what you can make.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:460"
+  ],
+  "Adds %@ to your bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:537"
+  ],
+  "Adds an ingredient to a bar and says how many more drinks that makes.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:174"
+  ],
+  "Adds it to your favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:378",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:205"
+  ],
+  "Again": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MadeDrinks.swift:13"
+  ],
+  "Aguardiente": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:139"
+  ],
+  "All drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:443"
+  ],
+  "All in the basket": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:184"
+  ],
+  "Already in %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:270"
+  ],
+  "Already in Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:257"
+  ],
+  "Already in your library.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:212"
+  ],
+  "Already in your recipes.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:211"
+  ],
+  "Also Called": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:23"
+  ],
+  "Also Used In": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:262"
+  ],
+  "Also called %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/AliasText.swift:7"
+  ],
+  "Any": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:768",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:177"
+  ],
+  "Any %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:749"
+  ],
+  "Apple Intelligence couldn't read this, so it was filled in roughly. Check every field.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift:41"
+  ],
+  "Apple Intelligence doesn't support your language yet.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift:98"
+  ],
+  "Apple Intelligence is still getting ready. Try again in a little while.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift:106"
+  ],
+  "Apple Intelligence is turned off in Settings.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift:102"
+  ],
+  "Apple Intelligence isn't available right now.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift:108"
+  ],
+  "Aromatic bitters": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:252"
+  ],
+  "Art Style": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/ArtStylePicker.swift:11",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/ArtStylePicker.swift:27",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/ArtStylePicker.swift:44"
+  ],
+  "Artichoke amaro": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:232"
+  ],
+  "At %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:244"
+  ],
+  "At %@ you can make %lld drinks, including the %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:135"
+  ],
+  "At %@ you can make %lld drinks, the %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:138"
+  ],
+  "At %@ you can make one drink: the %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:128"
+  ],
+  "Back": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:467"
+  ],
+  "Bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:201",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:145",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:24",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:179",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:211"
+  ],
+  "Bar: %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:195"
+  ],
+  "Bars": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:56"
+  ],
+  "Before you start": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:282"
+  ],
+  "Best guess": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:243"
+  ],
+  "Bitter": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:216",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:180",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:139"
+  ],
+  "Bitter & stirred": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:48"
+  ],
+  "Bitter & vermouth": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:93"
+  ],
+  "Bitter/liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:141"
+  ],
+  "Blend": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:166"
+  ],
+  "Blended": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:184"
+  ],
+  "Boozy": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:140"
+  ],
+  "Brandy": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:133"
+  ],
+  "Build": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:164"
+  ],
+  "Built": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:182"
+  ],
+  "Buy next": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:293",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:239"
+  ],
+  "Cachaça": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:123"
+  ],
+  "Camera access is off": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift:38"
+  ],
+  "Can make": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:118",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:265"
+  ],
+  "Can make it at %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:286",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:292",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:138"
+  ],
+  "Can make it with %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:145",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:148"
+  ],
+  "Can make with a substitute": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:487",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:121"
+  ],
+  "Can't Open This Link": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:42"
+  ],
+  "Cancel": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:83",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift:72",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:130",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:75",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:44",
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:26",
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift:54",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:283",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:307"
+  ],
+  "Category": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:219"
+  ],
+  "Check your connection, then open the link again.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportModel.swift:49"
+  ],
+  "Cheers.": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:221"
+  ],
+  "Cheers. Your %@ is ready.": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:191"
+  ],
+  "Choose a drink to review its estimated recipe.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:124"
+  ],
+  "Choose another photo or try again.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:104"
+  ],
+  "Choose from Library": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:46",
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:87"
+  ],
+  "Choose from your bar's ingredients or type any name": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:643"
+  ],
+  "Choose ingredient": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:632"
+  ],
+  "Citrus": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:219"
+  ],
+  "Classic": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:152"
+  ],
+  "Clay cup": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:208",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:165"
+  ],
+  "Clear %lld items": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:52"
+  ],
+  "Clear filters": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:625"
+  ],
+  "Clear list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:90"
+  ],
+  "Clear search": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:277"
+  ],
+  "Clear search and filters": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:469"
+  ],
+  "Clear the shopping list?": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:50"
+  ],
+  "Cleared your list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:54"
+  ],
+  "Clearly": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:124",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:347"
+  ],
+  "Close": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:19"
+  ],
+  "Close match": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:164"
+  ],
+  "Cocktail": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:17",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:58",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:91",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:120"
+  ],
+  "Cocktail glass": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:194",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:151"
+  ],
+  "Coffee": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:224"
+  ],
+  "Common Brands": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:164"
+  ],
+  "Complete Step": [
+    "Packages/MakeItKit/Sources/MakeItKit/MakeItIntents.swift:12"
+  ],
+  "Copo": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:202",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:159"
+  ],
+  "Copper mug": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:205",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:162"
+  ],
+  "Couldn't Share Link": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:301"
+  ],
+  "Couldn't create a link. Check your connection, or share the recipe as text.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:152"
+  ],
+  "Couldn't find a recipe in that text.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift:37"
+  ],
+  "Couldn't find a recipe in that, so it's in the description.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift:31"
+  ],
+  "Couldn't find a recipe on that %@ page. Copy the ingredients and method from it and paste them here instead.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift:47"
+  ],
+  "Couldn't find any ingredients in that. Try listing them with their amounts.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:186"
+  ],
+  "Couldn't open that page. Check the link and your connection.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift:38"
+  ],
+  "Couldn't place %@. Add those from Ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:154"
+  ],
+  "Couldn't read that": [
+    "Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift:115"
+  ],
+  "Couldn't read that photo. Try another one.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanModel.swift:103"
+  ],
+  "Couldn't read the photo": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:57"
+  ],
+  "Couldn't save": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:174"
+  ],
+  "Couldn't save the recipes. %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportModel.swift:81"
+  ],
+  "Couldn’t read menu": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:76"
+  ],
+  "Cracked ice": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:174"
+  ],
+  "Creamy": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:221"
+  ],
+  "Creole bitters": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:253"
+  ],
+  "Crushed ice": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:173"
+  ],
+  "Cubed ice": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:172"
+  ],
+  "Current": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:151"
+  ],
+  "Current bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:156"
+  ],
+  "Delete": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:117",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:128",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:103",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:119"
+  ],
+  "Delete Recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:273",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:325"
+  ],
+  "Delete “%@”?": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:323"
+  ],
+  "Describe It": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:79",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:154"
+  ],
+  "Description": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:24"
+  ],
+  "Dictate a recipe the way you'd scribble it, then review it in the editor before saving.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:142"
+  ],
+  "Didn't fit a field. Saved as a note with the recipe; clear it to drop it.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:322"
+  ],
+  "Discard changes": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:170"
+  ],
+  "Discard your changes?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:168"
+  ],
+  "Done": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:121",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/ArtStylePicker.swift:49",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:581",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:787",
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:165",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:67",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:244",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:173",
+    "Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift:126"
+  ],
+  "Double rocks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:196",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:153"
+  ],
+  "Draft recipes from a photo of a cocktail menu": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:148"
+  ],
+  "Drier": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:470"
+  ],
+  "Drink": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:374"
+  ],
+  "Drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:122"
+  ],
+  "Drinks you love": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:311"
+  ],
+  "Duplicate": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:119",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:126"
+  ],
+  "Duplicate bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:33"
+  ],
+  "Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:48"
+  ],
+  "Edit": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:269",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:102",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:118"
+  ],
+  "Edit Recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:331"
+  ],
+  "Edits this note": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:100"
+  ],
+  "Emoji (optional)": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:74"
+  ],
+  "Emptied %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:144"
+  ],
+  "Empty the bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:141"
+  ],
+  "Engraved": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Tokens/Appearance.swift:20"
+  ],
+  "Estimated from the menu. Check the ingredients, amounts and method before saving.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuRecipe.swift:243"
+  ],
+  "Everything here is already in %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:159"
+  ],
+  "Everything here lets you make %lld more drinks at %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:115"
+  ],
+  "Favorite": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:548",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:600",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:203",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift:40"
+  ],
+  "Favorite Cocktails": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:127"
+  ],
+  "Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:582",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:179"
+  ],
+  "Favorites %lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:575"
+  ],
+  "Fernet": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:233"
+  ],
+  "Fewer": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:152"
+  ],
+  "Fill In": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:91"
+  ],
+  "Filled in automatically; check it": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:680"
+  ],
+  "Filled in from %@. Check it before saving.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:302"
+  ],
+  "Filled in from %@. Check the highlighted fields before saving.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:305"
+  ],
+  "Filled in from your text. Check it before saving.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:296"
+  ],
+  "Filled in from your text. Check the highlighted fields before saving.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:297"
+  ],
+  "Fine": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MadeDrinks.swift:14"
+  ],
+  "Finish": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:584",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:308"
+  ],
+  "Flavor": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:220"
+  ],
+  "Floral": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:225"
+  ],
+  "Flute": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:198",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:155"
+  ],
+  "For %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:257"
+  ],
+  "For %@, you need %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:163"
+  ],
+  "For %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:109"
+  ],
+  "Fresh": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:104"
+  ],
+  "Friends see it on what you share, like “%@”. Change it any time in About, at the foot of Ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:292"
+  ],
+  "Friends see your name on the drinks and favorites you share.": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:71"
+  ],
+  "From %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RemixViews.swift:74"
+  ],
+  "From the page": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:320"
+  ],
+  "From your %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:39"
+  ],
+  "From your text": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:319"
+  ],
+  "Fruity": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:218",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:182",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:142"
+  ],
+  "Garnish": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:434",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:391",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:202",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:481",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:85"
+  ],
+  "Garnish, e.g. Orange peel": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:436"
+  ],
+  "Gentian aperitif": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:249"
+  ],
+  "Gets %lld drinks closer": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:268"
+  ],
+  "Gin": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:115"
+  ],
+  "Gin fruit cup": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:248"
+  ],
+  "Glass": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:386"
+  ],
+  "Goblet": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:200",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:157"
+  ],
+  "Got it": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:207"
+  ],
+  "Grapefruit & cinnamon mix": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:255"
+  ],
+  "Grappa": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:137"
+  ],
+  "Grappa amaro": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:234"
+  ],
+  "Green herbal liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:237"
+  ],
+  "Hazelnut liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:245"
+  ],
+  "Heart a few. They start your favorites.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:340"
+  ],
+  "Herbal": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:217",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:141"
+  ],
+  "Herbal honey liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:241"
+  ],
+  "Here it is to review.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:164"
+  ],
+  "Here's your %@ to review.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:164"
+  ],
+  "Hides the drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:418"
+  ],
+  "Highball": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:197",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:154"
+  ],
+  "Hold and drag to reorder. Swipe to delete.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:429"
+  ],
+  "Home": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift:81",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift:248"
+  ],
+  "Home bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:40"
+  ],
+  "Honey whisky liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:243"
+  ],
+  "How Do I Make…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:52"
+  ],
+  "How was it?": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:461"
+  ],
+  "Hurricane": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:201",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:158"
+  ],
+  "I couldn't find that cocktail.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:242"
+  ],
+  "IBA Official Cocktails": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:93"
+  ],
+  "Ice": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:394"
+  ],
+  "Import": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:92"
+  ],
+  "In %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:253"
+  ],
+  "In %lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:276"
+  ],
+  "In a pinch": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:167"
+  ],
+  "In a pinch, use %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:59"
+  ],
+  "In library": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:193"
+  ],
+  "In the basket": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:38"
+  ],
+  "In your bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:345"
+  ],
+  "In your favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:471"
+  ],
+  "Ingredient": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift:69",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:206",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:177",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:209"
+  ],
+  "Ingredients": [
+    "Packages/AppFeatures/Sources/AppFeatures/Book/BookPageView.swift:40",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:427",
+    "Packages/AppFeatures/Sources/AppFeatures/HomeView.swift:99",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:37",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:77",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:77",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:27",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:150"
+  ],
+  "Interpreted as": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:726"
+  ],
+  "Irish coffee glass": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:207",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:164"
+  ],
+  "It lets you make %lld more drinks at %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:112"
+  ],
+  "Item unavailable": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:517"
+  ],
+  "Its notes are deleted too. This can't be undone.": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:330"
+  ],
+  "Julep cup": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:204",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:161"
+  ],
+  "Keep Mine": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:238"
+  ],
+  "Keep editing": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:171"
+  ],
+  "Keep tweaks here: a bit more lime, a different vermouth, who liked it.": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:71"
+  ],
+  "Kept what you'd already filled in: %@. The rest is from your text.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:102"
+  ],
+  "Kind": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:211"
+  ],
+  "Last Word": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:49",
+    "Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift:123"
+  ],
+  "Leave": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:274"
+  ],
+  "Less bitter": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:472"
+  ],
+  "Less sour": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:473"
+  ],
+  "Library": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:344"
+  ],
+  "Light": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:269",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:183"
+  ],
+  "Lighter": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:468"
+  ],
+  "Like a Negroni, but lighter…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:405"
+  ],
+  "Like this, but…": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:448"
+  ],
+  "Line the bottles up with their labels facing you. They're read on this device and matched to the catalog; you choose what goes into %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:69"
+  ],
+  "Liqueurs": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:97"
+  ],
+  "Lists the drinks you can make with what's in a bar, or the ones a single ingredient away.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:21"
+  ],
+  "Looks right": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:60"
+  ],
+  "Made. Cheers.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:457"
+  ],
+  "Make it": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:421",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:106"
+  ],
+  "Makes %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:549"
+  ],
+  "Makes %@, %@ and %lld more": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:553"
+  ],
+  "Manage Bars…": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:217"
+  ],
+  "Medium": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:270"
+  ],
+  "Method": [
+    "Packages/AppFeatures/Sources/AppFeatures/Book/BookPageView.swift:50",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:376",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:483",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:561"
+  ],
+  "Mezcal": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:127"
+  ],
+  "Mine": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:588",
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:593",
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:153"
+  ],
+  "Missing %lld ingredients": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:128"
+  ],
+  "Missing more": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:314"
+  ],
+  "Missing: %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:126",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:153",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:629"
+  ],
+  "More": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:161",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:80"
+  ],
+  "More bitter": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:474"
+  ],
+  "More bottles": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:174"
+  ],
+  "Most used": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:116"
+  ],
+  "Muddle": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:170"
+  ],
+  "Muddled": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:188"
+  ],
+  "My Recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:28"
+  ],
+  "My recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:711"
+  ],
+  "Name": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:92",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:96",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:73",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:21",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:149",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:210"
+  ],
+  "Needs %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:35"
+  ],
+  "Needs: %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:615"
+  ],
+  "New": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:182"
+  ],
+  "New Photo": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:160",
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:30"
+  ],
+  "New Recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:329"
+  ],
+  "New bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift:117",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:29",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:61"
+  ],
+  "New recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:515",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:131",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:146"
+  ],
+  "Next": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:585",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:717",
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:155"
+  ],
+  "Next step": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:309"
+  ],
+  "No": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:412"
+  ],
+  "No %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/SearchInterpretation.swift:64"
+  ],
+  "No bottles recognized": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:191"
+  ],
+  "No drinks fit all of that. Remove a filter or search as keywords.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:667"
+  ],
+  "No drinks match these filters. Try fewer filters.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:674"
+  ],
+  "No drinks match “%@” with these filters. Try fewer filters.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:673"
+  ],
+  "No drinks match “%@”. Try another spelling.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:671"
+  ],
+  "No favorites yet": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:456"
+  ],
+  "No favorites yet. Swipe right on a drink, or tap ♥ on its page.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:277"
+  ],
+  "No ingredient matches “%@”.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:133"
+  ],
+  "No label text in that photo. Get closer, with the labels facing the camera.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:194"
+  ],
+  "No new drinks yet, but %lld get closer.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:462"
+  ],
+  "No substitute needed": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:480"
+  ],
+  "No substitute needed in %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:263"
+  ],
+  "None": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:122",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:345"
+  ],
+  "None of your favorites on hand. Here's what they need.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:282"
+  ],
+  "Not %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/SearchInterpretation.swift:56"
+  ],
+  "Not Now": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:283"
+  ],
+  "Not for me": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MadeDrinks.swift:15"
+  ],
+  "Not in your bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:346",
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:55",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:28"
+  ],
+  "Not on the shelf": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:132"
+  ],
+  "Not owned": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:362",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:334"
+  ],
+  "Not ticked": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:196"
+  ],
+  "Note": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:314",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:527"
+  ],
+  "Note options": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:110"
+  ],
+  "Notes": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:38"
+  ],
+  "Nothing any on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:288"
+  ],
+  "Nothing bitter on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:290"
+  ],
+  "Nothing exactly as written at %@, but with substitutes you can make %lld drinks, like the %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:105"
+  ],
+  "Nothing fruity on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:294"
+  ],
+  "Nothing light on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:296"
+  ],
+  "Nothing on the menu": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:467"
+  ],
+  "Nothing quick on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:300"
+  ],
+  "Nothing sour on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:292"
+  ],
+  "Nothing strong on hand.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:298"
+  ],
+  "Nothing to Add": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:174"
+  ],
+  "Nothing to buy": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:24"
+  ],
+  "Nothing to make yet": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:41"
+  ],
+  "Nothing yet at %@, but %lld drinks are one ingredient away: %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:124"
+  ],
+  "Nothing yet. Add what you own in Ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:284"
+  ],
+  "Nothing you can make uses it yet.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:224"
+  ],
+  "OK": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:177",
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:81"
+  ],
+  "On your list": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:399",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:281"
+  ],
+  "On your shopping list": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:392",
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:408"
+  ],
+  "One ingredient away": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:491",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:242",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:357",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:29"
+  ],
+  "Open Cocktail": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:117"
+  ],
+  "Open Last Word to check the recipe from %@ and save it.": [
+    "Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift:111"
+  ],
+  "Open Recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:284"
+  ],
+  "Open Settings": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift:44"
+  ],
+  "Opening link…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:39"
+  ],
+  "Opens Make it for a cocktail and starts its step-by-step Live Activity.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:88"
+  ],
+  "Opens a cocktail's recipe in the app.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:118"
+  ],
+  "Opens its page": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:310",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:174",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:328"
+  ],
+  "Opens the shopping list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:207"
+  ],
+  "Optional": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:186"
+  ],
+  "Orange aperitif": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:231"
+  ],
+  "Original menu entry": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:270"
+  ],
+  "Owned": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:360",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:332"
+  ],
+  "Pebble ice": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:175"
+  ],
+  "Perfect swap": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:163"
+  ],
+  "Photograph your shelf": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:67"
+  ],
+  "Pick a set to start with. Fine-tune it in Ingredients any time.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:452"
+  ],
+  "Pick bottles one by one": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:459"
+  ],
+  "Pisco": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:135"
+  ],
+  "Popular drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:571"
+  ],
+  "Pour": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:387"
+  ],
+  "Pour %@ %@": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:130"
+  ],
+  "Pour %@ %@, %lld times": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:129"
+  ],
+  "Previous Step": [
+    "Packages/MakeItKit/Sources/MakeItKit/MakeItIntents.swift:41"
+  ],
+  "Previous step": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:546",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:329"
+  ],
+  "Privacy Policy": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:79"
+  ],
+  "Product and brand names are trademarks of their respective owners and are used only to describe ingredients. Last Word is not affiliated with, sponsored or endorsed by any of them, or by the International Bartenders Association, whose published specs the IBA recipes follow.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/TrademarkNotice.swift:13"
+  ],
+  "Quantity of %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:612"
+  ],
+  "Quantity of ingredient": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:611"
+  ],
+  "Quick": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:186"
+  ],
+  "Read %@, but none of it matches the catalog. Try a closer photo, or add bottles from Ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:196"
+  ],
+  "Reading %@…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:67"
+  ],
+  "Reading labels…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:106"
+  ],
+  "Reading menu": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:41"
+  ],
+  "Reading your recipe…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:69"
+  ],
+  "Reading your search": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:613"
+  ],
+  "Reads out a cocktail's ingredients and how it's made, with a button to start making it.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:55"
+  ],
+  "Ready to review": [
+    "Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift:109"
+  ],
+  "Recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:146",
+    "Packages/MakeItKit/Sources/MakeItKit/MakeItIntents.swift:16",
+    "Packages/MakeItKit/Sources/MakeItKit/MakeItIntents.swift:45"
+  ],
+  "Recipe actions": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:280"
+  ],
+  "Recipe text": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:121"
+  ],
+  "Recipes": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:95",
+    "Packages/AppFeatures/Sources/AppFeatures/HomeView.swift:94",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:66",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:122",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:115"
+  ],
+  "Red bitter aperitif": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:230"
+  ],
+  "Refreshing": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:228"
+  ],
+  "Remix": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:330",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:264"
+  ],
+  "Remix of %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:341",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RemixViews.swift:12",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RemixViews.swift:23"
+  ],
+  "Remixes": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RemixViews.swift:34"
+  ],
+  "Remove": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:215"
+  ],
+  "Remove %@ from the shopping list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:424"
+  ],
+  "Remove from Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift:11"
+  ],
+  "Remove from My Bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:203"
+  ],
+  "Remove from list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:238"
+  ],
+  "Removed %@ from %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:267"
+  ],
+  "Removed %@ from your list": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:382",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:431",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:218",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:241",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:389",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:267"
+  ],
+  "Removes this filter": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:730"
+  ],
+  "Rename": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:123"
+  ],
+  "Rename bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:31"
+  ],
+  "Replay step animation": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItScene.swift:42"
+  ],
+  "Rhum agricole": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:121"
+  ],
+  "Riso": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Tokens/Appearance.swift:21"
+  ],
+  "Rocks": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:152"
+  ],
+  "Rocks glass": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:195"
+  ],
+  "Rum": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:119"
+  ],
+  "SHARED BY %@ · %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareCardView.swift:103"
+  ],
+  "SIL Open Font License": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:109"
+  ],
+  "Sam": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:290"
+  ],
+  "Save": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:162",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:76",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeNotesSection.swift:46",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:275"
+  ],
+  "Saved": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:138"
+  ],
+  "Saved on this device": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift:39"
+  ],
+  "Scan Menu": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:145",
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:152"
+  ],
+  "Scan Your Bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:22"
+  ],
+  "Scan bottles": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:82",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:96"
+  ],
+  "Scotch": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:131"
+  ],
+  "Search": [
+    "Packages/AppFeatures/Sources/AppFeatures/HomeView.swift:106"
+  ],
+  "Search as keywords": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:620"
+  ],
+  "Search drinks or ingredients": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:404",
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:562"
+  ],
+  "Search drinks, spirits, moods": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:251"
+  ],
+  "Search ingredients": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:25"
+  ],
+  "Search or type any ingredient": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift:39"
+  ],
+  "Servings": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift:169",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:319"
+  ],
+  "Servings and units": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:338"
+  ],
+  "Shake": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:160"
+  ],
+  "Shaken": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:178"
+  ],
+  "Share": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:644",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:274"
+  ],
+  "Share Favorites": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:649"
+  ],
+  "Share a recipe's web page, or copy its text into Describe It in Last Word.": [
+    "Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift:116"
+  ],
+  "Share as Text": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:306"
+  ],
+  "Share list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:73"
+  ],
+  "Share recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:247"
+  ],
+  "Shared by %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:134"
+  ],
+  "Shared with you": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:135"
+  ],
+  "Sharing & iCloud": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:68"
+  ],
+  "Sharing name": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:175",
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:187"
+  ],
+  "Shopping list": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:212",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingList.swift:153",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:45",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:72"
+  ],
+  "Short description": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:101"
+  ],
+  "Short description (optional)": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:99"
+  ],
+  "Show all drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:460"
+  ],
+  "Show in %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:298"
+  ],
+  "Show me drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:306"
+  ],
+  "Shows only recipes you wrote or remixed": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:594"
+  ],
+  "Shows the drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:419"
+  ],
+  "Sicilian amaro": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:235"
+  ],
+  "Skip": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:471"
+  ],
+  "Smoky": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:223"
+  ],
+  "Sour": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:214",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:181",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:138"
+  ],
+  "Source": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:218",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:597"
+  ],
+  "Sours & margaritas": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:53"
+  ],
+  "Sparkling": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:229"
+  ],
+  "Specs for the IBA official cocktails follow the International Bartenders Association's list. Descriptions and methods are written for Last Word.": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:88"
+  ],
+  "Spicy": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:222"
+  ],
+  "Spirit": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:217"
+  ],
+  "Spirit-forward": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:227"
+  ],
+  "Spirits": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:86"
+  ],
+  "Splash": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:70"
+  ],
+  "Start": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:582"
+  ],
+  "Start Making…": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:85"
+  ],
+  "Start your bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:467"
+  ],
+  "Starting out": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:32"
+  ],
+  "Step": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:465",
+    "Packages/MakeItKit/Sources/MakeItKit/MakeItIntents.swift:17",
+    "Packages/MakeItKit/Sources/MakeItKit/MakeItIntents.swift:46"
+  ],
+  "Step %lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:468"
+  ],
+  "Step %lld of %lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:283",
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:494",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:68",
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:288"
+  ],
+  "Step %lld. %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Content.swift:164",
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:709"
+  ],
+  "Stir": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:162"
+  ],
+  "Stirred": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:180"
+  ],
+  "Stock my bar": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:91"
+  ],
+  "Strength": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:222"
+  ],
+  "Strong": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift:271",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:184"
+  ],
+  "Stronger": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:469"
+  ],
+  "Style": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:26"
+  ],
+  "Sugar & mixers": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:108"
+  ],
+  "Support": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:81"
+  ],
+  "Sweet": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:215",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:137"
+  ],
+  "Sweeter": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:471"
+  ],
+  "Swizzle": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:168"
+  ],
+  "Swizzled": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:186"
+  ],
+  "Syncing with iCloud": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift:29"
+  ],
+  "Take Photo": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:44",
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:79"
+  ],
+  "Takes an ingredient you've run out of out of a bar.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:206"
+  ],
+  "Tap a few drinks you love and we'll learn what you like.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:148"
+  ],
+  "Tap drinks you already love": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:163"
+  ],
+  "Tap the cart on a drink that's missing something, and the bottle lands here.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:27"
+  ],
+  "Tap the heart on a drink you love. Your favorites show here and in Recipes.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift:459"
+  ],
+  "Tap to change how much": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift:115"
+  ],
+  "Taste": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:407"
+  ],
+  "Tell us what's on your shelf. We'll show you what to pour.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:135"
+  ],
+  "Tequila": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:125"
+  ],
+  "Terms of Use": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:83"
+  ],
+  "That doesn't look like a link to a web page.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift:31"
+  ],
+  "That link isn't a web page.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift:39"
+  ],
+  "That page is too big to read. Copy the recipe's text and paste it here instead.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift:43"
+  ],
+  "That's %lld more drinks.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:264"
+  ],
+  "The page's amounts were for %lld drinks.": [
+    "Packages/AppFeatures/Sources/AppFeatures/URLImport/WebRecipeReader.swift:59"
+  ],
+  "The share service answered %lld.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift:52"
+  ],
+  "There's nothing you can make at %@ yet. Add a few bottles in Ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:113"
+  ],
+  "This device doesn't support Apple Intelligence.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift:100"
+  ],
+  "This link doesn't contain a recipe the app can read.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift:104"
+  ],
+  "This link doesn't exist or was removed.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift:49"
+  ],
+  "This was shared from a newer version of Last Word. Update the app to open it.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift:102"
+  ],
+  "Ticked": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:195"
+  ],
+  "Tiki": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:203",
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift:58"
+  ],
+  "Tiki mug": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:160"
+  ],
+  "To buy": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:35"
+  ],
+  "To taste": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:76"
+  ],
+  "Took %@ out of %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:328",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:259"
+  ],
+  "Top up": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:99"
+  ],
+  "Top up with %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift:91"
+  ],
+  "Top up with %@ (about %@)": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:36"
+  ],
+  "Trademarks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/TrademarkNotice.swift:8"
+  ],
+  "Tropical": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:220"
+  ],
+  "Try Another Photo": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:209"
+  ],
+  "Try a closer photo that includes drink names and ingredients.": [
+    "Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift:99"
+  ],
+  "Turn on Camera for Last Word in Settings, or go back and choose a photo from your library.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift:40"
+  ],
+  "Type, dictate or paste the recipe, or a link to it, to fill in the empty fields": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:158"
+  ],
+  "Undo": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/Edits.swift:148"
+  ],
+  "Unfavorite": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:599"
+  ],
+  "Unit": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:615",
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:627"
+  ],
+  "Units": [
+    "Packages/AppFeatures/Sources/AppFeatures/MakeIt/MakeItView.swift:324",
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:696"
+  ],
+  "Unknown route “%@”": [
+    "Packages/AppFeatures/Sources/AppFeatures/AppRoot.swift:21"
+  ],
+  "Unlocks %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:298"
+  ],
+  "Unlocks %@, %@ and %lld more": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:302"
+  ],
+  "Unlocks %lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift:226",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:314"
+  ],
+  "Untick": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:206"
+  ],
+  "Untick all": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:82"
+  ],
+  "Untick anything that's wrong. Only what's ticked goes into %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:129"
+  ],
+  "Unticked everything": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:84"
+  ],
+  "Up": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:171"
+  ],
+  "Update": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:189"
+  ],
+  "Update My Copy": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:235"
+  ],
+  "Updated": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:188"
+  ],
+  "Use %@ instead": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:57"
+  ],
+  "Use “%@”": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift:51"
+  ],
+  "Used In": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:183"
+  ],
+  "Vanilla & anise liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:247"
+  ],
+  "Version %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:52"
+  ],
+  "Vodka": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:117"
+  ],
+  "What Can I Make?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:18"
+  ],
+  "What are you out of?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:209"
+  ],
+  "What can I make tonight?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:130"
+  ],
+  "What did you get?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:177"
+  ],
+  "What's the recipe?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:147"
+  ],
+  "Which cocktail?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:58",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:91"
+  ],
+  "Whiskey": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:129"
+  ],
+  "White aperitif wine": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:251"
+  ],
+  "Who's Sharing?": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:264"
+  ],
+  "Wine": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:143",
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:199"
+  ],
+  "Wine glass": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:156"
+  ],
+  "With a substitute": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:214"
+  ],
+  "With a substitute or two, %lld more.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:149"
+  ],
+  "With substitutes": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift:333",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift:24"
+  ],
+  "Works": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:165"
+  ],
+  "Write it the way you'd scribble it, dictate it, or paste a link to a recipe. It fills the fields you haven't.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift:41"
+  ],
+  "Yellow herbal liqueur": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift:239"
+  ],
+  "Yes": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:411"
+  ],
+  "You added this before. The shared version is newer.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:208"
+  ],
+  "You can make %lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:518"
+  ],
+  "You can make %lld drinks with it.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:225"
+  ],
+  "You can make it from your %@.": [
+    "Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift:219"
+  ],
+  "You can't make %lld drinks there now.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:271"
+  ],
+  "You'd like": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:214"
+  ],
+  "Your %@ is ready.": [
+    "Packages/MakeItKit/Sources/MakeItKit/Views/MakeItActivityViews.swift:224"
+  ],
+  "Your %@ works": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:44"
+  ],
+  "Your Sharing Name": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:264"
+  ],
+  "Your copy is up to date.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift:206"
+  ],
+  "Your current bar if you don't say.": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:24",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:179",
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift:211"
+  ],
+  "Your drink": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift:359"
+  ],
+  "Your name": [
+    "Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift:179",
+    "Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift:270"
+  ],
+  "Your photo": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:224"
+  ],
+  "Your shelf": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:158"
+  ],
+  "Your taste": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:334",
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift:141"
+  ],
+  "a %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:193"
+  ],
+  "a few": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift:266"
+  ],
+  "a few %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift:263"
+  ],
+  "a splash": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift:268"
+  ],
+  "a splash of %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:214"
+  ],
+  "about %@ %@ to top up": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:201"
+  ],
+  "an %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift:190"
+  ],
+  "bar spoon": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:64"
+  ],
+  "bar spoons": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:63"
+  ],
+  "can make %lld": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:240"
+  ],
+  "cocktail": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:54"
+  ],
+  "cube": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:88"
+  ],
+  "cubes": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:87"
+  ],
+  "dash": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:76"
+  ],
+  "dashes": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:75"
+  ],
+  "drier": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:155"
+  ],
+  "drink": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:55"
+  ],
+  "drink you can make": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:512"
+  ],
+  "drinks you can make": [
+    "Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift:513"
+  ],
+  "drop": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:80"
+  ],
+  "drops": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:79"
+  ],
+  "e.g. %@": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:405",
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift:452"
+  ],
+  "fruitier": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:173"
+  ],
+  "garnish": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:23"
+  ],
+  "glass": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:17"
+  ],
+  "iCloud off": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift:30"
+  ],
+  "iCloud unavailable": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift:31"
+  ],
+  "ice": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:19"
+  ],
+  "in a pinch": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift:50"
+  ],
+  "ingredients": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:21"
+  ],
+  "leaf": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:92"
+  ],
+  "leaves": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:91"
+  ],
+  "less bitter": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:163"
+  ],
+  "less fruity": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:171"
+  ],
+  "less herbal": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:167"
+  ],
+  "less sour": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:159"
+  ],
+  "lighter": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:151"
+  ],
+  "makes %lld drinks": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:86"
+  ],
+  "method": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:15"
+  ],
+  "more bitter": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:165"
+  ],
+  "more herbal": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:169"
+  ],
+  "more sour": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:161"
+  ],
+  "name": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:13"
+  ],
+  "no amount": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift:273"
+  ],
+  "nothing in it yet": [
+    "Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift:234"
+  ],
+  "piece": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:84"
+  ],
+  "pieces": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:83"
+  ],
+  "pinch": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:108"
+  ],
+  "pinches": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:107"
+  ],
+  "recipe": [
+    "Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift:56"
+  ],
+  "slice": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:100"
+  ],
+  "slices": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:99"
+  ],
+  "sprig": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:96"
+  ],
+  "sprigs": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:95"
+  ],
+  "steps": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift:25"
+  ],
+  "stronger": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:153"
+  ],
+  "sweeter": [
+    "Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift:157"
+  ],
+  "tablespoon": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:72"
+  ],
+  "tablespoons": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:71"
+  ],
+  "tbsp": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:135"
+  ],
+  "teaspoon": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:68"
+  ],
+  "teaspoons": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:67"
+  ],
+  "to taste": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift:272"
+  ],
+  "top up": [
+    "Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift:270"
+  ],
+  "tsp": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/IngredientQuantity.swift:134"
+  ],
+  "wedge": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:104"
+  ],
+  "wedges": [
+    "Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift:103"
+  ],
+  "|": [
+    "Packages/AppFeatures/Sources/AppFeatures/RecipeDetail/RecipeDetailView.swift:685"
+  ],
+  "“%@”": [
+    "Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift:246"
+  ]
+}

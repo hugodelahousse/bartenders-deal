@@ -116,5 +116,13 @@ private struct TasteLevelChip: View {
     .accessibilityIdentifier("editor.taste.\(profile.rawValue)")
   }
 
-  static let levelNames = ["None", "A little", "Clearly", "A lot"]
+  /// VoiceOver's value for each level, 0 to 3.
+  static var levelNames: [String] {
+    [
+      String(localized: "None", comment: "VoiceOver value of a taste chip: not this taste at all"),
+      String(localized: "A little", comment: "VoiceOver value of a taste chip: level 1 of 3"),
+      String(localized: "Clearly", comment: "VoiceOver value of a taste chip: level 2 of 3"),
+      String(localized: "A lot", comment: "VoiceOver value of a taste chip: level 3 of 3"),
+    ]
+  }
 }

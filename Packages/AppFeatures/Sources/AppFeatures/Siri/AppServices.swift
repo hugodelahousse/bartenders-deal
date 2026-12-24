@@ -60,10 +60,11 @@ public final class AppServices {
 enum EntityFingerprint {
   static let spotlightKey = "entities.spotlight"
 
-  /// What `RecipeEntity` puts in Spotlight.
+  /// What `RecipeEntity` puts in Spotlight. The language too: its keywords and subtitles are
+  /// localized.
   static func spotlight(_ recipes: [Recipe], style: ArtStyle = .default) -> String {
     hash(
-      [[style.rawValue]]
+      [[style.rawValue, Locale.current.identifier]]
         + recipes.map {
           [
             $0.id, $0.allNames.joined(separator: ","), $0.summary, RecipeFormatting.subtitle($0),

@@ -17,7 +17,10 @@ struct OnboardingGate {
 
 /// A one-tap starter set of bottles for the bar step.
 struct StarterKit: Identifiable, Hashable, Sendable {
+  /// Stable, English: the kit's id (and accessibility identifier).
   let name: String
+  /// Shown on its chip and row.
+  let title: String
   let keys: Set<IngredientKey>
   var id: String { name }
 
@@ -25,6 +28,8 @@ struct StarterKit: Identifiable, Hashable, Sendable {
   /// Kept small on purpose: "the basics" of a well-stocked bar oversells a casual drinker.
   static let startingOut = StarterKit(
     name: "Starting out",
+    title: String(
+      localized: "Starting out", comment: "Starter kit of bottles: a few spirits, citrus, mixers"),
     keys: [
       "gin", "vodka", "white-rum", "lime", "lemon", "sugar", "soda-water", "tonic-water",
       "ginger-beer",
@@ -32,18 +37,25 @@ struct StarterKit: Identifiable, Hashable, Sendable {
   /// A stocked home bar, for people who mix a few evenings a week.
   static let homeBar = StarterKit(
     name: "Home bar",
+    title: String(localized: "Home bar", comment: "Starter kit of bottles: a stocked home bar"),
     keys: [
       "gin", "vodka", "bourbon", "white-rum", "sweet-vermouth", "dry-vermouth", "orange-liqueur",
       "angostura", "lemon", "lime", "orange", "sugar", "soda-water", "tonic-water", "mint", "eggs",
     ])
   static let bitter = StarterKit(
     name: "Bitter & stirred",
+    title: String(
+      localized: "Bitter & stirred", comment: "Starter kit of bottles: Campari, vermouths, rye"),
     keys: ["campari", "sweet-vermouth", "dry-vermouth", "rye", "orange-bitters", "orange"])
   static let sours = StarterKit(
     name: "Sours & margaritas",
+    title: String(
+      localized: "Sours & margaritas", comment: "Starter kit of bottles: tequila, citrus"),
     keys: ["tequila", "orange-liqueur", "lime", "lemon", "sugar", "eggs"])
   static let tiki = StarterKit(
     name: "Tiki",
+    title: String(
+      localized: "Tiki", comment: "Starter kit of bottles: rums, lime, pineapple, orgeat"),
     keys: ["dark-rum", "white-rum", "lime", "pineapple-juice", "orgeat", "orange-liqueur"])
 
   static let all: [StarterKit] = [startingOut, homeBar, bitter, sours, tiki]
@@ -71,26 +83,29 @@ final class OnboardingModel {
   /// The common bottles, by shelf: what most home bars hold, in big tiles.
   static let shelves: [(title: String, keys: [IngredientKey])] = [
     (
-      "Spirits",
+      String(localized: "Spirits", comment: "Onboarding shelf"),
       [
         "gin", "vodka", "white-rum", "dark-rum", "bourbon", "rye", "scotch", "tequila", "mezcal",
         "cognac",
       ]
     ),
     (
-      "Bitter & vermouth",
+      String(localized: "Bitter & vermouth", comment: "Onboarding shelf"),
       ["sweet-vermouth", "dry-vermouth", "campari", "aperol", "angostura", "orange-bitters"]
     ),
     (
-      "Liqueurs",
+      String(localized: "Liqueurs", comment: "Onboarding shelf"),
       [
         "orange-liqueur", "maraschino", "coffee-liqueur", "green-chartreuse", "amaretto",
         "creme-de-cassis",
       ]
     ),
-    ("Fresh", ["lemon", "lime", "orange", "mint", "eggs", "pineapple-juice"]),
     (
-      "Sugar & mixers",
+      String(localized: "Fresh", comment: "Onboarding shelf: citrus, mint, eggs"),
+      ["lemon", "lime", "orange", "mint", "eggs", "pineapple-juice"]
+    ),
+    (
+      String(localized: "Sugar & mixers", comment: "Onboarding shelf"),
       ["sugar", "honey", "soda-water", "tonic-water", "ginger-beer", "sparkling-wine"]
     ),
   ]

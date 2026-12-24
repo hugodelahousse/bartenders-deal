@@ -294,7 +294,9 @@ public struct RecipeDetailView: View {
   }
 
   private var otherUnit: VolumeUnit { volumeUnit == .ml ? .oz : .ml }
-  private var switchUnitTitle: String { "Show in \(otherUnit.rawValue)" }
+  private var switchUnitTitle: String {
+    String(localized: "Show in \(otherUnit.rawValue)", comment: "Menu: show amounts in oz/ml")
+  }
 
   /// For amounts rolling to new numbers and buttons changing width; `nil` with Reduce Motion.
   private var motion: Animation? {
@@ -383,7 +385,9 @@ public struct RecipeDetailView: View {
             byJoining: barMatch?.missing.map(\.name) ?? [])
           withAnimation(motion) {
             edits.perform(
-              listed ? "Removed \(missing) from your list" : "Added \(missing) to your list"
+              listed
+                ? String(localized: "Removed \(missing) from your list")
+                : String(localized: "Added \(missing) to your list")
             ) {
               for key in toBuy {
                 if listed { shoppingList.remove(key) } else { shoppingList.add(key) }
@@ -447,7 +451,7 @@ public struct RecipeDetailView: View {
           .padding(.horizontal, Theme.Space.textInset)
         ChipRow {
           ForEach(LikeThisBut.shifts(for: taste), id: \.self) { shift in
-            TagChip(shift.prefix(1).uppercased() + shift.dropFirst()) {
+            TagChip(Self.shiftTitle(shift)) {
               navigator.open(.search("like \(recipe.name) but \(shift)"))
             }
             .accessibilityIdentifier("detail.like-but.\(shift)")
@@ -458,9 +462,23 @@ public struct RecipeDetailView: View {
     }
   }
 
+  /// The chip for one of `LikeThisBut`'s shifts, which stay English: they're the search's words.
+  private static func shiftTitle(_ shift: String) -> String {
+    switch shift {
+    case "lighter": String(localized: "Lighter", comment: "Like this, but… chip: less alcohol")
+    case "stronger": String(localized: "Stronger", comment: "Like this, but… chip: more alcohol")
+    case "drier": String(localized: "Drier", comment: "Like this, but… chip: less sweet")
+    case "sweeter": String(localized: "Sweeter", comment: "Like this, but… chip")
+    case "less bitter": String(localized: "Less bitter", comment: "Like this, but… chip")
+    case "less sour": String(localized: "Less sour", comment: "Like this, but… chip")
+    case "more bitter": String(localized: "More bitter", comment: "Like this, but… chip")
+    default: shift.prefix(1).uppercased() + shift.dropFirst()
+    }
+  }
+
   private func garnish(_ quantities: RecipeQuantities) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      SectionHeader("Garnish")
+      SectionHeader(String(localized: "Garnish", comment: "Recipe page section: the garnishes"))
         .padding(.bottom, Theme.Space.xs)
       let coverage = coverage
       ForEach(Array(recipe.garnishes.enumerated()), id: \.offset) { index, ingredient in
@@ -540,8 +558,8 @@ public struct RecipeDetailView: View {
     let steps = StepText.parts(recipe, quantities: quantities)
     return VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
-        "Method",
-        eyebrow: "\(steps.count) \(steps.count == 1 ? "step" : "steps")"
+        String(localized: "Method", comment: "Recipe page section: the steps"),
+        eyebrow: String(localized: "\(steps.count) steps", comment: "Over the recipe's method")
       )
       .padding(.bottom, Theme.Space.s)
       ForEach(Array(steps.enumerated()), id: \.offset) { index, parts in
@@ -573,7 +591,10 @@ public struct RecipeDetailView: View {
           Link(destination: url) {
             HStack(spacing: 2) {
               // A recipe you imported credits its page.
-              Text(recipe.isUserRecipe ? RecipeURLImporter.displayHost(url) : "Source")
+              Text(
+                recipe.isUserRecipe
+                  ? RecipeURLImporter.displayHost(url)
+                  : String(localized: "Source", comment: "Link to the page a recipe comes from"))
               Image(systemName: "arrow.up.right").imageScale(.small)
             }
           }
