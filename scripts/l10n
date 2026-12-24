@@ -1,0 +1,34 @@
+#!/bin/bash
+# The app's translations (#247): App/Localizable.xcstrings and the French review document,
+# docs/l10n/fr.md (English next to French, by screen). tools/l10n/l10n.py does the work.
+#   scripts/l10n            extract every string from the code (a build, ~1 min), update the
+#                           catalog, rewrite the review document
+#   scripts/l10n apply      copy the review document's French into the catalog (after edits there)
+#   scripts/l10n review     rewrite the review document from the catalog
+#   scripts/l10n check      fail if a string has no French or the document is out of date
+source "$(dirname "$0")/lib.sh"
+tool="$ROOT/tools/l10n/l10n.py"
+
+case "${1:-}" in
+  apply|review|check) exec python3 "$tool" "$1" ;;
+  "") ;;
+  *) die "usage: scripts/l10n [apply|review|check]" ;;
+esac
+
+# The compiler extracts the strings (SWIFT_EMIT_LOC_STRINGS): every literal that reaches
+# LocalizedStringKey, LocalizedStringResource or String(localized:), with its file and line.
+cd "$ROOT"; generate_project
+out="$DERIVED/l10n"; log="$ARTIFACTS/logs/l10n.log"; mkdir -p "$ARTIFACTS/logs"
+info "extracting strings (build into $out)"
+lock "$ARTIFACTS/.build.lock"
+status=0
+xcodebuild -project "$PROJECT" -scheme "$SCHEME" -derivedDataPath "$out" \
+  -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation -skipMacroValidation \
+  COMPILER_INDEX_STORE_ENABLE=NO SWIFT_EMIT_LOC_STRINGS=YES ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+  'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) AUTOMATION' build >"$log" 2>&1 || status=$?
+unlock "$ARTIFACTS/.build.lock"
+if [ $status -ne 0 ]; then
+  grep -E "error:" "$log" | awk '!seen[$0]++' | head -30 >&2; die "build failed; full log: $log"
+fi
+python3 "$tool" sync "$out/Build/Intermediates.noindex"
+python3 "$tool" review

@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Asked once, before the first menu or shelf photo",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photograph a menu to draft recipes or a shelf to identify bottles. The photo stays on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photographiez une carte pour en tirer des recettes, ou une étagère pour reconnaître vos bouteilles. La photo reste sur cet appareil."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -148,6 +148,16 @@ sim_quiet_keyboard() {
   sim_bool com.apple.keyboard.preferences KeyboardDidShowProductivityTutorial true
 }
 
+# locale_region <lang>: the region a --locale language runs in (fr -> fr_FR).
+locale_region() {
+  case "$1" in
+    *_*) echo "$1" ;;
+    fr) echo fr_FR ;;
+    en) echo en_US ;;
+    *) echo "${1}_$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')" ;;
+  esac
+}
+
 # pin_locale <udid> <state>: AppleLocale/AppleLanguages = en_US, whatever the host's region.
 # A no-op (one plist read) when already pinned. Shutdown devices get their plist edited directly;
 # booted ones go through the simulator's cfprefsd so running processes see the change.
