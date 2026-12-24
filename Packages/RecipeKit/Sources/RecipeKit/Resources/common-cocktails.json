@@ -2283,9 +2283,12 @@
     },
     {
       "id": "common.kir-royale",
-      "name": "Kir Royale",
+      "name": "Kir Royal",
+      "aliases": [
+        "Kir Royale"
+      ],
       "source": "classic",
-      "revision": 2,
+      "revision": 3,
       "summary": "Blackcurrant liqueur topped with Champagne. The Kir's celebratory version.",
       "technique": "build",
       "glass": "flute",

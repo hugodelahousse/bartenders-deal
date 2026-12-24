@@ -5,7 +5,7 @@ import { loadPlate } from "./plate.ts";
 
 /** Which drawings these are. Part of the pictures' addresses, which are cached for good, so it has to
  * change when they do: `pictures.test.ts` checks it, and prints the new one. */
-export const version = "a72277c722";
+export const version = "a81eb8acaf";
 
 /** One line of a drink's measures. */
 export interface Pour {

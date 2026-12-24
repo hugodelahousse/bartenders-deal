@@ -17,6 +17,7 @@ How to keep it (AGENTS.md, Releasing):
 
 ## 1.1.0 (2026-12-22)
 
+- The Kir Royale is now the Kir Royal, its French name. Searching for either still finds it.
 - Last Word fills the screen on iPad. Your recipes stay on the left while the drink you picked opens
   beside them.
 - Made for iPhone Duo. Open it like a book and the two pages meet at the fold. Stand it on the

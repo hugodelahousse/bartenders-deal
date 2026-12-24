@@ -7412,6 +7412,9 @@
     ]
   },
   {
+    "aliases" : [
+      "Kir Royale"
+    ],
     "bottles" : [
       "creme-de-cassis@liqueur/creme",
       "sparkling-wine@wine/sparkling"
@@ -7437,7 +7440,7 @@
     ],
     "method" : "Built",
     "minutes" : 1,
-    "name" : "Kir Royale",
+    "name" : "Kir Royal",
     "related" : [
       {
         "slug" : "russian-spring-punch",

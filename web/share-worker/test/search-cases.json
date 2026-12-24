@@ -1191,10 +1191,6 @@
         "slug" : "kentucky-mule"
       },
       {
-        "name" : "Kir Royale",
-        "slug" : "kir-royale"
-      },
-      {
         "name" : "Lemon Drop Martini",
         "slug" : "lemon-drop-martini"
       },
@@ -1229,6 +1225,10 @@
       {
         "name" : "Papa Doble",
         "slug" : "hemingway-special"
+      },
+      {
+        "name" : "Kir Royale",
+        "slug" : "kir-royale"
       },
       {
         "name" : "Amaretto Sour",
@@ -1817,7 +1817,7 @@
         "slug" : "jack-rose"
       },
       {
-        "name" : "Kir Royale",
+        "name" : "Kir Royal",
         "note" : "Fruity · Sweet",
         "slug" : "kir-royale"
       },
@@ -3134,7 +3134,7 @@
         "slug" : "paper-plane"
       },
       {
-        "name" : "Kir Royale",
+        "name" : "Kir Royal",
         "note" : "Less bitter",
         "slug" : "kir-royale"
       },
