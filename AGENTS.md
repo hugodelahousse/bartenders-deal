@@ -57,7 +57,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/perf` | Release build: cold launch + scroll hitch ratio of each route in `perf-budget.json`'s `scroll` list. Before merging perf-sensitive work. | ~30s |
 | `scripts/sim [udid\|open\|list\|delete\|clean [--all]]` | `scripts/sim udid` prints just this worktree's UDID (for `xcrun simctl`); others show in Simulator.app / manage clones | |
 | `scripts/publish-shots <issue> <file>...` | shrink review images to 1x JPEG, add them to the issue's secret gist, print the markdown for a GitHub comment (issue workflow, step 3) | ~5s |
-| `scripts/store-shots [--device ipad] [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot sets: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`; `--device ipad` does the 13" iPad's, 2064×2752, into `artifacts/store/ipad/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
+| `scripts/store-shots [--device ipad] [--captions] [--only ID] [--ground dark\|paper]` | the App Store screenshot sets: shoots each frame in `store/frames.json` on the 6.9" iPhone 17 Pro Max and composes captioned 1320×2868 PNGs (no alpha) into `artifacts/store/`; `--device ipad` does the 13" iPad's, 2064×2752, into `artifacts/store/ipad/`, and `--device duo` iPhone Duo's (open: unfold it first), 2853×2007, into `artifacts/store/duo/`. `--captions` re-composes from the last shots after a caption edit | ~1min |
 | `scripts/site-assets [--no-screens]` | the website's images and icons (`web/share-worker/public`): the last `store-shots`' screenshots, riso drinks, favicon, fonts | ~10s |
 | `scripts/site-cocktails` | the website's cocktail pages: exports the built-in recipes to `web/share-worker/src/cocktails.json` (commit it; `SiteCocktailsTests` fails while it's stale). Run after changing a seed recipe | ~1min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
@@ -184,17 +184,20 @@ specific drink, make it step by step, explore by taste. They live in
   and laid over the phone, like the Live Activity on the Make it frame). Order follows the user
   journeys; the first three carry the pitch, since they show in search results.
 - Its `devices` name each set's simulator and size. The iPhone set is the frames as written; a
-  frame's `ipad` object changes it on the 13" iPad (another route, actions, overlay crop or
-  caption: a new route drops the iPhone's actions and overlay), and `"skip": true` leaves it
-  out. The iPad set is portrait: iPadOS 26 won't let an app turn its own window, and simctl can't
-  turn the simulator. The compositor's per-device spacing is `Layout` in `StoreFrame`; it also
-  paints over the window-resize grip iPadOS draws in the bottom corner.
+  frame's `ipad` or `duo` object changes it on the 13" iPad or iPhone Duo (another route, actions,
+  overlay crop or caption: a new route drops the iPhone's actions and overlay), and `"skip": true`
+  leaves it out. The iPad set is portrait: iPadOS 26 won't let an app turn its own window, and
+  simctl can't turn the simulator. The Duo set is its inner display open as a book, which the
+  simulator captures on its side (2853×2007): the Duo boots closed, so unfold it first
+  (Simulator's Device menu, or `agent-device fold open`); a closed Duo's portrait shot stops the
+  compositor. The compositor's per-device spacing is `Layout` in `StoreFrame`; it also paints over
+  the window-resize grip iPadOS draws in the bottom corner.
 - Check every frame at full size for brand names the app itself shows (catalog items such as
   Green Chartreuse or Aperol under "Missing:", "IBA" on a recipe's source line): the iPad's
   bigger screen shows more rows than the iPhone's.
 - Captions: short, benefit-led, no trademarks and no "IBA" (`store/listing.test.ts` checks every
   set's). Feature drinks without brand ingredients or renamed drinks. Edit a caption, then
-  `scripts/store-shots --captions` (~5s; add `--device ipad` for that set).
+  `scripts/store-shots --captions` (~5s; add `--device ipad` or `duo` for those sets).
 - The compositor is `Packages/CocktailPlates/Sources/StoreFrame`: the app's dark riso look (paper
   caps over pink offset ink on soy-black, the plates' condensed and mono faces, a drawn bezel).
   `"ground": "paper"` in the manifest, or `--ground paper`, prints it on the plates' paper instead.

@@ -1,6 +1,7 @@
 // Composes the App Store screenshot frames (`scripts/store-shots`): a captioned riso print, a
 // headline over the device screenshot, at the display size App Store Connect asks for: the 6.9"
-// iPhone (1320×2868) or the 13" iPad (2064×2752), both portrait.
+// iPhone (1320×2868) or the 13" iPad (2064×2752), both portrait, or iPhone Duo open as a book
+// (2853×2007, its inner display on its side).
 //
 //   store-frame simulator <frames.json> [device]       the simulator a device's set is shot on
 //   store-frame plan <frames.json> [device]            the shots to take: name, route, actions…
@@ -157,11 +158,17 @@ struct Layout {
     screenWidth: 1560, screenGap: 110, screenTop: 690, bezel: 34, cornerRadius: 18 * 2,
     cover: CGRect(x: 1990, y: 2685, width: 74, height: 67), overlayMargin: 150,
     overlayTop: 40, overlayRadius: 56)
+  /// iPhone Duo open as a book: its inner display, landscape, both pages side by side.
+  static let duo = Layout(
+    titleSize: 190, titleTop: 120, titleMargin: 400, subSize: 54, subGap: 50, subMargin: 700,
+    screenWidth: 2240, screenGap: 100, screenTop: 480, bezel: 34, cornerRadius: 110,
+    cover: nil, overlayMargin: 300, overlayTop: 40, overlayRadius: 56)
 }
 let layout: Layout
 switch deviceName {
 case "iphone": layout = .iphone
 case "ipad": layout = .ipad
+case "duo": layout = .duo
 default: fail("no layout for \(deviceName)")
 }
 let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -293,6 +300,13 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
 
   // The phone: the screenshot in a dark bezel, running off the bottom edge.
   let shot = loadImage("\(shots)/\(frame.id).png")
+  // A shot the other way round from the canvas is the wrong display: a closed iPhone Duo lights
+  // its outer, portrait one.
+  guard (shot.width > shot.height) == (canvas.width > canvas.height) else {
+    fail(
+      "\(frame.id): a \(shot.width)×\(shot.height) shot for a \(Int(canvas.width))×"
+        + "\(Int(canvas.height)) frame. Is the iPhone Duo open?")
+  }
   let screenWidth = layout.screenWidth
   let scale = screenWidth / Double(shot.width)
   let screenHeight = Double(shot.height) * scale
