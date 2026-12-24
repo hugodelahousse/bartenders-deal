@@ -63,7 +63,7 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
     id = recipe.id
     name = recipe.name
     aliases = recipe.aliases ?? []
-    summary = recipe.summary
+    summary = recipe.shownSummary()
     style = RecipeFormatting.subtitle(recipe)
     ingredients = recipe.mixIngredients.map(\.name)
     isMine = recipe.isUserRecipe

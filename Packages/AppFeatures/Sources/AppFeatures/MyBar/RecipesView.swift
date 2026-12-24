@@ -638,7 +638,7 @@ struct RecipesView: View {
       break
     }
     let recipe = match.recipe
-    let taste = model.tastes[recipe.id]?.headline().map(\.title) ?? []
+    let taste = model.tastes[recipe.id]?.headline().map(\.displayName) ?? []
     let text =
       ([
         RecipeFormatting.participle(recipe.technique),

@@ -68,7 +68,7 @@ struct ShareImportView: View {
       RecipeHeader(
         recipe.name, artwork: .recipe(recipe),
         eyebrow: ShareText.sharedBy(model.payload?.sharedBy),
-        description: recipe.summary.isEmpty ? nil : recipe.summary)
+        description: recipe.summary.isEmpty ? nil : recipe.shownSummary())
       status(item)
         .padding(.horizontal, Theme.Space.textInset)
         .padding(.top, Theme.Space.l)
@@ -81,7 +81,7 @@ struct ShareImportView: View {
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
           let quantity = quantities[ingredient]
           IngredientRow(
-            ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
+            ingredient.shownName(), quantity: quantity.quantity, unit: quantity.unit,
             note: ingredient.isGarnish
               ? String(localized: "Garnish", comment: "Note on an ingredient row: it's the garnish")
               : RecipeDetailText.note(ingredient, quantity: quantity),

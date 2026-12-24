@@ -14,28 +14,34 @@ enum RecipeFormatting {
     var text: String
     switch ingredient.amount {
     case nil:
-      text = ingredient.name
+      text = ingredient.shownName()
     case .measured(let measure)?:
-      text = "\(amount(measure)) \(ingredient.name)"
+      text = "\(amount(measure)) \(ingredient.shownName())"
     case .approximate(let approx, let unit)?:
       switch approx {
       case .few:
         if let unit {
           text = String(
-            localized: "A few \(unitName(unit, plural: true)) \(ingredient.name)",
-            comment: "Ingredient line: unit (plural), then ingredient, e.g. A few drops Saline")
+            localized: "A few \(unitName(unit, plural: true)) \(of(ingredient.shownName()))",
+            comment: """
+              Ingredient line: unit (plural), then ingredient, e.g. A few drops Saline. In French \
+              the ingredient comes with its "de" or "d'"
+              """)
         } else {
-          text = String(localized: "A few \(ingredient.name)", comment: "Ingredient line")
+          text = String(localized: "A few \(ingredient.shownName())", comment: "Ingredient line")
         }
-      case .splash: text = String(localized: "A splash of \(ingredient.name)")
+      case .splash:
+        text = String(
+          localized: "A splash of \(of(ingredient.shownName()))",
+          comment: "Ingredient line. In French the ingredient comes with its \"de\" or \"d'\"")
       case .topUp:
         text = String(
-          localized: "\(ingredient.name), to top up",
+          localized: "\(ingredient.shownName()), to top up",
           comment: "Ingredient line: the ingredient fills the glass to the top")
-      case .toTaste: text = String(localized: "\(ingredient.name), to taste")
+      case .toTaste: text = String(localized: "\(ingredient.shownName()), to taste")
       }
     }
-    if let note = ingredient.note { text += " (\(note))" }
+    if let note = ingredient.shownNote() { text += " (\(note))" }
     if ingredient.isOptional {
       text = String(
         localized: "\(text) (optional)", comment: "Ingredient line, marked as optional")
@@ -45,13 +51,30 @@ enum RecipeFormatting {
 
   /// "30 ml", "6–8 leaves", "1 bar spoon".
   static func amount(_ measure: Measure) -> String {
+    if measure.unit == .ml, VolumeUnit.metricInCentilitres {
+      let cl = { (ml: Double) in number(ml / 10) }
+      return "\(measure.upTo.map { "\(cl(measure.value))–\(cl($0))" } ?? cl(measure.value)) cl"
+    }
     let value =
       measure.upTo.map { "\(number(measure.value))–\(number($0))" } ?? number(measure.value)
-    let plural = (measure.upTo ?? measure.value) != 1
+    let amount = measure.upTo ?? measure.value
+    let plural = RecipeTranslations.current.language == "fr" ? amount >= 2 : amount != 1
     return "\(value) \(unitName(measure.unit, plural: plural))"
   }
 
+  /// An ingredient after a measure: "Soda water" in English, "d'Eau gazeuse" or "de Gin" in French,
+  /// where the catalog's French lines leave out the "de" ("Un filet %@").
+  static func of(_ name: String) -> String {
+    RecipeTranslations.current.language == "fr" ? StepText.partitive(name) : name
+  }
+
+  /// "1.5", or "1,5" in French.
   static func number(_ value: Double) -> String {
+    value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(amountLocale))
+  }
+
+  /// "1.5" whatever the locale: for text the app reads back (an imported line, the editor's field).
+  static func plainNumber(_ value: Double) -> String {
     value.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US")))
   }
 

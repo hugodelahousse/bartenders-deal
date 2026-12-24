@@ -85,7 +85,7 @@ private struct TasteLevelChip: View {
   var body: some View {
     Button(action: action) {
       HStack(spacing: Theme.Space.xs) {
-        Text(TasteAxis(profile).title)
+        Text(TasteAxis(profile).displayName)
           .textStyle(.label)
           .lineLimit(1)
           .minimumScaleFactor(0.85)
@@ -110,7 +110,7 @@ private struct TasteLevelChip: View {
       .contentShape(Capsule())
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(TasteAxis(profile).title)
+    .accessibilityLabel(TasteAxis(profile).displayName)
     .accessibilityValue(Self.levelNames[level])
     .accessibilityHint("Tap to change how much")
     .accessibilityIdentifier("editor.taste.\(profile.rawValue)")

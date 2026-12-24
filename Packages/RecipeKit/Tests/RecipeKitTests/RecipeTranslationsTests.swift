@@ -56,7 +56,7 @@ struct RecipeTranslationsTests {
     var negroni = try #require(Self.seeds.first { $0.id == "iba.negroni" })
     #expect(negroni.shownSummary(Self.french).hasPrefix("Gin, Campari et vermouth rouge"))
     #expect(
-      negroni.shownSteps(Self.french)[1] == "Verser le {0:gin}, le {1:Campari} et le {2:vermouth}.")
+      negroni.shownSteps(Self.french)[1] == "Verser {0:le gin}, {1:le Campari} et {2:le vermouth}.")
     #expect(
       negroni.shownPlainTextSteps(Self.french)[1] == "Verser le gin, le Campari et le vermouth.")
     #expect(negroni.ingredients[2].shownName(Self.french) == "Vermouth rouge")

@@ -322,10 +322,10 @@ struct MakeItView: View {
         }
       }
       Picker("Units", selection: $volumeUnit) {
-        ForEach(VolumeUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        ForEach(VolumeUnit.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
       }
     } label: {
-      Text("\(servings) drinks · \(volumeUnit.rawValue)", comment: "Make it: servings · ml/oz")
+      Text("\(servings) drinks · \(volumeUnit.title)", comment: "Make it: servings · ml/oz")
         .textStyle(.label)
         .foregroundStyle(.textPrimary)
         .contentTransition(.numericText())
@@ -337,7 +337,7 @@ struct MakeItView: View {
     }
     .accessibilityLabel("Servings and units")
     .accessibilityValue(
-      Text("\(servings) drinks, \(volumeUnit.rawValue)", comment: "Servings, then ml/oz")
+      Text("\(servings) drinks, \(volumeUnit.title)", comment: "Servings, then ml/oz")
     )
     .accessibilityIdentifier("makeit.servings")
   }
@@ -408,7 +408,7 @@ struct MakeItView: View {
       ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
         let q = quantities[ingredient]
         IngredientRow(
-          ingredient.name, quantity: q.quantity, unit: q.unit,
+          ingredient.shownName(), quantity: q.quantity, unit: q.unit,
           note: RecipeDetailText.note(ingredient, quantity: q),
           showsDivider: index < ingredients.count - 1)
       }
@@ -732,7 +732,8 @@ struct MakeItStep: View {
         let ingredient = recipe.ingredients[i]
         let q = quantities[ingredient]
         IngredientRow(
-          ingredient.name, quantity: q.quantity, unit: q.unit, showsDivider: n < pours.count - 1)
+          ingredient.shownName(), quantity: q.quantity, unit: q.unit,
+          showsDivider: n < pours.count - 1)
       }
     }
   }

@@ -85,7 +85,7 @@ public struct RecipeDetailView: View {
       SpreadView(spread: spread) {
         RecipePoster(
           recipe: recipe, alsoCalled: recipe.aliases.map(AliasText.line),
-          description: recipe.summary)
+          description: recipe.shownSummary())
       } second: {
         recipeScroll(
           quantities,
@@ -155,11 +155,11 @@ public struct RecipeDetailView: View {
         case .phone:
           RecipeHeader(
             recipe.name, artwork: .recipeHero(recipe),
-            alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.summary)
+            alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.shownSummary())
         case .broadsheet(let size):
           RecipeMasthead(
             recipe: recipe, alsoCalled: recipe.aliases.map(AliasText.line),
-            description: recipe.summary, height: RecipeMasthead.height(in: size))
+            description: recipe.shownSummary(), height: RecipeMasthead.height(in: size))
         case .facingPoster:
           EmptyView()
         }
@@ -295,7 +295,7 @@ public struct RecipeDetailView: View {
 
   private var otherUnit: VolumeUnit { volumeUnit == .ml ? .oz : .ml }
   private var switchUnitTitle: String {
-    String(localized: "Show in \(otherUnit.rawValue)", comment: "Menu: show amounts in oz/ml")
+    String(localized: "Show in \(otherUnit.title)", comment: "Menu: show amounts in oz/ml")
   }
 
   /// For amounts rolling to new numbers and buttons changing width; `nil` with Reduce Motion.
@@ -505,7 +505,7 @@ public struct RecipeDetailView: View {
   ) -> some View {
     let line = coverage?[ingredient.name]
     let row = IngredientRow(
-      ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
+      ingredient.shownName(), quantity: quantity.quantity, unit: quantity.unit,
       note: RecipeDetailText.note(ingredient, quantity: quantity),
       isMissing: line?.isMissing ?? false,
       status: line.flatMap { CoverageText.caption(for: $0) }, showsDivider: !isLast)
@@ -680,7 +680,7 @@ struct UnitSwitch: View {
     } label: {
       HStack(spacing: Theme.Space.s) {
         ForEach(VolumeUnit.allCases, id: \.self) { option in
-          Text(option.rawValue)
+          Text(verbatim: option.title)
             .foregroundStyle(option == unit ? Color.accent : Color.textTertiary)
           if option == .ml { Text("|").foregroundStyle(Color.hairline) }
         }
@@ -694,7 +694,7 @@ struct UnitSwitch: View {
     }
     .buttonStyle(.plain)
     .accessibilityLabel("Units")
-    .accessibilityValue(unit.rawValue)
+    .accessibilityValue(unit.title)
     .accessibilityIdentifier("detail.unit-switch")
   }
 }

@@ -198,22 +198,24 @@ extension SiriAnswers {
   static func spokenLine(_ ingredient: RecipeIngredient, quantity q: IngredientQuantity) -> String {
     if let guide = q.topUpGuide {
       return String(
-        localized: "about \(guide) \(ingredient.name) to top up",
+        localized: "about \(guide) \(ingredient.shownName()) to top up",
         comment: "Siri: an ingredient poured to fill the glass, e.g. about 4 oz Soda water")
     }
     switch ingredient.amount {
     case .approximate(.topUp, _)?:
       return String(
-        localized: "\(ingredient.name), to top up",
+        localized: "\(ingredient.shownName()), to top up",
         comment: "Siri: an ingredient poured to fill the glass")
     case .approximate(.toTaste, _)?:
       return String(
-        localized: "\(ingredient.name), to taste", comment: "Siri: an ingredient added to taste")
+        localized: "\(ingredient.shownName()), to taste",
+        comment: "Siri: an ingredient added to taste")
     case .approximate(.splash, _)?:
       return String(
-        localized: "a splash of \(ingredient.name)", comment: "Siri: a splash of an ingredient")
+        localized: "a splash of \(ingredient.shownName())",
+        comment: "Siri: a splash of an ingredient")
     default:
-      return ([q.quantity, q.unit ?? ""].filter { !$0.isEmpty } + [ingredient.name])
+      return ([q.quantity, q.unit ?? ""].filter { !$0.isEmpty } + [ingredient.shownName()])
         .joined(separator: " ")
     }
   }

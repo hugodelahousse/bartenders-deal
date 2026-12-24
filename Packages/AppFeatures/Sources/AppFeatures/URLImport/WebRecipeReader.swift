@@ -228,7 +228,7 @@ enum WebLine {
     if let match = text.firstMatch(of: /(?i)^\s*([\d\/ .½¼¾⅓⅔]+?)\s*cups?\b\s*(?:of\s+)?(.+)$/),
       case .bare(let cups, _)? = LineAmount("\(match.1) lime").amount
     {
-      text = "\(RecipeFormatting.number(cups * 240)) ml \(match.2)"
+      text = "\(RecipeFormatting.plainNumber(cups * 240)) ml \(match.2)"
     }
     // "10g caster sugar": we have no weights, so it's kept beside the name, never read as ml.
     text = text.replacingOccurrences(
@@ -265,7 +265,7 @@ enum WebLine {
       let perFruit = juicePerFruit[match.2.lowercased()]
     {
       let fruit = match.2.lowercased()
-      let ml = RecipeFormatting.number(count * perFruit)
+      let ml = RecipeFormatting.plainNumber(count * perFruit)
       text =
         "\(ml) ml \(fruit) juice (juice of \(match.1) \(fruit)\(count > 1 ? "s" : ""))\(match.3)"
     }

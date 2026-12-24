@@ -242,7 +242,7 @@
     "fruity and young, like a Tempranillo": "jeune et fruité, comme un Tempranillo",
     "fruity, nothing expensive": "fruité, rien de cher",
     "grated": "râpée",
-    "half": "une moitié",
+    "half": "une demie",
     "half a lime": "un demi-citron vert",
     "half slice, or a twist": "une demi-rondelle, ou un zeste",
     "half, sprinkled with sugar": "une moitié, saupoudrée de sucre",
@@ -298,7 +298,7 @@
       "revision": 4,
       "summary": "Gin, citron vert et sucre, frappés bien froids. À l'origine avec du lime cordial ; aujourd'hui avec du citron vert frais et du sirop.",
       "steps": [
-        "Verser le {0:gin}, le {1:jus de citron vert} et le {2:sirop de sucre} dans un shaker rempli de glaçons.",
+        "Verser {0:le gin}, {1:le jus de citron vert} et {2:le sirop de sucre} dans un shaker rempli de glaçons.",
         "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
         "Filtrer dans un verre à cocktail rafraîchi.",
         "Décorer d'une {3:rondelle de citron vert}."
@@ -309,7 +309,7 @@
       "summary": "Du gin allongé de tonic bien froid, sur beaucoup de glace. Le long drink à deux ingrédients que l'on commande en premier.",
       "steps": [
         "Remplir un verre highball de glaçons jusqu'en haut.",
-        "Verser le {0:gin}, puis le {1:tonic}, lentement, pour qu'il garde ses bulles.",
+        "Verser {0:le gin}, puis {1:le tonic}, lentement, pour qu'il garde ses bulles.",
         "Remuer une fois, doucement, depuis le fond.",
         "Presser le {2:quartier de citron vert} au-dessus du verre, puis l'y déposer."
       ]
@@ -319,8 +319,8 @@
       "summary": "Un apéritif italien léger : le Campari amer et le vermouth rouge, allongés d'eau gazeuse.",
       "steps": [
         "Remplir de glaçons un verre old fashioned.",
-        "Ajouter le {0:Campari} et le {1:vermouth}.",
-        "Compléter d'un trait d'{2:eau gazeuse} et remuer doucement.",
+        "Ajouter {0:le Campari} et {1:le vermouth}.",
+        "Compléter d'un filet d'{2:eau gazeuse} et remuer doucement.",
         "Décorer d'une {3:rondelle d'orange} et d'un {4:zeste de citron}."
       ]
     },
@@ -328,7 +328,7 @@
       "revision": 5,
       "summary": "Rhum, citron vert et sucre en équilibre. Le plus simple des sours, et la pierre de touche de tout barman.",
       "steps": [
-        "Mélanger le {0:rhum}, le {1:citron vert} et le {2:sucre} dans le shaker jusqu'à ce que le sucre fonde.",
+        "Dans le shaker, mélanger {0:le rhum}, {1:le citron vert} et {2:le sucre} jusqu'à ce que le sucre fonde.",
         "Ajouter des glaçons et frapper énergiquement.",
         "Filtrer dans un verre à cocktail rafraîchi."
       ]
@@ -337,7 +337,7 @@
       "revision": 4,
       "summary": "Rye, vermouth rouge et bitters, remués. Le modèle de toute une famille de cocktails au whiskey.",
       "steps": [
-        "Verser le {0:rye}, le {1:vermouth rouge} et l'{2:Angostura} dans un verre à mélange rempli de glaçons.",
+        "Verser {0:le rye}, {1:le vermouth rouge} et {2:l'Angostura} dans un verre à mélange rempli de glaçons.",
         "Remuer jusqu'à ce que ce soit bien froid et légèrement dilué, 20 à 30 secondes.",
         "Filtrer dans un verre à cocktail rafraîchi.",
         "Décorer d'une {3:cerise à cocktail}."
@@ -347,8 +347,8 @@
       "revision": 3,
       "summary": "Tequila, liqueur d'orange et citron vert, avec ou sans sel. Le cocktail mexicain le plus connu.",
       "steps": [
-        "Si vous le souhaitez, givrer de {3:sel} la moitié du bord d'un verre à cocktail.",
-        "Verser la {0:tequila}, le {1:triple sec} et le {2:jus de citron vert} dans un shaker rempli de glaçons.",
+        "Au choix, givrer de {3:sel} la moitié du bord d'un verre à cocktail.",
+        "Verser {0:la tequila}, {1:le triple sec} et {2:le jus de citron vert} dans un shaker rempli de glaçons.",
         "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
         "Filtrer dans le verre rafraîchi."
       ]
@@ -357,9 +357,9 @@
       "revision": 5,
       "summary": "Rhum, citron vert, sucre et menthe, allongés d'eau gazeuse. Le long drink le plus célèbre de La Havane.",
       "steps": [
-        "Presser légèrement la {2:menthe} avec le {3:sucre} et le {1:jus de citron vert} dans un verre highball.",
-        "Ajouter un trait d'{4:eau gazeuse}, puis remplir le verre de glaçons.",
-        "Verser le {0:rhum} et compléter d'{4:eau gazeuse}.",
+        "Dans un verre highball, presser légèrement {2:la menthe} avec {3:le sucre} et {1:le jus de citron vert}.",
+        "Ajouter un filet d'{4:eau gazeuse}, puis remplir le verre de glaçons.",
+        "Verser {0:le rhum} et compléter d'{4:eau gazeuse}.",
         "Remuer légèrement pour lier le tout.",
         "Décorer d'un {5:brin de menthe} et d'une {6:rondelle de citron vert}."
       ]
@@ -369,7 +369,7 @@
       "summary": "Gin, Campari et vermouth rouge à parts égales. Amer, doux et fort : le classique florentin.",
       "steps": [
         "Remplir de glaçons un verre old fashioned bien froid.",
-        "Verser le {0:gin}, le {1:Campari} et le {2:vermouth}.",
+        "Verser {0:le gin}, {1:le Campari} et {2:le vermouth}.",
         "Remuer doucement.",
         "Décorer d'une {3:demi-rondelle d'orange}."
       ]
@@ -378,9 +378,9 @@
       "revision": 5,
       "summary": "Alcool, sucre, bitters et eau : la définition originelle du cocktail, ici au whiskey américain.",
       "steps": [
-        "Déposer le {1:morceau de sucre} dans un verre old fashioned, l'imbiber de {2:bitters} et ajouter quelques traits d'{3:eau}.",
+        "Déposer {1:le morceau de sucre} dans un verre old fashioned, l'imbiber de quelques traits de {2:bitters} et ajouter quelques traits d'{3:eau}.",
         "Piler jusqu'à ce que le {1:sucre} fonde.",
-        "Remplir le verre de glaçons et ajouter le {0:whiskey}.",
+        "Remplir le verre de glaçons et ajouter {0:le whiskey}.",
         "Remuer doucement.",
         "Décorer d'une {4:rondelle ou d'un zeste d'orange} et d'une {5:cerise à cocktail}."
       ]
@@ -390,7 +390,7 @@
       "summary": "Prosecco, Aperol et eau gazeuse sur glace. L'apéritif vénitien.",
       "steps": [
         "Remplir de glaçons un verre à vin.",
-        "Ajouter le {0:prosecco}, l'{1:Aperol} et un trait d'{2:eau gazeuse}.",
+        "Ajouter {0:le prosecco}, {1:l'Aperol} et un filet d'{2:eau gazeuse}.",
         "Remuer doucement.",
         "Le Campari, le Cynar ou le Select peuvent remplacer l'Aperol.",
         "Décorer d'une {3:rondelle d'orange}."
@@ -400,7 +400,7 @@
       "revision": 6,
       "summary": "Bourbon, citron et sucre, adouci si l'on veut d'un blanc d'œuf. Le premier sour que l'on apprend.",
       "steps": [
-        "Verser le {0:bourbon}, le {1:jus de citron} et le {2:sirop de sucre} dans un shaker rempli de glaçons.",
+        "Verser {0:le bourbon}, {1:le jus de citron} et {2:le sirop de sucre} dans un shaker rempli de glaçons.",
         "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
         "Filtrer dans un verre cobbler, ou sur glace dans un verre old fashioned pour un service on the rocks.",
         "Avec du {3:blanc d'œuf}, frapper un peu plus longtemps pour le faire mousser.",

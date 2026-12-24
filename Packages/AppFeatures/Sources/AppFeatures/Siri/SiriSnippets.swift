@@ -93,7 +93,7 @@ struct HowToSnippet: View {
           ForEach(Array(lines.enumerated()), id: \.offset) { index, ingredient in
             let q = quantities[ingredient]
             IngredientRow(
-              ingredient.name, quantity: q.quantity, unit: q.unit,
+              ingredient.shownName(), quantity: q.quantity, unit: q.unit,
               note: q.topUpGuide.map {
                 String(
                   localized: "About \($0)",

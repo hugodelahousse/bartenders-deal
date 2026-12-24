@@ -147,7 +147,7 @@ final class OnboardingModel {
 
   /// "Bitter · Boozy": a drink's taste in words.
   func words(_ id: RecipeID) -> String {
-    (bar.tastes[id]?.headline().map(\.title) ?? []).joined(separator: " · ")
+    (bar.tastes[id]?.headline().map(\.displayName) ?? []).joined(separator: " · ")
   }
 
   /// What the hearted drinks say, in words ("Bitter · Sweet"); nil until one is hearted.
@@ -157,6 +157,6 @@ final class OnboardingModel {
     let signals = Dictionary(
       uniqueKeysWithValues: ids.map { ($0, [TasteProfile.Signal.loved]) })
     let words = TasteProfile(signals: signals, tastes: bar.tastes).taste?.headline() ?? []
-    return words.isEmpty ? nil : words.map(\.title).joined(separator: " · ")
+    return words.isEmpty ? nil : words.map(\.displayName).joined(separator: " · ")
   }
 }

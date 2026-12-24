@@ -86,9 +86,9 @@ struct SharePreviewText: Codable, Hashable {
       let quantity = quantities[ingredient]
       let name =
         quantity.topUpGuide == nil
-        ? quantity.line(for: ingredient.name)
+        ? quantity.line(for: ingredient.shownName())
         : String(
-          localized: "Top up with \(ingredient.name)",
+          localized: "Top up with \(RecipeFormatting.of(ingredient.shownName()))",
           comment: "Shared recipe's ingredient line: poured to fill the glass")
       return RecipeDetailText.note(ingredient, quantity: quantity).map { "\(name) (\($0))" } ?? name
     }
@@ -99,11 +99,12 @@ struct SharePreviewText: Codable, Hashable {
       sections.append(Section(heading: "Garnish", lines: recipe.garnishes.map(line)))
     }
     if !recipe.steps.isEmpty {
-      sections.append(Section(heading: "Method", lines: recipe.plainTextSteps, numbered: true))
+      sections.append(
+        Section(heading: "Method", lines: recipe.shownPlainTextSteps(), numbered: true))
     }
     return SharePreviewText(
       title: recipe.name, subtitle: RecipeDetailText.eyebrow(recipe),
-      description: recipe.summary, sections: sections)
+      description: recipe.shownSummary(), sections: sections)
   }
 
   static func book(title: String, recipes: [Recipe], volumeUnit: VolumeUnit) -> SharePreviewText {

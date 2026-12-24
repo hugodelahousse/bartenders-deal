@@ -19,6 +19,31 @@ public enum VolumeUnit: String, CaseIterable, Sendable {
     case .oz: .oz
     }
   }
+
+  /// What the unit is called on screen: metric reads in centilitres in French, as French bars,
+  /// bottles and cocktail books do ("4 cl de gin"); the stored preference stays ml or oz.
+  var title: String {
+    switch self {
+    case .ml: Self.metricInCentilitres ? "cl" : "ml"
+    case .oz: "oz"
+    }
+  }
+
+  /// The other unit's name, for "Show in oz".
+  var other: VolumeUnit { self == .ml ? .oz : .ml }
+
+  static var metricInCentilitres: Bool { RecipeTranslations.current.language == "fr" }
+}
+
+/// Amounts follow the app's language, not the region: "22.5 ml" in English, "2,25 cl" in French.
+/// The words around them are in that language, and tests and snapshots read the same anywhere.
+var amountLocale: Locale {
+  Locale(identifier: RecipeTranslations.current.language == "fr" ? "fr_FR" : "en_US")
+}
+
+/// Whether a count reads as plural: from 2 in French ("1,5 trait"), above 1 in English.
+func isPluralAmount(_ value: Double) -> Bool {
+  RecipeTranslations.current.language == "fr" ? value >= 2 : value > 1
 }
 
 /// An ingredient ready for `IngredientRow`: the quantity and unit split apart, already scaled and
@@ -33,7 +58,7 @@ struct IngredientQuantity: Equatable {
   func line(for name: String) -> String {
     if let topUpGuide {
       return String(
-        localized: "Top up with \(name) (about \(topUpGuide))",
+        localized: "Top up with \(RecipeFormatting.of(name)) (about \(topUpGuide))",
         comment: "Ingredient line: fill the glass with the mixer; the amount is a guide, e.g. 6 oz")
     }
     return text.isEmpty ? name : "\(text) \(name)"
@@ -85,13 +110,16 @@ struct IngredientQuantity: Equatable {
 
   init(_ measure: Measure) {
     let isMillilitres = measure.unit == .ml
+    let centilitres = isMillilitres && VolumeUnit.metricInCentilitres
     func format(_ value: Double) -> String {
-      isMillilitres ? Self.millilitres(value) : Self.fraction(value)
+      if centilitres { return Self.centilitres(value) }
+      return isMillilitres ? Self.millilitres(value) : Self.fraction(value)
     }
     quantity =
       measure.upTo.map { "\(format(measure.value))–\(format($0))" } ?? format(measure.value)
-    let plural = (measure.upTo ?? measure.value) > 1
-    unit = Self.unitName(measure.unit, plural: plural)
+    unit =
+      centilitres
+      ? "cl" : Self.unitName(measure.unit, plural: isPluralAmount(measure.upTo ?? measure.value))
   }
 
   /// The amount column of a mixer that fills the glass.
@@ -110,11 +138,19 @@ struct IngredientQuantity: Equatable {
     return !name.contains("syrup") && dryWords.contains { name.contains($0) }
   }
 
-  /// "45", "67.5". Half millilitres only show up in scaled IBA specs (22.5 ml).
+  /// "45", "67.5" ("67,5" in French). Half millilitres only show up in
+  /// scaled IBA specs (22.5 ml).
   static func millilitres(_ value: Double) -> String {
     let rounded = (value * 2).rounded() / 2
     return rounded.formatted(
-      .number.precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US")))
+      .number.precision(.fractionLength(0...1)).grouping(.never).locale(amountLocale))
+  }
+
+  /// "4,5", "2,25", "0,75": a millilitre amount in centilitres, to the half millilitre.
+  static func centilitres(_ value: Double) -> String {
+    let rounded = (value * 2).rounded() / 2
+    return (rounded / 10).formatted(
+      .number.precision(.fractionLength(0...2)).grouping(.never).locale(amountLocale))
   }
 
   /// "¾", "1½", "⅛": what a jigger is marked in. Rounded to the nearest eighth below 1, the
@@ -185,7 +221,7 @@ enum RecipeDetailText {
       ingredient.isOptional
       ? String(localized: "Optional", comment: "Ingredient note: the ingredient can be left out")
       : nil
-    let parts = [guide, ingredient.note, optional].compactMap { $0 }
+    let parts = [guide, ingredient.shownNote(), optional].compactMap { $0 }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
@@ -193,7 +229,7 @@ enum RecipeDetailText {
   static func shareText(_ recipe: Recipe, servings: Int, volumeUnit: VolumeUnit) -> String {
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     func line(_ ingredient: RecipeIngredient) -> String {
-      "• " + quantities[ingredient].line(for: ingredient.name)
+      "• " + quantities[ingredient].line(for: ingredient.shownName())
     }
     var lines = [recipe.name + (servings > 1 ? " (×\(servings))" : ""), ""]
     lines += recipe.mixIngredients.map(line)
@@ -202,7 +238,8 @@ enum RecipeDetailText {
         ["", String(localized: "Garnish", comment: "Share text: heading over the garnishes")]
         + recipe.garnishes.map(line)
     }
-    lines += [""] + recipe.plainTextSteps.enumerated().map { "\($0.offset + 1). \($0.element)" }
+    lines +=
+      [""] + recipe.shownPlainTextSteps().enumerated().map { "\($0.offset + 1). \($0.element)" }
     return lines.joined(separator: "\n")
   }
 }

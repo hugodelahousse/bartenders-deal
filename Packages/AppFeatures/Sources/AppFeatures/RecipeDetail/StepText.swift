@@ -35,7 +35,9 @@ enum StepText {
 
   static func parts(_ recipe: Recipe, quantities: RecipeQuantities) -> [[Part]] {
     var mentioned: Set<Int> = []
-    return recipe.steps.map { step in
+    let translations = RecipeTranslations.current
+    let french = translations.language == "fr" && translations.entry(for: recipe)?.steps != nil
+    return recipe.shownSteps(translations).map { step in
       recipe.stepSegments(step).map { segment in
         switch segment {
         case .text(let text):
@@ -50,6 +52,7 @@ enum StepText {
                 comment: "Ingredient in a method step, with a guide amount: soda (about 6 oz)"),
               pour: nil)
           }
+          if french { return frenchIngredient(index, of: recipe, label: label, quantity: q) }
           return .ingredient(label, pour: pour(index, of: recipe, label: label, quantity: q))
         }
       }
@@ -69,6 +72,57 @@ enum StepText {
     // A piece is just the thing ("1 lime"); other counts add their noun unless the label has it.
     let hasNoun = stem.isEmpty || label.localizedCaseInsensitiveContains(stem)
     return Pour(ingredient: index, quantity: q.quantity, unit: nil, noun: hasNoun ? nil : q.unit)
+  }
+
+  /// A tagged ingredient in a French step. Its label carries the article the sentence needs
+  /// without a quantity ("Verser {0:le gin}", "jusqu'à ce que {1:le sucre} fonde"); with one, the
+  /// article gives way to the measure: "3 cl de gin", "2 traits d'Angostura",
+  /// "8 feuilles de menthe", "1 morceau de sucre".
+  static func frenchIngredient(
+    _ index: Int, of recipe: Recipe, label: String, quantity q: IngredientQuantity
+  ) -> Part {
+    let ingredient = recipe.ingredients[index]
+    guard !ingredient.isGarnish, case .measured(let measure)? = ingredient.amount else {
+      return .ingredient(label, pour: nil)
+    }
+    let name = withoutArticle(label)
+    if let stems = frenchCountStems(measure.unit) {
+      // A count: the thing itself ("1 citron vert", "1 morceau de sucre"), or its noun first.
+      let hasNoun = stems.isEmpty || stems.contains { name.localizedCaseInsensitiveContains($0) }
+      return .ingredient(
+        hasNoun ? name : partitive(name),
+        pour: Pour(ingredient: index, quantity: q.quantity, unit: hasNoun ? nil : q.unit))
+    }
+    return .ingredient(
+      partitive(name), pour: Pour(ingredient: index, quantity: q.quantity, unit: q.unit))
+  }
+
+  /// "le gin" → "gin", "l'Aperol" → "Aperol".
+  static func withoutArticle(_ label: String) -> String {
+    for article in ["le ", "la ", "les ", "l'", "l’"]
+    where label.lowercased().hasPrefix(article) && label.count > article.count {
+      return String(label.dropFirst(article.count))
+    }
+    return label
+  }
+
+  /// "de gin", "d'Aperol", "d'eau gazeuse". A no-break space keeps "de" with its ingredient.
+  static func partitive(_ name: String) -> String {
+    let first = name.prefix(1).folding(options: .diacriticInsensitive, locale: nil).lowercased()
+    return "aeiouyh".contains(first) && !first.isEmpty ? "d'\(name)" : "de\u{00A0}\(name)"
+  }
+
+  /// The words a French label uses for a count unit (empty for a piece), or `nil` for a measure.
+  private static func frenchCountStems(_ unit: MeasureUnit) -> [String]? {
+    switch unit {
+    case .piece: []
+    case .cube: ["morceau", "cube"]
+    case .leaf: ["feuille"]
+    case .sprig: ["brin"]
+    case .slice: ["rondelle", "tranche"]
+    case .wedge: ["quartier"]
+    case .ml, .oz, .barSpoon, .teaspoon, .tablespoon, .dash, .drop, .pinch: nil
+    }
   }
 
   /// The noun stem of a count unit ("" for a piece), or `nil` for a measure.

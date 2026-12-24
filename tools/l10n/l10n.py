@@ -7,6 +7,7 @@
   l10n.py check                    fail when the review document and the catalog disagree,
                                    or a string has no French
   l10n.py plurals <tsv>            give keys English plural forms: key<TAB>one<TAB>other
+  l10n.py translate <tsv>          set French: key<TAB>French, or key<TAB>one<TAB>other
 
 The catalog (App/Localizable.xcstrings) is what the app builds from. The review document
 (docs/l10n/fr.md) is generated from it, one table per screen, and is also where the French is
@@ -127,6 +128,8 @@ def sync(stringsdata_dir):
         else:
             entry.pop("comment", None)
         entry.pop("extractionState", None)
+        if not re.search(r"[^\W\d_]", re.sub(r"%(\d+\$)?(lld|@)", "", key)):
+            entry["shouldTranslate"] = False  # only placeholders and punctuation: "%@ · %@"
     write_json(CATALOG, catalog, xcode=True)
 
     def order(where):  # path, then line as a number
@@ -372,6 +375,31 @@ def apply():
     print(f"{changed} French strings updated")
 
 
+def translate(path):
+    """French from a TSV: key<TAB>French, or key<TAB>one<TAB>other for a plural. `~` is a no-break
+    space (French puts one before : ; ? and inside « »), `\\n` a line break."""
+    catalog = load_catalog()
+    count = 0
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = [p.replace("~", "\u00a0").replace("\\n", "\n") for p in line.rstrip("\n").split("\t")]
+            key = parts[0].replace("\u00a0", "~")
+            entry = catalog["strings"].get(key)
+            if entry is None:
+                print(f"warning: no string {key!r}")
+                continue
+            if len(parts) == 3:
+                set_french(entry, "one", parts[1])
+                set_french(entry, "other", parts[2])
+            else:
+                set_french(entry, None, parts[1])
+            count += 1
+    write_json(CATALOG, catalog, xcode=True)
+    print(f"{count} French strings set")
+
+
 def placeholders(text):
     return sorted(re.findall(r"%(?:\d+\$)?(?:lld|ld|d|@|f|\.\df)", text or ""))
 
@@ -407,7 +435,7 @@ def check():
 if __name__ == "__main__":
     args = sys.argv[1:]
     commands = {"sync": lambda: sync(args[1]), "review": review, "apply": apply, "check": check,
-                "plurals": lambda: plurals(args[1])}
+                "plurals": lambda: plurals(args[1]), "translate": lambda: translate(args[1])}
     if not args or args[0] not in commands:
         sys.exit(__doc__)
     commands[args[0]]()

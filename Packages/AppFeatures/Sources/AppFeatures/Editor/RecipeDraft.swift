@@ -98,13 +98,13 @@ struct RecipeDraft: Equatable {
     self.mode = mode
     base = recipe
     name = recipe.name
-    summary = recipe.summary
+    summary = recipe.shownSummary()
     technique = recipe.technique
     glass = recipe.glass
     ice = recipe.ice
     ingredients = recipe.mixIngredients.map(Line.init)
     garnishes = recipe.garnishes.map(Line.init)
-    steps = recipe.plainTextSteps.map { Step(text: $0) }
+    steps = recipe.shownPlainTextSteps().map { Step(text: $0) }
     taste = recipe.taste
     sourceURL = recipe.sourceURL
   }
@@ -317,7 +317,9 @@ extension RecipeDraft.Line {
     let shown = quantities[ingredient]
     // 5 and 10 ml read as teaspoons in ounces.
     let units: [MeasureUnit] = [.ml, .oz, .teaspoon]
-    let text = shown.quantity.replacingOccurrences(of: ",", with: "")
+    let text = shown.quantity
+      .replacingOccurrences(of: amountLocale.groupingSeparator ?? ",", with: "")
+      .replacingOccurrences(of: amountLocale.decimalSeparator ?? ".", with: ".")
     guard
       let shownUnit = units.first(where: {
         IngredientQuantity.unitName($0, plural: false) == shown.unit
@@ -380,7 +382,7 @@ enum QuantityText {
         if number(marked) == value { return marked }
       }
       // No thousands separator: it would read back as a decimal point.
-      return RecipeFormatting.number(value).replacingOccurrences(of: ",", with: "")
+      return RecipeFormatting.plainNumber(value).replacingOccurrences(of: ",", with: "")
     }
     let value = text(measure.value)
     return measure.upTo.map { "\(value)–\(text($0))" } ?? value
