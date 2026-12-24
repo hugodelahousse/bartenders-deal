@@ -1,28 +1,35 @@
 #!/bin/bash
-# Renders the App Store screenshot set: each frame in store/frames.json is shot on the 6.9"
-# iPhone 17 Pro Max (scripts/shot: seeded route, 9:41 status bar, en_US) and composed into a
-# captioned 1320×2868 PNG (no alpha) in artifacts/store/.
+# Renders the App Store screenshot sets: each frame in store/frames.json is shot on the device's
+# simulator (scripts/shot: seeded route, 9:41 status bar, en_US) and composed into a captioned,
+# opaque PNG at App Store Connect's size for that display:
+#   iphone (default)  6.9", iPhone 17 Pro Max       1320×2868   artifacts/store/*.png
+#   ipad              13", iPad Pro 13-inch (M5)    2064×2752   artifacts/store/ipad/*.png
+#   duo               iPhone Duo, open              2853×2007   artifacts/store/duo/*.png
+#     The Duo boots closed: unfold it first (Simulator's Device menu, or agent-device fold open).
 #   scripts/store-shots                 shoot every frame, then compose
+#   scripts/store-shots --device ipad   the iPad set (portrait: iPadOS 26 won't turn an app for us)
 #   scripts/store-shots --captions      compose again from the last shots (after editing captions)
 #   scripts/store-shots --only ID       shoot one frame (and its overlay), then compose all
 #   scripts/store-shots --ground dark   compose on another ground than the manifest's (paper|dark)
-# Captions, routes and frame order live in store/frames.json.
+# Captions, routes, frame order and each device's simulator and size live in store/frames.json;
+# a frame's "ipad" or "duo" object changes it on that device.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
 
-DEVICE="iPhone 17 Pro Max"
 MANIFEST="$ROOT/store/frames.json"
-OUT="$ARTIFACTS/store"
-SHOTS="$OUT/shots"
-shoot=1; only=""; ground=""
+shoot=1; only=""; ground=""; device=iphone
 while [ $# -gt 0 ]; do
   case "$1" in
     --captions) shoot=""; shift ;;
     --only) only="$2"; shift 2 ;;
     --ground) ground="$2"; shift 2 ;;
-    *) die "usage: scripts/store-shots [--captions] [--only ID] [--ground paper|dark]" ;;
+    --device) device="$2"; shift 2 ;;
+    *) die "usage: scripts/store-shots [--device iphone|ipad|duo] [--captions] [--only ID] [--ground paper|dark]" ;;
   esac
 done
+OUT="$ARTIFACTS/store"
+[ "$device" = iphone ] || OUT="$OUT/$device"
+SHOTS="$OUT/shots"
 mkdir -p "$SHOTS" "$ARTIFACTS/logs"
 
 # The compositor (Packages/CocktailPlates, target StoreFrame): it also reads the manifest for us.
@@ -32,8 +39,10 @@ swift build -c release --package-path Packages/CocktailPlates --product store-fr
 BIN="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-path)/store-frame"
 lap compositor
 
+DEVICE="$("$BIN" simulator "$MANIFEST" "$device")" || die "no device $device in $MANIFEST"
+
 if [ -n "$shoot" ]; then
-  plan="$("$BIN" plan "$MANIFEST")" || die "can't read $MANIFEST"
+  plan="$("$BIN" plan "$MANIFEST" "$device")" || die "can't read $MANIFEST"
   build=""   # the first shot builds and installs the app; the rest reuse it
   # One line per shot: name, route, then its --do actions, tab-separated.
   while IFS=$'\t' read -r -a fields; do
@@ -50,6 +59,6 @@ if [ -n "$shoot" ]; then
   done <<<"$plan"
 fi
 
-"$BIN" render "$MANIFEST" "$SHOTS" "$OUT" $ground
+"$BIN" render "$MANIFEST" "$SHOTS" "$OUT" $ground "$device"
 lap compose
 report

@@ -7,9 +7,20 @@ import { test } from "node:test";
 
 const root = new URL("../", import.meta.url);
 const doc = readFileSync(new URL("docs/store/app-store.md", root), "utf8");
+type Caption = { headline?: string; subline?: string; skip?: boolean };
 const frames = JSON.parse(readFileSync(new URL("store/frames.json", root), "utf8")) as {
-  frames: { id: string; headline: string; subline: string }[];
+  devices: Record<string, unknown>;
+  frames: ({ id: string; headline: string; subline: string } & Record<string, unknown>)[];
 };
+/** Every set's captions: the iPhone's, then each device's own (a variant keeps what it leaves out). */
+const devices = Object.keys(frames.devices);
+const sets = devices.map((device) =>
+  frames.frames
+    .map((f) => ({ ...f, ...((f[device] as Caption | undefined) ?? {}) }))
+    .filter((f) => !f.skip)
+    .map((f) => ({ id: `${device}/${f.id}`, headline: f.headline, subline: f.subline })),
+);
+const allCaptions = sets.flat();
 
 /** The fenced block under a `## <heading>` section: the text pasted into App Store Connect. */
 function field(heading: string): string {
@@ -88,7 +99,7 @@ test("keywords: commas only, no repeats of each other, the name or the subtitle"
 });
 
 test("no IBA, brands or trademarked drink names anywhere in the listing or captions", () => {
-  const captions = frames.frames.map((f) => `${f.headline}\n${f.subline}`).join("\n");
+  const captions = allCaptions.map((f) => `${f.headline}\n${f.subline}`).join("\n");
   // The changelog may name what it removed (Painted); its own test bans IBA.
   const everything = [name, subtitle, keywords, promo, description, captions].join("\n");
   // Third parties' marks (2.3.7), and the two drinks named after one (#182) as featured drinks.
@@ -100,7 +111,7 @@ test("no IBA, brands or trademarked drink names anywhere in the listing or capti
 
 test("no stock marketing phrases", () => {
   // The AI-isms two reviewers took out on #186: keep them out.
-  const captions = frames.frames.map((f) => `${f.headline}\n${f.subline}`).join("\n");
+  const captions = allCaptions.map((f) => `${f.headline}\n${f.subline}`).join("\n");
   const copy = [subtitle, promo, description, whatsNew, captions].join("\n");
   for (const phrase of [/beautiful/i, /seamless/i, /effortless/i, /elevate/i, /unlock (the|more|new)/i,
     /\bnever\b/i, /\bin seconds\b/i, /\bby design\b/i, /\bone tap\b/i, /you'll love/i, /—/, /!/]) {
@@ -117,8 +128,9 @@ test("the description's opening fits before the More link", () => {
 });
 
 test("screenshot captions fit their frames", () => {
-  assert.ok(frames.frames.length >= 3 && frames.frames.length <= 10);
-  for (const f of frames.frames) {
+  assert.deepEqual(devices.slice(0, 1), ["iphone"], "the iPhone set comes first");
+  for (const set of sets) assert.ok(set.length >= 3 && set.length <= 10, `${set.length} frames`);
+  for (const f of allCaptions) {
     // Short enough to read at the size search results show the first three frames.
     assert.ok(f.headline.length <= 32, `${f.id} headline: ${f.headline.length}`);
     assert.ok(f.subline.length <= 60, `${f.id} subline: ${f.subline.length}`);
