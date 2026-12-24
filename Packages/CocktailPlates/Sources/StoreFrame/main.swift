@@ -1,10 +1,14 @@
 // Composes the App Store screenshot frames (`scripts/store-shots`): a captioned riso print, a
-// headline over the device screenshot, at the 6.9" display size App Store Connect asks for.
+// headline over the device screenshot, at the display size App Store Connect asks for: the 6.9"
+// iPhone (1320×2868) or the 13" iPad (2064×2752), both portrait.
 //
-//   store-frame plan <frames.json>                     the shots to take: name, route, actions…
-//   store-frame render <frames.json> <shots> <out> [paper|dark]
-//                                                      one PNG per frame, opaque, 1320×2868
+//   store-frame simulator <frames.json> [device]       the simulator a device's set is shot on
+//   store-frame plan <frames.json> [device]            the shots to take: name, route, actions…
+//   store-frame render <frames.json> <shots> <out> [paper|dark] [device]
+//                                                      one opaque PNG per frame
 //
+// device is a key of the manifest's `devices` (default iphone). A frame's `ipad` (or other
+// device) object overrides its route, actions, overlay or captions on that device, or skips it.
 // `plan` prints one tab-separated line per shot, so the script needs no JSON parser. A frame's
 // shot is `<shots>/<id>.png`, its overlay `<shots>/<id>-overlay.png`.
 import CocktailPlates
@@ -15,22 +19,66 @@ import ImageIO
 import UniformTypeIdentifiers
 
 struct Manifest: Decodable {
-  struct Frame: Decodable {
-    struct Overlay: Decodable {
-      let route: String
-      var `do`: [String]?
-      /// x, y, width, height in device pixels, from the top left.
-      let crop: [Double]
-    }
-    let id: String
-    let headline: String
-    let subline: String
+  struct Overlay: Decodable {
     let route: String
     var `do`: [String]?
+    /// x, y, width, height in device pixels, from the top left.
+    let crop: [Double]
+  }
+  /// A frame as one device shows it: anything left out is the frame's own (the iPhone's).
+  struct Variant: Decodable {
+    var headline: String?
+    var subline: String?
+    var route: String?
+    var `do`: [String]?
     var overlay: Overlay?
+    /// Leave the frame out of this device's set.
+    var skip: Bool?
+  }
+  struct Frame: Decodable {
+    let id: String
+    var headline: String
+    var subline: String
+    var route: String
+    var `do`: [String]?
+    var overlay: Overlay?
+    var ipad: Variant?
+    var duo: Variant?
+
+    /// The frame on `device`, or nil when that device's set leaves it out.
+    func on(_ device: String) -> Frame? {
+      let variant: Variant?
+      switch device {
+      case "ipad": variant = ipad
+      case "duo": variant = duo
+      default: variant = nil
+      }
+      guard let variant else { return self }
+      if variant.skip == true { return nil }
+      var frame = self
+      frame.headline = variant.headline ?? headline
+      frame.subline = variant.subline ?? subline
+      if let route = variant.route {
+        // Another screen: its own actions and overlay, none of the iPhone's.
+        frame.route = route
+        frame.do = variant.do
+        frame.overlay = variant.overlay
+      } else {
+        frame.do = variant.do ?? self.do
+        frame.overlay = variant.overlay ?? overlay
+      }
+      return frame
+    }
+  }
+  struct Device: Decodable {
+    /// scripts/shot's --device.
+    let simulator: String
+    /// The PNG's width and height, App Store Connect's size for the display.
+    let canvas: [Double]
   }
   /// "paper" (the riso plates' paper) or "dark" (the app's own ground). Default paper.
   var ground: String?
+  let devices: [String: Device]
   let frames: [Frame]
 }
 
@@ -41,17 +89,34 @@ func fail(_ message: String) -> Never {
 
 let arguments = CommandLine.arguments
 guard arguments.count >= 3, let data = FileManager.default.contents(atPath: arguments[2]) else {
-  fail("usage: store-frame plan <frames.json> | render <frames.json> <shots dir> <out dir>")
+  fail(
+    "usage: store-frame simulator|plan <frames.json> [device] | render <frames.json> <shots dir>"
+      + " <out dir> [paper|dark] [device]")
 }
 let manifest: Manifest
 do { manifest = try JSONDecoder().decode(Manifest.self, from: data) } catch {
   fail("can't read \(arguments[2]): \(error)")
 }
 
-// MARK: plan
+/// The optional trailing arguments: a ground name and a device name, in any order.
+let options = arguments.dropFirst(arguments[1] == "render" ? 5 : 3)
+let deviceName = options.first { manifest.devices[$0] != nil } ?? "iphone"
+guard let device = manifest.devices[deviceName] else { fail("no \(deviceName) in devices") }
+if let unknown = options.first(where: {
+  manifest.devices[$0] == nil && !["paper", "dark"].contains($0)
+}) {
+  fail("unknown device or ground \(unknown) (devices: \(manifest.devices.keys.sorted()))")
+}
+let frames = manifest.frames.compactMap { $0.on(deviceName) }
 
+// MARK: simulator, plan
+
+if arguments[1] == "simulator" {
+  print(device.simulator)
+  exit(0)
+}
 if arguments[1] == "plan" {
-  for frame in manifest.frames {
+  for frame in frames {
     print(([frame.id, frame.route] + (frame.do ?? [])).joined(separator: "\t"))
     if let overlay = frame.overlay {
       print(([frame.id + "-overlay", overlay.route] + (overlay.do ?? [])).joined(separator: "\t"))
@@ -59,12 +124,46 @@ if arguments[1] == "plan" {
   }
   exit(0)
 }
-guard arguments[1] == "render", (5...6).contains(arguments.count) else { fail("unknown command") }
+guard arguments[1] == "render", (5...7).contains(arguments.count) else { fail("unknown command") }
 
 // MARK: render
 
-/// App Store Connect's 6.9" iPhone size (iPhone 17 Pro Max), portrait.
-let canvas = CGSize(width: 1320, height: 2868)
+guard device.canvas.count == 2 else { fail("\(deviceName): canvas is [width, height]") }
+let canvas = CGSize(width: device.canvas[0], height: device.canvas[1])
+
+/// Where things go on a device's canvas, in canvas pixels unless noted.
+struct Layout {
+  var titleSize: Double, titleTop: Double, titleMargin: Double
+  var subSize: Double, subGap: Double, subMargin: Double
+  /// The screen's width, its gap below the subline and its highest top.
+  var screenWidth: Double, screenGap: Double, screenTop: Double
+  var bezel: Double
+  /// The display's corner radius, in the shot's pixels.
+  var cornerRadius: Double
+  /// A piece of the shot to paint over with the pixel just left of it (shot pixels, top left):
+  /// iPadOS draws its window-resize grip in the bottom right corner.
+  var cover: CGRect?
+  /// The overlay's side margin and top; its corner radius in the crop's pixels.
+  var overlayMargin: Double, overlayTop: Double, overlayRadius: Double
+
+  /// The 6.9" iPhone: the layout the set was designed on.
+  static let iphone = Layout(
+    titleSize: 148, titleTop: 150, titleMargin: 160, subSize: 40, subGap: 44, subMargin: 220,
+    screenWidth: 1040, screenGap: 90, screenTop: 620, bezel: 26, cornerRadius: 62 * 3,
+    cover: nil, overlayMargin: 100, overlayTop: 90, overlayRadius: 76)
+  /// The 13" iPad, portrait: wider type with the same measure, the iPad running off the bottom.
+  static let ipad = Layout(
+    titleSize: 200, titleTop: 170, titleMargin: 300, subSize: 54, subGap: 56, subMargin: 440,
+    screenWidth: 1560, screenGap: 110, screenTop: 690, bezel: 34, cornerRadius: 18 * 2,
+    cover: CGRect(x: 1990, y: 2685, width: 74, height: 67), overlayMargin: 150,
+    overlayTop: 40, overlayRadius: 56)
+}
+let layout: Layout
+switch deviceName {
+case "iphone": layout = .iphone
+case "ipad": layout = .ipad
+default: fail("no layout for \(deviceName)")
+}
 let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
 
 func color(_ hex: UInt32, _ alpha: Double = 1) -> CGColor {
@@ -174,33 +273,36 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
   context.fill(CGRect(origin: .zero, size: canvas))
 
   // Headline: the riso titles' condensed caps over an offset pink second ink, as in the app.
-  let titleSize = 148.0
+  let titleSize = layout.titleSize
   let titleFont = PlateTypeface.condensed.font(size: titleSize)
-  let title = balanced(frame.headline.uppercased(), font: titleFont, width: canvas.width - 160)
+  let title = balanced(
+    frame.headline.uppercased(), font: titleFont, width: canvas.width - layout.titleMargin)
   var bottom = drawLines(
-    title, in: context, top: 150, leading: titleSize * 0.94, ascent: CTFontGetCapHeight(titleFont),
+    title, in: context, top: layout.titleTop, leading: titleSize * 0.94,
+    ascent: CTFontGetCapHeight(titleFont),
     fill: ground.ink, offset: CGSize(width: titleSize * 0.035, height: titleSize * 0.025),
     offsetFill: pink)
 
-  let subSize = 40.0
+  let subSize = layout.subSize
   let subFont = PlateTypeface.mono.font(size: subSize)
-  let sub = balanced(frame.subline, font: subFont, width: canvas.width - 220)
+  let sub = balanced(frame.subline, font: subFont, width: canvas.width - layout.subMargin)
   bottom = drawLines(
-    sub, in: context, top: bottom + 44, leading: subSize * 1.35, ascent: CTFontGetAscent(subFont),
+    sub, in: context, top: bottom + layout.subGap, leading: subSize * 1.35,
+    ascent: CTFontGetAscent(subFont),
     fill: ground.subInk)
 
   // The phone: the screenshot in a dark bezel, running off the bottom edge.
   let shot = loadImage("\(shots)/\(frame.id).png")
-  let screenWidth = 1040.0
+  let screenWidth = layout.screenWidth
   let scale = screenWidth / Double(shot.width)
   let screenHeight = Double(shot.height) * scale
-  let bezel = 26.0
-  let screenTop = max(bottom + 90, 620)
+  let bezel = layout.bezel
+  let screenTop = max(bottom + layout.screenGap, layout.screenTop)
   let screen = CGRect(
     x: (canvas.width - screenWidth) / 2, y: canvas.height - screenTop - screenHeight,
     width: screenWidth, height: screenHeight)
   let body = screen.insetBy(dx: -bezel, dy: -bezel)
-  let screenRadius = 62 * 3 * scale  // the 6.9" display's corners, in pixels
+  let screenRadius = layout.cornerRadius * scale
 
   context.saveGState()
   context.setShadow(offset: CGSize(width: 0, height: -24), blur: 80, color: ground.shadow)
@@ -218,6 +320,17 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
   context.addPath(roundedRect(screen, screenRadius))
   context.clip()
   context.draw(shot, in: screen)
+  if let cover = layout.cover,
+    let pixel = shot.cropping(to: CGRect(x: cover.minX - 1, y: cover.minY, width: 1, height: 1))
+  {
+    context.interpolationQuality = .none
+    context.draw(
+      pixel,
+      in: CGRect(
+        x: screen.minX + cover.minX * scale, y: screen.maxY - cover.maxY * scale,
+        width: cover.width * scale, height: cover.height * scale))
+    context.interpolationQuality = .high
+  }
   context.restoreGState()
 
   // Overlay: a piece of a second shot (the Live Activity) floating over the phone's lower half.
@@ -226,11 +339,12 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
     let crop = CGRect(
       x: overlay.crop[0], y: overlay.crop[1], width: overlay.crop[2], height: overlay.crop[3])
     guard let piece = source.cropping(to: crop) else { fail("bad crop for \(frame.id)") }
-    let pieceWidth = canvas.width - 100
+    let pieceWidth = canvas.width - layout.overlayMargin
     let pieceHeight = crop.height * pieceWidth / crop.width
     let rect = CGRect(
-      x: (canvas.width - pieceWidth) / 2, y: 90, width: pieceWidth, height: pieceHeight)
-    let radius = 76.0 * pieceWidth / crop.width
+      x: (canvas.width - pieceWidth) / 2, y: layout.overlayTop, width: pieceWidth,
+      height: pieceHeight)
+    let radius = layout.overlayRadius * pieceWidth / crop.width
     context.saveGState()
     context.setShadow(offset: CGSize(width: 0, height: -30), blur: 90, color: color(0x000000, 0.55))
     context.addPath(roundedRect(rect, radius))
@@ -250,8 +364,8 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
 
 let shotsDir = arguments[3]
 let outDir = arguments[4]
-// An optional last argument overrides the manifest's ground, to compare the two.
-let groundName = arguments.count == 6 ? arguments[5] : manifest.ground ?? "paper"
+// An optional argument overrides the manifest's ground, to compare the two.
+let groundName = options.first { ["paper", "dark"].contains($0) } ?? manifest.ground ?? "paper"
 let ground: Ground
 switch groundName {
 case "paper": ground = .paper
@@ -259,7 +373,7 @@ case "dark": ground = .dark
 default: fail("unknown ground \(groundName) (paper or dark)")
 }
 try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
-for frame in manifest.frames {
+for frame in frames {
   let image = render(frame, shots: shotsDir, ground: ground)
   let url = URL(fileURLWithPath: outDir).appending(path: "\(frame.id).png")
   guard

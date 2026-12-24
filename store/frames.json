@@ -1,13 +1,26 @@
 {
-  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are final with the listing copy (docs/store/app-store.md, #186) and checked by store/listing.test.ts: edit headline/subline here, then scripts/store-shots --captions. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone. ground: dark (the app's soy-black) or paper.",
+  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are final with the listing copy (docs/store/app-store.md, #186) and checked by store/listing.test.ts: edit headline/subline here, then scripts/store-shots --captions. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone. ground: dark (the app's soy-black) or paper. devices: each set's simulator and canvas (App Store Connect's size: 6.9\" iPhone, 13\" iPad). A frame's ipad object overrides route/do/overlay/headline/subline on the iPad (a new route drops the iPhone's actions and overlay), or skip: true leaves it out.",
   "ground": "dark",
+  "devices": {
+    "iphone": {
+      "simulator": "iPhone 17 Pro Max",
+      "canvas": [1320, 2868]
+    },
+    "ipad": {
+      "simulator": "iPad Pro 13-inch (M5)",
+      "canvas": [2064, 2752]
+    }
+  },
   "frames": [
     {
       "id": "01-tonight",
       "journey": "1. What can I make right now?",
       "headline": "What can I make tonight?",
       "subline": "Drinks your bottles make, closest to your taste first.",
-      "route": "recipes/home"
+      "route": "recipes/home",
+      "ipad": {
+        "subline": "Drinks your bottles make, the best match open beside them."
+      }
     },
     {
       "id": "02-search",
@@ -15,14 +28,20 @@
       "headline": "Search by name or ingredient",
       "subline": "Each result says if you can make it, or what's missing.",
       "route": "search/explore",
-      "do": ["type:lemon", "dismiss"]
+      "do": ["type:lemon", "dismiss"],
+      "ipad": {
+        "do": ["type:lemon juice", "dismiss"]
+      }
     },
     {
       "id": "03-recipe",
       "journey": "2. I want a Negroni",
       "headline": "Over 180 classic cocktails",
       "subline": "Each with its own drawing and exact measures, in ml or oz.",
-      "route": "detail/iba.mojito"
+      "route": "detail/iba.mojito",
+      "ipad": {
+        "route": "detail/common.strawberry-daiquiri"
+      }
     },
     {
       "id": "04-make-it",
@@ -33,6 +52,12 @@
       "overlay": {
         "route": "activity/lockscreen/iba.mojito",
         "crop": [48, 820, 1224, 484]
+      },
+      "ipad": {
+        "overlay": {
+          "route": "activity/lockscreen/iba.mojito",
+          "crop": [32, 487, 2000, 320]
+        }
       }
     },
     {
@@ -55,14 +80,20 @@
       "journey": "2. I want a Negroni (a share link)",
       "headline": "Share recipes as a link",
       "subline": "Friends can add them to their own recipes.",
-      "route": "import/book"
+      "route": "import/book",
+      "ipad": {
+        "skip": true
+      }
     },
     {
       "id": "08-bar",
       "journey": "1. What can I make right now? (the bar)",
       "headline": "Tick the bottles you own",
       "subline": "Or scan your shelf with the camera.",
-      "route": "ingredients"
+      "route": "ingredients",
+      "ipad": {
+        "subline": "And see what to buy next, right beside them."
+      }
     }
   ]
 }
