@@ -88,7 +88,7 @@ struct SharePreviewText: Codable, Hashable {
         quantity.topUpGuide == nil
         ? quantity.line(for: ingredient.shownName())
         : String(
-          localized: "Top up with \(RecipeFormatting.of(ingredient.shownName()))",
+          localized: "Top up with \(ingredient.shownName())",
           comment: "Shared recipe's ingredient line: poured to fill the glass")
       return RecipeDetailText.note(ingredient, quantity: quantity).map { "\(name) (\($0))" } ?? name
     }

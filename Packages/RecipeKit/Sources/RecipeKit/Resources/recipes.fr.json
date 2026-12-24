@@ -89,7 +89,7 @@
     "Gosling's Black Seal rum": "Rhum Gosling's Black Seal",
     "Grand Marnier": "Grand Marnier",
     "Grapefruit juice": "Jus de pamplemousse",
-    "Grapefruit twist": "Zeste de pamplemousse",
+    "Grapefruit twist": "Twist de pamplemousse",
     "Grapefruit wedge": "Quartier de pamplemousse",
     "Green Chartreuse": "Chartreuse verte",
     "Green crème de menthe": "Crème de menthe verte",
@@ -106,15 +106,15 @@
     "Jamaican overproof white rum": "Rhum blanc jamaïcain overproof",
     "Jamaican rum": "Rhum jamaïcain",
     "Lemon": "Citron",
-    "Lemon or orange twist": "Zeste de citron ou d'orange",
+    "Lemon or orange twist": "Twist de citron ou d'orange",
     "Lemon slice": "Rondelle de citron",
-    "Lemon twist": "Zeste de citron",
+    "Lemon twist": "Twist de citron",
     "Lemon wedge": "Quartier de citron",
     "Lemon-lime soda": "Limonade (type Sprite)",
     "Lillet Blanc": "Lillet blanc",
     "Lime": "Citron vert",
     "Lime slice": "Rondelle de citron vert",
-    "Lime twist": "Zeste de citron vert",
+    "Lime twist": "Twist de citron vert",
     "Lime wedge": "Quartier de citron vert",
     "Limoncello": "Limoncello",
     "London dry gin": "London dry gin",
@@ -135,9 +135,9 @@
     "Orange curaçao": "Curaçao orange",
     "Orange flower water": "Eau de fleur d'oranger",
     "Orange marmalade": "Marmelade d'orange",
-    "Orange or lemon twist": "Zeste d'orange ou de citron",
+    "Orange or lemon twist": "Twist d'orange ou de citron",
     "Orange slice": "Rondelle d'orange",
-    "Orange twist": "Zeste d'orange",
+    "Orange twist": "Twist d'orange",
     "Orange wedge": "Quartier d'orange",
     "Orgeat syrup": "Sirop d'orgeat",
     "Palo Cortado sherry": "Xérès palo cortado",
@@ -244,7 +244,7 @@
     "grated": "râpée",
     "half": "une demie",
     "half a lime": "un demi-citron vert",
-    "half slice, or a twist": "une demi-rondelle, ou un zeste",
+    "half slice, or a twist": "une demi-rondelle, ou un twist",
     "half, sprinkled with sugar": "une moitié, saupoudrée de sucre",
     "halved": "coupées en deux",
     "heaped": "bombée",
@@ -263,7 +263,7 @@
     "one strong shot": "un expresso serré",
     "or American applejack": "ou applejack américain",
     "or a Japanese blend": "ou un blend japonais",
-    "or a twist": "ou un zeste",
+    "or a twist": "ou un twist",
     "or blanc vermouth": "ou vermouth blanc",
     "or bourbon": "ou bourbon",
     "or chili salt": "ou sel pimenté",
@@ -316,12 +316,12 @@
     },
     "iba.americano": {
       "revision": 5,
-      "summary": "Un apéritif italien léger : le Campari amer et le vermouth rouge, allongés d'eau gazeuse.",
+      "summary": "Un apéritif italien léger: le Campari amer et le vermouth rouge, allongés d'eau gazeuse.",
       "steps": [
         "Remplir de glaçons un verre old fashioned.",
         "Ajouter {0:le Campari} et {1:le vermouth}.",
         "Compléter d'un filet d'{2:eau gazeuse} et remuer doucement.",
-        "Décorer d'une {3:rondelle d'orange} et d'un {4:zeste de citron}."
+        "Décorer d'une {3:rondelle d'orange} et d'un {4:twist de citron}."
       ]
     },
     "iba.daiquiri": {
@@ -366,7 +366,7 @@
     },
     "iba.negroni": {
       "revision": 5,
-      "summary": "Gin, Campari et vermouth rouge à parts égales. Amer, doux et fort : le classique florentin.",
+      "summary": "Gin, Campari et vermouth rouge à parts égales. Amer, doux et fort: le classique florentin.",
       "steps": [
         "Remplir de glaçons un verre old fashioned bien froid.",
         "Verser {0:le gin}, {1:le Campari} et {2:le vermouth}.",
@@ -376,13 +376,13 @@
     },
     "iba.old-fashioned": {
       "revision": 5,
-      "summary": "Alcool, sucre, bitters et eau : la définition originelle du cocktail, ici au whiskey américain.",
+      "summary": "Alcool, sucre, bitters et eau: la définition originelle du cocktail, ici au whiskey américain.",
       "steps": [
         "Déposer {1:le morceau de sucre} dans un verre old fashioned, l'imbiber de quelques traits de {2:bitters} et ajouter quelques traits d'{3:eau}.",
         "Piler jusqu'à ce que le {1:sucre} fonde.",
         "Remplir le verre de glaçons et ajouter {0:le whiskey}.",
         "Remuer doucement.",
-        "Décorer d'une {4:rondelle ou d'un zeste d'orange} et d'une {5:cerise à cocktail}."
+        "Décorer d'une {4:rondelle ou d'un twist d'orange} et d'une {5:cerise à cocktail}."
       ]
     },
     "iba.spritz": {

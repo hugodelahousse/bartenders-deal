@@ -58,7 +58,7 @@ struct IngredientQuantity: Equatable {
   func line(for name: String) -> String {
     if let topUpGuide {
       return String(
-        localized: "Top up with \(RecipeFormatting.of(name)) (about \(topUpGuide))",
+        localized: "Top up with \(name) (about \(topUpGuide))",
         comment: "Ingredient line: fill the glass with the mixer; the amount is a guide, e.g. 6 oz")
     }
     return text.isEmpty ? name : "\(text) \(name)"

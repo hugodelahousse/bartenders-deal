@@ -63,7 +63,7 @@ enum RecipeFormatting {
   }
 
   /// An ingredient after a measure: "Soda water" in English, "d'Eau gazeuse" or "de Gin" in French,
-  /// where the catalog's French lines leave out the "de" ("Un filet %@").
+  /// where the catalog's French lines leave out the "de" ("Un filet %@", "Quelques %@ %@").
   static func of(_ name: String) -> String {
     RecipeTranslations.current.language == "fr" ? StepText.partitive(name) : name
   }

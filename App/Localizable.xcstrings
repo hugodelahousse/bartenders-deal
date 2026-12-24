@@ -198,7 +198,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, pour compléter"
+            "value" : "%@, en top"
           }
         }
       }
@@ -233,13 +233,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@ : %lld cocktail possible, %@"
+                  "value" : "%@: %lld cocktail possible, %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@ : %lld cocktails possibles, %@"
+                  "value" : "%@: %lld cocktails possibles, %@"
                 }
               }
             }
@@ -274,13 +274,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@ : %lld cocktail de plus, %@"
+                  "value" : "%@: %lld cocktail de plus, %@"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@ : %lld cocktails de plus, %@"
+                  "value" : "%@: %lld cocktails de plus, %@"
                 }
               }
             }
@@ -1038,7 +1038,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à %2$@ : %1$@"
+            "value" : "Ajouté à %2$@: %1$@"
           }
         }
       }
@@ -1050,7 +1050,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à votre liste : %@"
+            "value" : "Ajouté à votre liste: %@"
           }
         }
       }
@@ -1240,7 +1240,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bar : %@"
+            "value" : "Bar: %@"
           }
         }
       }
@@ -1384,7 +1384,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faisable : %@"
+            "value" : "Faisable: %@"
           }
         }
       }
@@ -2095,7 +2095,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maison"
+            "value" : "Mon bar"
           }
         }
       }
@@ -2277,7 +2277,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notez vos ajustements ici : un peu plus de citron vert, un autre vermouth, qui a aimé."
+            "value" : "Notez vos ajustements ici: un peu plus de citron vert, un autre vermouth, qui a aimé."
           }
         }
       }
@@ -2533,7 +2533,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Manque : %@"
+            "value" : "Manque: %@"
           }
         }
       }
@@ -2598,7 +2598,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il faut : %@"
+            "value" : "Il faut: %@"
           }
         }
       }
@@ -3247,7 +3247,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retiré de votre liste : %@"
+            "value" : "Retiré de votre liste: %@"
           }
         }
       }
@@ -3428,7 +3428,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au shaker"
+            "value" : "Shaker"
           }
         }
       }
@@ -3869,7 +3869,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compléter"
+            "value" : "Top"
           }
         }
       }
@@ -3883,7 +3883,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compléter %@ (environ %@)"
+            "value" : "Top %@ (environ %@)"
           }
         }
       }
