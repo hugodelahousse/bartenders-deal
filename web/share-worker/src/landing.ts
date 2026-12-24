@@ -68,8 +68,7 @@ export function landingPage(live: boolean): string {
 <div class="wrap">
 <h1>Make drinks from your home bar</h1>
 <div class="intro">
-<p>Last Word is a cocktail recipe app for iPhone. Tick the bottles you own and it lists the drinks
-you can make tonight, then shows the recipe one step at a time.</p>
+<p>Last Word is a cocktail recipe app for iPhone.</p>
 ${getTheApp(live)}
 </div>
 </div>

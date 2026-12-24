@@ -237,7 +237,7 @@ test("rate limited uploads get a 429", async () => {
 test("serves the landing, privacy, support and terms pages, domain-agnostic", async () => {
   const e = env();
   const pages = {
-    "/": /lists the drinks\s+you can make tonight/,
+    "/": /Last Word is a cocktail recipe app for iPhone\./,
     "/privacy": /no accounts, no ads, no analytics, no tracking/,
     "/support": /How do I remove a recipe I shared\?/,
     "/terms": /Drink responsibly/,

@@ -243,8 +243,7 @@ ${garnish.length ? `<section><h2>Garnish</h2>${pours(garnish)}</section>` : ""}
 <section><h2>Taste</h2>${tasteHTML(drink)}</section>
 <aside class="keep">
 <h2>What else can you make?</h2>
-<p>Last Word is an iPhone app with this recipe and the rest. Tick the bottles you own and it lists
-the drinks they make. <a href="/">See how it works</a></p>
+<p>Last Word is an iPhone app with this recipe and the rest. <a href="/">See how it works</a></p>
 ${getTheApp(live)}
 </aside>
 </div>
