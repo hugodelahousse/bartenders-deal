@@ -6,7 +6,7 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 `%@` stands for a name or a phrase, `%lld` for a number. Keep each one (French may move it). `%1$@`, `%2$@`… are numbered when a line has several. Plurals have a row per form: `.one` (0 or 1 in French) and `.other`.
 
-266 of 695 strings translated.
+695 of 695 strings translated.
 
 ## Recipes: what can I make tonight
 
@@ -96,8 +96,8 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `b942fd.one` | %lld drink | %lld cocktail | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L661), [Controls](../../Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift#L141) +1<br>*Result count on Browse* |  |
 | `b942fd.other` | %lld drinks | %lld cocktails | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L661), [Controls](../../Packages/AppFeatures/Sources/AppFeatures/DesignSystem/Components/Controls.swift#L141) +1 |  |
 | `e46d1c` | Syncing with iCloud | Synchronisé avec iCloud | [CloudSync](../../Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift#L29) |  |
-| `e3543e` | iCloud off |  | [CloudSync](../../Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift#L30)<br>*Settings: iCloud sync is turned off* |  |
-| `41a5b0` | iCloud unavailable |  | [CloudSync](../../Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift#L31) |  |
+| `e3543e` | iCloud off | iCloud désactivé | [CloudSync](../../Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift#L30)<br>*Settings: iCloud sync is turned off* |  |
+| `41a5b0` | iCloud unavailable | iCloud indisponible | [CloudSync](../../Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift#L31) |  |
 | `87222e` | Saved on this device | Enregistré sur cet appareil | [CloudSync](../../Packages/AppFeatures/Sources/AppFeatures/Data/CloudSync.swift#L39)<br>*Settings: recipes aren't synced* |  |
 | `d690d6` | A few %@ %@ | Quelques %@ %@ | [RecipeFormatting](../../Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift#L25)<br>*Ingredient line: unit (plural), then ingredient, e.g. A few drops Saline. In French the ingredient comes with its "de" or "d'"* |  |
 | `cf18b4` | A few %@ | Quelques %@ | [RecipeFormatting](../../Packages/AppFeatures/Sources/AppFeatures/Data/RecipeFormatting.swift#L31)<br>*Ingredient line* |  |
@@ -311,68 +311,68 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `fe1e1f` | Spirit |  | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L217)<br>*Filter chip on Browse: base spirit* |  |
-| `a3c686` | Category |  | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L219)<br>*Filter chip on Browse: IBA category* |  |
-| `51adc2` | Flavor |  | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L220)<br>*Filter chip on Browse: flavor profile* |  |
-| `24d3e4` | Strength |  | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L222)<br>*Filter chip on Browse: how alcoholic a drink is* |  |
-| `d40496` | Medium |  | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L270)<br>*Strength filter value: medium alcohol* |  |
-| `b8100f` | Library |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L344)<br>*Title of the screen of every drink* |  |
-| `ced39b` | Search drinks or ingredients |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L404), [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L563) |  |
-| `262fbe` | Like a Negroni, but lighter… |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L405)<br>*Search tab's field prompt* |  |
-| `ee164e` | All drinks |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L443)<br>*Section on the Search tab* |  |
-| `95bc68` | No favorites yet |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L456) |  |
-| `ac39ab` | Tap the heart on a drink you love. Your favorites show here and in Recipes. |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L459) |  |
-| `8ca43a` | Show all drinks |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L460) |  |
-| `ff892b` | Nothing on the menu |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L467)<br>*Title when a search finds nothing* |  |
-| `d00892` | Clear search and filters |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L469) |  |
-| `5aa61a` | Favorites %lld |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L576)<br>*Filter chip on Browse: favorites only, with how many there are* |  |
-| `5ab736` | Shows only recipes you wrote or remixed |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L597) |  |
-| `8045d9` | Reading your search |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L616) |  |
-| `c64e1d` | Search as keywords |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L623) |  |
-| `412226` | Clear filters |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L628) |  |
-| `09ca55` | Share |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L647), [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L274)<br>*Button: share with the name just typed* |  |
-| `3d19f7` | Share Favorites |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L652) |  |
-| `285ae9.one` | %lld of %lld drink |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L663)<br>*Result count on Browse: results of all drinks; the noun agrees with the total* |  |
-| `285ae9.other` | %lld of %lld drinks |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L663) |  |
-| `6ca283` | No drinks fit all of that. Remove a filter or search as keywords. |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L670) |  |
-| `7b35a2` | No drinks match “%@”. Try another spelling. |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L674) |  |
-| `59da00` | No drinks match “%@” with these filters. Try fewer filters. |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L676) |  |
-| `5e70d8` | No drinks match these filters. Try fewer filters. |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L677) |  |
-| `16b674` | My recipe |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L714) |  |
-| `f25b96` | Interpreted as |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L729) |  |
-| `91fb91` | Removes this filter |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L733) |  |
-| `504820` | Any %@ |  | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L752)<br>*Filter menu row that clears the facet, e.g. Any spirit* |  |
-| `3576f5` | Not %@ |  | [SearchInterpretation](../../Packages/AppFeatures/Sources/AppFeatures/Browse/SearchInterpretation.swift#L56)<br>*Search filter chip: a flavor the drink must not have, e.g. Not sweet* |  |
-| `0b98b0` | No %@ |  | [SearchInterpretation](../../Packages/AppFeatures/Sources/AppFeatures/Browse/SearchInterpretation.swift#L64)<br>*Search filter chip: an ingredient the drink must not have, e.g. No egg* |  |
-| `659685` | Add to shopping list |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L395), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L283) |  |
-| `6eef66` | None |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L122), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L347)<br>*VoiceOver value of a taste bar: not at all* |  |
-| `c73bd5` | A little |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L123), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L348)<br>*VoiceOver value of a taste bar* |  |
-| `4bbd11` | Clearly |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L124), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L349)<br>*VoiceOver value of a taste bar* |  |
-| `82ad69` | A lot |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L125), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L350)<br>*VoiceOver value of a taste bar* |  |
-| `c72fd7` | Buy next |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L294), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L241)<br>*Section on Explore: bottles worth buying next* |  |
-| `06d984` | Your taste |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L334), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L141)<br>*Section on Explore: the taste profile* |  |
-| `b525c5` | Adds it to your favorites |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L378), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L206) |  |
-| `5dfbd9` | Add to Favorites |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L258), [Favorites](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift#L11) |  |
+| `fe1e1f` | Spirit | Alcool | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L217)<br>*Filter chip on Browse: base spirit* |  |
+| `a3c686` | Category | Catégorie | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L219)<br>*Filter chip on Browse: IBA category* |  |
+| `51adc2` | Flavor | Saveur | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L220)<br>*Filter chip on Browse: flavor profile* |  |
+| `24d3e4` | Strength | Intensité | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L222)<br>*Filter chip on Browse: how alcoholic a drink is* |  |
+| `d40496` | Medium | Moyen | [BrowseQuery](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseQuery.swift#L270)<br>*Strength filter value: medium alcohol* |  |
+| `b8100f` | Library | Bibliothèque | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L344)<br>*Title of the screen of every drink* |  |
+| `ced39b` | Search drinks or ingredients | Cocktails ou ingrédients | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L404), [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L563) |  |
+| `262fbe` | Like a Negroni, but lighter… | Comme un Negroni, mais plus léger… | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L405)<br>*Search tab's field prompt* |  |
+| `ee164e` | All drinks | Tous les cocktails | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L443)<br>*Section on the Search tab* |  |
+| `95bc68` | No favorites yet | Pas encore de favoris | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L456) |  |
+| `ac39ab` | Tap the heart on a drink you love. Your favorites show here and in Recipes. | Touchez le cœur d'un cocktail que vous aimez. Vos favoris s'affichent ici et dans Recettes. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L459) |  |
+| `8ca43a` | Show all drinks | Afficher tous les cocktails | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L460) |  |
+| `ff892b` | Nothing on the menu | Rien à la carte | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L467)<br>*Title when a search finds nothing* |  |
+| `d00892` | Clear search and filters | Effacer la recherche et les filtres | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L469) |  |
+| `5aa61a` | Favorites %lld | Favoris %lld | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L576)<br>*Filter chip on Browse: favorites only, with how many there are* |  |
+| `5ab736` | Shows only recipes you wrote or remixed | Affiche seulement vos recettes et vos variantes | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L597) |  |
+| `8045d9` | Reading your search | Analyse de votre recherche | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L616) |  |
+| `c64e1d` | Search as keywords | Chercher par mots-clés | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L623) |  |
+| `412226` | Clear filters | Effacer les filtres | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L628) |  |
+| `09ca55` | Share | Partager | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L647), [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L274)<br>*Button: share with the name just typed* |  |
+| `3d19f7` | Share Favorites | Partager les favoris | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L652) |  |
+| `285ae9.one` | %lld of %lld drink | %lld sur %lld cocktail | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L663)<br>*Result count on Browse: results of all drinks; the noun agrees with the total* |  |
+| `285ae9.other` | %lld of %lld drinks | %lld sur %lld cocktails | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L663) |  |
+| `6ca283` | No drinks fit all of that. Remove a filter or search as keywords. | Aucun cocktail ne réunit tout cela. Retirez un filtre ou cherchez par mots-clés. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L670) |  |
+| `7b35a2` | No drinks match “%@”. Try another spelling. | Aucun cocktail ne correspond à « %@ ». Essayez une autre orthographe. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L674) |  |
+| `59da00` | No drinks match “%@” with these filters. Try fewer filters. | Aucun cocktail ne correspond à « %@ » avec ces filtres. Essayez-en moins. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L676) |  |
+| `5e70d8` | No drinks match these filters. Try fewer filters. | Aucun cocktail ne correspond à ces filtres. Essayez-en moins. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L677) |  |
+| `16b674` | My recipe | Ma recette | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L714) |  |
+| `f25b96` | Interpreted as | Compris comme | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L729) |  |
+| `91fb91` | Removes this filter | Retire ce filtre | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L733) |  |
+| `504820` | Any %@ | Peu importe: %@ | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L752)<br>*Filter menu row that clears the facet, e.g. Any spirit* |  |
+| `3576f5` | Not %@ | Pas %@ | [SearchInterpretation](../../Packages/AppFeatures/Sources/AppFeatures/Browse/SearchInterpretation.swift#L56)<br>*Search filter chip: a flavor the drink must not have, e.g. Not sweet* |  |
+| `0b98b0` | No %@ | Sans %@ | [SearchInterpretation](../../Packages/AppFeatures/Sources/AppFeatures/Browse/SearchInterpretation.swift#L64)<br>*Search filter chip: an ingredient the drink must not have, e.g. No egg* |  |
+| `659685` | Add to shopping list | Ajouter à la liste de courses | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L395), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L283) |  |
+| `6eef66` | None | Pas du tout | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L122), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L347)<br>*VoiceOver value of a taste bar: not at all* |  |
+| `c73bd5` | A little | Un peu | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L123), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L348)<br>*VoiceOver value of a taste bar* |  |
+| `4bbd11` | Clearly | Nettement | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L124), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L349)<br>*VoiceOver value of a taste bar* |  |
+| `82ad69` | A lot | Beaucoup | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L125), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L350)<br>*VoiceOver value of a taste bar* |  |
+| `c72fd7` | Buy next | À acheter ensuite | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L294), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L241)<br>*Section on Explore: bottles worth buying next* |  |
+| `06d984` | Your taste | Vos goûts | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L334), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L141)<br>*Section on Explore: the taste profile* |  |
+| `b525c5` | Adds it to your favorites | L'ajoute à vos favoris | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L378), [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L206) |  |
+| `5dfbd9` | Add to Favorites | Ajouter aux favoris | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L258), [Favorites](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift#L11) |  |
 | `9028e4` | Boozy | Corsé | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L140)<br>*Taste axis: how strong in alcohol a drink is* |  |
 | `106fff` | lighter | plus léger | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L151)<br>*Taste comparison with another drink: less alcohol* |  |
 | `8600a3` | stronger | plus fort | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L153)<br>*Taste comparison with another drink: more alcohol* |  |
 | `0c77c4` | drier | plus sec | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L155)<br>*Taste comparison with another drink: less sweet* |  |
 | `f3e66b` | sweeter | plus sucré | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L157)<br>*Taste comparison with another drink* |  |
 | `5bd6a7` | less sour | moins acide | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L159)<br>*Taste comparison with another drink* |  |
-| `4808b4` | more sour |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L161)<br>*Taste comparison with another drink* |  |
-| `c33dab` | less bitter |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L163)<br>*Taste comparison with another drink* |  |
-| `68d728` | more bitter |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L165)<br>*Taste comparison with another drink* |  |
-| `4fa2b4` | less herbal |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L167)<br>*Taste comparison with another drink* |  |
-| `9be462` | more herbal |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L169)<br>*Taste comparison with another drink* |  |
-| `a1645f` | less fruity |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L171)<br>*Taste comparison with another drink* |  |
-| `9f97cd` | fruitier |  | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L173)<br>*Taste comparison with another drink* |  |
-| `91fea7` | Tap a few drinks you love and we'll learn what you like. |  | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L148) |  |
-| `c1bab8` | A first guess from your bar. Tap drinks you love to sharpen it. |  | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L149) |  |
-| `7deff0` | Tap drinks you already love |  | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L163) |  |
-| `386753` | You'd like |  | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L215)<br>*Section on Explore: drinks suggested for you* |  |
-| `f5a51d` | Unlocks %@ |  | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L300)<br>*Under a bottle to buy: the drinks it lets you make* |  |
-| `947409` | Unlocks %@, %@ and %lld more |  | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L304)<br>*Under a bottle to buy: two drinks it lets you make, then how many others* |  |
-| `a08319` | Remove from Favorites |  | [Favorites](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift#L11) |  |
+| `4808b4` | more sour | plus acide | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L161)<br>*Taste comparison with another drink* |  |
+| `c33dab` | less bitter | moins amer | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L163)<br>*Taste comparison with another drink* |  |
+| `68d728` | more bitter | plus amer | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L165)<br>*Taste comparison with another drink* |  |
+| `4fa2b4` | less herbal | moins herbacé | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L167)<br>*Taste comparison with another drink* |  |
+| `9be462` | more herbal | plus herbacé | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L169)<br>*Taste comparison with another drink* |  |
+| `a1645f` | less fruity | moins fruité | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L171)<br>*Taste comparison with another drink* |  |
+| `9f97cd` | fruitier | plus fruité | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L173)<br>*Taste comparison with another drink* |  |
+| `91fea7` | Tap a few drinks you love and we'll learn what you like. | Touchez quelques cocktails que vous aimez, et nous apprendrons vos goûts. | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L148) |  |
+| `c1bab8` | A first guess from your bar. Tap drinks you love to sharpen it. | Une première idée d'après votre bar. Touchez les cocktails que vous aimez pour l'affiner. | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L149) |  |
+| `7deff0` | Tap drinks you already love | Touchez les cocktails que vous aimez déjà | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L163) |  |
+| `386753` | You'd like | Pour vous | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L215)<br>*Section on Explore: drinks suggested for you* |  |
+| `f5a51d` | Unlocks %@ | De quoi faire %@ | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L300)<br>*Under a bottle to buy: the drinks it lets you make* |  |
+| `947409` | Unlocks %@, %@ and %lld more | De quoi faire %@, %@ et %lld de plus | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L304)<br>*Under a bottle to buy: two drinks it lets you make, then how many others* |  |
+| `a08319` | Remove from Favorites | Retirer des favoris | [Favorites](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Favorites.swift#L11) |  |
 
 ## Ingredients and the shopping list
 
@@ -380,120 +380,120 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `c82770` | %@ ABV |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L149) |  |
-| `1cc48e` | Common Brands |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L164)<br>*Ingredient page section: usual bottlings* |  |
-| `b33d12` | Used In |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L183)<br>*Ingredient page section: drinks that use it* |  |
-| `146836` | With a substitute |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L214)<br>*Under a drink card: made with a stand-in* |  |
-| `f03a1c` | You can make it from your %@. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L219)<br>*Ingredient page: it's made from what you own; a list of ingredients* |  |
-| `370a64` | Nothing you can make uses it yet. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L224) |  |
-| `3bf2fe.one` | You can make %lld drink with it. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L225) |  |
-| `3bf2fe.other` | You can make %lld drinks with it. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L225) |  |
-| `845d14` | At %@ |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L244)<br>*Ingredient page section: the current bar* |  |
-| `cbb366` | Also Used In |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L262)<br>*Ingredient page section: other drinks that use it, after the bar's* |  |
-| `14f1e1` | Took %@ out of %@ |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L328), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L260)<br>*Undo toast: an ingredient, then a bar* |  |
-| `12c5e8` | In your bar |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L345)<br>*Ingredient page toggle: owned* |  |
-| `b62ff5` | Owned |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L361), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L333)<br>*VoiceOver value: the ingredient is in the bar* |  |
-| `ffffb6` | Not owned |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L363), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L335)<br>*VoiceOver value: the ingredient isn't in the bar* |  |
-| `642b1c` | On your shopping list |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L394), [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L411) |  |
-| `5397e0` | Yes |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L414)<br>*VoiceOver value: on the shopping list* |  |
-| `816c52` | No |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L415)<br>*VoiceOver value: not on the shopping list* |  |
-| `14dc85.one` | %lld more drink |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L431)<br>*Ingredient page: how many new drinks adding it makes possible* |  |
-| `14dc85.other` | %lld more drinks |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L431) |  |
-| `9c2987` | %@ with substitutes |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L438)<br>*Ingredient page: the new drinks, all with stand-ins* |  |
-| `c82043` | %@ (%lld with substitutes) |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L441)<br>*Ingredient page: the new drinks, then how many need stand-ins* |  |
-| `3779ae.one` | %lld drink no longer needs a substitute |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L447)<br>*Ingredient page: drinks adding it upgrades* |  |
-| `3779ae.other` | %lld drinks no longer need a substitute |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L447) |  |
-| `fc5515` | Adding it lets you make %@ and means %@. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L454)<br>*Ingredient page: the new drinks, then the upgraded ones* |  |
-| `2e2c9b` | Adding it lets you make %@. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L458)<br>*Ingredient page: the new drinks* |  |
-| `6daaaf` | Adding it means %@. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L461)<br>*Ingredient page: the upgraded drinks* |  |
-| `bb97d0` | Adding it wouldn't change what you can make. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L464) |  |
-| `16f9d2.one` | No new drinks yet, but %lld gets closer. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L466)<br>*Ingredient page: how many drinks adding it brings closer* |  |
-| `16f9d2.other` | No new drinks yet, but %lld get closer. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L466) |  |
-| `57b320.one` | %lld more gets closer. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L471)<br>*Ingredient page, after what adding it makes: how many others get closer* |  |
-| `57b320.other` | %lld more get closer. |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L471) |  |
-| `fa9c35` | No substitute needed |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L484)<br>*Under a drink card: no stand-in now* |  |
-| `f2058b` | A better substitute |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L489)<br>*Under a drink card: a closer stand-in now* |  |
-| `058fe6.one` | %lld ingredient away |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L496)<br>*Under a drink card* |  |
-| `058fe6.other` | %lld ingredients away |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L496) |  |
-| `2079be` | Item unavailable |  | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L521) |  |
-| `2b8cb0` | %@. Undo available. |  | [Edits](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/Edits.swift#L107)<br>*VoiceOver announcement after an undoable edit; what was done* |  |
-| `39fc72` | Undo |  | [Edits](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/Edits.swift#L148) |  |
-| `ca3893` | Red bitter aperitif |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L230)<br>*Generic name of a branded bottle* |  |
-| `f9b0d4` | Orange aperitif |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L231)<br>*Generic name of a branded bottle* |  |
-| `19cb5f` | Artichoke amaro |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L232)<br>*Generic name of a branded bottle* |  |
-| `69df48` | Fernet |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L233)<br>*Generic name of a branded bottle* |  |
-| `fac1d8` | Grappa amaro |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L234)<br>*Generic name of a branded bottle* |  |
-| `5424f6` | Sicilian amaro |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L235)<br>*Generic name of a branded bottle* |  |
-| `7d4f59` | Green herbal liqueur |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L237)<br>*Generic name of a branded bottle* |  |
-| `176219` | Yellow herbal liqueur |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L239)<br>*Generic name of a branded bottle* |  |
-| `2ba695` | Herbal honey liqueur |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L241)<br>*Generic name of a branded bottle* |  |
-| `a5ebed` | Honey whisky liqueur |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L243)<br>*Generic name of a branded bottle* |  |
-| `f75a91` | Hazelnut liqueur |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L245)<br>*Generic name of a branded bottle* |  |
-| `5d9383` | Vanilla & anise liqueur |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L247)<br>*Generic name of a branded bottle* |  |
-| `9e26e5` | Gin fruit cup |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L248)<br>*Generic name of a branded bottle* |  |
-| `ea5e0d` | Gentian aperitif |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L249)<br>*Generic name of a branded bottle* |  |
-| `1de891` | White aperitif wine |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L251)<br>*Generic name of a branded bottle* |  |
-| `e14a3a` | Aromatic bitters |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L252)<br>*Generic name of a branded bottle* |  |
-| `0ec8a3` | Creole bitters |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L253)<br>*Generic name of a branded bottle* |  |
-| `27e4b2` | Grapefruit & cinnamon mix |  | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L255)<br>*Generic name of a branded bottle* |  |
-| `53052e` | Search ingredients |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L25) |  |
-| `94dc83` | Scan bottles |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L82), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L96) |  |
-| `3884cc` | Most used |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L116)<br>*Ingredients shelf: the most needed ones* |  |
-| `30eae2` | %lld in your bar |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L125)<br>*Shelf header detail: how many of its ingredients the bar holds* |  |
-| `f7d8dc` | Not on the shelf |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L132)<br>*Ingredients search found nothing* |  |
-| `1941bf` | No ingredient matches “%@”. |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L133) |  |
-| `43c677` | Empty the bar |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L141) |  |
-| `b8a549` | Emptied %@ |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L144)<br>*Undo toast* |  |
-| `91e124` | About Last Word |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L158) |  |
-| `66d714` | All in the basket |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L184)<br>*Shopping list row: everything on the list is ticked* |  |
-| `d0edc4` | %lld in the basket, ready to add to %@ |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L192) |  |
-| `aebe81` | Opens the shopping list |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L208) |  |
-| `44f44c` | Shopping list |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L213), [ShoppingList](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingList.swift#L153) +2<br>*Title of the shared shopping list* |  |
-| `e5b2b8.one` | Unlocks %lld drink |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L227), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L315)<br>*Under an ingredient: how many drinks buying it makes possible* |  |
-| `e5b2b8.other` | Unlocks %lld drinks |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L227), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L315) |  |
-| `c8b1e4` | Add %@ to bar |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L229)<br>*VoiceOver: button on a row* |  |
-| `cda74f` | Opens its page |  | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L311), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L174) +1 |  |
-| `b8a650` | Nothing to buy |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L24)<br>*Empty shopping list* |  |
-| `39af3b` | Tap the cart on a drink that's missing something, and the bottle lands here. |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L27) |  |
-| `83bf17` | To buy |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L35)<br>*Shopping list section: not yet ticked* |  |
-| `636da9` | In the basket |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L38)<br>*Shopping list section: ticked* |  |
-| `8a37d5` | Clear the shopping list? |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L50) |  |
-| `dd949c.one` | Clear %lld item |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L52) |  |
-| `dd949c.other` | Clear %lld items |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L52) |  |
-| `34914e` | Cleared your list |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L54)<br>*Undo toast* |  |
-| `80bb8c` | Share list |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L73) |  |
-| `3acc9a` | Untick all |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L82) |  |
-| `1b8a98` | Unticked everything |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L84)<br>*Undo toast* |  |
-| `7135ee` | Clear list |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L90) |  |
-| `c6b606` | For %@. |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L109)<br>*Shopping list summary: the bar it's for, nothing new* |  |
-| `4290c4.one` | It lets you make %lld more drink at %@. |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L112)<br>*Shopping list summary, one item: how many drinks it unlocks, then the bar* |  |
-| `4290c4.other` | It lets you make %lld more drinks at %@. |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L112) |  |
-| `9a9e0e.one` | Everything here lets you make %lld more drink at %@. |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L115)<br>*Shopping list summary: how many drinks the list unlocks, then the bar* |  |
-| `9a9e0e.other` | Everything here lets you make %lld more drinks at %@. |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L115) |  |
-| `8151af` | %@ in the basket |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L192) |  |
-| `909d19` | Ticked |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L195)<br>*VoiceOver value: in the shopping basket* |  |
-| `0fac66` | Not ticked |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L196)<br>*VoiceOver value: not in the basket yet* |  |
-| `d47a1b` | Untick |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L207)<br>*Swipe action: take out of the basket* |  |
-| `5b8027` | Got it |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L208)<br>*Swipe action: tick into the basket* |  |
-| `e96390` | Remove |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L216) |  |
-| `e2bd18` | Add to %@ now |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L227) |  |
-| `23a976` | Remove from list |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L239) |  |
-| `db2e8a` | For %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L258)<br>*Shopping list row: the drinks a bottle makes possible* |  |
-| `34ce1d` | No substitute needed in %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L264)<br>*Shopping list row: drinks that no longer need a stand-in* |  |
-| `a03770.one` | Gets %lld drink closer |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L269)<br>*Shopping list row: how many drinks need one bottle fewer* |  |
-| `a03770.other` | Gets %lld drinks closer |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L269) |  |
-| `bd8909.one` | In %lld drink |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L277)<br>*Shopping list row: how many drinks use it* |  |
-| `bd8909.other` | In %lld drinks |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L277) |  |
-| `48051e.one` | Added %lld bottle to %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L374)<br>*Undo toast: how many bottles, then a bar* |  |
-| `48051e.other` | Added %lld bottles to %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L374) |  |
-| `62c78d` | Add %@ to %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L384)<br>*Shopping list button: a ticked ingredient goes into a bar* |  |
-| `8330e9.one` | Add %lld bottle to %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L387)<br>*Shopping list button: how many ticked bottles go into a bar* |  |
-| `8330e9.other` | Add %lld bottles to %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L387) |  |
-| `54f518` | e.g. %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L406), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L453)<br>*A usual brand to look for* |  |
-| `456349` | %@ and %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L423), [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L228)<br>*Siri: a spoken list, the items before the last, then the last one* |  |
-| `a6334a` | %@, %@ and %@ |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L425)<br>*Three drink names* |  |
-| `aae21d.one` | %@, %@ and %lld more |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L428)<br>*Two drink names, then how many others* |  |
-| `aae21d.other` | %@, %@ and %lld more |  | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L428) |  |
+| `c82770` | %@ ABV | %@ vol. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L149) |  |
+| `1cc48e` | Common Brands | Marques courantes | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L164)<br>*Ingredient page section: usual bottlings* |  |
+| `b33d12` | Used In | Utilisé dans | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L183)<br>*Ingredient page section: drinks that use it* |  |
+| `146836` | With a substitute | Avec un substitut | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L214)<br>*Under a drink card: made with a stand-in* |  |
+| `f03a1c` | You can make it from your %@. | Faisable avec votre %@. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L219)<br>*Ingredient page: it's made from what you own; a list of ingredients* |  |
+| `370a64` | Nothing you can make uses it yet. | Aucun cocktail faisable ne l'utilise pour l'instant. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L224) |  |
+| `3bf2fe.one` | You can make %lld drink with it. | De quoi faire %lld cocktail. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L225) |  |
+| `3bf2fe.other` | You can make %lld drinks with it. | De quoi faire %lld cocktails. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L225) |  |
+| `845d14` | At %@ | Dans %@ | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L244)<br>*Ingredient page section: the current bar* |  |
+| `cbb366` | Also Used In | Aussi utilisé dans | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L262)<br>*Ingredient page section: other drinks that use it, after the bar's* |  |
+| `14f1e1` | Took %@ out of %@ | Retiré de %2$@: %1$@ | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L328), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L260)<br>*Undo toast: an ingredient, then a bar* |  |
+| `12c5e8` | In your bar | Dans votre bar | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L345)<br>*Ingredient page toggle: owned* |  |
+| `b62ff5` | Owned | Dans votre bar | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L361), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L333)<br>*VoiceOver value: the ingredient is in the bar* |  |
+| `ffffb6` | Not owned | Pas dans votre bar | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L363), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L335)<br>*VoiceOver value: the ingredient isn't in the bar* |  |
+| `642b1c` | On your shopping list | Sur votre liste de courses | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L394), [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L411) |  |
+| `5397e0` | Yes | Oui | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L414)<br>*VoiceOver value: on the shopping list* |  |
+| `816c52` | No | Non | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L415)<br>*VoiceOver value: not on the shopping list* |  |
+| `14dc85.one` | %lld more drink | %lld cocktail de plus | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L431)<br>*Ingredient page: how many new drinks adding it makes possible* |  |
+| `14dc85.other` | %lld more drinks | %lld cocktails de plus | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L431) |  |
+| `9c2987` | %@ with substitutes | %@, avec des substituts | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L438)<br>*Ingredient page: the new drinks, all with stand-ins* |  |
+| `c82043` | %@ (%lld with substitutes) | %@ (dont %lld avec des substituts) | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L441)<br>*Ingredient page: the new drinks, then how many need stand-ins* |  |
+| `3779ae.one` | %lld drink no longer needs a substitute | %lld cocktail n'aura plus besoin de substitut | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L447)<br>*Ingredient page: drinks adding it upgrades* |  |
+| `3779ae.other` | %lld drinks no longer need a substitute | %lld cocktails n'auront plus besoin de substitut | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L447) |  |
+| `fc5515` | Adding it lets you make %@ and means %@. | En l'ajoutant, vous pourrez faire %1$@, et %2$@. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L454)<br>*Ingredient page: the new drinks, then the upgraded ones* |  |
+| `2e2c9b` | Adding it lets you make %@. | En l'ajoutant, vous pourrez faire %@. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L458)<br>*Ingredient page: the new drinks* |  |
+| `6daaaf` | Adding it means %@. | En l'ajoutant, %@. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L461)<br>*Ingredient page: the upgraded drinks* |  |
+| `bb97d0` | Adding it wouldn't change what you can make. | L'ajouter ne changerait rien à ce que vous pouvez faire. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L464) |  |
+| `16f9d2.one` | No new drinks yet, but %lld gets closer. | Pas de nouveau cocktail pour l'instant, mais %lld se rapproche. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L466)<br>*Ingredient page: how many drinks adding it brings closer* |  |
+| `16f9d2.other` | No new drinks yet, but %lld get closer. | Pas de nouveau cocktail pour l'instant, mais %lld se rapprochent. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L466) |  |
+| `57b320.one` | %lld more gets closer. | %lld autre se rapproche. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L471)<br>*Ingredient page, after what adding it makes: how many others get closer* |  |
+| `57b320.other` | %lld more get closer. | %lld autres se rapprochent. | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L471) |  |
+| `fa9c35` | No substitute needed | Plus besoin de substitut | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L484)<br>*Under a drink card: no stand-in now* |  |
+| `f2058b` | A better substitute | Un meilleur substitut | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L489)<br>*Under a drink card: a closer stand-in now* |  |
+| `058fe6.one` | %lld ingredient away | À %lld ingrédient près | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L496)<br>*Under a drink card* |  |
+| `058fe6.other` | %lld ingredients away | À %lld ingrédients près | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L496) |  |
+| `2079be` | Item unavailable | Ingrédient indisponible | [CatalogItemDetailView](../../Packages/AppFeatures/Sources/AppFeatures/CatalogItemDetailView.swift#L521) |  |
+| `2b8cb0` | %@. Undo available. | %@. Annulation possible. | [Edits](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/Edits.swift#L107)<br>*VoiceOver announcement after an undoable edit; what was done* |  |
+| `39fc72` | Undo | Annuler | [Edits](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/Edits.swift#L148) |  |
+| `ca3893` | Red bitter aperitif | Bitter rouge | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L230)<br>*Generic name of a branded bottle* |  |
+| `f9b0d4` | Orange aperitif | Apéritif à l'orange | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L231)<br>*Generic name of a branded bottle* |  |
+| `19cb5f` | Artichoke amaro | Amaro à l'artichaut | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L232)<br>*Generic name of a branded bottle* |  |
+| `69df48` | Fernet | Fernet | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L233)<br>*Generic name of a branded bottle* |  |
+| `fac1d8` | Grappa amaro | Amaro à la grappa | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L234)<br>*Generic name of a branded bottle* |  |
+| `5424f6` | Sicilian amaro | Amaro sicilien | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L235)<br>*Generic name of a branded bottle* |  |
+| `7d4f59` | Green herbal liqueur | Liqueur de plantes verte | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L237)<br>*Generic name of a branded bottle* |  |
+| `176219` | Yellow herbal liqueur | Liqueur de plantes jaune | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L239)<br>*Generic name of a branded bottle* |  |
+| `2ba695` | Herbal honey liqueur | Liqueur de plantes au miel | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L241)<br>*Generic name of a branded bottle* |  |
+| `a5ebed` | Honey whisky liqueur | Liqueur de whisky au miel | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L243)<br>*Generic name of a branded bottle* |  |
+| `f75a91` | Hazelnut liqueur | Liqueur de noisette | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L245)<br>*Generic name of a branded bottle* |  |
+| `5d9383` | Vanilla & anise liqueur | Liqueur vanille et anis | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L247)<br>*Generic name of a branded bottle* |  |
+| `9e26e5` | Gin fruit cup | Fruit cup au gin | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L248)<br>*Generic name of a branded bottle* |  |
+| `ea5e0d` | Gentian aperitif | Apéritif à la gentiane | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L249)<br>*Generic name of a branded bottle* |  |
+| `1de891` | White aperitif wine | Vin apéritif blanc | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L251)<br>*Generic name of a branded bottle* |  |
+| `e14a3a` | Aromatic bitters | Bitters aromatiques | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L252)<br>*Generic name of a branded bottle* |  |
+| `0ec8a3` | Creole bitters | Bitters créoles | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L253)<br>*Generic name of a branded bottle* |  |
+| `27e4b2` | Grapefruit & cinnamon mix | Mélange pamplemousse et cannelle | [MyBarModel](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarModel.swift#L255)<br>*Generic name of a branded bottle* |  |
+| `53052e` | Search ingredients | Rechercher un ingrédient | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L25) |  |
+| `94dc83` | Scan bottles | Scanner les bouteilles | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L82), [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L96) |  |
+| `3884cc` | Most used | Les plus utilisés | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L116)<br>*Ingredients shelf: the most needed ones* |  |
+| `30eae2` | %lld in your bar | %lld dans votre bar | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L125)<br>*Shelf header detail: how many of its ingredients the bar holds* |  |
+| `f7d8dc` | Not on the shelf | Pas sur l'étagère | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L132)<br>*Ingredients search found nothing* |  |
+| `1941bf` | No ingredient matches “%@”. | Aucun ingrédient ne correspond à « %@ ». | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L133) |  |
+| `43c677` | Empty the bar | Vider le bar | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L141) |  |
+| `b8a549` | Emptied %@ | Bar vidé: %@ | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L144)<br>*Undo toast* |  |
+| `91e124` | About Last Word | À propos de Last Word | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L158) |  |
+| `66d714` | All in the basket | Tout est dans le panier | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L184)<br>*Shopping list row: everything on the list is ticked* |  |
+| `d0edc4` | %lld in the basket, ready to add to %@ | %lld dans le panier, à ajouter à %@ | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L192) |  |
+| `aebe81` | Opens the shopping list | Ouvre la liste de courses | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L208) |  |
+| `44f44c` | Shopping list | Liste de courses | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L213), [ShoppingList](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingList.swift#L153) +2<br>*Title of the shared shopping list* |  |
+| `e5b2b8.one` | Unlocks %lld drink | Débloque %lld cocktail | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L227), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L315)<br>*Under an ingredient: how many drinks buying it makes possible* |  |
+| `e5b2b8.other` | Unlocks %lld drinks | Débloque %lld cocktails | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L227), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L315) |  |
+| `c8b1e4` | Add %@ to bar | Ajouter %@ au bar | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L229)<br>*VoiceOver: button on a row* |  |
+| `cda74f` | Opens its page | Ouvre sa page | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L311), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L174) +1 |  |
+| `b8a650` | Nothing to buy | Rien à acheter | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L24)<br>*Empty shopping list* |  |
+| `39af3b` | Tap the cart on a drink that's missing something, and the bottle lands here. | Touchez le chariot d'un cocktail incomplet, et la bouteille arrive ici. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L27) |  |
+| `83bf17` | To buy | À acheter | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L35)<br>*Shopping list section: not yet ticked* |  |
+| `636da9` | In the basket | Dans le panier | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L38)<br>*Shopping list section: ticked* |  |
+| `8a37d5` | Clear the shopping list? | Vider la liste de courses ? | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L50) |  |
+| `dd949c.one` | Clear %lld item | Retirer %lld article | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L52) |  |
+| `dd949c.other` | Clear %lld items | Retirer %lld articles | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L52) |  |
+| `34914e` | Cleared your list | Liste vidée | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L54)<br>*Undo toast* |  |
+| `80bb8c` | Share list | Partager la liste | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L73) |  |
+| `3acc9a` | Untick all | Tout décocher | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L82) |  |
+| `1b8a98` | Unticked everything | Tout est décoché | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L84)<br>*Undo toast* |  |
+| `7135ee` | Clear list | Vider la liste | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L90) |  |
+| `c6b606` | For %@. | Pour %@. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L109)<br>*Shopping list summary: the bar it's for, nothing new* |  |
+| `4290c4.one` | It lets you make %lld more drink at %@. | De quoi faire %lld cocktail de plus dans %@. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L112)<br>*Shopping list summary, one item: how many drinks it unlocks, then the bar* |  |
+| `4290c4.other` | It lets you make %lld more drinks at %@. | De quoi faire %lld cocktails de plus dans %@. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L112) |  |
+| `9a9e0e.one` | Everything here lets you make %lld more drink at %@. | Avec cette liste, %lld cocktail de plus dans %@. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L115)<br>*Shopping list summary: how many drinks the list unlocks, then the bar* |  |
+| `9a9e0e.other` | Everything here lets you make %lld more drinks at %@. | Avec cette liste, %lld cocktails de plus dans %@. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L115) |  |
+| `8151af` | %@ in the basket | %@ dans le panier | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L192) |  |
+| `909d19` | Ticked | Coché | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L195)<br>*VoiceOver value: in the shopping basket* |  |
+| `0fac66` | Not ticked | Non coché | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L196)<br>*VoiceOver value: not in the basket yet* |  |
+| `d47a1b` | Untick | Décocher | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L207)<br>*Swipe action: take out of the basket* |  |
+| `5b8027` | Got it | Au panier | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L208)<br>*Swipe action: tick into the basket* |  |
+| `e96390` | Remove | Retirer | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L216) |  |
+| `e2bd18` | Add to %@ now | Ajouter à %@ maintenant | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L227) |  |
+| `23a976` | Remove from list | Retirer de la liste | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L239) |  |
+| `db2e8a` | For %@ | Pour %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L258)<br>*Shopping list row: the drinks a bottle makes possible* |  |
+| `34ce1d` | No substitute needed in %@ | Plus besoin de substitut pour %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L264)<br>*Shopping list row: drinks that no longer need a stand-in* |  |
+| `a03770.one` | Gets %lld drink closer | %lld cocktail plus proche | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L269)<br>*Shopping list row: how many drinks need one bottle fewer* |  |
+| `a03770.other` | Gets %lld drinks closer | %lld cocktails plus proches | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L269) |  |
+| `bd8909.one` | In %lld drink | Dans %lld cocktail | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L277)<br>*Shopping list row: how many drinks use it* |  |
+| `bd8909.other` | In %lld drinks | Dans %lld cocktails | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L277) |  |
+| `48051e.one` | Added %lld bottle to %@ | %lld bouteille ajoutée à %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L374)<br>*Undo toast: how many bottles, then a bar* |  |
+| `48051e.other` | Added %lld bottles to %@ | %lld bouteilles ajoutées à %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L374) |  |
+| `62c78d` | Add %@ to %@ | Ajouter %@ à %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L384)<br>*Shopping list button: a ticked ingredient goes into a bar* |  |
+| `8330e9.one` | Add %lld bottle to %@ | Ajouter %lld bouteille à %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L387)<br>*Shopping list button: how many ticked bottles go into a bar* |  |
+| `8330e9.other` | Add %lld bottles to %@ | Ajouter %lld bouteilles à %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L387) |  |
+| `54f518` | e.g. %@ | par ex. %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L406), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L453)<br>*A usual brand to look for* |  |
+| `456349` | %@ and %@ | %@ et %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L423), [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L228)<br>*Siri: a spoken list, the items before the last, then the last one* |  |
+| `a6334a` | %@, %@ and %@ | %@, %@ et %@ | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L425)<br>*Three drink names* |  |
+| `aae21d.one` | %@, %@ and %lld more | %@, %@ et %lld autre | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L428)<br>*Two drink names, then how many others* |  |
+| `aae21d.other` | %@, %@ and %lld more | %@, %@ et %lld autres | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L428) |  |
 
 ## Bars
 
@@ -501,26 +501,27 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `709a23` | Name |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L92), [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L96) +4 |  |
+| `709a23` | Name | Nom | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L92), [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L96) +4 |  |
 | `70f8bb` | Home | Mon bar | [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L81), [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L248)<br>*Name of the bar created on first launch* |  |
-| `64a28a` | New bar |  | [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L117), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L29) +1<br>*Name of a bar added without a name* |  |
-| `5e68ad` | %@ copy |  | [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L132), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L136)<br>*Default name of a duplicated bar* |  |
-| `6293b7` | Rename bar |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L31)<br>*Title of the alert that renames a bar* |  |
-| `ffa46d` | Duplicate bar |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L33)<br>*Title of the alert that copies a bar* |  |
-| `969b36` | Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar. |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L48) |  |
-| `ad5fb3` | Bars |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L56) |  |
-| `c245e7` | Emoji (optional) |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L74) |  |
+| `64a28a` | New bar | Nouveau bar | [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L117), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L29) +1<br>*Name of a bar added without a name* |  |
+| `5e68ad` | %@ copy | %@ (copie) | [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L132), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L136)<br>*Default name of a duplicated bar* |  |
+| `6293b7` | Rename bar | Renommer le bar | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L31)<br>*Title of the alert that renames a bar* |  |
+| `ffa46d` | Duplicate bar | Dupliquer le bar | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L33)<br>*Title of the alert that copies a bar* |  |
+| `969b36` | Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar. | Chaque bar a ses propres ingrédients. Touchez-en un pour en changer ; Ingrédients modifie le bar actuel. | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L48) |  |
+| `ad5fb3` | Bars | Bars | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L56) |  |
+| `c245e7` | Emoji (optional) | Emoji (facultatif) | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L74) |  |
 | `dcf1f8.one` | %lld ingredient | %lld ingrédient | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L84), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L238) +1<br>*How many ingredients a bar holds* |  |
 | `dcf1f8.other` | %lld ingredients | %lld ingrédients | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L84), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L238) +1 |  |
-| `814ce1.one` | makes %lld drink |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L86)<br>*Bars list: how many drinks a bar makes* |  |
-| `814ce1.other` | makes %lld drinks |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L86) |  |
-| `972d57` | Duplicate |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L119), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L126) |  |
-| `d3f4cb` | Rename |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L123) |  |
+| `814ce1.one` | makes %lld drink | %lld cocktail possible | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L86)<br>*Bars list: how many drinks a bar makes* |  |
+| `814ce1.other` | makes %lld drinks | %lld cocktails possibles | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L86) |  |
+| `972d57` | Duplicate | Dupliquer | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L119), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L126) |  |
+| `d3f4cb` | Rename | Renommer | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L123) |  |
 | `d5a802` | Bar: %@ | Bar: %@ | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L195) |  |
-| `e496fd` | Bar |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L201), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L145) +3 |  |
-| `514c6f` | Manage Bars… |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L217) |  |
+| `e496fd` | Bar | Bar | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L201), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L145) +3 |  |
+| `514c6f` | Manage Bars… | Gérer les bars… | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L217) |  |
 | `666213` | nothing in it yet | vide pour l'instant | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L234)<br>*After the bar's name: an empty bar* |  |
-| `a1046f` | can make %lld |  | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L240)<br>*After the bar's name: how many drinks it makes* |  |
+| `a1046f.one` | can make %lld | %lld faisable | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L240)<br>*After the bar's name: how many drinks it makes* |  |
+| `a1046f.other` | can make %lld | %lld faisables | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L240) |  |
 
 ## First launch
 
@@ -528,29 +529,29 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `e863c7` | Starting out |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L32)<br>*Starter kit of bottles: a few spirits, citrus, mixers* |  |
-| `e69a82` | Home bar |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L40)<br>*Starter kit of bottles: a stocked home bar* |  |
-| `0c3c24` | Bitter & stirred |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L48)<br>*Starter kit of bottles: Campari, vermouths, rye* |  |
-| `275327` | Sours & margaritas |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L53)<br>*Starter kit of bottles: tequila, citrus* |  |
-| `4c654c` | Spirits |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L86)<br>*Onboarding shelf* |  |
-| `01cdf1` | Bitter & vermouth |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L93)<br>*Onboarding shelf* |  |
-| `ec4d0c` | Liqueurs |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L97)<br>*Onboarding shelf* |  |
-| `f65d32` | Fresh |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L104)<br>*Onboarding shelf: citrus, mint, eggs* |  |
-| `01abc7` | Sugar & mixers |  | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L108)<br>*Onboarding shelf* |  |
-| `033ef7` | Stock my bar |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L91)<br>*Onboarding welcome button* |  |
-| `118417` | What can I make tonight? |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L130) |  |
-| `7672d7` | Tell us what's on your shelf. We'll show you what to pour. |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L135) |  |
-| `882e5f` | Your shelf |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L158) |  |
-| `2a2f6b` | More bottles |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L174) |  |
-| `1cc607` | Show me drinks |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L306)<br>*Onboarding's last button* |  |
-| `3ed794` | Drinks you love |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L311) |  |
-| `9fe7c3` | Heart a few. They start your favorites. |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L340) |  |
-| `b52b36` | Back |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L467) |  |
-| `3da474` | Skip |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L471) |  |
-| `378214` | drink you can make |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L512)<br>*After a big number: one drink* |  |
-| `68ae56` | drinks you can make |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L513)<br>*After a big number: drinks* |  |
-| `baf58f.one` | You can make %lld drink |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L519) |  |
-| `baf58f.other` | You can make %lld drinks |  | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L519) |  |
+| `e863c7` | Starting out | Pour débuter | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L32)<br>*Starter kit of bottles: a few spirits, citrus, mixers* |  |
+| `e69a82` | Home bar | Bar maison | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L40)<br>*Starter kit of bottles: a stocked home bar* |  |
+| `0c3c24` | Bitter & stirred | Amers et remués | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L48)<br>*Starter kit of bottles: Campari, vermouths, rye* |  |
+| `275327` | Sours & margaritas | Sours et margaritas | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L53)<br>*Starter kit of bottles: tequila, citrus* |  |
+| `4c654c` | Spirits | Alcools | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L86)<br>*Onboarding shelf* |  |
+| `01cdf1` | Bitter & vermouth | Amers et vermouths | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L93)<br>*Onboarding shelf* |  |
+| `ec4d0c` | Liqueurs | Liqueurs | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L97)<br>*Onboarding shelf* |  |
+| `f65d32` | Fresh | Frais | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L104)<br>*Onboarding shelf: citrus, mint, eggs* |  |
+| `01abc7` | Sugar & mixers | Sucre et softs | [OnboardingModel](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingModel.swift#L108)<br>*Onboarding shelf* |  |
+| `033ef7` | Stock my bar | Remplir mon bar | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L91)<br>*Onboarding welcome button* |  |
+| `118417` | What can I make tonight? | Que puis-je faire ce soir ? | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L130) |  |
+| `7672d7` | Tell us what's on your shelf. We'll show you what to pour. | Dites-nous ce qu'il y a sur votre étagère. Nous vous dirons quoi servir. | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L135) |  |
+| `882e5f` | Your shelf | Votre étagère | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L158) |  |
+| `2a2f6b` | More bottles | Plus de bouteilles | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L174) |  |
+| `1cc607` | Show me drinks | Voir les cocktails | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L306)<br>*Onboarding's last button* |  |
+| `3ed794` | Drinks you love | Les cocktails que vous aimez | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L311) |  |
+| `9fe7c3` | Heart a few. They start your favorites. | Touchez ♥ sur quelques-uns: ce seront vos premiers favoris. | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L340) |  |
+| `b52b36` | Back | Retour | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L467) |  |
+| `3da474` | Skip | Passer | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L471) |  |
+| `378214` | drink you can make | cocktail faisable | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L512)<br>*After a big number: one drink* |  |
+| `68ae56` | drinks you can make | cocktails faisables | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L513)<br>*After a big number: drinks* |  |
+| `baf58f.one` | You can make %lld drink | Vous pouvez faire %lld cocktail | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L519) |  |
+| `baf58f.other` | You can make %lld drinks | Vous pouvez faire %lld cocktails | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L519) |  |
 
 ## Adding a recipe
 
@@ -558,100 +559,100 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `9ae0a5` | Write it the way you'd scribble it, dictate it, or paste a link to a recipe. It fills the fields you haven't. |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L41) |  |
-| `ee9f2c` | Reading %@… |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L67)<br>*Status while importing a recipe page; the placeholder is the site* |  |
-| `2bcef8` | Reading your recipe… |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L69) |  |
-| `38f0ab` | Describe It |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L79), [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L154) |  |
-| `9c18e5` | Fill In |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L91)<br>*Describe It sheet: fill the form from text* |  |
-| `d6fbc9` | Import |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L92)<br>*Describe It sheet: import a pasted link* |  |
-| `c912aa` | 2oz rye, ¾ sweet vermouth, couple dashes Angostura. Stir, coupe, cherry. |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L112) |  |
-| `66980f` | Recipe text |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L122) |  |
-| `b47c18` | Couldn't find any ingredients in that. Try listing them with their amounts. |  | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L187) |  |
-| `011040` | Search or type any ingredient |  | [IngredientPicker](../../Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift#L39) |  |
-| `81d822` | Use “%@” |  | [IngredientPicker](../../Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift#L51) |  |
-| `7ddfd2` | Ingredient |  | [IngredientPicker](../../Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift#L69), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L206) +2 |  |
-| `35cb2d` | a few %@ |  | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L263)<br>*Editor unit menu; the placeholder is a plural unit, e.g. "a few dashes"* |  |
-| `58455a` | a few |  | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L266)<br>*Editor unit menu: an approximate amount* |  |
-| `0d70a0` | a splash |  | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L268)<br>*Editor unit menu: an approximate amount* |  |
-| `d81569` | top up |  | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L270)<br>*Editor unit menu: fill the glass with this mixer* |  |
-| `3a17d6` | to taste |  | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L272)<br>*Editor unit menu: an approximate amount* |  |
-| `13836b` | no amount |  | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L273)<br>*Editor unit menu: a line without amount* |  |
-| `6ae999` | name |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L13)<br>*Editor notice: a part of the form kept as typed* |  |
-| `bfbaf8` | method |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L15)<br>*Editor notice: a part of the form kept as typed* |  |
-| `170fd7` | glass |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L17)<br>*Editor notice: a part of the form kept as typed* |  |
-| `d53b25` | ice |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L19)<br>*Editor notice: a part of the form kept as typed* |  |
-| `dc6048` | ingredients |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L21)<br>*Editor notice: a part of the form kept as typed* |  |
-| `49c86e` | garnish |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L23)<br>*Editor notice: a part of the form kept as typed* |  |
-| `657891` | steps |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L25)<br>*Editor notice: a part of the form kept as typed* |  |
-| `51aac6` | Kept what you'd already filled in: %@. The rest is from your text. |  | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L102)<br>*Editor notice; the placeholder lists form parts, e.g. "name, glass, ice"* |  |
-| `30fc9e` | Short description (optional) |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L99) |  |
-| `396c21` | Short description |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L101) |  |
-| `09ec8d` | Scan Menu |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L145), [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L152) |  |
-| `4500a9` | Draft recipes from a photo of a cocktail menu |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L148) |  |
-| `b9aead` | Type, dictate or paste the recipe, or a link to it, to fill in the empty fields |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L158) |  |
-| `4cd017` | Discard your changes? |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L168) |  |
-| `fa8fc0` | Discard changes |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L170) |  |
-| `d4d9e3` | Keep editing |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L171) |  |
-| `3b89fc` | Couldn't save |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L174) |  |
-| `9ce3bd` | OK |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L177), [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L81) |  |
-| `37fd1d` | Original menu entry |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L270) |  |
-| `437057` | Filled in from your text. Check it before saving. |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L296) |  |
-| `0e1cf1` | Filled in from your text. Check the highlighted fields before saving. |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L297) |  |
-| `5651c3` | Filled in from %@. Check it before saving. |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L302)<br>*Editor notice after importing a recipe page; the placeholder is the site's name* |  |
-| `e2d2a4` | Filled in from %@. Check the highlighted fields before saving. |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L305)<br>*Editor notice after importing a recipe page; the placeholder is the site's name* |  |
-| `4d2023` | From your text |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L319)<br>*Editor section header: leftover text* |  |
-| `b89b97` | From the page |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L320)<br>*Editor section header: leftover text* |  |
-| `efb396` | Didn't fit a field. Saved as a note with the recipe; clear it to drop it. |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L322) |  |
-| `a710f4` | New Recipe |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L329) |  |
-| `838f93` | Edit Recipe |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L331) |  |
-| `db1ad6` | Your drink |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L359)<br>*Editor preview of a drink with no name yet* |  |
-| `098ba2` | Drink |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L375) |  |
-| `745b5a` | Glass |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L387)<br>*Editor picker: the drink's glass* |  |
-| `0a2af3` | Ice |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L395)<br>*Editor picker: the drink's ice* |  |
-| `6f0369` | Taste |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L408) |  |
-| `4ca518` | Add ingredient |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L425) |  |
-| `89f1e6` | Hold and drag to reorder. Swipe to delete. |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L430) |  |
-| `2ea221` | Garnish, e.g. Orange peel |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L437) |  |
-| `1d8014` | Add garnish |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L448) |  |
-| `54e9bc` | Step %lld |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L469) |  |
-| `2a4b94` | Add step |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L481) |  |
-| `6461a4` | Quantity of ingredient |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L612) |  |
-| `acfa63` | Quantity of %@ |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L613) |  |
-| `f6b935` | Unit |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L616), [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L628) |  |
-| `9eb472` | Choose ingredient |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L633) |  |
-| `737da6` | Choose from your bar's ingredients or type any name |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L644) |  |
-| `d4cabd` | Filled in automatically; check it |  | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L681) |  |
-| `c3c665` | A guess from the ingredients. Tap to adjust. |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L56) |  |
-| `b9fefb` | Looks right |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L60) |  |
-| `5342c2` | Tap to change how much |  | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L115) |  |
-| `a5d426` | %@ Your text is in the description. |  | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L21)<br>*Editor notice; the placeholder is why Apple Intelligence can't run* |  |
-| `b361f9` | Couldn't find a recipe in that, so it's in the description. |  | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L31) |  |
-| `f09bc1` | Apple Intelligence couldn't read this, so it was filled in roughly. Check every field. |  | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L41) |  |
-| `f43656` | Couldn't find a recipe in that text. |  | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L37) |  |
-| `52059c` | Apple Intelligence doesn't support your language yet. |  | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L98) |  |
-| `4735bc` | This device doesn't support Apple Intelligence. |  | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L100) |  |
-| `0d4fa5` | Apple Intelligence is turned off in Settings. |  | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L102) |  |
-| `0e3fd1` | Apple Intelligence is still getting ready. Try again in a little while. |  | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L106) |  |
-| `db1c9d` | Apple Intelligence isn't available right now. |  | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L108) |  |
-| `fd2830` | Estimated from the menu. Check the ingredients, amounts and method before saving. |  | [MenuRecipe](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuRecipe.swift#L243) |  |
-| `1155f0` | Reading menu |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L41) |  |
-| `e9765b` | Take Photo |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L44), [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L79) |  |
-| `e2ba53` | Choose from Library |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L46), [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L87) |  |
-| `6d3fa7` | Couldn’t read menu |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L76) |  |
-| `084ae2` | Try a closer photo that includes drink names and ingredients. |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L99) |  |
-| `67842a` | Choose another photo or try again. |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L104) |  |
-| `cd3fe5` | Drinks |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L122)<br>*Scan Menu: header over the drinks found* |  |
-| `b23086` | Choose a drink to review its estimated recipe. |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L124) |  |
-| `c0ae8f` | Saved |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L138) |  |
-| `17c168` | New Photo |  | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L160), [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L30) |  |
-| `22f34b` | That doesn't look like a link to a web page. |  | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L31) |  |
-| `7625be` | %@ doesn't let apps read its pages. Copy the recipe's text from the page and paste it here instead. |  | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L35)<br>*Link import error; the placeholder is the site, e.g. punchdrink.com* |  |
-| `9378f1` | Couldn't open that page. Check the link and your connection. |  | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L38) |  |
-| `95424c` | That link isn't a web page. |  | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L39) |  |
-| `6818d0` | That page is too big to read. Copy the recipe's text and paste it here instead. |  | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L43) |  |
-| `f86f6f` | Couldn't find a recipe on that %@ page. Copy the ingredients and method from it and paste them here instead. |  | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L47)<br>*Link import error; the placeholder is the site, e.g. punchdrink.com* |  |
-| `220c31.one` | The page's amounts were for %lld drink. |  | [WebRecipeReader](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/WebRecipeReader.swift#L59)<br>*Note on an imported recipe whose page gave amounts for a batch* |  |
-| `220c31.other` | The page's amounts were for %lld drinks. |  | [WebRecipeReader](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/WebRecipeReader.swift#L59) |  |
+| `9ae0a5` | Write it the way you'd scribble it, dictate it, or paste a link to a recipe. It fills the fields you haven't. | Écrivez-la comme sur un coin de table, dictez-la ou collez le lien d'une recette. Les champs encore vides seront remplis. | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L41) |  |
+| `ee9f2c` | Reading %@… | Lecture de %@… | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L67)<br>*Status while importing a recipe page; the placeholder is the site* |  |
+| `2bcef8` | Reading your recipe… | Lecture de votre recette… | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L69) |  |
+| `38f0ab` | Describe It | Décrire | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L79), [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L154) |  |
+| `9c18e5` | Fill In | Remplir | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L91)<br>*Describe It sheet: fill the form from text* |  |
+| `d6fbc9` | Import | Importer | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L92)<br>*Describe It sheet: import a pasted link* |  |
+| `c912aa` | 2oz rye, ¾ sweet vermouth, couple dashes Angostura. Stir, coupe, cherry. | 6 cl de rye, 3 cl de vermouth rouge, 2 traits d'Angostura. Verre à mélange, coupe, cerise. | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L112) |  |
+| `66980f` | Recipe text | Texte de la recette | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L122) |  |
+| `b47c18` | Couldn't find any ingredients in that. Try listing them with their amounts. | Aucun ingrédient trouvé. Essayez de les lister avec leurs quantités. | [DescribeRecipeSheet](../../Packages/AppFeatures/Sources/AppFeatures/Editor/DescribeRecipeSheet.swift#L187) |  |
+| `011040` | Search or type any ingredient | Cherchez ou saisissez un ingrédient | [IngredientPicker](../../Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift#L39) |  |
+| `81d822` | Use “%@” | Utiliser « %@ » | [IngredientPicker](../../Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift#L51) |  |
+| `7ddfd2` | Ingredient | Ingrédient | [IngredientPicker](../../Packages/AppFeatures/Sources/AppFeatures/Editor/IngredientPicker.swift#L69), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L206) +2 |  |
+| `35cb2d` | a few %@ | quelques %@ | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L263)<br>*Editor unit menu; the placeholder is a plural unit, e.g. "a few dashes"* |  |
+| `58455a` | a few | quelques | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L266)<br>*Editor unit menu: an approximate amount* |  |
+| `0d70a0` | a splash | un filet | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L268)<br>*Editor unit menu: an approximate amount* |  |
+| `d81569` | top up | top | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L270)<br>*Editor unit menu: fill the glass with this mixer* |  |
+| `3a17d6` | to taste | selon le goût | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L272)<br>*Editor unit menu: an approximate amount* |  |
+| `13836b` | no amount | sans quantité | [RecipeDraft](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraft.swift#L273)<br>*Editor unit menu: a line without amount* |  |
+| `6ae999` | name | nom | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L13)<br>*Editor notice: a part of the form kept as typed* |  |
+| `bfbaf8` | method | préparation | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L15)<br>*Editor notice: a part of the form kept as typed* |  |
+| `170fd7` | glass | verre | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L17)<br>*Editor notice: a part of the form kept as typed* |  |
+| `d53b25` | ice | glace | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L19)<br>*Editor notice: a part of the form kept as typed* |  |
+| `dc6048` | ingredients | ingrédients | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L21)<br>*Editor notice: a part of the form kept as typed* |  |
+| `49c86e` | garnish | décoration | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L23)<br>*Editor notice: a part of the form kept as typed* |  |
+| `657891` | steps | étapes | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L25)<br>*Editor notice: a part of the form kept as typed* |  |
+| `51aac6` | Kept what you'd already filled in: %@. The rest is from your text. | Ce que vous aviez déjà rempli est conservé: %@. Le reste vient de votre texte. | [RecipeDraftFill](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeDraftFill.swift#L102)<br>*Editor notice; the placeholder lists form parts, e.g. "name, glass, ice"* |  |
+| `30fc9e` | Short description (optional) | Description courte (facultative) | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L99) |  |
+| `396c21` | Short description | Description courte | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L101) |  |
+| `09ec8d` | Scan Menu | Scanner une carte | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L145), [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L152) |  |
+| `4500a9` | Draft recipes from a photo of a cocktail menu | Ébaucher des recettes à partir de la photo d'une carte | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L148) |  |
+| `b9aead` | Type, dictate or paste the recipe, or a link to it, to fill in the empty fields | Saisissez, dictez ou collez la recette, ou son lien, pour remplir les champs vides | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L158) |  |
+| `4cd017` | Discard your changes? | Abandonner vos modifications ? | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L168) |  |
+| `fa8fc0` | Discard changes | Abandonner les modifications | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L170) |  |
+| `d4d9e3` | Keep editing | Continuer | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L171) |  |
+| `3b89fc` | Couldn't save | Enregistrement impossible | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L174) |  |
+| `9ce3bd` | OK | OK | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L177), [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L81) |  |
+| `37fd1d` | Original menu entry | Texte d'origine de la carte | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L270) |  |
+| `437057` | Filled in from your text. Check it before saving. | Rempli à partir de votre texte. Vérifiez avant d'enregistrer. | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L296) |  |
+| `0e1cf1` | Filled in from your text. Check the highlighted fields before saving. | Rempli à partir de votre texte. Vérifiez les champs en surbrillance avant d'enregistrer. | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L297) |  |
+| `5651c3` | Filled in from %@. Check it before saving. | Rempli à partir de %@. Vérifiez avant d'enregistrer. | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L302)<br>*Editor notice after importing a recipe page; the placeholder is the site's name* |  |
+| `e2d2a4` | Filled in from %@. Check the highlighted fields before saving. | Rempli à partir de %@. Vérifiez les champs en surbrillance avant d'enregistrer. | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L305)<br>*Editor notice after importing a recipe page; the placeholder is the site's name* |  |
+| `4d2023` | From your text | De votre texte | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L319)<br>*Editor section header: leftover text* |  |
+| `b89b97` | From the page | De la page | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L320)<br>*Editor section header: leftover text* |  |
+| `efb396` | Didn't fit a field. Saved as a note with the recipe; clear it to drop it. | Ne correspond à aucun champ. Enregistré en note avec la recette ; effacez-le pour l'abandonner. | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L322) |  |
+| `a710f4` | New Recipe | Nouvelle recette | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L329) |  |
+| `838f93` | Edit Recipe | Modifier la recette | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L331) |  |
+| `db1ad6` | Your drink | Votre cocktail | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L359)<br>*Editor preview of a drink with no name yet* |  |
+| `098ba2` | Drink | Cocktail | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L375) |  |
+| `745b5a` | Glass | Verre | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L387)<br>*Editor picker: the drink's glass* |  |
+| `0a2af3` | Ice | Glace | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L395)<br>*Editor picker: the drink's ice* |  |
+| `6f0369` | Taste | Goût | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L408) |  |
+| `4ca518` | Add ingredient | Ajouter un ingrédient | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L425) |  |
+| `89f1e6` | Hold and drag to reorder. Swipe to delete. | Maintenez et faites glisser pour réordonner. Balayez pour supprimer. | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L430) |  |
+| `2ea221` | Garnish, e.g. Orange peel | Décoration, par ex. zeste d'orange | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L437) |  |
+| `1d8014` | Add garnish | Ajouter une décoration | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L448) |  |
+| `54e9bc` | Step %lld | Étape %lld | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L469) |  |
+| `2a4b94` | Add step | Ajouter une étape | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L481) |  |
+| `6461a4` | Quantity of ingredient | Quantité d'ingrédient | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L612) |  |
+| `acfa63` | Quantity of %@ | Quantité: %@ | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L613) |  |
+| `f6b935` | Unit | Unité | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L616), [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L628) |  |
+| `9eb472` | Choose ingredient | Choisir un ingrédient | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L633) |  |
+| `737da6` | Choose from your bar's ingredients or type any name | Choisissez parmi les ingrédients de votre bar ou saisissez un nom | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L644) |  |
+| `d4cabd` | Filled in automatically; check it | Rempli automatiquement ; à vérifier | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L681) |  |
+| `c3c665` | A guess from the ingredients. Tap to adjust. | Estimé d'après les ingrédients. Touchez pour ajuster. | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L56) |  |
+| `b9fefb` | Looks right | C'est bon | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L60) |  |
+| `5342c2` | Tap to change how much | Touchez pour ajuster l'intensité | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L115) |  |
+| `a5d426` | %@ Your text is in the description. | %@ Votre texte est dans la description. | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L21)<br>*Editor notice; the placeholder is why Apple Intelligence can't run* |  |
+| `b361f9` | Couldn't find a recipe in that, so it's in the description. | Aucune recette trouvée, le texte est donc dans la description. | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L31) |  |
+| `f09bc1` | Apple Intelligence couldn't read this, so it was filled in roughly. Check every field. | Apple Intelligence n'a pas pu lire ce texte, il a donc été rempli approximativement. Vérifiez chaque champ. | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L41) |  |
+| `f43656` | Couldn't find a recipe in that text. | Aucune recette trouvée dans ce texte. | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L37) |  |
+| `52059c` | Apple Intelligence doesn't support your language yet. | Apple Intelligence ne prend pas encore en charge votre langue. | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L98) |  |
+| `4735bc` | This device doesn't support Apple Intelligence. | Cet appareil n'est pas compatible avec Apple Intelligence. | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L100) |  |
+| `0d4fa5` | Apple Intelligence is turned off in Settings. | Apple Intelligence est désactivé dans Réglages. | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L102) |  |
+| `0e3fd1` | Apple Intelligence is still getting ready. Try again in a little while. | Apple Intelligence est encore en préparation. Réessayez dans un moment. | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L106) |  |
+| `db1c9d` | Apple Intelligence isn't available right now. | Apple Intelligence n'est pas disponible pour le moment. | [RecipeDraftParser](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftParser.swift#L108) |  |
+| `fd2830` | Estimated from the menu. Check the ingredients, amounts and method before saving. | Estimé d'après la carte. Vérifiez les ingrédients, les quantités et la préparation avant d'enregistrer. | [MenuRecipe](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuRecipe.swift#L243) |  |
+| `1155f0` | Reading menu | Lecture de la carte | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L41) |  |
+| `e9765b` | Take Photo | Prendre une photo | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L44), [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L79) |  |
+| `e2ba53` | Choose from Library | Choisir dans la photothèque | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L46), [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L87) |  |
+| `6d3fa7` | Couldn’t read menu | Impossible de lire la carte | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L76) |  |
+| `084ae2` | Try a closer photo that includes drink names and ingredients. | Essayez une photo plus rapprochée, avec les noms des cocktails et leurs ingrédients. | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L99) |  |
+| `67842a` | Choose another photo or try again. | Choisissez une autre photo ou réessayez. | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L104) |  |
+| `cd3fe5` | Drinks | Cocktails | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L122)<br>*Scan Menu: header over the drinks found* |  |
+| `b23086` | Choose a drink to review its estimated recipe. | Choisissez un cocktail pour vérifier sa recette estimée. | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L124) |  |
+| `c0ae8f` | Saved | Enregistré | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L138) |  |
+| `17c168` | New Photo | Nouvelle photo | [MenuScanView](../../Packages/AppFeatures/Sources/AppFeatures/MenuScan/MenuScanView.swift#L160), [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L30) |  |
+| `22f34b` | That doesn't look like a link to a web page. | Cela ne ressemble pas à un lien vers une page web. | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L31) |  |
+| `7625be` | %@ doesn't let apps read its pages. Copy the recipe's text from the page and paste it here instead. | %@ ne laisse pas les apps lire ses pages. Copiez plutôt le texte de la recette sur la page, et collez-le ici. | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L35)<br>*Link import error; the placeholder is the site, e.g. punchdrink.com* |  |
+| `9378f1` | Couldn't open that page. Check the link and your connection. | Impossible d'ouvrir cette page. Vérifiez le lien et votre connexion. | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L38) |  |
+| `95424c` | That link isn't a web page. | Ce lien n'est pas une page web. | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L39) |  |
+| `6818d0` | That page is too big to read. Copy the recipe's text and paste it here instead. | Cette page est trop lourde à lire. Copiez plutôt le texte de la recette, et collez-le ici. | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L43) |  |
+| `f86f6f` | Couldn't find a recipe on that %@ page. Copy the ingredients and method from it and paste them here instead. | Aucune recette trouvée sur cette page %@. Copiez-en plutôt les ingrédients et la préparation, et collez-les ici. | [RecipeURLImporter](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/RecipeURLImporter.swift#L47)<br>*Link import error; the placeholder is the site, e.g. punchdrink.com* |  |
+| `220c31.one` | The page's amounts were for %lld drink. | Les quantités de la page étaient prévues pour %lld verre. | [WebRecipeReader](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/WebRecipeReader.swift#L59)<br>*Note on an imported recipe whose page gave amounts for a batch* |  |
+| `220c31.other` | The page's amounts were for %lld drinks. | Les quantités de la page étaient prévues pour %lld verres. | [WebRecipeReader](../../Packages/AppFeatures/Sources/AppFeatures/URLImport/WebRecipeReader.swift#L59) |  |
 
 ## Scanning your shelf
 
@@ -659,30 +660,30 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `f72369` | Couldn't read that photo. Try another one. |  | [BarScanModel](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanModel.swift#L103) |  |
-| `69cbf7` | Scan Your Bar |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L22) |  |
-| `73d5f3` | Couldn't read the photo |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L57) |  |
-| `a92d5f` | Photograph your shelf |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L67) |  |
-| `908a9e` | Line the bottles up with their labels facing you. They're read on this device and matched to the catalog; you choose what goes into %@. |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L69)<br>*Scan Your Bar intro; the placeholder is the bar's name* |  |
-| `443cc7` | Reading labels… |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L106) |  |
-| `a77f65.one` | %lld bottle found |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L125)<br>*Scan Your Bar: bottles read in the photo* |  |
-| `a77f65.other` | %lld bottles found |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L125) |  |
-| `c4af23` | Untick anything that's wrong. Only what's ticked goes into %@. |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L129) |  |
-| `a4346c` | Couldn't place %@. Add those from Ingredients. |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L154) |  |
-| `6fb1c6` | Everything here is already in %@. |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L159) |  |
-| `3aef57` | Nothing to Add |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L174) |  |
-| `5ec871` | Add %lld to %@ |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L176)<br>*Scan Your Bar button: add this many bottles to the named bar* |  |
-| `ace87b` | No bottles recognized |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L192) |  |
-| `13f2ac` | No label text in that photo. Get closer, with the labels facing the camera. |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L195) |  |
-| `5af000` | Read %@, but none of it matches the catalog. Try a closer photo, or add bottles from Ingredients. |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L197)<br>*Scan Your Bar; the placeholder is the quoted label text that was read* |  |
-| `e4781b` | Try Another Photo |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L210) |  |
-| `227fef` | Your photo |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L225) |  |
-| `f21b52` | Best guess |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L244) |  |
-| `7550d5` | In %@ |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L254) |  |
-| `766692` | Already in %@ |  | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L271) |  |
-| `b09fa3` | Camera access is off |  | [CameraPicker](../../Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift#L38) |  |
-| `dc4e18` | Turn on Camera for Last Word in Settings, or go back and choose a photo from your library. |  | [CameraPicker](../../Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift#L40) |  |
-| `134635` | Open Settings |  | [CameraPicker](../../Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift#L44) |  |
+| `f72369` | Couldn't read that photo. Try another one. | Impossible de lire cette photo. Essayez-en une autre. | [BarScanModel](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanModel.swift#L103) |  |
+| `69cbf7` | Scan Your Bar | Scanner votre bar | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L22) |  |
+| `73d5f3` | Couldn't read the photo | Impossible de lire la photo | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L57) |  |
+| `a92d5f` | Photograph your shelf | Photographiez votre étagère | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L67) |  |
+| `908a9e` | Line the bottles up with their labels facing you. They're read on this device and matched to the catalog; you choose what goes into %@. | Alignez les bouteilles, étiquettes face à vous. Elles sont lues sur cet appareil et comparées au catalogue ; vous choisissez ce qui va dans %@. | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L69)<br>*Scan Your Bar intro; the placeholder is the bar's name* |  |
+| `443cc7` | Reading labels… | Lecture des étiquettes… | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L106) |  |
+| `a77f65.one` | %lld bottle found | %lld bouteille trouvée | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L125)<br>*Scan Your Bar: bottles read in the photo* |  |
+| `a77f65.other` | %lld bottles found | %lld bouteilles trouvées | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L125) |  |
+| `c4af23` | Untick anything that's wrong. Only what's ticked goes into %@. | Décochez ce qui est faux. Seul ce qui est coché ira dans %@. | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L129) |  |
+| `a4346c` | Couldn't place %@. Add those from Ingredients. | Non identifié: %@. Ajoutez-les depuis Ingrédients. | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L154) |  |
+| `6fb1c6` | Everything here is already in %@. | Tout est déjà dans %@. | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L159) |  |
+| `3aef57` | Nothing to Add | Rien à ajouter | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L174) |  |
+| `5ec871` | Add %lld to %@ | Ajouter %lld à %@ | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L176)<br>*Scan Your Bar button: add this many bottles to the named bar* |  |
+| `ace87b` | No bottles recognized | Aucune bouteille reconnue | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L192) |  |
+| `13f2ac` | No label text in that photo. Get closer, with the labels facing the camera. | Aucun texte d'étiquette sur cette photo. Rapprochez-vous, étiquettes face à l'objectif. | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L195) |  |
+| `5af000` | Read %@, but none of it matches the catalog. Try a closer photo, or add bottles from Ingredients. | Texte lu: %@, mais rien ne correspond au catalogue. Essayez une photo plus proche, ou ajoutez les bouteilles depuis Ingrédients. | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L197)<br>*Scan Your Bar; the placeholder is the quoted label text that was read* |  |
+| `e4781b` | Try Another Photo | Essayer une autre photo | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L210) |  |
+| `227fef` | Your photo | Votre photo | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L225) |  |
+| `f21b52` | Best guess | Le plus probable | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L244) |  |
+| `7550d5` | In %@ | Dans %@ | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L254) |  |
+| `766692` | Already in %@ | Déjà dans %@ | [BarScanView](../../Packages/AppFeatures/Sources/AppFeatures/Scan/BarScanView.swift#L271) |  |
+| `b09fa3` | Camera access is off | L'accès à l'appareil photo est désactivé | [CameraPicker](../../Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift#L38) |  |
+| `dc4e18` | Turn on Camera for Last Word in Settings, or go back and choose a photo from your library. | Autorisez l'appareil photo pour Last Word dans Réglages, ou revenez en arrière et choisissez une photo de votre photothèque. | [CameraPicker](../../Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift#L40) |  |
+| `134635` | Open Settings | Ouvrir Réglages | [CameraPicker](../../Packages/AppFeatures/Sources/AppFeatures/Scan/CameraPicker.swift#L44) |  |
 
 ## Sharing
 
@@ -690,150 +691,150 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `ab4229` | Your name |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L179), [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L270) |  |
-| `6c0bda` | SHARED BY %@ · %@ |  | [ShareCardView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareCardView.swift#L103)<br>*Footer of a shared recipe's preview image: who shared it, then the app's name* |  |
-| `458597` | + %lld more |  | [ShareCardView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareCardView.swift#L143), [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L70)<br>*Last line of a list: how many others* |  |
-| `57d53f` | Top up with %@ |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L91)<br>*Shared recipe's ingredient line: poured to fill the glass* |  |
-| `de3623` | Favorite Cocktails |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L127)<br>*Title of shared Favorites* |  |
-| `b56524` | %@’s Favorites |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L129)<br>*Title of someone's shared Favorites* |  |
-| `093dbc` | Shared by %@ |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L134) |  |
-| `72f2b0` | Shared with you |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L135) |  |
-| `3ebbcd.one` | %lld cocktail |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L139), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L17)<br>*How many drinks shared Favorites hold* |  |
-| `3ebbcd.other` | %lld cocktails |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L139), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L17) |  |
-| `305b02` | %@ and %lld more |  | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L147)<br>*Drinks in shared Favorites: the first few names, then how many others* |  |
-| `ad68c9` | Check your connection, then open the link again. |  | [ShareImportModel](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportModel.swift#L49) |  |
-| `e4d136` | Couldn't save the recipes. %@ |  | [ShareImportModel](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportModel.swift#L81) |  |
-| `bbfa77` | Close |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L19) |  |
-| `abbab3` | Opening link… |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L39) |  |
-| `7b0e16` | Can't Open This Link |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L42) |  |
-| `d64b72` | %@ · Added to Favorites |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L126)<br>*Shared Favorites after adding them: how many drinks, then what happened* |  |
-| `e8cb39` | %lld new to you |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L133)<br>*Shared Favorites: how many drinks aren't in your library* |  |
-| `17aeb2` | %lld updated |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L137)<br>*Shared Favorites: how many drinks are newer than your copy* |  |
-| `b68734` | Added |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L182)<br>*Badge on a shared drink: it was just added* |  |
-| `6403f2` | New |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L183)<br>*Badge on a shared drink: not in your library* |  |
-| `f2f857` | Updated |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L189)<br>*Badge on a shared drink: now up to date* |  |
-| `fb91e2` | Update |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L190)<br>*Badge on a shared drink: newer than your copy* |  |
-| `d89f01` | In library |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L194)<br>*Badge on a shared drink you have* |  |
-| `4d9ea7` | Added to My Recipes. |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L206) |  |
-| `378fe7` | Your copy is up to date. |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L207) |  |
-| `4b8f0a` | You added this before. The shared version is newer. |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L209) |  |
-| `f9773a` | Already in your recipes. |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L212) |  |
-| `48f0cd` | Already in your library. |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L213) |  |
-| `004357` | Add to My Recipes |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L232) |  |
-| `b71a92` | Update My Copy |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L236) |  |
-| `cd2d66` | Keep Mine |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L239) |  |
-| `0204da` | Already in Favorites |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L258) |  |
-| `7df5bd` | Open Recipe |  | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L285) |  |
-| `cbfe50` | This link doesn't exist or was removed. |  | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L49) |  |
-| `9fa8b8` | The share service answered %lld. |  | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L52)<br>*Error opening a shared link; the number is an HTTP status code* |  |
-| `d7a08c` | This was shared from a newer version of Last Word. Update the app to open it. |  | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L102) |  |
-| `3cd296` | This link doesn't contain a recipe the app can read. |  | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L104) |  |
-| `b27436` | Couldn't create a link. Check your connection, or share the recipe as text. |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L152) |  |
-| `717d34` | Who's Sharing? |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L264) |  |
-| `f0090f` | Your Sharing Name |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L264) |  |
-| `b1e535` | Not Now |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L283) |  |
-| `265dc2` | Sam |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L290)<br>*An example first name, for a shared title* |  |
-| `0f680f` | Friends see it on what you share, like “%@”. Change it any time in About, at the foot of Ingredients. |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L292) |  |
-| `6b3d42` | Couldn't Share Link |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L301) |  |
-| `317d06` | Share as Text |  | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L306) |  |
+| `ab4229` | Your name | Votre nom | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L179), [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L270) |  |
+| `6c0bda` | SHARED BY %@ · %@ | PARTAGÉ PAR %@ · %@ | [ShareCardView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareCardView.swift#L103)<br>*Footer of a shared recipe's preview image: who shared it, then the app's name* |  |
+| `458597` | + %lld more | + %lld | [ShareCardView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareCardView.swift#L143), [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L70)<br>*Last line of a list: how many others* |  |
+| `57d53f` | Top up with %@ | Top %@ | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L91)<br>*Shared recipe's ingredient line: poured to fill the glass* |  |
+| `de3623` | Favorite Cocktails | Cocktails favoris | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L127)<br>*Title of shared Favorites* |  |
+| `b56524` | %@’s Favorites | Les favoris de %@ | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L129)<br>*Title of someone's shared Favorites* |  |
+| `093dbc` | Shared by %@ | Partagé par %@ | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L134) |  |
+| `72f2b0` | Shared with you | Partagé avec vous | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L135) |  |
+| `3ebbcd.one` | %lld cocktail | %lld cocktail | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L139), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L17)<br>*How many drinks shared Favorites hold* |  |
+| `3ebbcd.other` | %lld cocktails | %lld cocktails | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L139), [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L17) |  |
+| `305b02` | %@ and %lld more | %@ et %lld de plus | [ShareContent](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareContent.swift#L147)<br>*Drinks in shared Favorites: the first few names, then how many others* |  |
+| `ad68c9` | Check your connection, then open the link again. | Vérifiez votre connexion, puis rouvrez le lien. | [ShareImportModel](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportModel.swift#L49) |  |
+| `e4d136` | Couldn't save the recipes. %@ | Impossible d'enregistrer les recettes. %@ | [ShareImportModel](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportModel.swift#L81) |  |
+| `bbfa77` | Close | Fermer | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L19) |  |
+| `abbab3` | Opening link… | Ouverture du lien… | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L39) |  |
+| `7b0e16` | Can't Open This Link | Impossible d'ouvrir ce lien | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L42) |  |
+| `d64b72` | %@ · Added to Favorites | %@ · Ajoutés aux favoris | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L126)<br>*Shared Favorites after adding them: how many drinks, then what happened* |  |
+| `e8cb39` | %lld new to you | Nouveaux pour vous: %lld | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L133)<br>*Shared Favorites: how many drinks aren't in your library* |  |
+| `17aeb2` | %lld updated | Mis à jour: %lld | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L137)<br>*Shared Favorites: how many drinks are newer than your copy* |  |
+| `b68734` | Added | Ajouté | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L182)<br>*Badge on a shared drink: it was just added* |  |
+| `6403f2` | New | Nouveau | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L183)<br>*Badge on a shared drink: not in your library* |  |
+| `f2f857` | Updated | À jour | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L189)<br>*Badge on a shared drink: now up to date* |  |
+| `fb91e2` | Update | Mise à jour | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L190)<br>*Badge on a shared drink: newer than your copy* |  |
+| `d89f01` | In library | En bibliothèque | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L194)<br>*Badge on a shared drink you have* |  |
+| `4d9ea7` | Added to My Recipes. | Ajouté à Mes recettes. | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L206) |  |
+| `378fe7` | Your copy is up to date. | Votre copie est à jour. | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L207) |  |
+| `4b8f0a` | You added this before. The shared version is newer. | Vous l'avez déjà ajouté. La version partagée est plus récente. | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L209) |  |
+| `f9773a` | Already in your recipes. | Déjà dans vos recettes. | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L212) |  |
+| `48f0cd` | Already in your library. | Déjà dans votre bibliothèque. | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L213) |  |
+| `004357` | Add to My Recipes | Ajouter à Mes recettes | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L232) |  |
+| `b71a92` | Update My Copy | Mettre à jour ma copie | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L236) |  |
+| `cd2d66` | Keep Mine | Garder la mienne | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L239) |  |
+| `0204da` | Already in Favorites | Déjà dans les favoris | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L258) |  |
+| `7df5bd` | Open Recipe | Ouvrir la recette | [ShareImportView](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareImportView.swift#L285) |  |
+| `cbfe50` | This link doesn't exist or was removed. | Ce lien n'existe pas ou a été supprimé. | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L49) |  |
+| `9fa8b8` | The share service answered %lld. | Le service de partage a répondu %lld. | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L52)<br>*Error opening a shared link; the number is an HTTP status code* |  |
+| `d7a08c` | This was shared from a newer version of Last Word. Update the app to open it. | Ce lien vient d'une version plus récente de Last Word. Mettez l'app à jour pour l'ouvrir. | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L102) |  |
+| `3cd296` | This link doesn't contain a recipe the app can read. | Ce lien ne contient pas de recette lisible par l'app. | [ShareService](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/ShareService.swift#L104) |  |
+| `b27436` | Couldn't create a link. Check your connection, or share the recipe as text. | Impossible de créer un lien. Vérifiez votre connexion, ou partagez la recette en texte. | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L152) |  |
+| `717d34` | Who's Sharing? | Qui partage ? | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L264) |  |
+| `f0090f` | Your Sharing Name | Votre nom de partage | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L264) |  |
+| `b1e535` | Not Now | Plus tard | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L283) |  |
+| `265dc2` | Sam | Sam | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L290)<br>*An example first name, for a shared title* |  |
+| `0f680f` | Friends see it on what you share, like “%@”. Change it any time in About, at the foot of Ingredients. | Vos amis le verront sur ce que vous partagez, comme « %@ ». Modifiable à tout moment dans À propos, en bas d'Ingrédients. | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L292) |  |
+| `6b3d42` | Couldn't Share Link | Impossible de partager le lien | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L301) |  |
+| `317d06` | Share as Text | Partager en texte | [Sharer](../../Packages/AppFeatures/Sources/AppFeatures/Sharing/Sharer.swift#L306) |  |
 
 ## Siri and Spotlight
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `04c49d.one` | Nothing exactly as written at %@, but with substitutes you can make one drink, like the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L105)<br>*Siri: the bar makes no drink as written; the list names a few drinks* |  |
-| `04c49d.other` | Nothing exactly as written at %@, but with substitutes you can make %lld drinks, like the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L105) |  |
-| `98c133` | There's nothing you can make at %@ yet. Add a few bottles in Ingredients. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L113) |  |
-| `0c5e73` | %@ needs %@ |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L117)<br>*Siri: a drink and the one ingredient it lacks, e.g. Negroni needs Campari* |  |
-| `04519c.one` | Nothing yet at %@, but one drink is one ingredient away: %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L124)<br>*Siri: the bar makes nothing; the list says what each close drink lacks* |  |
-| `04519c.other` | Nothing yet at %@, but %lld drinks are one ingredient away: %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L124) |  |
-| `b443c7` | At %@ you can make one drink: the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L128) |  |
-| `afff5b.one` | At %@ you can make %lld drink, including the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L135)<br>*Siri: how many drinks the bar makes, naming the first few* |  |
-| `afff5b.other` | At %@ you can make %lld drinks, including the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L135) |  |
-| `5f7bba.one` | At %@ you can make %lld drink, the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L138)<br>*Siri: how many drinks the bar makes, naming them all* |  |
-| `5f7bba.other` | At %@ you can make %lld drinks, the %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L138) |  |
-| `11c432.one` | With a substitute or two, one more. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L149)<br>*Siri: how many more drinks the bar makes with stand-in ingredients* |  |
-| `11c432.other` | With a substitute or two, %lld more. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L149) |  |
-| `4aacb9` | For %@, you need %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L163)<br>*Siri: a drink's ingredients, e.g. For a Negroni, you need 30 ml Gin, …* |  |
-| `63005c` | %@, served in %@, garnished with %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L170)<br>*Siri: how a drink is made and served, e.g. Stirred, served in a rocks glass, …* |  |
-| `9c5dee` | %@, served in %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L175)<br>*Siri: how a drink is made and served, e.g. Shaken, served in a coupe.* |  |
-| `e4771c` | an %@ |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L190)<br>*Siri: a drink, glass or garnish after 'an' (English: before a vowel)* |  |
-| `ccadc3` | a %@ |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L193)<br>*Siri: a drink, glass or garnish after 'a' (English: before a consonant)* |  |
-| `7b49a1` | about %@ %@ to top up |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L201)<br>*Siri: an ingredient poured to fill the glass, e.g. about 4 oz Soda water* |  |
-| `7d5cad` | a splash of %@ |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L214)<br>*Siri: a splash of an ingredient* |  |
-| `0a9b36` | %@ is already in %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L253)<br>*Siri: adding an ingredient the bar already has* |  |
-| `c7207f` | %@ wasn't in %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L257)<br>*Siri: removing an ingredient the bar doesn't have* |  |
-| `f4e397` | Added %@ to %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L260) |  |
-| `b685b8.one` | That's %lld more drink. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L264)<br>*Siri, after adding an ingredient to a bar: how many more drinks it makes* |  |
-| `b685b8.other` | That's %lld more drinks. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L264) |  |
-| `6170bf` | Removed %@ from %@. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L267) |  |
-| `448964.one` | You can't make %lld drink there now. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L271)<br>*Siri, after removing an ingredient from a bar: how many drinks it loses* |  |
-| `448964.other` | You can't make %lld drinks there now. |  | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L271) |  |
-| `caf2aa` | Cocktail |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L17), [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L58) +2 |  |
-| `0e3320` | Also Called |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L23) |  |
-| `55f8eb` | Description |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L24) |  |
-| `99a0ef` | Style |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L26) |  |
-| `4b5674` | My Recipe |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L28) |  |
-| `3925b2` | cocktail |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L54)<br>*Spotlight search keyword* |  |
-| `7ca7a4` | drink |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L55)<br>*Spotlight search keyword* |  |
-| `e2a227` | recipe |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L56)<br>*Spotlight search keyword* |  |
-| `5c05d1.one` | %lld bar |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L145) |  |
-| `5c05d1.other` | %lld bars |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L145) |  |
-| `4fc0e2` | Current |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L151) |  |
-| `32b301` | Current bar |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L156) |  |
-| `e00ac2` | Kind |  | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L211) |  |
-| `846206` | What Can I Make? |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L18) |  |
-| `0dc22d` | Lists the drinks you can make with what's in a bar, or the ones a single ingredient away. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L21) |  |
-| `e0f36d` | Your current bar if you don't say. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L24), [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L179) +1 |  |
-| `12d3e3` | How Do I Make… |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L52) |  |
-| `9bff05` | Reads out a cocktail's ingredients and how it's made, with a button to start making it. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L55) |  |
-| `118cfb` | Which cocktail? |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L58), [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L91) |  |
-| `562037` | Start Making… |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L85) |  |
-| `80da07` | Opens Make it for a cocktail and starts its step-by-step Live Activity. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L88) |  |
-| `b4d3b9` | Open Cocktail |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L117) |  |
-| `a11dfa` | Opens a cocktail's recipe in the app. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L118) |  |
-| `6b8882` | Add a Cocktail |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L139) |  |
-| `e1f11a` | Dictate a recipe the way you'd scribble it, then review it in the editor before saving. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L142) |  |
-| `f979de` | What's the recipe? |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L147) |  |
-| `316f58` | Here it is to review. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L164) |  |
-| `4edc4e` | Here's your %@ to review. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L164) |  |
-| `1488e5` | Add to My Bar |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L171) |  |
-| `98f7ac` | Adds an ingredient to a bar and says how many more drinks that makes. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L174) |  |
-| `190cc5` | What did you get? |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L177) |  |
-| `ba24dd` | Remove from My Bar |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L203) |  |
-| `cdca09` | Takes an ingredient you've run out of out of a bar. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L206) |  |
-| `91df3f` | What are you out of? |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L209) |  |
-| `7d7926` | I couldn't find that cocktail. |  | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L242) |  |
-| `cbed70` | Needs %@ |  | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L35)<br>*Siri snippet row: the one ingredient a drink lacks* |  |
-| `42f0ea` | Nothing to make yet |  | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L41) |  |
-| `43e275` | Add a few bottles in Ingredients. |  | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L42) |  |
-| `9c025f.one` | %@ · %lld drink |  | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L53)<br>*Siri snippet eyebrow: the bar, then how many drinks it makes* |  |
-| `9c025f.other` | %@ · %lld drinks |  | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L53) |  |
+| `04c49d.one` | Nothing exactly as written at %@, but with substitutes you can make one drink, like the %@. | Rien de faisable à la lettre dans %@, mais avec des substituts, vous pouvez faire un cocktail: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L105)<br>*Siri: the bar makes no drink as written; the list names a few drinks* |  |
+| `04c49d.other` | Nothing exactly as written at %@, but with substitutes you can make %lld drinks, like the %@. | Rien de faisable à la lettre dans %@, mais avec des substituts, vous pouvez faire %lld cocktails, dont %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L105) |  |
+| `98c133` | There's nothing you can make at %@ yet. Add a few bottles in Ingredients. | Il n'y a encore rien de faisable dans %@. Ajoutez quelques bouteilles dans Ingrédients. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L113) |  |
+| `0c5e73` | %@ needs %@ | %2$@ pour %1$@ | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L117)<br>*Siri: a drink and the one ingredient it lacks, e.g. Negroni needs Campari* |  |
+| `04519c.one` | Nothing yet at %@, but one drink is one ingredient away: %@. | Rien pour l'instant dans %@, mais il ne manque qu'un ingrédient à un cocktail: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L124)<br>*Siri: the bar makes nothing; the list says what each close drink lacks* |  |
+| `04519c.other` | Nothing yet at %@, but %lld drinks are one ingredient away: %@. | Rien pour l'instant dans %@, mais il ne manque qu'un ingrédient à %lld cocktails: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L124) |  |
+| `b443c7` | At %@ you can make one drink: the %@. | Dans %@, vous pouvez faire un cocktail: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L128) |  |
+| `afff5b.one` | At %@ you can make %lld drink, including the %@. | Dans %@, vous pouvez faire %lld cocktail, dont %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L135)<br>*Siri: how many drinks the bar makes, naming the first few* |  |
+| `afff5b.other` | At %@ you can make %lld drinks, including the %@. | Dans %@, vous pouvez faire %lld cocktails, dont %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L135) |  |
+| `5f7bba.one` | At %@ you can make %lld drink, the %@. | Dans %@, vous pouvez faire %lld cocktail: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L138)<br>*Siri: how many drinks the bar makes, naming them all* |  |
+| `5f7bba.other` | At %@ you can make %lld drinks, the %@. | Dans %@, vous pouvez faire %lld cocktails: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L138) |  |
+| `11c432.one` | With a substitute or two, one more. | Avec un substitut ou deux, un de plus. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L149)<br>*Siri: how many more drinks the bar makes with stand-in ingredients* |  |
+| `11c432.other` | With a substitute or two, %lld more. | Avec un substitut ou deux, %lld de plus. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L149) |  |
+| `4aacb9` | For %@, you need %@. | %@: il vous faut %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L163)<br>*Siri: a drink's ingredients, e.g. For a Negroni, you need 30 ml Gin, …* |  |
+| `63005c` | %@, served in %@, garnished with %@. | %@, servi en %@. Décoration: %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L170)<br>*Siri: how a drink is made and served, e.g. Stirred, served in a rocks glass, …* |  |
+| `9c5dee` | %@, served in %@. | %@, servi en %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L175)<br>*Siri: how a drink is made and served, e.g. Shaken, served in a coupe.* |  |
+| `e4771c` | an %@ | %@ | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L190)<br>*Siri: a drink, glass or garnish after 'an' (English: before a vowel)* |  |
+| `ccadc3` | a %@ | %@ | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L193)<br>*Siri: a drink, glass or garnish after 'a' (English: before a consonant)* |  |
+| `7b49a1` | about %@ %@ to top up | %2$@ en top, environ %1$@ | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L201)<br>*Siri: an ingredient poured to fill the glass, e.g. about 4 oz Soda water* |  |
+| `7d5cad` | a splash of %@ | un filet de %@ | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L214)<br>*Siri: a splash of an ingredient* |  |
+| `0a9b36` | %@ is already in %@. | %@ est déjà dans %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L253)<br>*Siri: adding an ingredient the bar already has* |  |
+| `c7207f` | %@ wasn't in %@. | %@ n'était pas dans %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L257)<br>*Siri: removing an ingredient the bar doesn't have* |  |
+| `f4e397` | Added %@ to %@. | J'ai ajouté %@ à %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L260) |  |
+| `b685b8.one` | That's %lld more drink. | Soit %lld cocktail de plus. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L264)<br>*Siri, after adding an ingredient to a bar: how many more drinks it makes* |  |
+| `b685b8.other` | That's %lld more drinks. | Soit %lld cocktails de plus. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L264) |  |
+| `6170bf` | Removed %@ from %@. | J'ai retiré %@ de %@. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L267) |  |
+| `448964.one` | You can't make %lld drink there now. | Soit %lld cocktail en moins. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L271)<br>*Siri, after removing an ingredient from a bar: how many drinks it loses* |  |
+| `448964.other` | You can't make %lld drinks there now. | Soit %lld cocktails en moins. | [SiriAnswers](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriAnswers.swift#L271) |  |
+| `caf2aa` | Cocktail | Cocktail | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L17), [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L58) +2 |  |
+| `0e3320` | Also Called | Autres noms | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L23) |  |
+| `55f8eb` | Description | Description | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L24) |  |
+| `99a0ef` | Style | Style | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L26) |  |
+| `4b5674` | My Recipe | Ma recette | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L28) |  |
+| `3925b2` | cocktail | cocktail | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L54)<br>*Spotlight search keyword* |  |
+| `7ca7a4` | drink | boisson | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L55)<br>*Spotlight search keyword* |  |
+| `e2a227` | recipe | recette | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L56)<br>*Spotlight search keyword* |  |
+| `5c05d1.one` | %lld bar | %lld bar | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L145) |  |
+| `5c05d1.other` | %lld bars | %lld bars | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L145) |  |
+| `4fc0e2` | Current | Actuel | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L151) |  |
+| `32b301` | Current bar | Bar actuel | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L156) |  |
+| `e00ac2` | Kind | Type | [SiriEntities](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriEntities.swift#L211) |  |
+| `846206` | What Can I Make? | Que puis-je faire ? | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L18) |  |
+| `0dc22d` | Lists the drinks you can make with what's in a bar, or the ones a single ingredient away. | Liste les cocktails faisables avec ce qu'il y a dans un bar, ou ceux à un ingrédient près. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L21) |  |
+| `e0f36d` | Your current bar if you don't say. | Votre bar actuel, si vous ne précisez pas. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L24), [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L179) +1 |  |
+| `12d3e3` | How Do I Make… | Comment faire… | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L52) |  |
+| `9bff05` | Reads out a cocktail's ingredients and how it's made, with a button to start making it. | Lit les ingrédients d'un cocktail et sa préparation, avec un bouton pour commencer à le préparer. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L55) |  |
+| `118cfb` | Which cocktail? | Quel cocktail ? | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L58), [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L91) |  |
+| `562037` | Start Making… | Préparer… | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L85) |  |
+| `80da07` | Opens Make it for a cocktail and starts its step-by-step Live Activity. | Ouvre Préparer pour un cocktail et lance son activité en direct, étape par étape. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L88) |  |
+| `b4d3b9` | Open Cocktail | Ouvrir un cocktail | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L117) |  |
+| `a11dfa` | Opens a cocktail's recipe in the app. | Ouvre la recette d'un cocktail dans l'app. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L118) |  |
+| `6b8882` | Add a Cocktail | Ajouter un cocktail | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L139) |  |
+| `e1f11a` | Dictate a recipe the way you'd scribble it, then review it in the editor before saving. | Dictez une recette comme vous la noteriez, puis relisez-la dans l'éditeur avant de l'enregistrer. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L142) |  |
+| `f979de` | What's the recipe? | Quelle est la recette ? | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L147) |  |
+| `316f58` | Here it is to review. | La voici, à relire. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L164) |  |
+| `4edc4e` | Here's your %@ to review. | Voici %@, à relire. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L164) |  |
+| `1488e5` | Add to My Bar | Ajouter à mon bar | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L171) |  |
+| `98f7ac` | Adds an ingredient to a bar and says how many more drinks that makes. | Ajoute un ingrédient à un bar et dit combien de cocktails de plus il permet. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L174) |  |
+| `190cc5` | What did you get? | Qu'avez-vous acheté ? | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L177) |  |
+| `ba24dd` | Remove from My Bar | Retirer de mon bar | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L203) |  |
+| `cdca09` | Takes an ingredient you've run out of out of a bar. | Retire d'un bar un ingrédient épuisé. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L206) |  |
+| `91df3f` | What are you out of? | Qu'est-ce qui vous manque ? | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L209) |  |
+| `7d7926` | I couldn't find that cocktail. | Je n'ai pas trouvé ce cocktail. | [SiriIntents](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriIntents.swift#L242) |  |
+| `cbed70` | Needs %@ | Il manque %@ | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L35)<br>*Siri snippet row: the one ingredient a drink lacks* |  |
+| `42f0ea` | Nothing to make yet | Rien de faisable pour l'instant | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L41) |  |
+| `43e275` | Add a few bottles in Ingredients. | Ajoutez quelques bouteilles dans Ingrédients. | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L42) |  |
+| `9c025f.one` | %@ · %lld drink | %@ · %lld cocktail | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L53)<br>*Siri snippet eyebrow: the bar, then how many drinks it makes* |  |
+| `9c025f.other` | %@ · %lld drinks | %@ · %lld cocktails | [SiriSnippets](../../Packages/AppFeatures/Sources/AppFeatures/Siri/SiriSnippets.swift#L53) |  |
 
 ## About and settings
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `6d90ba` | Last Word |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L49), [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L123) |  |
-| `e8194e` | Version %@ |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L52) |  |
-| `237047` | Sharing & iCloud |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L68) |  |
-| `70884d` | Friends see your name on the drinks and favorites you share. |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L71) |  |
-| `9db108` | Privacy Policy |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L79) |  |
-| `f32d5a` | Support |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L81) |  |
-| `977384` | Terms of Use |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L83) |  |
-| `e68904` | Specs for the IBA official cocktails follow the International Bartenders Association's list. Descriptions and methods are written for Last Word. |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L88) |  |
-| `56db2a` | IBA Official Cocktails |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L93) |  |
-| `c59603` | %@ · SIL Open Font License 1.1 |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L102) |  |
-| `cf10df` | SIL Open Font License |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L109) |  |
-| `b0ebcf` | Acknowledgements |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L111) |  |
-| `6b21fb` | About |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L116) |  |
-| `b7246c` | Sharing name |  | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L175), [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L187) |  |
+| `6d90ba` | Last Word | Last Word | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L49), [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L123) |  |
+| `e8194e` | Version %@ | Version %@ | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L52) |  |
+| `237047` | Sharing & iCloud | Partage et iCloud | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L68) |  |
+| `70884d` | Friends see your name on the drinks and favorites you share. | Vos amis voient votre nom sur les cocktails et les favoris que vous partagez. | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L71) |  |
+| `9db108` | Privacy Policy | Politique de confidentialité | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L79) |  |
+| `f32d5a` | Support | Assistance | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L81) |  |
+| `977384` | Terms of Use | Conditions d'utilisation | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L83) |  |
+| `e68904` | Specs for the IBA official cocktails follow the International Bartenders Association's list. Descriptions and methods are written for Last Word. | Les recettes des cocktails officiels de l'IBA suivent la liste de l'International Bartenders Association. Les descriptions et les préparations sont écrites pour Last Word. | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L88) |  |
+| `56db2a` | IBA Official Cocktails | Cocktails officiels de l'IBA | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L93) |  |
+| `c59603` | %@ · SIL Open Font License 1.1 | %@ · SIL Open Font License 1.1 | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L102) |  |
+| `cf10df` | SIL Open Font License | SIL Open Font License | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L109) |  |
+| `b0ebcf` | Acknowledgements | Remerciements | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L111) |  |
+| `6b21fb` | About | À propos | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L116) |  |
+| `b7246c` | Sharing name | Nom de partage | [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L175), [AboutView](../../Packages/AppFeatures/Sources/AppFeatures/About/AboutView.swift#L187) |  |
 
 ## Other
 
 | | English | Français | Where | Note |
 |---|---|---|---|---|
-| `9fb762` | Ready to review |  | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L109) |  |
-| `0f2080` | Open Last Word to check the recipe from %@ and save it. |  | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L111) |  |
-| `99e2da` | Couldn't read that |  | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L115) |  |
-| `ad886d` | Share a recipe's web page, or copy its text into Describe It in Last Word. |  | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L116) |  |
+| `9fb762` | Ready to review | À relire | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L109) |  |
+| `0f2080` | Open Last Word to check the recipe from %@ and save it. | Ouvrez Last Word pour vérifier la recette de %@ et l'enregistrer. | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L111) |  |
+| `99e2da` | Couldn't read that | Lecture impossible | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L115) |  |
+| `ad886d` | Share a recipe's web page, or copy its text into Describe It in Last Word. | Partagez la page web d'une recette, ou copiez son texte dans Décrire, dans Last Word. | [ShareExtensionController](../../Packages/ShareInboxKit/Sources/ShareInboxKit/ShareExtensionController.swift#L116) |  |
