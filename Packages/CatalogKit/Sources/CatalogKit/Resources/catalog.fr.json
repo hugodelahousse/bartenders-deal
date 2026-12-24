@@ -1,0 +1,632 @@
+{
+  "language": "fr",
+  "categories": {
+    "spirit": "Spiritueux",
+    "liqueur": "Liqueurs",
+    "bitters": "Bitters",
+    "amaro": "Amers et apéritifs",
+    "fortified": "Vermouths et vins fortifiés",
+    "wine": "Vins, effervescents et bières",
+    "syrup": "Sirops et cordials",
+    "juice": "Jus et purées",
+    "mixer": "Softs",
+    "dairy": "Produits laitiers et œufs",
+    "produce": "Fruits, herbes et légumes",
+    "pantry": "Épicerie"
+  },
+  "subcategories": {
+    "spirit/vodka": "Vodka",
+    "spirit/gin": "Gin",
+    "spirit/rum": "Rhum",
+    "spirit/agricole": "Rhum agricole et cachaça",
+    "spirit/agave": "Tequila et mezcal",
+    "spirit/whiskey": "Whisky",
+    "spirit/brandy": "Brandy",
+    "spirit/pomace": "Pisco et grappa",
+    "spirit/anise": "Absinthe et anisés",
+    "liqueur/orange": "Orange",
+    "liqueur/fruit": "Fruits",
+    "liqueur/herbal": "Plantes",
+    "liqueur/nut": "Fruits secs et café",
+    "liqueur/creme": "Crèmes",
+    "liqueur/spice": "Épicées",
+    "bitters/aromatic": "Aromatiques",
+    "bitters/orange": "Orange",
+    "bitters/anise": "Anis",
+    "amaro/aperitivo": "Apéritifs",
+    "amaro/amaro": "Amari",
+    "amaro/fernet": "Fernet",
+    "fortified/vermouth": "Vermouth",
+    "fortified/aromatized": "Vins aromatisés",
+    "fortified/sherry": "Xérès",
+    "fortified/port": "Porto",
+    "wine/sparkling": "Effervescents",
+    "wine/still": "Vins tranquilles",
+    "wine/beer": "Bière",
+    "syrup/sugar": "Sirops de sucre",
+    "syrup/flavored": "Sirops parfumés",
+    "syrup/cordial": "Cordials",
+    "juice/citrus": "Agrumes",
+    "juice/fruit": "Fruits",
+    "juice/vegetable": "Légumes",
+    "mixer/soda": "Sodas",
+    "mixer/water": "Eau",
+    "dairy/cream": "Crème",
+    "dairy/milk": "Lait et beurre",
+    "dairy/egg": "Œuf",
+    "produce/citrus": "Agrumes",
+    "produce/fruit": "Fruits",
+    "produce/herb": "Herbes",
+    "produce/vegetable": "Légumes",
+    "pantry/sugar": "Sucre et miel",
+    "pantry/salt": "Sel",
+    "pantry/spice": "Épices",
+    "pantry/coffee": "Café",
+    "pantry/sauce": "Sauces",
+    "pantry/extract": "Extraits",
+    "pantry/garnish": "Garnitures en bocal"
+  },
+  "items": {
+    "cat.absinthe": {
+      "name": "Absinthe"
+    },
+    "cat.agave-nectar": {
+      "name": "Sirop d'agave"
+    },
+    "cat.aguardiente": {
+      "name": "Aguardiente de caña"
+    },
+    "cat.allspice-dram": {
+      "name": "Allspice dram"
+    },
+    "cat.amaretto": {
+      "name": "Amaretto"
+    },
+    "cat.amaro-nonino": {
+      "name": "Amaro Nonino"
+    },
+    "cat.aperol": {
+      "name": "Aperol"
+    },
+    "cat.apple-liqueur": {
+      "name": "Liqueur de pomme verte"
+    },
+    "cat.apricot-liqueur": {
+      "name": "Liqueur d'abricot"
+    },
+    "cat.averna": {
+      "name": "Averna"
+    },
+    "cat.basil": {
+      "name": "Basilic"
+    },
+    "cat.beer.lager": {
+      "name": "Bière blonde"
+    },
+    "cat.benedictine": {
+      "name": "Bénédictine"
+    },
+    "cat.berries": {
+      "name": "Fruits rouges"
+    },
+    "cat.bitters.amargo": {
+      "name": "Amargo bitters"
+    },
+    "cat.bitters.aromatic": {
+      "name": "Bitters aromatiques"
+    },
+    "cat.bitters.orange": {
+      "name": "Orange bitters"
+    },
+    "cat.bitters.peychauds": {
+      "name": "Peychaud's bitters"
+    },
+    "cat.blue-curacao": {
+      "name": "Curaçao bleu"
+    },
+    "cat.butter": {
+      "name": "Beurre"
+    },
+    "cat.cachaca": {
+      "name": "Cachaça"
+    },
+    "cat.calvados": {
+      "name": "Calvados"
+    },
+    "cat.campari": {
+      "name": "Campari"
+    },
+    "cat.celery": {
+      "name": "Céleri"
+    },
+    "cat.champagne": {
+      "name": "Champagne"
+    },
+    "cat.chartreuse.green": {
+      "name": "Chartreuse verte"
+    },
+    "cat.chartreuse.yellow": {
+      "name": "Chartreuse jaune"
+    },
+    "cat.cherry-liqueur": {
+      "name": "Liqueur de cerise"
+    },
+    "cat.chili": {
+      "name": "Piment rouge"
+    },
+    "cat.cocktail-cherries": {
+      "name": "Cerises à cocktail"
+    },
+    "cat.cocktail-onions": {
+      "name": "Oignons à cocktail"
+    },
+    "cat.coconut-cream": {
+      "name": "Crème de coco"
+    },
+    "cat.coffee": {
+      "name": "Café"
+    },
+    "cat.coffee-liqueur": {
+      "name": "Liqueur de café"
+    },
+    "cat.cognac": {
+      "name": "Cognac"
+    },
+    "cat.cola": {
+      "name": "Cola"
+    },
+    "cat.cordial.chamomile": {
+      "name": "Sirop de camomille"
+    },
+    "cat.cordial.elderflower": {
+      "name": "Sirop de fleur de sureau"
+    },
+    "cat.cream": {
+      "name": "Crème liquide"
+    },
+    "cat.creme-de-cacao": {
+      "name": "Crème de cacao"
+    },
+    "cat.creme-de-cassis": {
+      "name": "Crème de cassis"
+    },
+    "cat.creme-de-menthe": {
+      "name": "Crème de menthe"
+    },
+    "cat.creme-de-mure": {
+      "name": "Crème de mûre"
+    },
+    "cat.creme-de-violette": {
+      "name": "Crème de violette"
+    },
+    "cat.cucumber": {
+      "name": "Concombre"
+    },
+    "cat.curacao": {
+      "name": "Curaçao orange"
+    },
+    "cat.cynar": {
+      "name": "Cynar"
+    },
+    "cat.donns-mix": {
+      "name": "Donn's mix"
+    },
+    "cat.drambuie": {
+      "name": "Drambuie"
+    },
+    "cat.egg": {
+      "name": "Œuf"
+    },
+    "cat.falernum": {
+      "name": "Falernum"
+    },
+    "cat.fernet": {
+      "name": "Fernet-Branca"
+    },
+    "cat.galliano": {
+      "name": "Galliano"
+    },
+    "cat.gin.london-dry": {
+      "name": "London dry gin"
+    },
+    "cat.gin.old-tom": {
+      "name": "Old Tom gin"
+    },
+    "cat.ginger": {
+      "name": "Gingembre"
+    },
+    "cat.ginger-ale": {
+      "name": "Ginger ale"
+    },
+    "cat.ginger-beer": {
+      "name": "Ginger beer"
+    },
+    "cat.grapefruit": {
+      "name": "Pamplemousse"
+    },
+    "cat.grapefruit-soda": {
+      "name": "Soda au pamplemousse rose"
+    },
+    "cat.grapes": {
+      "name": "Raisins blancs"
+    },
+    "cat.grappa": {
+      "name": "Grappa"
+    },
+    "cat.grenadine": {
+      "name": "Sirop de grenadine"
+    },
+    "cat.hazelnut-liqueur": {
+      "name": "Liqueur de noisette"
+    },
+    "cat.honey": {
+      "name": "Miel"
+    },
+    "cat.hot-sauce": {
+      "name": "Sauce piquante"
+    },
+    "cat.irish-cream": {
+      "name": "Crème de whiskey irlandais"
+    },
+    "cat.juice.cranberry": {
+      "name": "Jus de cranberry"
+    },
+    "cat.juice.grapefruit": {
+      "name": "Jus de pamplemousse"
+    },
+    "cat.juice.lemon": {
+      "name": "Jus de citron"
+    },
+    "cat.juice.lime": {
+      "name": "Jus de citron vert"
+    },
+    "cat.juice.orange": {
+      "name": "Jus d'orange"
+    },
+    "cat.juice.pineapple": {
+      "name": "Jus d'ananas"
+    },
+    "cat.juice.sugar-cane": {
+      "name": "Jus de canne"
+    },
+    "cat.juice.tomato": {
+      "name": "Jus de tomate"
+    },
+    "cat.lemon": {
+      "name": "Citron"
+    },
+    "cat.lemon-lime-soda": {
+      "name": "Limonade"
+    },
+    "cat.lillet-blanc": {
+      "name": "Lillet blanc"
+    },
+    "cat.lime": {
+      "name": "Citron vert"
+    },
+    "cat.limoncello": {
+      "name": "Limoncello"
+    },
+    "cat.maraschino": {
+      "name": "Liqueur de marasquin"
+    },
+    "cat.marmalade": {
+      "name": "Marmelade d'orange"
+    },
+    "cat.mezcal": {
+      "name": "Mezcal"
+    },
+    "cat.milk": {
+      "name": "Lait"
+    },
+    "cat.mint": {
+      "name": "Menthe"
+    },
+    "cat.olives": {
+      "name": "Olives vertes"
+    },
+    "cat.orange": {
+      "name": "Orange"
+    },
+    "cat.orange-flower-water": {
+      "name": "Eau de fleur d'oranger"
+    },
+    "cat.orgeat": {
+      "name": "Sirop d'orgeat"
+    },
+    "cat.passion-fruit": {
+      "name": "Fruit de la passion"
+    },
+    "cat.passion-fruit-liqueur": {
+      "name": "Liqueur de fruit de la passion"
+    },
+    "cat.pastis": {
+      "name": "Pastis"
+    },
+    "cat.peach-liqueur": {
+      "name": "Liqueur de pêche"
+    },
+    "cat.pimms": {
+      "name": "Pimm's No. 1"
+    },
+    "cat.pineapple": {
+      "name": "Ananas"
+    },
+    "cat.pisco": {
+      "name": "Pisco"
+    },
+    "cat.port.tawny": {
+      "name": "Porto tawny"
+    },
+    "cat.prosecco": {
+      "name": "Prosecco"
+    },
+    "cat.puree.passion-fruit": {
+      "name": "Purée de fruit de la passion"
+    },
+    "cat.puree.white-peach": {
+      "name": "Purée de pêche blanche"
+    },
+    "cat.raspberry-liqueur": {
+      "name": "Liqueur de framboise"
+    },
+    "cat.rhum-agricole": {
+      "name": "Rhum agricole"
+    },
+    "cat.rum.aged": {
+      "name": "Rhum vieux"
+    },
+    "cat.rum.dark": {
+      "name": "Rhum ambré"
+    },
+    "cat.rum.gold": {
+      "name": "Rhum doré"
+    },
+    "cat.rum.overproof": {
+      "name": "Rhum blanc overproof"
+    },
+    "cat.rum.white": {
+      "name": "Rhum blanc"
+    },
+    "cat.salt": {
+      "name": "Sel"
+    },
+    "cat.sherry": {
+      "name": "Xérès"
+    },
+    "cat.sloe-gin": {
+      "name": "Sloe gin"
+    },
+    "cat.soda-water": {
+      "name": "Eau gazeuse"
+    },
+    "cat.spices": {
+      "name": "Épices"
+    },
+    "cat.sugar": {
+      "name": "Sucre"
+    },
+    "cat.suze": {
+      "name": "Suze"
+    },
+    "cat.syrup.demerara": {
+      "name": "Sirop de demerara"
+    },
+    "cat.syrup.honey": {
+      "name": "Sirop de miel"
+    },
+    "cat.syrup.passion-fruit": {
+      "name": "Sirop de fruit de la passion"
+    },
+    "cat.syrup.raspberry": {
+      "name": "Sirop de framboise"
+    },
+    "cat.syrup.simple": {
+      "name": "Sirop de sucre"
+    },
+    "cat.tequila": {
+      "name": "Tequila blanco"
+    },
+    "cat.tonic-water": {
+      "name": "Tonic"
+    },
+    "cat.triple-sec": {
+      "name": "Triple sec"
+    },
+    "cat.vanilla-extract": {
+      "name": "Extrait de vanille"
+    },
+    "cat.vermouth.dry": {
+      "name": "Vermouth sec"
+    },
+    "cat.vermouth.sweet": {
+      "name": "Vermouth rouge"
+    },
+    "cat.vodka": {
+      "name": "Vodka"
+    },
+    "cat.vodka.citrus": {
+      "name": "Vodka citron"
+    },
+    "cat.vodka.vanilla": {
+      "name": "Vodka vanille"
+    },
+    "cat.water": {
+      "name": "Eau"
+    },
+    "cat.whiskey.bourbon": {
+      "name": "Bourbon"
+    },
+    "cat.whiskey.irish": {
+      "name": "Whiskey irlandais"
+    },
+    "cat.whiskey.rye": {
+      "name": "Rye"
+    },
+    "cat.whisky.islay": {
+      "name": "Single malt d'Islay"
+    },
+    "cat.whisky.scotch": {
+      "name": "Blended Scotch"
+    },
+    "cat.wine.red": {
+      "name": "Vin rouge"
+    },
+    "cat.wine.white": {
+      "name": "Vin blanc sec"
+    },
+    "cat.worcestershire": {
+      "name": "Sauce Worcestershire"
+    }
+  },
+  "ingredients": {
+    "absinthe": "Absinthe",
+    "agave": "Sirop d'agave",
+    "allspice-dram": "Allspice dram",
+    "amaretto": "Amaretto",
+    "amaro-nonino": "Amaro Nonino",
+    "amontillado": "Xérès amontillado",
+    "angostura": "Angostura bitters",
+    "aperol": "Aperol",
+    "apricot-brandy": "Liqueur d'abricot",
+    "averna": "Averna",
+    "basil": "Basilic",
+    "benedictine": "Bénédictine",
+    "berries": "Fruits rouges",
+    "black-pepper": "Poivre noir",
+    "blue-curacao": "Curaçao bleu",
+    "bourbon": "Bourbon",
+    "butter": "Beurre",
+    "cachaca": "Cachaça",
+    "calvados": "Calvados",
+    "campari": "Campari",
+    "celery": "Céleri",
+    "celery-salt": "Sel de céleri",
+    "chamomile-cordial": "Sirop de camomille",
+    "cherries": "Cerises à cocktail",
+    "cherry-liqueur": "Liqueur de cerise",
+    "chili": "Piments",
+    "cinnamon": "Cannelle",
+    "citrus-vodka": "Vodka citron",
+    "cloves": "Clous de girofle",
+    "cocktail-onions": "Oignons à cocktail",
+    "coconut-cream": "Crème de coco",
+    "coffee": "Café",
+    "coffee-liqueur": "Liqueur de café",
+    "cognac": "Cognac et brandy",
+    "cola": "Cola",
+    "cranberry-juice": "Jus de cranberry",
+    "cream": "Crème liquide",
+    "creme-de-cacao": "Crème de cacao",
+    "creme-de-cassis": "Crème de cassis",
+    "creme-de-menthe": "Crème de menthe",
+    "creme-de-mure": "Crème de mûre",
+    "creme-de-violette": "Crème de violette",
+    "cucumber": "Concombres",
+    "cynar": "Cynar",
+    "dark-rum": "Rhum ambré et vieux",
+    "demerara-syrup": "Sirop de demerara",
+    "donns-mix": "Donn's mix",
+    "drambuie": "Drambuie",
+    "dry-vermouth": "Vermouth sec",
+    "eggs": "Œufs",
+    "elderflower-cordial": "Sirop de fleur de sureau",
+    "falernum": "Falernum",
+    "fernet-branca": "Fernet-Branca",
+    "fino": "Xérès fino",
+    "frangelico": "Frangelico",
+    "galliano": "Galliano",
+    "gin": "Gin",
+    "ginger": "Gingembre",
+    "ginger-ale": "Ginger ale",
+    "ginger-beer": "Ginger beer",
+    "grapefruit": "Pamplemousses",
+    "grapefruit-juice": "Jus de pamplemousse",
+    "grapefruit-soda": "Soda au pamplemousse",
+    "grapes": "Raisins",
+    "grappa": "Grappa",
+    "green-chartreuse": "Chartreuse verte",
+    "grenadine": "Sirop de grenadine",
+    "honey": "Miel",
+    "honey-syrup": "Sirop de miel",
+    "irish-cream": "Crème de whiskey irlandais",
+    "irish-whiskey": "Whiskey irlandais",
+    "islay-whisky": "Single malt d'Islay",
+    "lager": "Bière blonde",
+    "lemon": "Citrons",
+    "lemon-juice": "Jus de citron",
+    "lemon-lime-soda": "Limonade",
+    "lillet-blanc": "Lillet blanc",
+    "lime": "Citrons verts",
+    "lime-juice": "Jus de citron vert",
+    "limoncello": "Limoncello",
+    "maraschino": "Liqueur de marasquin",
+    "mezcal": "Mezcal",
+    "milk": "Lait",
+    "mint": "Menthe",
+    "nutmeg": "Noix de muscade",
+    "old-tom-gin": "Old Tom gin",
+    "olives": "Olives",
+    "orange": "Oranges",
+    "orange-bitters": "Orange bitters",
+    "orange-flower-water": "Eau de fleur d'oranger",
+    "orange-juice": "Jus d'orange",
+    "orange-liqueur": "Liqueur d'orange",
+    "orange-marmalade": "Marmelade d'orange",
+    "orgeat": "Sirop d'orgeat",
+    "palo-cortado": "Xérès palo cortado",
+    "passion-fruit": "Fruits de la passion",
+    "passion-fruit-liqueur": "Liqueur de fruit de la passion",
+    "passion-fruit-syrup": "Sirop de fruit de la passion",
+    "peach-liqueur": "Liqueur de pêche",
+    "peychauds": "Peychaud's bitters",
+    "pimms": "Pimm's No. 1",
+    "pineapple": "Ananas",
+    "pineapple-juice": "Jus d'ananas",
+    "pisco": "Pisco",
+    "raspberry-liqueur": "Liqueur de framboise",
+    "raspberry-syrup": "Sirop de framboise",
+    "red-wine": "Vin rouge",
+    "rhum-agricole": "Rhum agricole",
+    "rum": "Rhum",
+    "rye": "Rye",
+    "salt": "Sel",
+    "scotch": "Scotch whisky",
+    "simple-syrup": "Sirop de sucre",
+    "sloe-gin": "Sloe gin",
+    "soda-water": "Eau gazeuse",
+    "sour-apple-liqueur": "Liqueur de pomme verte",
+    "sparkling-wine": "Champagne et vin effervescent",
+    "star-anise": "Anis étoilé",
+    "sugar": "Sucre",
+    "sugar-cane-juice": "Jus de canne",
+    "suze": "Suze",
+    "sweet-vermouth": "Vermouth rouge",
+    "tabasco": "Sauce piquante",
+    "tawny-port": "Porto tawny",
+    "tequila": "Tequila",
+    "tomato-juice": "Jus de tomate",
+    "tonic-water": "Tonic",
+    "vanilla-extract": "Extrait de vanille",
+    "vanilla-sugar": "Sucre vanillé",
+    "vanilla-vodka": "Vodka vanille",
+    "vodka": "Vodka",
+    "water": "Eau",
+    "white-peach-puree": "Purée de pêche blanche",
+    "white-rum": "Rhum blanc",
+    "white-wine": "Vin blanc sec",
+    "worcestershire": "Sauce Worcestershire",
+    "yellow-chartreuse": "Chartreuse jaune"
+  },
+  "shelves": {
+    "spirits": "Spiritueux",
+    "liqueurs": "Liqueurs",
+    "vermouthAndWine": "Vermouths et vins",
+    "bitters": "Bitters",
+    "syrups": "Sirops et sucre",
+    "juiceAndFresh": "Jus et produits frais",
+    "mixers": "Softs",
+    "dairyAndEgg": "Produits laitiers et œufs",
+    "other": "Autres"
+  }
+}
