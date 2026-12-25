@@ -15,11 +15,14 @@ public struct Catalog: Codable, Sendable {
     case unsupportedSchema(Int)
   }
 
-  public static func bundled() throws -> Catalog {
+  /// The bundled catalog, in the interface's language unless `translated` is false (the English
+  /// names recipes store).
+  public static func bundled(translated: Bool = true) throws -> Catalog {
     guard let url = Bundle.module.url(forResource: "catalog", withExtension: "json") else {
       throw LoadError.missingResource
     }
     let catalog = try decode(Data(contentsOf: url))
+    guard translated else { return catalog }
     return CatalogTranslations.current?.translated(catalog) ?? catalog
   }
 

@@ -33,6 +33,9 @@ public struct RecipeTranslations: Sendable {
   public let recipes: [RecipeID: Entry]
   let ingredients: [String: String]
   let notes: [String: String]
+  /// English ingredient name, as recipes write it ("Fresh lime juice"), to its translation
+  /// ("Jus de citron vert frais"): for reading text typed in this language back to English names.
+  public let ingredientNames: [String: String]
 
   public static let english = RecipeTranslations(
     language: "en", recipes: [:], ingredients: [:], notes: [:])
@@ -54,6 +57,7 @@ public struct RecipeTranslations: Sendable {
   ) {
     self.language = language
     self.recipes = recipes
+    self.ingredientNames = ingredients
     self.ingredients = Self.folded(ingredients)
     self.notes = Self.folded(notes)
   }
@@ -120,6 +124,11 @@ extension Recipe {
   /// Other names to search by: the aliases, then those used in the interface's language.
   public func searchAliases(_ translations: RecipeTranslations = .current) -> [String] {
     (aliases ?? []) + (translations.entry(for: self)?.aliases ?? [])
+  }
+
+  /// Every name to find the drink by: its own, then `searchAliases`.
+  public func searchNames(_ translations: RecipeTranslations = .current) -> [String] {
+    [name] + searchAliases(translations)
   }
 }
 

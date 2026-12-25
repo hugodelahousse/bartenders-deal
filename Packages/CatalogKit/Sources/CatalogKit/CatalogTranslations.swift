@@ -81,4 +81,7 @@ public struct CatalogTranslations: Decodable, Sendable {
   }
 
   func shelf(_ shelf: IngredientShelf) -> String? { shelves[shelf.rawValue] }
+
+  /// An item's name in this language, if it has one ("Citron vert" for `cat.lime`).
+  public func itemName(_ id: CatalogItemID) -> String? { items[id]?.name }
 }

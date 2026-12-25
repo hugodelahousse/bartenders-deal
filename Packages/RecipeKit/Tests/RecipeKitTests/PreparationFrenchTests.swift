@@ -71,7 +71,8 @@ struct PreparationFrenchTests {
   @Test func rimAndRinse() {
     #expect(PreparationInstruction("Givrer le bord du verre avec du sel.").rim)
     #expect(PreparationInstruction("Givrer la moitié du bord avec du sucre.").halfRim)
-    #expect(PreparationInstruction("Réchauffer le verre à l'eau chaude, puis jeter l'eau.").warmRinse)
+    #expect(
+      PreparationInstruction("Réchauffer le verre à l'eau chaude, puis jeter l'eau.").warmRinse)
   }
 
   @Test func sidesStrawsAndCollective() {

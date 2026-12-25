@@ -46,11 +46,13 @@ public final class RecipeDraftParser {
   private var nextSession: LanguageModelSession?
 
   /// - Parameters:
-  ///   - catalog: known ingredients names are matched to; the bundled catalog by default.
+  ///   - catalog: known ingredients names are matched to; the bundled catalog by default, in
+  ///     English, the names recipes store (French names still match: `IngredientMatcher`).
   ///   - knownIngredientNames: more names to match, e.g. the library's ingredient lines.
   ///   - volumeUnit: `.ml` or `.oz`; volumes are converted to it.
   public init(
-    catalog: Catalog? = try? Catalog.bundled(), knownIngredientNames: [String] = [],
+    catalog: Catalog? = try? Catalog.bundled(translated: false),
+    knownIngredientNames: [String] = [],
     volumeUnit: MeasureUnit = .ml
   ) {
     assembler = RecipeAssembler(
@@ -160,10 +162,22 @@ public final class RecipeDraftParser {
     split it into its parts. Copy ingredient lines exactly as written, amount included; never \
     convert or invent amounts. Leave out anything the text doesn't say.
 
+    The text may be in French. Copy its lines and steps in French as written, but always give \
+    each ingredient's usual English name.
+
     Example: "Manhattan. 2oz rye, 3/4 sweet vermouth, couple dashes angostura, stir, coupe, cherry"
     → name "Manhattan"; ingredients "2oz rye" (rye whiskey), "3/4 sweet vermouth" \
     (sweet vermouth), "couple dashes angostura" (Angostura bitters); garnishes "cherry"; \
     technique stir; glass cocktail; ice unstated; steps none.
+
+    Example: "Mojito : 6 feuilles de menthe, 4,5 cl de rhum blanc, 2,5 cl de jus de citron vert, \
+    2 cuillères de bar de sucre, compléter à l'eau gazeuse. Piler la menthe avec le sucre, \
+    servir sur glace pilée, décorer d'un brin de menthe"
+    → name "Mojito"; ingredients "6 feuilles de menthe" (mint), "4,5 cl de rhum blanc" \
+    (white rum), "2,5 cl de jus de citron vert" (lime juice), "2 cuillères de bar de sucre" \
+    (sugar), "compléter à l'eau gazeuse" (soda water); garnishes "brin de menthe"; \
+    technique muddle; glass unstated; ice crushed; steps "Piler la menthe avec le sucre.", \
+    "Servir sur glace pilée."
     """
 }
 
@@ -181,7 +195,7 @@ struct FreeformRecipe {
 
   @Guide(
     description:
-      "The preparation steps the text gives, as short imperative sentences; empty if it gives none",
+      "The preparation steps the text gives, as short imperative sentences in the text's language; empty if it gives none",
     .maximumCount(8))
   var steps: [String]
 

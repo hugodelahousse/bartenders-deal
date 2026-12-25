@@ -51,10 +51,19 @@ struct RecipeAssembler: Sendable {
     // Garnishes: free text is fine; only made-up ones are flagged.
     var garnishes: [ParsedIngredient] = []
     for text in sketch.garnishes {
-      let line = LineAmount(text)
+      var line = LineAmount(text)
+      // "rondelle d'orange", "slice of orange": the cut is part of the garnish's name, not a count.
+      if !text.contains(where: \.isNumber),
+        case .measured(1, nil, let unit)? = line.amount, [.slice, .wedge, .sprig].contains(unit)
+      {
+        line.amount = nil
+        line.name = LineAmount.cleanName(
+          LineAmount.prepare(text).replacingOccurrences(
+            of: #"\(.*\)"#, with: "", options: .regularExpression))
+      }
       guard !line.name.isEmpty else { continue }
       let match = matcher.match(line.name)
-      let name = match.map { Self.sameWords($0.name, line.name) ? $0.name : nil } ?? nil
+      let name = match.map { Self.sameWords($0.matchedName, line.name) ? $0.name : nil } ?? nil
       let count: Amount? =
         if case .bare(let value, let upTo)? = line.amount {
           .measured(Measure(value, upTo: upTo, .piece))
@@ -166,7 +175,13 @@ struct RecipeAssembler: Sendable {
   private static func isCitrus(_ name: String) -> Bool {
     let words = IngredientMatcher.words(name)
     return words.count == 1 && ["lime", "lemon", "orange", "grapefruit"].contains(words[0])
+      || frenchCitrus.contains(words.joined(separator: " "))
   }
+
+  /// "citron vert" poured by volume is its juice, like "lime".
+  private static let frenchCitrus: Set<String> = [
+    "citron", "citron vert", "orange", "pamplemousse", "citrons", "citrons verts",
+  ]
 
   /// Things counted rather than poured: "1 egg white", "2 strawberries", "3 cherries".
   private static func isCounted(_ name: String) -> Bool {
@@ -176,8 +191,16 @@ struct RecipeAssembler: Sendable {
       "cherry", "cherries", "olive", "olives", "lime", "limes", "lemon", "lemons", "orange",
       "kumquat", "cube", "cubes", "leaf", "leaves", "sprig", "sprigs", "bean", "beans", "clove",
       "cloves", "pod", "pods", "slice", "slices", "wedge", "wedges", "grape", "grapes",
+      // French
+      "oeuf", "oeufs", "blanc", "blancs", "jaune", "jaunes", "fraise", "fraises", "framboises",
+      "mures", "cerise", "cerises", "citron", "citrons", "feuille", "feuilles", "brin", "brins",
+      "rondelle", "rondelles", "quartier", "quartiers", "morceau", "morceaux", "grain", "grains",
+      "clou", "clous", "raisin", "raisins",
     ]
-    let poured: Set<String> = ["juice", "syrup", "liqueur", "cream", "water", "puree", "brandy"]
+    let poured: Set<String> = [
+      "juice", "syrup", "liqueur", "cream", "water", "puree", "brandy", "jus", "sirop", "creme",
+      "eau",
+    ]
     return words.contains { counted.contains($0) } && !words.contains { poured.contains($0) }
   }
 
@@ -193,7 +216,10 @@ struct RecipeAssembler: Sendable {
       candidates = candidates.map { text in
         let words = IngredientMatcher.words(text)
         let citrus = ["lime", "lemon", "orange", "grapefruit", "limes", "lemons"]
-        return words.count == 1 && citrus.contains(words[0]) ? text + " juice" : text
+        if words.count == 1 && citrus.contains(words[0]) { return text + " juice" }
+        // "2 cl de citron vert" → jus de citron vert
+        if Self.frenchCitrus.contains(words.joined(separator: " ")) { return "jus de " + text }
+        return text
       }
     }
     for candidate in candidates {
@@ -306,6 +332,9 @@ struct RecipeAssembler: Sendable {
       }
     }
     keywords.formUnion(["ice", "up", "crushed", "cubes", "cube", "served", "over", "neat", "glass"])
+    keywords.formUnion([
+      "glace", "glacons", "glacon", "pilee", "verre", "servir", "servi", "sur", "sans", "melange",
+    ])
     var leftovers: [String] = []
     for line in source.components(separatedBy: .newlines) {
       for chunk in RecipeSketch.chunks(line, matcher: matcher) {
@@ -322,7 +351,8 @@ struct RecipeAssembler: Sendable {
 
   private static let stopwords: Set<String> = [
     "the", "and", "with", "into", "for", "then", "that", "this", "your", "you", "some", "about",
-    "until", "from", "over",
+    "until", "from", "over", "les", "des", "dans", "avec", "puis", "pour", "une", "sur", "bien",
+    "jusqu", "que", "qui", "votre",
   ]
 
   // MARK: Text

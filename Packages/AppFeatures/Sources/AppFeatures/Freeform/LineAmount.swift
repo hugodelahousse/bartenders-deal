@@ -15,6 +15,10 @@ enum WrittenAmount: Equatable {
 /// "2oz rye" → 2 oz · "rye"; "couple dashes angostura" → 2 dashes · "angostura";
 /// "top with soda" → top up · "soda"; "half an ounce of lime juice, fresh" → ½ oz · "lime juice"
 /// · note "fresh".
+///
+/// French lines read the same way (#247): "4,5 cl de gin" → 45 ml · "gin"; "2 traits d'Angostura"
+/// → 2 dashes · "angostura"; "1 cuillère de bar de sirop" → 1 barspoon · "sirop"; "compléter à
+/// l'eau gazeuse" → top up · "eau gazeuse". The decimal comma and "de"/"d'" stay out of the name.
 struct LineAmount: Equatable {
   var amount: WrittenAmount?
   var name: String
@@ -29,7 +33,9 @@ struct LineAmount: Equatable {
     var text = Self.prepare(line)
     // Qualifiers first, so they don't end up in the name.
     if let range = text.range(
-      of: #"\(?\b(optional|if you like|if desired)\b\)?"#, options: .regularExpression)
+      of:
+        #"\(?\b(optional|if you like|if desired|facultatifs?|facultatives?|optionnel(le)?s?|si vous le souhaitez)(?![\p{L}])\)?"#,
+      options: .regularExpression)
     {
       isOptional = true
       text.removeSubrange(range)
@@ -40,7 +46,10 @@ struct LineAmount: Equatable {
       if !inside.isEmpty { notes.append(inside) }
       text.removeSubrange(open...close)
     }
-    if let range = text.range(of: #"\bto taste\b"#, options: .regularExpression) {
+    if let range = text.range(
+      of: #"\b(to taste|selon (le|votre) goût|au goût|à volonté)(?![\p{L}])"#,
+      options: .regularExpression)
+    {
       text.removeSubrange(range)
       amount = .approximate(.toTaste, nil)
     }
@@ -57,6 +66,7 @@ struct LineAmount: Equatable {
     }
 
     var rest = tokens.joined(separator: " ")
+      .replacingOccurrences(of: "d' ", with: "d'").replacingOccurrences(of: "l' ", with: "l'")
     // "lime juice, freshly squeezed": what follows the first comma qualifies the name.
     if let comma = rest.firstIndex(of: ",") {
       let after = rest[rest.index(after: comma)...].trimmingCharacters(in: .whitespaces)
@@ -64,6 +74,13 @@ struct LineAmount: Equatable {
       rest = String(rest[..<comma])
     }
     rest = Self.cleanName(rest)
+
+    // "1 morceau de sucre" is a sugar cube; other "morceaux" are pieces.
+    if case .measured(let value, let upTo, .piece)? = amount, Self.isSugar(rest),
+      line.lowercased().contains("morceau")
+    {
+      amount = .measured(value, upTo: upTo, .cube)
+    }
 
     // "6 mint leaves", "2 lime wedges", "1 sugar cube": the count unit comes after the name.
     if case .bare(let value, let upTo)? = amount, let (unit, name) = Self.trailingCountUnit(rest) {
@@ -78,7 +95,12 @@ struct LineAmount: Equatable {
 
   /// Lowercased, vulgar fractions spelled out, numbers split from units ("2oz" → "2 oz").
   static func prepare(_ line: String) -> String {
-    var text = line.lowercased()
+    var text = line.lowercased().replacingOccurrences(of: "’", with: "'")
+    // The decimal comma: "4,5 cl" is 4.5 cl, never two parts of a list.
+    text = text.replacingOccurrences(
+      of: #"(\d),(\d)"#, with: "$1.$2", options: .regularExpression)
+    // "demi-cuillère", "c. à c."
+    text = text.replacingOccurrences(of: "demi-", with: "demi ")
     for (glyph, fraction) in vulgarFractions {
       text = text.replacingOccurrences(of: String(glyph), with: " \(fraction) ")
     }
@@ -90,9 +112,9 @@ struct LineAmount: Equatable {
     // "1 -1/2" and "1-1/2" are mixed numbers, not ranges.
     text = text.replacingOccurrences(
       of: #"\b(\d+)\s*-\s*(\d+/\d+)"#, with: "$1 $2", options: .regularExpression)
-    // "6 - 8" → "6-8", "6 to 8" → "6-8" between numbers.
+    // "6 - 8" → "6-8", "6 to 8" → "6-8" between numbers, and the French "6 à 8".
     text = text.replacingOccurrences(
-      of: #"(\d)\s*(-|to)\s*(\d)"#, with: "$1-$3", options: .regularExpression)
+      of: #"(\d)\s*(-|to|à|a)\s*(\d)"#, with: "$1-$3", options: .regularExpression)
     return text
   }
 
@@ -101,6 +123,25 @@ struct LineAmount: Equatable {
       .split(whereSeparator: \.isWhitespace)
       .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ":;*•")) }
       .filter { !$0.isEmpty && $0 != "-" }
+      .flatMap(splitElision)
+  }
+
+  /// French elisions as their own token, so "d'angostura" reads as "d'" + "angostura".
+  private static func splitElision(_ token: String) -> [String] {
+    for prefix in ["d'", "l'", "qu'"] where token.hasPrefix(prefix) && token.count > prefix.count {
+      return [prefix, String(token.dropFirst(prefix.count))]
+    }
+    return [token]
+  }
+
+  /// Folded for comparing with the word lists: "complétez" → "completez".
+  private static func folded(_ token: String) -> String {
+    token.folding(options: [.diacriticInsensitive], locale: nil)
+  }
+
+  private static func isSugar(_ name: String) -> Bool {
+    let words = IngredientMatcher.words(name)
+    return words.first == "sucre" || words.first == "sugar"
   }
 
   private static let vulgarFractions: [Character: String] = [
@@ -120,6 +161,11 @@ struct LineAmount: Equatable {
     }
     func finish(_ found: Found) -> Found {
       if peek() == "of" { i += 1 }
+      // "de", "d'", "de la", "du", "des"
+      if let word = peek(), ["de", "d'", "du", "des"].contains(word) {
+        i += 1
+        if word == "de", let next = peek(), ["la", "l'"].contains(next) { i += 1 }
+      }
       tokens.removeFirst(i)
       return found
     }
@@ -131,14 +177,26 @@ struct LineAmount: Equatable {
       if i > 1 || first == "top" { return finish((.approximate(.topUp, nil), false)) }
       i = 0
     }
+    // "compléter à l'eau gazeuse", "compléter de tonic", "allonger au ginger beer"
+    if let first = peek().map(folded), Self.frenchTopVerbs.contains(first) {
+      i += 1
+      while let word = peek().map(folded),
+        ["a", "au", "avec", "de", "d'", "du", "la", "l'", "le", "par"]
+          .contains(word)
+      {
+        i += 1
+      }
+      tokens.removeFirst(i)
+      return (.approximate(.topUp, nil), false)
+    }
 
     // Articles and "a couple of", "a few", "several", "a splash of".
     var sawArticle = false
-    if let first = peek(), first == "a" || first == "an" {
+    if let first = peek(), ["a", "an", "un", "une"].contains(first) {
       sawArticle = true
       i += 1
     }
-    if let word = peek(), ["few", "several", "some"].contains(word) {
+    if let word = peek(), ["few", "several", "some", "quelques", "plusieurs"].contains(word) {
       i += 1
       if let unit = peek().flatMap(unit) {
         i += 1
@@ -146,7 +204,15 @@ struct LineAmount: Equatable {
       }
       return word == "some" ? nil : finish((.approximate(.few, nil), false))
     }
-    if let word = peek(), ["splash", "splashes", "dribble", "drizzle"].contains(word) {
+    if let word = peek(),
+      ["splash", "splashes", "dribble", "drizzle", "filet", "soupçon", "giclée"]
+        .contains(word)
+    {
+      i += 1
+      return finish((.approximate(.splash, nil), false))
+    }
+    // "un peu de"
+    if sawArticle, peek() == "peu" {
       i += 1
       return finish((.approximate(.splash, nil), false))
     }
@@ -154,7 +220,9 @@ struct LineAmount: Equatable {
     guard let (value, upTo) = number(at: &i, in: tokens) else {
       // "a dash of", "a barspoon of": the article is the number.
       // "pinch of salt", "dash orange bitters": a unit alone is one of it.
-      if i == (sawArticle ? 1 : 0), let found = peek().flatMap(unit) ?? twoWordUnit(peek(), peek(1))
+      if i == (sawArticle ? 1 : 0),
+        let found = multiWordUnit(tokens, at: i) ?? peek().flatMap(unit)
+          ?? twoWordUnit(peek(), peek(1))
       {
         i += found.width
         let total = 1 + andAHalf(at: &i, in: tokens)
@@ -170,7 +238,10 @@ struct LineAmount: Equatable {
       i += 1
       return finish((.approximate(.splash, nil), false))
     }
-    guard let found = peek().flatMap(unit) ?? twoWordUnit(peek(), peek(1)) else {
+    guard
+      let found = multiWordUnit(tokens, at: i) ?? peek().flatMap(unit)
+        ?? twoWordUnit(peek(), peek(1))
+    else {
       return finish((.bare(total, upTo: upTo), false))
     }
     i += found.width
@@ -183,7 +254,8 @@ struct LineAmount: Equatable {
   private static func trailingAmount(_ tokens: inout [String]) -> Found? {
     let joined = tokens.joined(separator: " ")
     if let range = joined.range(
-      of: #"[\s,]*\b(to top|to fill|top( up)?|fill( up)?)\s*$"#, options: .regularExpression),
+      of: #"[\s,]*\b(to top|to fill|top( up)?|fill( up)?|pour compléter|à compléter|en top)\s*$"#,
+      options: .regularExpression),
       range.lowerBound > joined.startIndex
     {
       tokens = Self.tokens(String(joined[..<range.lowerBound]))
@@ -214,6 +286,10 @@ struct LineAmount: Equatable {
 
   private static func andAHalf(at i: inout Int, in tokens: [String]) -> Double {
     let rest = tokens.dropFirst(i).prefix(3)
+    if rest.starts(with: ["et", "demi"]) || rest.starts(with: ["et", "demie"]) {
+      i += 2
+      return 0.5
+    }
     if rest.starts(with: ["and", "a", "half"]) || rest.starts(with: ["&", "a", "half"]) {
       i += 3
       return 0.5
@@ -297,6 +373,13 @@ struct LineAmount: Equatable {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "half": 0.5, "quarter": 0.25,
     "three-quarters": 0.75, "three-quarter": 0.75, "single": 1, "double": 2,
+    "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
+    "onze": 11, "douze": 12, "demi": 0.5, "demie": 0.5,
+  ]
+
+  /// "compléter", "allonger": the French top.
+  private static let frenchTopVerbs: Set<String> = [
+    "completer", "completez", "complete", "allonger", "allongez", "rallonger",
   ]
 
   // MARK: Units
@@ -315,6 +398,11 @@ struct LineAmount: Equatable {
     switch token {
     case "cl", "centiliter", "centiliters", "centilitre", "centilitres":
       return FoundUnit(unit: .ml, factor: 10)
+    case "dose", "doses":  // a French "dose" is a jigger's measure: say so
+      return FoundUnit(unit: .ml, factor: 40, uncertain: true)
+    case "cuillère", "cuillères", "cuillere", "cuilleres", "cuiller", "cuillers":
+      // On its own in a cocktail recipe, a bar spoon; but it could be any spoon.
+      return FoundUnit(unit: .barSpoon, uncertain: true)
     case "part", "parts":  // proportions: read as ounces, but say so
       return FoundUnit(unit: .oz, uncertain: true)
     case "shot", "shots", "jigger", "jiggers":
@@ -323,6 +411,22 @@ struct LineAmount: Equatable {
       return FoundUnit(unit: nil)
     default:
       return nil
+    }
+  }
+
+  /// "cuillère de bar", "cuillère à café", "c. à s.": French spoons, three words.
+  private static func multiWordUnit(_ tokens: [String], at i: Int) -> FoundUnit? {
+    guard i + 2 < tokens.count else { return nil }
+    let first = folded(tokens[i]).trimmingCharacters(in: .punctuationCharacters)
+    let middle = folded(tokens[i + 1])
+    let last = folded(tokens[i + 2]).trimmingCharacters(in: .punctuationCharacters)
+    let spoon = ["cuillere", "cuilleres", "cuiller", "cuillers", "c"].contains(first)
+    guard spoon else { return nil }
+    switch (middle, last) {
+    case ("de", "bar"), ("a", "melange"): return FoundUnit(unit: .barSpoon, width: 3)
+    case ("a", "cafe"), ("a", "c"), ("a", "the"): return FoundUnit(unit: .teaspoon, width: 3)
+    case ("a", "soupe"), ("a", "s"): return FoundUnit(unit: .tablespoon, width: 3)
+    default: return nil
     }
   }
 
@@ -352,6 +456,13 @@ struct LineAmount: Equatable {
     "cube": .cube, "cubes": .cube,
     "pinch": .pinch, "pinches": .pinch,
     "piece": .piece, "pieces": .piece, "whole": .piece,
+    // French (#247)
+    "trait": .dash, "traits": .dash, "goutte": .drop, "gouttes": .drop,
+    "feuille": .leaf, "feuilles": .leaf, "brin": .sprig, "brins": .sprig,
+    "rondelle": .slice, "rondelles": .slice, "tranche": .slice, "tranches": .slice,
+    "quartier": .wedge, "quartiers": .wedge, "pincée": .pinch, "pincées": .pinch,
+    "pincee": .pinch, "pincees": .pinch, "morceau": .piece, "morceaux": .piece,
+    "càc": .teaspoon, "cac": .teaspoon, "càs": .tablespoon,
   ]
 
   /// "mint leaves" → leaf · "mint"; "lime wedges" → wedge · "lime".
@@ -368,11 +479,16 @@ struct LineAmount: Equatable {
   static func cleanName(_ text: String) -> String {
     var words = text.split(separator: " ").map(String.init)
     while let first = words.first,
-      ["of", "the", "with", "some", "a", "an", "and", "lots", "plenty", "more"].contains(first)
+      [
+        "of", "the", "with", "some", "a", "an", "and", "lots", "plenty", "more", "de", "d'", "du",
+        "des", "la", "le", "les", "l'", "un", "une", "avec", "à", "au", "aux",
+      ].contains(first)
     {
       words.removeFirst()
     }
-    while let last = words.last, ["of", "and", "&", ",", ".", "to", "with", "plus"].contains(last) {
+    while let last = words.last,
+      ["of", "and", "&", ",", ".", "to", "with", "plus", "de", "d'", "et", "avec"].contains(last)
+    {
       words.removeLast()
     }
     return words.joined(separator: " ")
