@@ -48,7 +48,9 @@ enum PageReader {
     if text.hasSuffix("."), words.count > 8 { return false }
     // "Slice off three coins of cucumber": a step, not one slice.
     let first = words[0].lowercased()
-    if ["slice", "add", "shake", "stir", "strain", "pour", "combine", "muddle"].contains(first) {
+    if ["slice", "add", "shake", "stir", "strain", "pour", "combine", "muddle"].contains(first)
+      || WebLine.isFrenchVerb(first)
+    {
       return false
     }
     let line = LineAmount(WebLine.normalized(text))
@@ -89,9 +91,12 @@ enum PageReader {
     -> Bool
   {
     blocks[max(0, index - 3)..<index].contains { block in
-      let lower = block.text.lowercased()
+      let lower = WebLine.folded(block.text)
       return lower.count <= 40
-        && ["ingredient", "recipe", "you'll need", "you will need", "what you need"].contains {
+        && [
+          "ingredient", "recipe", "you'll need", "you will need", "what you need", "recette",
+          "il vous faut", "il faut",
+        ].contains {
           lower.contains($0)
         }
     }
@@ -137,13 +142,15 @@ enum PageReader {
     return steps.map(WebLine.unshouted).filter { $0.count > 2 }
   }
 
+  /// Folded: "Préparation", "Méthode", "Étapes", "Réalisation" in French.
   private static let strongMethodWords = [
-    "method", "instructions", "directions", "preparation", "steps",
+    "method", "instructions", "directions", "preparation", "steps", "methode", "etapes",
+    "realisation", "progression",
   ]
-  private static let weakMethodWords = ["how to make", "to make"]
+  private static let weakMethodWords = ["how to make", "to make", "comment faire", "pour realiser"]
 
   private static func isMethodHeading(_ text: String, words: [String]) -> Bool {
-    let lower = text.lowercased().trimmingCharacters(in: .punctuationCharacters)
+    let lower = WebLine.folded(text).trimmingCharacters(in: .punctuationCharacters)
     let head = lower.split(separator: ":").first.map(String.init) ?? lower
     return head.count <= 24 && words.contains { head.hasPrefix($0) }
   }
@@ -155,7 +162,8 @@ enum PageReader {
   }
 
   private static func isGarnishLabel(_ text: String) -> Bool {
-    text.lowercased().trimmingCharacters(in: .punctuationCharacters) == "garnish"
+    ["garnish", "decoration", "garniture"].contains(
+      WebLine.folded(text).trimmingCharacters(in: .punctuationCharacters.union(.whitespaces)))
   }
 
   /// A sentence that starts with a bar verb: "Combine all ingredients with ice and shake".
@@ -165,6 +173,7 @@ enum PageReader {
       of: #"^\s*(step\s*)?\d+[.):]?\s*"#, with: "", options: .regularExpression)
     let first = lower.split(whereSeparator: { !$0.isLetter }).first.map(String.init) ?? ""
     return WebLine.methodVerbs.contains(first) || lower.hasPrefix("if ")
+      || WebLine.isFrenchVerb(first)
   }
 
   // MARK: Title
@@ -181,7 +190,10 @@ enum PageReader {
         && lower.range(
           of: #"\b(19|20)\d\d\b|^(by|makes|serves|servings?|yield)\b"#, options: .regularExpression)
           == nil
-        && !["ingredients", "recipe", "method", "share", "print", "save"].contains(lower)
+        && ![
+          "ingredients", "recipe", "method", "share", "print", "save", "ingrédients", "recette",
+          "préparation", "partager", "imprimer",
+        ].contains(lower)
         && !WebRecipe.isBoilerplate(text)
     }?.text
   }
@@ -193,7 +205,8 @@ enum PageReader {
     blocks[max(0, index - 6)..<index].reversed().first { block in
       let lower = block.text.lowercased()
       return lower.count <= 30
-        && ["serving", "serves", "makes", "yield"].contains { lower.contains($0) }
+        && ["serving", "serves", "makes", "yield", "pour ", "personne", "portion", "verre"]
+          .contains { lower.contains($0) }
         && lower.contains(where: \.isNumber)
     }?.text
   }

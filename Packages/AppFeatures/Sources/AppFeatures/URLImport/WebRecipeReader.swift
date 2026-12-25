@@ -105,13 +105,28 @@ enum WebLine {
     let iceWords: Set<String> = [
       "ice", "cubed", "crushed", "cubes", "cube", "large", "big", "lots", "of", "to", "serve",
       "for", "serving", "shaking", "and", "plenty", "cracked",
+      // French, folded: "Glaçons", "Glace pilée pour servir"
+      "glace", "glacons", "glacon", "pilee", "concassee", "de", "pour", "servir", "en", "cubes",
+      "gros", "et", "le", "la", "du", "shaker",
     ]
+    let foldedWords = words.map(folded)
     if words.contains("ice"), words.allSatisfy(iceWords.contains) { return .ice }
+    if foldedWords.contains(where: { $0 == "glace" || $0.hasPrefix("glacon") }),
+      foldedWords.allSatisfy(iceWords.contains)
+    {
+      return .ice
+    }
     if let garnish = garnishText(text) { return .garnish(garnish) }
     let line = LineAmount(text)
     // "2 cups (500 ml) ice cubes"
     let nameWords = line.name.split(whereSeparator: { !$0.isLetter }).map(String.init)
     if nameWords.contains("ice"), nameWords.allSatisfy(iceWords.contains) { return .ice }
+    let foldedName = nameWords.map(folded)
+    if foldedName.contains(where: { $0 == "glace" || $0.hasPrefix("glacon") }),
+      foldedName.allSatisfy(iceWords.contains)
+    {
+      return .ice
+    }
     let namesGarnish: Bool =
       switch line.amount {
       case nil: words.contains(where: garnishWords.contains)
@@ -137,6 +152,10 @@ enum WebLine {
       #"(?i)^\s*(to\s+)?garnish(es)?\s*:\s*(?<g>.+)$"#,
       #"(?i)^(?<g>.+?)[\s,]*\(?\s*(for|to|as)\s+(the\s+)?(garnish|garnishing|serve|serving)\b.*$"#,
       #"(?i)^(?<g>.+?)[\s,]*\(?\s*for\s+(the\s+)?(glass\s+)?(rim|rimming)\b.*$"#,
+      // French: "Décoration : zeste d'orange", "1 zeste d'orange (pour décorer)"
+      #"(?i)^\s*(d[ée]coration|garniture)\s*:\s*(?<g>.+)$"#,
+      #"(?i)^(?<g>.+?)[\s,]*\(?\s*(pour\s+(la\s+)?d[ée]cor(er|ation)|en\s+d[ée]coration|pour\s+(le\s+)?service|pour\s+servir)\b.*$"#,
+      #"(?i)^(?<g>.+?)[\s,]*\(?\s*pour\s+(givrer|le\s+bord)\b.*$"#,
     ]
     for pattern in patterns {
       guard let regex = try? NSRegularExpression(pattern: pattern),
@@ -160,17 +179,22 @@ enum WebLine {
   /// "1 orange peel" → "orange peel"; "Sprig of Fresh Mint" stays.
   private static func stripCount(_ text: String) -> String {
     text.replacingOccurrences(
-      of: #"^\s*(\d+|a|an|one)\s+"#, with: "", options: [.regularExpression, .caseInsensitive])
+      of: #"^\s*(\d+|a|an|one|un|une)\s+"#, with: "",
+      options: [.regularExpression, .caseInsensitive])
   }
 
   /// "Garnish with an orange or lemon peel." → "orange or lemon peel".
   static func garnish(inStep step: String) -> String? {
+    let patterns = [
+      #"(?i)\bgarnish(ed)?\s+with\s+(an?\s+|the\s+)?(?<g>[^.;]+?)(\s+and\s+serve|\s+if\s+desired|[.;]|$)"#,
+      // "Décorer d'un zeste d'orange.", "Garnir avec une cerise"
+      #"(?i)\b(d[ée]cor(er|ez)|garni(r|ssez))\s+(avec\s+|de\s+|d['’]\s*)?(une?\s+|le\s+|la\s+|les\s+|l['’]|des\s+)?(?<g>[^.;]+?)(\s+et\s+servir|[.;]|$)"#,
+    ]
     guard
-      let regex = try? NSRegularExpression(
-        pattern:
-          #"(?i)\bgarnish(ed)?\s+with\s+(an?\s+|the\s+)?(?<g>[^.;]+?)(\s+and\s+serve|\s+if\s+desired|[.;]|$)"#
-      ),
-      let match = regex.firstMatch(in: step, range: NSRange(step.startIndex..., in: step)),
+      let match = patterns.lazy.compactMap({ pattern -> (NSTextCheckingResult)? in
+        let regex = try? NSRegularExpression(pattern: pattern)
+        return regex?.firstMatch(in: step, range: NSRange(step.startIndex..., in: step))
+      }).first,
       let range = Range(match.range(withName: "g"), in: step)
     else { return nil }
     let garnish = step[range].trimmingCharacters(in: .whitespaces)
@@ -201,6 +225,9 @@ enum WebLine {
   /// Lines whose amount `normalized` estimates ("juice of 1 lime").
   static func isEstimate(_ raw: String) -> Bool {
     raw.range(of: #"(?i)\bjuice\s+(of|from)\s"#, options: .regularExpression) != nil
+      || raw.range(
+        of: #"(?i)^\s*(le\s+)?jus\s+(de|d['’])\s*(un|une|\d)"#, options: .regularExpression)
+        != nil
   }
 
   /// Juice a fruit gives, roughly, in ml.
@@ -232,8 +259,27 @@ enum WebLine {
     }
     // "10g caster sugar": we have no weights, so it's kept beside the name, never read as ml.
     text = text.replacingOccurrences(
-      of: #"^\s*(\d+(?:[.,]\d+)?)\s*(?:g|grams?)\s+(?:of\s+)?(.+)$"#, with: "$2 ($1 grams)",
-      options: [.regularExpression, .caseInsensitive])
+      of: #"^\s*(\d+(?:[.,]\d+)?)\s*(?:g|grams?|grammes?)\s+(?:of\s+|de\s+|d['’])?(.+)$"#,
+      with: "$2 ($1 grams)", options: [.regularExpression, .caseInsensitive])
+    // "le jus d'un citron vert" → "30 ml jus de citron vert (jus d'un citron vert)": an estimate.
+    if let match = text.firstMatch(
+      of:
+        /(?i)^\s*(?:le\s+)?jus\s+(?:de|d['’])\s*(un|une|\d+|½)\s+(citrons?\s+verts?|citrons?|oranges?|pamplemousses?)\b(.*)$/
+    ) {
+      let count: Double =
+        switch match.1.lowercased() {
+        case "un", "une": 1
+        case "½": 0.5
+        default: Double(match.1) ?? 1
+        }
+      let fruit = match.2.lowercased()
+      let perFruit: Double =
+        fruit.hasPrefix("orange") ? 75 : fruit.hasPrefix("pamplemousse") ? 150 : 30
+      let singular = fruit.replacingOccurrences(of: "s ", with: " ").replacingOccurrences(
+        of: #"s$"#, with: "", options: .regularExpression)
+      text =
+        "\(RecipeFormatting.plainNumber(count * perFruit)) ml jus de \(singular) (\(text.trimmingCharacters(in: .whitespaces)))"
+    }
     // "1 lime, cut into wedges": the fruit. The free-text reader takes "1 lime" beside ounces for
     // an ounce of juice, which is right for a scribbled note and wrong for a printed list.
     text = text.replacingOccurrences(
@@ -307,10 +353,21 @@ enum WebLine {
     for separator in [" | ", " – ", " — ", " - ", " · "] {
       if let range = name.range(of: separator) { name = String(name[..<range.lowerBound]) }
     }
+    // "Recette du Mojito", "La recette du Negroni"
+    name = name.replacingOccurrences(
+      of:
+        #"(?i)^\s*(la\s+)?recette\s+(du\s+|de\s+la\s+|de\s+l['’]|des\s+|de\s+|d['’])?(cocktail\s+)?"#,
+      with: "", options: .regularExpression)
+    // "Mojito : la recette", "Negroni, la vraie recette"
+    name = name.replacingOccurrences(
+      of: #"(?i)\s*[:,]\s*(la\s+|notre\s+|une\s+)?(vraie\s+|meilleure\s+)?recette.*$"#, with: "",
+      options: .regularExpression)
     // "The Spirits #169: The Everyday Daiquiri", "Recipe: Negroni"
     if let colon = name.firstIndex(of: ":") {
       let head = name[..<colon].lowercased()
-      if head.contains("#") || head.contains(where: \.isNumber) || head.hasSuffix("recipe") {
+      if head.contains("#") || head.contains(where: \.isNumber) || head.hasSuffix("recipe")
+        || head.hasSuffix("recette")
+      {
         name = String(name[name.index(after: colon)...])
       } else {
         // "The Paper Plane: an Uncomplicated Cocktail to Add to Your Arsenal"
@@ -327,6 +384,7 @@ enum WebLine {
     let leading: Set<String> = [
       "the", "a", "classic", "best", "perfect", "easy", "simple", "ultimate", "homemade",
       "how", "to", "make", "our", "my", "quick", "traditional", "original", "everyday",
+      "le", "les", "notre", "mon",
     ]
     while words.count > 1,
       leading.contains(words[0].lowercased())
@@ -334,7 +392,7 @@ enum WebLine {
     {
       words.removeFirst()
     }
-    while words.count > 1, ["recipe", "recipes"].contains(words.last!.lowercased()) {
+    while words.count > 1, ["recipe", "recipes", "recette"].contains(words.last!.lowercased()) {
       words.removeLast()
     }
     // "Paper Plane Cocktail" → "Paper Plane", but a Champagne Cocktail keeps its name.
@@ -361,7 +419,20 @@ enum WebLine {
   static let garnishWords: Set<String> = [
     "twist", "twists", "peel", "zest", "wheel", "wheels", "wedge", "wedges", "sprig", "sprigs",
     "cherry", "cherries", "olive", "olives", "slice", "slices", "rim", "salt", "umbrella",
+    // French
+    "zeste", "zestes", "écorce", "rondelle", "rondelles", "quartier", "quartiers", "brin", "brins",
+    "cerise", "cerises", "tranche", "tranches",
   ]
+
+  /// Lowercased, accents dropped: for French headings and word lists.
+  static func folded(_ text: String) -> String {
+    text.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+  }
+
+  /// A French method verb starting a line ("Verser", "Frappez"): a step, not an ingredient.
+  static func isFrenchVerb(_ word: String) -> Bool {
+    RecipeSketch.frenchMethodVerbs.contains(folded(word))
+  }
 
   static let methodVerbs: Set<String> = [
     "stir", "shake", "strain", "pour", "add", "combine", "muddle", "build", "blend", "swizzle",
