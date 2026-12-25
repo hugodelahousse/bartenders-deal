@@ -838,7 +838,8 @@ test("a translated drink's French page is the app's French", async () => {
     for (const text of [french.summary, french.method, french.glass, ...french.steps, ...french.ingredients.map((i) => i.name)]) {
       assert.ok(page.includes(escape(text)), `${drink.slug}: ${text}`);
     }
-    assert.ok(page.includes(">cl</label>"), drink.slug);
+    // The unit switch shows only when some amount has an oz version.
+    if (french.ingredients.some((i) => i.oz)) assert.ok(page.includes(">cl</label>"), drink.slug);
     for (const { slug } of french.related) {
       const other = bySlug.get(slug)!;
       // Similar drinks lead to their French page, or to the English one, said so.
@@ -853,8 +854,22 @@ test("a translated drink's French page is the app's French", async () => {
   assert.match(negroni, /<span class="amount ml">3 <small>cl<\/small><\/span> <span class="amount oz">1 <small>oz<\/small><\/span>/);
 });
 
-test("an untranslated drink has no French page yet, and its English page claims none", async () => {
-  const drink = cocktails.find((c) => !c.fr)!;
+
+/** Every built-in drink is translated now: these tests take a drink's French away while they run,
+ * as a drink whose English moved past its translation would be. */
+async function untranslatedDrink(run: (drink: (typeof cocktails)[number]) => Promise<void>) {
+  const drink = cocktails.find((c) => c.slug === "air-mail") ?? cocktails[0];
+  const french = drink.fr;
+  delete drink.fr;
+  try {
+    await run(drink);
+  } finally {
+    drink.fr = french;
+  }
+}
+
+test("an untranslated drink has no French page yet, and its English page claims none", () =>
+  untranslatedDrink(async (drink) => {
   const response = await visit(`/fr/cocktails/${drink.slug}`);
   assert.equal(response.status, 302);
   assert.equal(response.headers.get("location"), `https://share.test/cocktails/${drink.slug}`);
@@ -868,7 +883,7 @@ test("an untranslated drink has no French page yet, and its English page claims 
   const missing = await visit("/fr/cocktails/nope");
   assert.equal(missing.status, 404);
   assert.match(await missing.text(), /Rien dans ce verre/);
-});
+  }));
 
 test("French spirit pages wait for enough translated drinks, and list only those", async () => {
   for (const spirit of spiritPages) {
@@ -986,13 +1001,14 @@ test("a shared built-in drink follows the reader's language", async () => {
 
 test("a shared drink that isn't translated, or a user's own recipe, stays as it is", async () => {
   const e = env();
-  const untranslated = cocktails.find((c) => !c.fr)!;
-  const { url } = await createShare(e, builtInShare(untranslated.id, "en"));
-  const response = await read(e, url, "fr");
-  assert.equal(response.headers.get("vary"), null);
-  const page = await response.text();
-  assert.equal(lang(page), "en");
-  assert.ok(page.includes(escape(untranslated.summary)));
+  await untranslatedDrink(async (untranslated) => {
+    const { url } = await createShare(e, builtInShare(untranslated.id, "en"));
+    const response = await read(e, url, "fr");
+    assert.equal(response.headers.get("vary"), null);
+    const page = await response.text();
+    assert.equal(lang(page), "en");
+    assert.ok(page.includes(escape(untranslated.summary)));
+  });
 
   // A user's recipe is shown as the sender's app wrote it, whatever the reader reads.
   const own = await createShare(e);

@@ -249,8 +249,8 @@ struct SiteCocktailsTests {
     #expect(fr.steps[1].contains("3 cl de\u{00A0}gin"))
     #expect(negroni.method == "Built")
     #expect(negroni.ingredients.first?.amount == "30 ml")
-    let untranslated = try #require(Self.cocktails().first { $0.id == "common.air-mail" })
-    #expect(untranslated.fr == nil)
+    // Every built-in drink has its French (RecipeTranslationsTests keeps it so).
+    #expect(try Self.cocktails().filter { $0.fr == nil }.map(\.id) == [])
   }
 
   private func check(_ value: some Encodable, in path: String) throws {
