@@ -188,6 +188,10 @@ specific drink, make it step by step, explore by taste. They live in
 - The compositor is `Packages/CocktailPlates/Sources/StoreFrame`: the app's dark riso look (paper
   caps over pink offset ink on soy-black, the plates' condensed and mono faces, a drawn bezel).
   `"ground": "paper"` in the manifest, or `--ground paper`, prints it on the plates' paper instead.
+- French: each frame's `fr` block holds its French captions (and its own `do` when the English
+  one types English). `scripts/store-shots --locale fr` shoots the app in French and composes
+  into `artifacts/store/fr/`. The French listing is `docs/store/app-store.fr.md`; the compositor
+  fails on a caption letter its faces lack, rather than set it in a fallback font.
 
 ## Releasing
 - `CHANGELOG.md` is the release notes. Before a release, rename its `## Unreleased` to

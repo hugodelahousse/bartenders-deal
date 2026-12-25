@@ -4,6 +4,7 @@
 //   store-frame plan <frames.json>                     the shots to take: name, route, actions…
 //   store-frame render <frames.json> <shots> <out> [paper|dark]
 //                                                      one PNG per frame, opaque, 1320×2868
+//   --locale fr (either command)                       the frames' `fr` captions and actions
 //
 // `plan` prints one tab-separated line per shot, so the script needs no JSON parser. A frame's
 // shot is `<shots>/<id>.png`, its overlay `<shots>/<id>-overlay.png`.
@@ -15,6 +16,12 @@ import ImageIO
 import UniformTypeIdentifiers
 
 struct Manifest: Decodable {
+  /// A frame's words in one language, and the actions its shot takes when they differ (typing).
+  struct Caption: Decodable {
+    let headline: String
+    let subline: String
+    var `do`: [String]?
+  }
   struct Frame: Decodable {
     struct Overlay: Decodable {
       let route: String
@@ -28,6 +35,19 @@ struct Manifest: Decodable {
     let route: String
     var `do`: [String]?
     var overlay: Overlay?
+    /// The French (France) captions: `--locale fr`.
+    var fr: Caption?
+
+    /// The captions and shot actions for `locale` (nil: English, the frame's own).
+    func caption(_ locale: String?) -> Caption {
+      switch locale {
+      case nil, "en": return Caption(headline: headline, subline: subline, do: self.do)
+      case "fr":
+        guard let fr else { fail("\(id) has no fr captions") }
+        return Caption(headline: fr.headline, subline: fr.subline, do: fr.do ?? self.do)
+      case let other?: fail("no captions for locale \(other) (fr, or none for English)")
+      }
+    }
   }
   /// "paper" (the riso plates' paper) or "dark" (the app's own ground). Default paper.
   var ground: String?
@@ -39,7 +59,15 @@ func fail(_ message: String) -> Never {
   exit(1)
 }
 
-let arguments = CommandLine.arguments
+// `--locale <lang>` may come anywhere; the rest are positional.
+let (arguments, locale): ([String], String?) = {
+  var arguments = CommandLine.arguments
+  guard let flag = arguments.firstIndex(of: "--locale") else { return (arguments, nil) }
+  guard flag + 1 < arguments.count else { fail("--locale needs a language, e.g. fr") }
+  let locale = arguments[flag + 1]
+  arguments.removeSubrange(flag...(flag + 1))
+  return (arguments, locale)
+}()
 guard arguments.count >= 3, let data = FileManager.default.contents(atPath: arguments[2]) else {
   fail("usage: store-frame plan <frames.json> | render <frames.json> <shots dir> <out dir>")
 }
@@ -52,7 +80,7 @@ do { manifest = try JSONDecoder().decode(Manifest.self, from: data) } catch {
 
 if arguments[1] == "plan" {
   for frame in manifest.frames {
-    print(([frame.id, frame.route] + (frame.do ?? [])).joined(separator: "\t"))
+    print(([frame.id, frame.route] + (frame.caption(locale).do ?? [])).joined(separator: "\t"))
     if let overlay = frame.overlay {
       print(([frame.id + "-overlay", overlay.route] + (overlay.do ?? [])).joined(separator: "\t"))
     }
@@ -124,7 +152,12 @@ func wrap(_ text: String, font: CTFont, width: Double, kern: Double = 0) -> [CTL
 func balanced(_ text: String, font: CTFont, width maxWidth: Double, kern: Double = 0) -> [CTLine] {
   let lines = wrap(text, font: font, width: maxWidth, kern: kern)
   guard lines.count > 1 else { return lines }
-  var low = 0.0
+  // Never narrower than the longest word, or the break lands inside it ("PHOTOGRAPHI / EZ").
+  var low =
+    text.split(separator: " ").map { word in
+      width(wrap(String(word), font: font, width: .greatestFiniteMagnitude, kern: kern)[0])
+    }.max() ?? 0
+  low += 1
   var high = maxWidth
   while high - low > 2 {
     let mid = (low + high) / 2
@@ -135,6 +168,21 @@ func balanced(_ text: String, font: CTFont, width maxWidth: Double, kern: Double
     }
   }
   return wrap(text, font: font, width: high, kern: kern)
+}
+
+/// Fails if Core Text set any of `lines` in another family than `font`'s: a letter the caption
+/// face lacks (an accented capital, a no-break space) would come out in a fallback font.
+func requireFace(_ lines: [CTLine], _ font: CTFont, _ text: String) {
+  let family = CTFontCopyFamilyName(font) as String
+  for line in lines {
+    for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+      let attributes = CTRunGetAttributes(run) as NSDictionary
+      let used = attributes[kCTFontAttributeName] as! CTFont
+      if CTFontCopyFamilyName(used) as String != family {
+        fail("\"\(text)\" falls back to \(CTFontCopyFamilyName(used)) (not in \(family))")
+      }
+    }
+  }
 }
 
 func width(_ line: CTLine) -> Double {
@@ -164,6 +212,7 @@ func drawLines(
 }
 
 func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
+  let caption = frame.caption(locale)
   guard
     let context = CGContext(
       data: nil, width: Int(canvas.width), height: Int(canvas.height), bitsPerComponent: 8,
@@ -176,7 +225,11 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
   // Headline: the riso titles' condensed caps over an offset pink second ink, as in the app.
   let titleSize = 148.0
   let titleFont = PlateTypeface.condensed.font(size: titleSize)
-  let title = balanced(frame.headline.uppercased(), font: titleFont, width: canvas.width - 160)
+  // Caps in the caption's language (French keeps its accents: "PRÉPAREZ").
+  let title = balanced(
+    caption.headline.uppercased(with: Locale(identifier: locale ?? "en")), font: titleFont,
+    width: canvas.width - 160)
+  requireFace(title, titleFont, caption.headline)
   var bottom = drawLines(
     title, in: context, top: 150, leading: titleSize * 0.94, ascent: CTFontGetCapHeight(titleFont),
     fill: ground.ink, offset: CGSize(width: titleSize * 0.035, height: titleSize * 0.025),
@@ -184,7 +237,8 @@ func render(_ frame: Manifest.Frame, shots: String, ground: Ground) -> CGImage {
 
   let subSize = 40.0
   let subFont = PlateTypeface.mono.font(size: subSize)
-  let sub = balanced(frame.subline, font: subFont, width: canvas.width - 220)
+  let sub = balanced(caption.subline, font: subFont, width: canvas.width - 220)
+  requireFace(sub, subFont, caption.subline)
   bottom = drawLines(
     sub, in: context, top: bottom + 44, leading: subSize * 1.35, ascent: CTFontGetAscent(subFont),
     fill: ground.subInk)
@@ -259,8 +313,15 @@ case "dark": ground = .dark
 default: fail("unknown ground \(groundName) (paper or dark)")
 }
 try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+var rendered = 0
 for frame in manifest.frames {
+  // A frame not shot yet (`scripts/store-shots --only` in a new language) is skipped, said so.
+  guard FileManager.default.fileExists(atPath: "\(shotsDir)/\(frame.id).png") else {
+    FileHandle.standardError.write(Data("store-frame: skipped \(frame.id), not shot yet\n".utf8))
+    continue
+  }
   let image = render(frame, shots: shotsDir, ground: ground)
+  rendered += 1
   let url = URL(fileURLWithPath: outDir).appending(path: "\(frame.id).png")
   guard
     let destination = CGImageDestinationCreateWithURL(
@@ -270,3 +331,4 @@ for frame in manifest.frames {
   if !CGImageDestinationFinalize(destination) { fail("can't write \(url.path)") }
   print(url.path)
 }
+if rendered == 0 { fail("no shots in \(shotsDir)") }

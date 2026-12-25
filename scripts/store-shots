@@ -1,11 +1,14 @@
 #!/bin/bash
 # Renders the App Store screenshot set: each frame in store/frames.json is shot on the 6.9"
-# iPhone 17 Pro Max (scripts/shot: seeded route, 9:41 status bar, en_US) and composed into a
-# captioned 1320×2868 PNG (no alpha) in artifacts/store/.
+# iPhone 17 Pro Max (scripts/shot: seeded route, 9:41 status bar, en_US or --locale's language)
+# and composed into a captioned 1320×2868 PNG (no alpha) in artifacts/store/.
 #   scripts/store-shots                 shoot every frame, then compose
 #   scripts/store-shots --captions      compose again from the last shots (after editing captions)
-#   scripts/store-shots --only ID       shoot one frame (and its overlay), then compose all
+#   scripts/store-shots --only ID       shoot one frame (and its overlay), then compose every frame
+#                                       shot so far
 #   scripts/store-shots --ground dark   compose on another ground than the manifest's (paper|dark)
+#   scripts/store-shots --locale fr     the French set: the app in French (scripts/shot --locale),
+#                                       the frames' fr captions, into artifacts/store/fr/
 # Captions, routes and frame order live in store/frames.json.
 source "$(dirname "$0")/lib.sh"
 cd "$ROOT"
@@ -14,15 +17,22 @@ DEVICE="iPhone 17 Pro Max"
 MANIFEST="$ROOT/store/frames.json"
 OUT="$ARTIFACTS/store"
 SHOTS="$OUT/shots"
-shoot=1; only=""; ground=""
+shoot=1; only=""; ground=""; locale=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --captions) shoot=""; shift ;;
     --only) only="$2"; shift 2 ;;
     --ground) ground="$2"; shift 2 ;;
-    *) die "usage: scripts/store-shots [--captions] [--only ID] [--ground paper|dark]" ;;
+    --locale) [ $# -ge 2 ] || die "--locale needs a language, e.g. fr"; locale="$2"; shift 2 ;;
+    *) die "usage: scripts/store-shots [--captions] [--only ID] [--ground paper|dark] [--locale fr]" ;;
   esac
 done
+# Each language has its own shots and frames; English stays at the top of artifacts/store.
+lang=()
+if [ -n "$locale" ]; then
+  OUT="$OUT/$locale"; SHOTS="$OUT/shots"
+  lang=(--locale "$locale")
+fi
 mkdir -p "$SHOTS" "$ARTIFACTS/logs"
 
 # The compositor (Packages/CocktailPlates, target StoreFrame): it also reads the manifest for us.
@@ -33,7 +43,7 @@ BIN="$(swift build -c release --package-path Packages/CocktailPlates --show-bin-
 lap compositor
 
 if [ -n "$shoot" ]; then
-  plan="$("$BIN" plan "$MANIFEST")" || die "can't read $MANIFEST"
+  plan="$("$BIN" plan "$MANIFEST" ${lang[@]+"${lang[@]}"})" || die "can't read $MANIFEST"
   build=""   # the first shot builds and installs the app; the rest reuse it
   # One line per shot: name, route, then its --do actions, tab-separated.
   while IFS=$'\t' read -r -a fields; do
@@ -43,6 +53,7 @@ if [ -n "$shoot" ]; then
     while [ $i -lt ${#fields[@]} ]; do args+=(--do "${fields[$i]}"); i=$((i + 1)); done
     info "$name: $route"
     scripts/shot "$route" --device "$DEVICE" --out "$SHOTS/$name.png" $build \
+      ${lang[@]+"${lang[@]}"} \
       ${args[@]+"${args[@]}"} >"$ARTIFACTS/logs/store-shot.log" 2>&1 ||
       { cat "$ARTIFACTS/logs/store-shot.log" >&2; die "shot $name failed"; }
     build=--no-build
@@ -50,6 +61,6 @@ if [ -n "$shoot" ]; then
   done <<<"$plan"
 fi
 
-"$BIN" render "$MANIFEST" "$SHOTS" "$OUT" $ground
+"$BIN" render "$MANIFEST" "$SHOTS" "$OUT" $ground ${lang[@]+"${lang[@]}"}
 lap compose
 report
