@@ -486,15 +486,13 @@
     },
     "common.eggnog": {
       "revision": 2,
+      "name": "Lait de poule",
       "summary": "Bourbon et rhum ambré frappés avec jaune d'œuf, lait, crème et sucre, sous la noix de muscade fraîche. Le classique de Noël, préparé au verre.",
       "steps": [
         "Frapper {2:le jaune d'œuf} et {3:le sirop de sucre} sans glaçons quelques secondes, jusqu'à ce que le mélange blanchisse.",
         "Ajouter {0:le bourbon}, {1:le rhum}, {4:le lait} et {5:la crème}, remplir de glaçons et frapper énergiquement.",
         "Filtrer dans un verre rafraîchi.",
         "Râper de la {6:noix de muscade} fraîche sur le dessus."
-      ],
-      "aliases": [
-        "Lait de poule"
       ]
     },
     "common.el-diablo": {
@@ -547,7 +545,7 @@
     },
     "common.gin-and-tonic": {
       "revision": 5,
-      "summary": "Du gin allongé de tonic bien froid, sur beaucoup de glace. Le long drink à deux ingrédients que l'on commande en premier.",
+      "summary": "Du gin allongé de tonic bien froid, sur beaucoup de glace. Deux ingrédients, et souvent le premier verre de la soirée.",
       "steps": [
         "Remplir un verre highball de glaçons jusqu'en haut.",
         "Verser {0:le gin}, puis {1:le tonic}, lentement, pour qu'il garde ses bulles.",
@@ -606,7 +604,7 @@
     },
     "common.harvey-wallbanger": {
       "revision": 4,
-      "summary": "Un Screwdriver coiffé de Galliano, à la vanille et à l'anis. Un favori des années 1970.",
+      "summary": "Un Tournevis coiffé de Galliano, à la vanille et à l'anis. Un favori des années 1970.",
       "steps": [
         "Remplir de glaçons un verre highball.",
         "Ajouter {0:la vodka} et {1:le jus d'orange}, puis remuer.",
@@ -701,13 +699,11 @@
     },
     "common.kir-royale": {
       "revision": 2,
+      "name": "Kir royal",
       "summary": "Crème de cassis complétée au champagne. La version festive du Kir.",
       "steps": [
         "Verser {0:la crème de cassis} dans une flûte rafraîchie.",
         "Compléter lentement avec {1:le champagne}, en inclinant le verre pour qu'il ne déborde pas."
-      ],
-      "aliases": [
-        "Kir royal"
       ]
     },
     "common.limoncello-spritz": {
@@ -767,6 +763,7 @@
     },
     "common.mulled-wine": {
       "revision": 2,
+      "name": "Vin chaud",
       "summary": "Vin rouge chauffé avec de l'orange, du sucre et des épices entières, relevé d'un trait de brandy. Le classique des marchés de Noël.",
       "steps": [
         "Mettre {0:le vin rouge}, {2:le sucre}, {3:les rondelles d'orange}, {4:les clous de girofle}, {5:le bâton de cannelle} et {6:l'anis étoilé} dans une petite casserole.",
@@ -932,6 +929,7 @@
     },
     "common.screwdriver": {
       "revision": 5,
+      "name": "Tournevis",
       "summary": "Vodka et jus d'orange sur glace. Un jus fraîchement pressé fait toute la différence.",
       "steps": [
         "Remplir de glaçons un verre highball.",
@@ -951,6 +949,7 @@
     },
     "common.spicy-margarita": {
       "revision": 2,
+      "name": "Margarita épicée",
       "summary": "Tequila, citron vert et agave frappés avec du jalapeño frais. Une Margarita façon Tommy's, au piquant vert et progressif.",
       "steps": [
         "Au choix, passer {5:le quartier de citron vert} sur la moitié du bord d'un verre old fashioned et le tremper dans {4:le sel}.",
@@ -961,6 +960,7 @@
     },
     "common.strawberry-daiquiri": {
       "revision": 1,
+      "name": "Daiquiri à la fraise",
       "summary": "Un Daiquiri mixé avec des fraises mûres et de la glace: la version glacée et fruitée que tout le monde commande en vacances.",
       "steps": [
         "Verser {0:le rhum blanc}, {1:les fraises}, {2:le jus de citron vert} et {3:le sirop de sucre} dans un blender avec un verre de glace pilée.",
@@ -982,7 +982,7 @@
     },
     "common.tom-collins": {
       "revision": 1,
-      "summary": "Old Tom gin, citron et sucre, complétés d'eau gazeuse. Le long drink acidulé et sucré qui a donné son nom au verre Collins.",
+      "summary": "Old Tom gin, citron et sucre, complétés d'eau gazeuse. Le cocktail désaltérant qui a donné son nom au verre Collins.",
       "steps": [
         "Frapper {0:l'Old Tom gin}, {1:le jus de citron} et {2:le sirop de sucre} avec des glaçons jusqu'à ce que ce soit bien froid.",
         "Filtrer dans un verre highball rempli de glaçons neufs.",
@@ -1069,6 +1069,7 @@
     },
     "common.white-negroni": {
       "revision": 5,
+      "name": "Negroni blanc",
       "summary": "Gin, Lillet blanc et Suze, amère de gentiane. Un Negroni pâle et floral, né à Londres en 2001.",
       "steps": [
         "Verser {0:le gin}, {1:le Lillet blanc} et {2:la Suze} dans un verre à mélange rempli de glaçons.",
@@ -1244,6 +1245,7 @@
     },
     "iba.champagne-cocktail": {
       "revision": 5,
+      "name": "Cocktail au champagne",
       "summary": "Un morceau de sucre imbibé de bitters qui pétille au fond d'un verre de champagne, avec un peu de cognac.",
       "steps": [
         "Déposer {4:le morceau de sucre} dans un grand verre à champagne et l'imbiber de {2:l'Angostura}.",
@@ -1456,7 +1458,7 @@
     },
     "iba.horses-neck": {
       "revision": 5,
-      "summary": "Cognac et ginger ale, servis en long drink avec une spectaculaire spirale de zeste de citron.",
+      "summary": "Cognac et ginger ale, servis en verre haut avec une spectaculaire spirale de zeste de citron.",
       "steps": [
         "Suspendre une longue spirale de {3:zeste de citron} dans un verre highball et le remplir de glaçons.",
         "Ajouter {0:le cognac} et {1:le ginger ale}.",
@@ -1631,7 +1633,7 @@
     },
     "iba.mojito": {
       "revision": 5,
-      "summary": "Rhum, citron vert, sucre et menthe, allongés d'eau gazeuse. Le long drink le plus célèbre de La Havane.",
+      "summary": "Rhum, citron vert, sucre et menthe, allongés d'eau gazeuse. Le grand classique de La Havane.",
       "steps": [
         "Dans un verre highball, presser légèrement {2:la menthe} avec {3:le sucre} et {1:le jus de citron vert}.",
         "Ajouter un filet d'{4:eau gazeuse}, puis remplir le verre de glaçons.",
@@ -1711,7 +1713,7 @@
     },
     "iba.paloma": {
       "revision": 6,
-      "summary": "Tequila et soda au pamplemousse, avec du citron vert et une pincée de sel. Le long drink de tous les jours au Mexique.",
+      "summary": "Tequila et soda au pamplemousse, avec du citron vert et une pincée de sel. Le cocktail de tous les jours au Mexique.",
       "steps": [
         "Verser {0:la tequila} dans un verre highball et y presser {1:le citron vert}.",
         "Ajouter des glaçons et {2:le sel}.",
@@ -1880,7 +1882,7 @@
     },
     "iba.sex-on-the-beach": {
       "revision": 6,
-      "summary": "Vodka et liqueur de pêche, avec jus d'orange et jus de cranberry. Un long drink doux et fruité.",
+      "summary": "Vodka et liqueur de pêche, avec jus d'orange et jus de cranberry. Un cocktail allongé, doux et fruité.",
       "steps": [
         "Remplir de glaçons un verre highball.",
         "Verser {0:la vodka}, {1:la liqueur de pêche}, {2:le jus d'orange} et {3:le jus de cranberry}.",

@@ -107,7 +107,7 @@
     },
     "cat.aperol": {
       "name": "Aperol",
-      "summary": "Apéritif de Padoue, plus léger, à l'orange douce."
+      "summary": "Apéritif de Padoue, plus léger et plus doux, à l'orange."
     },
     "cat.apple-liqueur": {
       "name": "Liqueur de pomme verte",
@@ -172,7 +172,7 @@
     },
     "cat.campari": {
       "name": "Campari",
-      "summary": "Bitter apéritif milanais rouge rubis: orange, rhubarbe et quinine."
+      "summary": "L'apéritif amer de Milan, rouge rubis: orange amère, rhubarbe et épices."
     },
     "cat.celery": {
       "name": "Céleri",

@@ -4935,6 +4935,7 @@
         }
       ],
       "method" : "Au verre",
+      "name" : "Cocktail au champagne",
       "related" : [
         {
           "slug" : "sangria",
@@ -7043,9 +7044,6 @@
       "dark-rum@spirit/rum"
     ],
     "fr" : {
-      "aliases" : [
-        "Lait de poule"
-      ],
       "garnish" : [
         {
           "name" : "Noix de muscade",
@@ -7087,6 +7085,7 @@
         }
       ],
       "method" : "Shaker",
+      "name" : "Lait de poule",
       "related" : [
         {
           "slug" : "hot-buttered-rum"
@@ -8845,7 +8844,7 @@
         "Remuer une fois, doucement, depuis le fond.",
         "Presser le quartier de citron vert au-dessus du verre, puis l'y déposer."
       ],
-      "summary" : "Du gin allongé de tonic bien froid, sur beaucoup de glace. Le long drink à deux ingrédients que l'on commande en premier.",
+      "summary" : "Du gin allongé de tonic bien froid, sur beaucoup de glace. Deux ingrédients, et souvent le premier verre de la soirée.",
       "words" : [
         "Amer",
         "Sucré"
@@ -10460,7 +10459,7 @@
         "Verser lentement 1,5 cl de Galliano sur le dos d'une cuillère pour qu'il reste en surface.",
         "Décorer d'une rondelle d'orange et d'une cerise."
       ],
-      "summary" : "Un Screwdriver coiffé de Galliano, à la vanille et à l'anis. Un favori des années 1970.",
+      "summary" : "Un Tournevis coiffé de Galliano, à la vanille et à l'anis. Un favori des années 1970.",
       "words" : [
         "Fruité",
         "Sucré"
@@ -10762,7 +10761,7 @@
         "Ajouter 4 cl de cognac et 12 cl de ginger ale.",
         "Remuer doucement, en ajoutant si vous le souhaitez 1 trait d'Angostura."
       ],
-      "summary" : "Cognac et ginger ale, servis en long drink avec une spectaculaire spirale de zeste de citron.",
+      "summary" : "Cognac et ginger ale, servis en verre haut avec une spectaculaire spirale de zeste de citron.",
       "words" : [
         "Sucré",
         "Herbacé"
@@ -13277,9 +13276,6 @@
       "sparkling-wine@wine/sparkling"
     ],
     "fr" : {
-      "aliases" : [
-        "Kir royal"
-      ],
       "garnish" : [
 
       ],
@@ -13299,6 +13295,7 @@
         }
       ],
       "method" : "Au verre",
+      "name" : "Kir royal",
       "related" : [
         {
           "slug" : "russian-spring-punch",
@@ -15977,7 +15974,7 @@
         "Remuer légèrement pour lier le tout.",
         "Décorer d'un brin de menthe et d'une rondelle de citron vert."
       ],
-      "summary" : "Rhum, citron vert, sucre et menthe, allongés d'eau gazeuse. Le long drink le plus célèbre de La Havane.",
+      "summary" : "Rhum, citron vert, sucre et menthe, allongés d'eau gazeuse. Le grand classique de La Havane.",
       "words" : [
         "Acidulé",
         "Herbacé"
@@ -16559,6 +16556,7 @@
         }
       ],
       "method" : "Au verre",
+      "name" : "Vin chaud",
       "related" : [
         {
           "slug" : "sangria",
@@ -18174,7 +18172,7 @@
         "Compléter avec 10 cl de soda au pamplemousse rose et remuer doucement.",
         "Décorer d'une rondelle de citron vert."
       ],
-      "summary" : "Tequila et soda au pamplemousse, avec du citron vert et une pincée de sel. Le long drink de tous les jours au Mexique.",
+      "summary" : "Tequila et soda au pamplemousse, avec du citron vert et une pincée de sel. Le cocktail de tous les jours au Mexique.",
       "words" : [
         "Acidulé",
         "Fruité"
@@ -22591,6 +22589,7 @@
         }
       ],
       "method" : "Au verre",
+      "name" : "Tournevis",
       "related" : [
         {
           "slug" : "madras"
@@ -22918,7 +22917,7 @@
         "Remuer brièvement et doucement.",
         "Décorer d'une demi-rondelle d'orange."
       ],
-      "summary" : "Vodka et liqueur de pêche, avec jus d'orange et jus de cranberry. Un long drink doux et fruité.",
+      "summary" : "Vodka et liqueur de pêche, avec jus d'orange et jus de cranberry. Un cocktail allongé, doux et fruité.",
       "words" : [
         "Fruité",
         "Sucré"
@@ -24060,6 +24059,7 @@
         }
       ],
       "method" : "Shaker",
+      "name" : "Margarita épicée",
       "related" : [
         {
           "slug" : "illegal"
@@ -24505,6 +24505,7 @@
         }
       ],
       "method" : "Au blender",
+      "name" : "Daiquiri à la fraise",
       "related" : [
         {
           "slug" : "hurricane"
@@ -25518,7 +25519,7 @@
         "Compléter avec 6 cl d'eau gazeuse et remuer une fois.",
         "Décorer d'une rondelle de citron et d'une cerise à cocktail."
       ],
-      "summary" : "Old Tom gin, citron et sucre, complétés d'eau gazeuse. Le long drink acidulé et sucré qui a donné son nom au verre Collins.",
+      "summary" : "Old Tom gin, citron et sucre, complétés d'eau gazeuse. Le cocktail désaltérant qui a donné son nom au verre Collins.",
       "words" : [
         "Acidulé",
         "Sucré"
@@ -28041,6 +28042,7 @@
         }
       ],
       "method" : "Remué",
+      "name" : "Negroni blanc",
       "related" : [
         {
           "slug" : "cardinale",
