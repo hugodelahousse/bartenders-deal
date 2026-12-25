@@ -1,5 +1,5 @@
 {
-  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are final with the listing copy (docs/store/app-store.md, #186) and checked by store/listing.test.ts: edit headline/subline here, then scripts/store-shots --captions. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone. ground: dark (the app's soy-black) or paper.",
+  "_comment": "App Store screenshot frames, in store order (scripts/store-shots). Captions are final with the listing copy (docs/store/app-store.md, #186) and checked by store/listing.test.ts: edit headline/subline here (fr: the French (France) captions, with their own do actions when the English ones type English; scripts/store-shots --locale fr), then scripts/store-shots --captions. No trademarks or 'IBA' in captions. route + do are scripts/shot arguments; overlay is a second shot cropped (x, y, width, height in device pixels) and laid over the phone. ground: dark (the app's soy-black) or paper.",
   "ground": "dark",
   "frames": [
     {
@@ -7,7 +7,11 @@
       "journey": "1. What can I make right now?",
       "headline": "What can I make tonight?",
       "subline": "Drinks your bottles make, closest to your taste first.",
-      "route": "recipes/home"
+      "route": "recipes/home",
+      "fr": {
+        "headline": "Que boire ce soir ?",
+        "subline": "Ce que permettent vos bouteilles, selon vos goûts."
+      }
     },
     {
       "id": "02-search",
@@ -15,14 +19,23 @@
       "headline": "Search by name or ingredient",
       "subline": "Each result says if you can make it, or what's missing.",
       "route": "search/explore",
-      "do": ["type:lemon", "dismiss"]
+      "do": ["type:lemon", "dismiss"],
+      "fr": {
+        "headline": "Cherchez par nom ou ingrédient",
+        "subline": "Chaque résultat dit s'il est faisable, ou ce qui manque.",
+        "do": ["type:citron", "dismiss"]
+      }
     },
     {
       "id": "03-recipe",
       "journey": "2. I want a Negroni",
       "headline": "Over 180 classic cocktails",
       "subline": "Each with its own drawing and exact measures, in ml or oz.",
-      "route": "detail/iba.mojito"
+      "route": "detail/iba.mojito",
+      "fr": {
+        "headline": "Plus de 180 classiques",
+        "subline": "Chacun avec son dessin et ses doses exactes, en cl ou en oz."
+      }
     },
     {
       "id": "04-make-it",
@@ -33,6 +46,10 @@
       "overlay": {
         "route": "activity/lockscreen/iba.mojito",
         "crop": [48, 820, 1224, 484]
+      },
+      "fr": {
+        "headline": "Préparez-le pas à pas",
+        "subline": "Chaque étape, avec ses doses, jusque sur l'écran verrouillé."
       }
     },
     {
@@ -41,28 +58,44 @@
       "headline": "Drinks you'd like",
       "subline": "From your bar, your favorites and the drinks you make.",
       "route": "search/explore",
-      "do": ["dismiss"]
+      "do": ["dismiss"],
+      "fr": {
+        "headline": "Des cocktails à votre goût",
+        "subline": "D'après votre bar, vos favoris et ce que vous préparez."
+      }
     },
     {
       "id": "06-menu",
       "journey": "Making it mine: adding a recipe",
       "headline": "Add a drink from a menu photo",
       "subline": "Or type, paste or dictate your own recipe.",
-      "route": "editor/menu/draft"
+      "route": "editor/menu/draft",
+      "fr": {
+        "headline": "Photographiez une carte",
+        "subline": "Last Word en tire la recette. Ou tapez, collez, dictez."
+      }
     },
     {
       "id": "07-share",
       "journey": "2. I want a Negroni (a share link)",
       "headline": "Share recipes as a link",
       "subline": "Friends can add them to their own recipes.",
-      "route": "import/book"
+      "route": "import/book",
+      "fr": {
+        "headline": "Partagez vos recettes en lien",
+        "subline": "Vos amis les ajoutent à leurs propres recettes."
+      }
     },
     {
       "id": "08-bar",
       "journey": "1. What can I make right now? (the bar)",
       "headline": "Tick the bottles you own",
       "subline": "Or scan your shelf with the camera.",
-      "route": "ingredients"
+      "route": "ingredients",
+      "fr": {
+        "headline": "Cochez vos bouteilles",
+        "subline": "Ou scannez votre étagère avec l'appareil photo."
+      }
     }
   ]
 }

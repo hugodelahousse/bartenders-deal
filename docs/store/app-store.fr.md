@@ -58,7 +58,7 @@ typesetting does. The last line is the health warning French law (loi Évin) ask
 that promotes alcohol.
 
 ```text
-Last Word est une app de recettes de cocktails pour votre bar maison. Cochez les bouteilles que vous avez: l'app liste les cocktails faisables ce soir, puis guide la recette étape par étape.
+Last Word est une app de recettes de cocktails pour votre bar maison. Cochez vos bouteilles: l'app liste les cocktails faisables ce soir, puis guide la recette étape par étape.
 
 Plus de 180 cocktails classiques, dont le Negroni et le Daiquiri, chacun avec ses doses exactes et son propre dessin.
 
