@@ -179,7 +179,9 @@ struct SiteCocktailsTests {
     }
   }
 
-  @Test func theSiteHasTheAppsRecipes() throws {
+  @Test(
+    .enabled(if: SiteCocktailsTests.hasAppStrings, "needs the app's strings, which simless loads"))
+  func theSiteHasTheAppsRecipes() throws {
     try check(Self.cocktails(), in: "web/share-worker/src/cocktails.json")
   }
 
@@ -240,7 +242,9 @@ struct SiteCocktailsTests {
   ]
 
   /// The French pages' text is the app's French, whatever the Mac's language.
-  @Test func translatedRecipesHaveTheirFrench() throws {
+  @Test(
+    .enabled(if: SiteCocktailsTests.hasAppStrings, "needs the app's strings, which simless loads"))
+  func translatedRecipesHaveTheirFrench() throws {
     let negroni = try #require(Self.cocktails().first { $0.id == "iba.negroni" })
     let fr = try #require(negroni.fr)
     #expect(fr.method == "Au verre")
@@ -252,6 +256,10 @@ struct SiteCocktailsTests {
     // Every built-in drink has its French (RecipeTranslationsTests keeps it so).
     #expect(try Self.cocktails().filter { $0.fr == nil }.map(\.id) == [])
   }
+
+  /// The French pages are the app's French: tests run without the app (the simulator's, which
+  /// have no host) can't produce them, so they leave the export to `scripts/site-cocktails`.
+  nonisolated static let hasAppStrings = Bundle.main.path(forResource: "fr", ofType: "lproj") != nil
 
   private func check(_ value: some Encodable, in path: String) throws {
     let encoder = JSONEncoder()
