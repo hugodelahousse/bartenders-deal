@@ -22,6 +22,18 @@ struct CatalogTranslationsTests {
     #expect(IngredientShelf.allCases.filter { french.shelf($0) == nil } == [])
   }
 
+  @Test func everyDescriptionIsTranslated() {
+    let translated = french.translated(catalog)
+    #expect(catalog.items.filter { french.items[$0.id]?.summary == nil }.map(\.id) == [])
+    #expect(
+      catalog.items.filter { $0.lookFor != nil && french.items[$0.id]?.lookFor == nil }.map(\.id)
+        == [])
+    #expect(
+      catalog.categories.filter { french.categorySummaries?[$0.id.rawValue] == nil }.map(\.id)
+        == [])
+    #expect(translated.categories.first?.summary != catalog.categories.first?.summary)
+  }
+
   @Test func frenchNamesShowAndMatch() throws {
     let vocabulary = try IngredientVocabulary(french.translated(file))
     #expect(vocabulary.displayName(of: "lime") == "Citrons verts")

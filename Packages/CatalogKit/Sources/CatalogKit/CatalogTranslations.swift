@@ -15,6 +15,8 @@ public struct CatalogTranslations: Decodable, Sendable {
 
   public var language: String
   var categories: [String: String] = [:]
+  /// What each category is ("Distilled base spirits."), by category id.
+  var categorySummaries: [String: String]?
   /// `<category>/<subcategory>`.
   var subcategories: [String: String] = [:]
   var shelves: [String: String] = [:]
@@ -38,6 +40,7 @@ public struct CatalogTranslations: Decodable, Sendable {
     for c in catalog.categories.indices {
       let id = catalog.categories[c].id.rawValue
       catalog.categories[c].name = categories[id] ?? catalog.categories[c].name
+      catalog.categories[c].summary = categorySummaries?[id] ?? catalog.categories[c].summary
       for s in catalog.categories[c].subcategories.indices {
         let sub = catalog.categories[c].subcategories[s]
         catalog.categories[c].subcategories[s].name = subcategories["\(id)/\(sub.id)"] ?? sub.name
