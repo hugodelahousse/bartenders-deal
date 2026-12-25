@@ -76,8 +76,11 @@ public struct BrowseQuery: Hashable, Sendable {
     return terms.isEmpty ? words : terms
   }
 
-  /// Dropped from a search that has other words: "Gin and Tonic" is our "Gin & Tonic".
-  private static let smallWords: Set<String> = ["and", "&", "a", "an", "the"]
+  /// Dropped from a search that has other words: "Gin and Tonic" is our "Gin & Tonic", and "gin
+  /// et tonic" too.
+  private static let smallWords: Set<String> = [
+    "and", "&", "a", "an", "the", "et", "le", "la", "les", "un", "une", "au", "aux", "du", "des",
+  ]
 
   /// The items that match, name matches first. `favorites` is the favorites' IDs, for `favoritesOnly`.
   /// `readings` replaces the search terms with what each may stand for (`SearchSpelling`).
@@ -125,18 +128,32 @@ public struct BrowseQuery: Hashable, Sendable {
 struct BrowseItem: Identifiable, Sendable {
   let recipe: Recipe
   private let foldedName: String
+  /// `Recipe.searchAliases`: its own, then those used in the interface's language.
+  private let aliases: [String]
   private let foldedAliases: [String]
   private let foldedIngredients: [String]
+  private let translations: RecipeTranslations
 
   var id: RecipeID { recipe.id }
   /// Made when a card shows, not for every row up front.
   var artwork: Artwork { .recipe(recipe) }
 
-  init(_ recipe: Recipe) {
+  init(_ recipe: Recipe) { self.init(recipe, translations: .current) }
+
+  /// Searched by the names it goes by in `translations`' language too ("Café irlandais"), and by
+  /// its ingredients' names there ("citron vert").
+  init(_ recipe: Recipe, translations: RecipeTranslations) {
     self.recipe = recipe
+    self.translations = translations
     foldedName = Self.searchKey(recipe.name)
-    foldedAliases = (recipe.aliases ?? []).map(Self.searchKey)
-    foldedIngredients = recipe.ingredients.map { Self.searchKey($0.name) }
+    aliases = recipe.searchAliases(translations)
+    foldedAliases = aliases.map(Self.searchKey)
+    var ingredients = recipe.ingredients.map { Self.searchKey($0.name) }
+    for ingredient in recipe.ingredients {
+      let shown = Self.searchKey(ingredient.shownName(translations))
+      if !ingredients.contains(shown) { ingredients.append(shown) }
+    }
+    foldedIngredients = ingredients
   }
 
   enum Match: Equatable {
@@ -163,7 +180,7 @@ struct BrowseItem: Identifiable, Sendable {
     if let index = foldedAliases.firstIndex(where: { name in
       terms.allSatisfy { has($0, in: name) }
     }) {
-      return .alias(recipe.aliases![index])
+      return .alias(aliases[index])
     }
     let all = terms.allSatisfy { term in
       has(term, in: foldedName) || foldedIngredients.contains { has(term, in: $0) }
@@ -176,7 +193,7 @@ struct BrowseItem: Identifiable, Sendable {
 
   /// Same, when each term may stand for any of several words.
   func isNamed(_ terms: [[String]]) -> Bool {
-    recipe.allNames.contains { name in
+    recipe.searchNames(translations).contains { name in
       let words = BrowseQuery(text: name).searchTerms
       return words.count == terms.count && zip(terms, words).allSatisfy { $0.contains($1) }
     }

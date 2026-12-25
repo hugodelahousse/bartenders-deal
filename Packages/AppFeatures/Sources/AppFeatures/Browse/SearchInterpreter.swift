@@ -80,6 +80,13 @@ final class OnDeviceSearchInterpreter: SearchInterpreter {
     ingredient lime "lime"; avoidFlavor sweet "isn't too sweet"
     "strong whiskey drink, no egg" → spirit whiskey "whiskey"; strength strong "strong"; \
     avoidIngredient egg "no egg"
+
+    Requests may be in French. Quote the French words, but give values from the list above, and \
+    ingredients by their English name:
+    "un cocktail rafraîchissant au gin, pas trop sucré" → spirit gin "gin"; \
+    flavor refreshing "rafraîchissant"; avoidFlavor sweet "pas trop sucré"
+    "quelque chose d'amer avec du citron vert, sans blanc d'œuf" → flavor bitter "amer"; \
+    ingredient lime "citron vert"; avoidIngredient egg white "sans blanc d'œuf"
     """
 }
 

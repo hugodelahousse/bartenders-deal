@@ -1,7 +1,8 @@
 import Foundation
 
 /// A plain-language taste search, Explore's search field (journey 6): "something like a Negroni
-/// but lighter", "bitter and boozy", "like a daiquiri, less sour". Read with a small fixed
+/// but lighter", "bitter and boozy", "like a daiquiri, less sour", and the same in French (#247):
+/// "comme un Negroni mais plus léger", "amer et corsé", "moins sucré". Read with a small fixed
 /// vocabulary, so it works offline, instantly and the same every time; text it doesn't
 /// understand is left to the name search.
 public struct TasteQuery: Hashable, Sendable {
@@ -27,8 +28,10 @@ public struct TasteQuery: Hashable, Sendable {
     var query = TasteQuery()
     var rest = " \(words.joined(separator: " ")) "
 
-    // "like a negroni": the longest drink name after "like".
-    if let range = rest.range(of: " like ") {
+    // "like a negroni", "comme un negroni": the longest drink name after "like".
+    if let range = rest.range(of: " like ") ?? rest.range(of: " comme ")
+      ?? rest.range(of: " genre ") ?? rest.range(of: " facon ")
+    {
       let after = " " + rest[range.upperBound...]
       var match: (id: String, name: String)?
       for (id, name) in names.lazy.flatMap({ id, all in all.lazy.map { (id, $0) } }) {
@@ -71,12 +74,31 @@ public struct TasteQuery: Hashable, Sendable {
     ("stronger", .boozy, .more), ("boozier", .boozy, .more), ("sweeter", .sweet, .more),
     ("drier", .sweet, .less), ("sourer", .sour, .more), ("tarter", .sour, .more),
     ("fruitier", .fruity, .more),
+    // French, folded, the comparative before the plain word ("plus leger" before "leger")
+    ("moins alcoolise", .boozy, .less), ("moins alcoolisee", .boozy, .less),
+    ("moins fort", .boozy, .less), ("moins forte", .boozy, .less), ("moins corse", .boozy, .less),
+    ("plus alcoolise", .boozy, .more), ("plus fort", .boozy, .more), ("plus forte", .boozy, .more),
+    ("plus corse", .boozy, .more), ("plus leger", .boozy, .less), ("plus legere", .boozy, .less),
+    ("moins sucre", .sweet, .less), ("moins sucree", .sweet, .less), ("plus sucre", .sweet, .more),
+    ("plus sucree", .sweet, .more), ("plus sec", .sweet, .less), ("plus seche", .sweet, .less),
+    ("moins acide", .sour, .less), ("plus acide", .sour, .more), ("moins acidule", .sour, .less),
+    ("plus acidule", .sour, .more), ("moins amer", .bitter, .less), ("moins amere", .bitter, .less),
+    ("plus amer", .bitter, .more), ("plus amere", .bitter, .more),
+    ("moins herbace", .herbal, .less), ("plus herbace", .herbal, .more),
+    ("moins fruite", .fruity, .less), ("plus fruite", .fruity, .more),
+    ("sans alcool", .boozy, .less), ("peu alcoolise", .boozy, .less), ("leger", .boozy, .less),
+    ("legere", .boozy, .less),
   ]
 
   static let wantWords: [(String, TasteAxis)] = [
     ("sweet", .sweet), ("sour", .sour), ("tart", .sour), ("citrusy", .sour), ("bitter", .bitter),
     ("boozy", .boozy), ("strong", .boozy), ("spirit forward", .boozy), ("herbal", .herbal),
     ("fruity", .fruity), ("tropical", .fruity),
+    // French, folded
+    ("sucre", .sweet), ("sucree", .sweet), ("acide", .sour), ("acidule", .sour),
+    ("acidulee", .sour), ("amer", .bitter), ("amere", .bitter), ("corse", .boozy),
+    ("corsee", .boozy), ("fort", .boozy), ("forte", .boozy), ("herbace", .herbal),
+    ("herbacee", .herbal), ("fruite", .fruity), ("fruitee", .fruity), ("exotique", .fruity),
   ]
 
   /// Drinks that answer the query, best first: near the anchor on every axis it doesn't shift and

@@ -194,6 +194,17 @@ extension SearchInterpretation {
     "citrusy": "citrus", "boozy": "strong", "fizzy": "sparkling", "bubbly": "sparkling",
     "bubbles": "sparkling", "prosecco": "wine", "champagne": "wine", "martini": "cocktail",
     "coupe": "cocktail",
+    // French (#247), folded: what a French request says, or the model echoes from it
+    "secoue": "shake", "frappe": "shake", "remue": "stir", "melange": "stir",
+    "construit": "build", "mixe": "blend", "ecrase": "muddle", "amer": "bitter",
+    "amere": "bitter", "acidule": "sour", "acidulee": "sour", "acide": "sour", "sucre": "sweet",
+    "sucree": "sweet", "herbace": "herbal", "herbacee": "herbal", "fruite": "fruity",
+    "fruitee": "fruity", "agrumes": "citrus", "exotique": "tropical", "cremeux": "creamy",
+    "cremeuse": "creamy", "epice": "spicy", "epicee": "spicy", "fume": "smoky", "fumee": "smoky",
+    "cafe": "coffee", "fleuri": "floral", "rafraichissant": "refreshing",
+    "rafraichissante": "refreshing", "petillant": "sparkling", "petillante": "sparkling",
+    "corse": "strong", "corsee": "strong", "fort": "strong", "forte": "strong", "leger": "light",
+    "legere": "light", "eauDeVie": "brandy",
   ]
 }
 
@@ -204,15 +215,36 @@ extension SearchInterpretation {
   /// Complements the model, which sometimes stops after two criteria. A word is negated when "no",
   /// "not", "without"… comes before it in the same clause.
   mutating func addMentions(in text: String, vocabulary: IngredientVocabulary) {
-    let words = SentenceDetector.words(in: BrowseItem.fold(text))
+    let folded = BrowseItem.fold(text).replacingOccurrences(of: "œ", with: "oe")
+    let words = Self.frenchToEnglish(SentenceDetector.words(in: folded))
+    let french = words.contains(where: Self.frenchCues.contains)
     var negated = false
     var index = 0
     while index < words.count {
       let word = words[index]
+      let next = index + 1 < words.count ? words[index + 1] : ""
       if Self.negations.contains(word) {
         negated = true
       } else if Self.clauseBreaks.contains(word) {
         negated = false
+      }
+      // "sans alcool", "peu alcoolisé": the lightest drinks (the library has no alcohol-free
+      // ones). "rhum" is rum in French, rhum agricole in English.
+      if (word == "sans" || word == "peu") && next.hasPrefix("alcool") {
+        strengths.insert(.light)
+        negated = false
+        index += 2
+        continue
+      }
+      if word == "rhum" {
+        if next == "agricole" {
+          add("rhumAgricole", negated: negated, vocabulary: vocabulary)
+          index += 2
+        } else {
+          add(french ? "rum" : "rhum", negated: negated, vocabulary: vocabulary)
+          index += 1
+        }
+        continue
       }
       let key = Self.normalize(word)
       if BaseSpirit(rawValue: key) != nil || Self.mentionedTechniques.contains(word)
@@ -234,10 +266,61 @@ extension SearchInterpretation {
 
   static let negations: Set<String> = [
     "no", "not", "without", "isn't", "isnt", "except", "hold", "skip", "nothing", "never",
+    "sans", "pas", "ni", "jamais", "sauf",
   ]
-  static let clauseBreaks: Set<String> = ["and", "with", "but", "that", "or", "plus"]
+  static let clauseBreaks: Set<String> = [
+    "and", "with", "but", "that", "or", "plus", "et", "avec", "mais", "ou", "qui",
+  ]
   static let mentionedTechniques: Set<String> = [
-    "shaken", "stirred", "blended", "frozen", "muddled", "swizzled",
+    "shaken", "stirred", "blended", "frozen", "muddled", "swizzled", "secoue", "frappe", "remue",
+    "mixe",
+  ]
+
+  /// Words that say a request is in French.
+  static let frenchCues: Set<String> = [
+    "au", "aux", "avec", "sans", "et", "un", "une", "du", "de", "des", "le", "la", "les", "plus",
+    "moins", "comme", "mais", "quelque", "chose", "pas", "trop", "je", "veux", "boisson",
+  ]
+
+  /// French ingredient names (#247) as the English words the library's ingredients use: "citron
+  /// vert" → "lime", "blanc d'oeuf" → "egg white". Other words are kept.
+  static func frenchToEnglish(_ words: [String]) -> [String] {
+    var out: [String] = []
+    var index = 0
+    while index < words.count {
+      if index + 2 < words.count,
+        let english = frenchNames[words[index..<(index + 3)].joined(separator: " ")]
+      {
+        out += english.split(separator: " ").map(String.init)
+        index += 3
+      } else if index + 1 < words.count,
+        let english = frenchNames[words[index] + " " + words[index + 1]]
+      {
+        out += english.split(separator: " ").map(String.init)
+        index += 2
+      } else {
+        out.append(frenchNames[words[index]] ?? words[index])
+        index += 1
+      }
+    }
+    return out
+  }
+
+  /// Folded; "sucre" (sugar) is left out: folded, it's also "sucré" (sweet).
+  private static let frenchNames: [String: String] = [
+    "citron vert": "lime", "citrons verts": "lime", "citron": "lemon", "jus de citron": "lemon",
+    "menthe": "mint", "basilic": "basil", "concombre": "cucumber", "gingembre": "ginger",
+    "pamplemousse": "grapefruit", "ananas": "pineapple", "framboise": "raspberries",
+    "framboises": "raspberries", "fraise": "strawberry", "fraises": "strawberry",
+    "cerise": "cherry",
+    "cerises": "cherry", "pomme": "apple", "peche": "peach", "miel": "honey", "oeuf": "egg",
+    "blanc d oeuf": "egg white", "blanc d'oeuf": "egg white", "creme": "cream", "lait": "milk",
+    "cafe": "coffee", "expresso": "espresso", "noix de coco": "coconut", "coco": "coconut",
+    "eau gazeuse": "soda", "tonic": "tonic", "vermouth rouge": "sweet vermouth",
+    "vermouth sec": "dry vermouth", "vin blanc": "white wine", "vin rouge": "red wine",
+    "triple sec": "triple sec", "sirop d'orgeat": "orgeat", "orgeat": "orgeat",
+    "liqueur de cafe": "coffee liqueur", "cassis": "cassis", "sel": "salt", "olive": "olive",
+    "olives": "olive",
   ]
 }
 

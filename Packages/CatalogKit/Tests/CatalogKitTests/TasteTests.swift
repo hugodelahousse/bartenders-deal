@@ -180,6 +180,24 @@ import Testing
         == TasteQuery(shifts: [.sweet: .less], wants: [.fruity]))
   }
 
+  @Test func french() {
+    #expect(
+      TasteQuery.parse("Quelque chose comme un Negroni, mais plus léger", names: names)
+        == TasteQuery(anchor: "iba.negroni", shifts: [.boozy: .less]))
+    #expect(
+      TasteQuery.parse("comme un daiquiri, moins acide", names: names)
+        == TasteQuery(anchor: "iba.daiquiri", shifts: [.sour: .less]))
+    #expect(
+      TasteQuery.parse("amer et corsé", names: names) == TasteQuery(wants: [.bitter, .boozy]))
+    #expect(TasteQuery.parse("acidulé", names: names) == TasteQuery(wants: [.sour]))
+    #expect(TasteQuery.parse("sucré", names: names) == TasteQuery(wants: [.sweet]))
+    #expect(
+      TasteQuery.parse("fruité, moins sucré", names: names)
+        == TasteQuery(shifts: [.sweet: .less], wants: [.fruity]))
+    #expect(TasteQuery.parse("sans alcool", names: names) == TasteQuery(shifts: [.boozy: .less]))
+    #expect(TasteQuery.parse("negroni", names: names) == nil)
+  }
+
   @Test func plainNamesStayANameSearch() {
     #expect(TasteQuery.parse("negroni", names: names) == nil)
     #expect(TasteQuery.parse("gin", names: names) == nil)

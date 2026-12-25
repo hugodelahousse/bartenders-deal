@@ -240,7 +240,7 @@ final class BrowseModel {
   private func namedFirst(_ ranked: [BrowseItem], anchor: BrowseItem?) -> [BrowseItem] {
     var text = " " + BrowseItem.fold(query.text) + " "
     // The gin in "like a gin fizz" is the drink's name, not a request.
-    for name in anchor?.recipe.allNames ?? [] {
+    for name in anchor?.recipe.searchNames() ?? [] {
       text = text.replacingOccurrences(of: " " + BrowseItem.fold(name), with: " ")
     }
     var named = SearchInterpretation()
@@ -283,7 +283,7 @@ final class BrowseModel {
   /// The text as a taste search, if it is one and taste searches are on.
   private func readTaste(_ text: String) -> TasteQuery? {
     guard !tastes.isEmpty, text != keywordText else { return nil }
-    let names = Dictionary(items.map { ($0.id, $0.recipe.allNames) }) { first, _ in first }
+    let names = Dictionary(items.map { ($0.id, $0.recipe.searchNames()) }) { first, _ in first }
     guard let taste = TasteQuery.parse(text, names: names) else { return nil }
     // A drink's full name stays a name search, taste words and all ("Whiskey Sour").
     return isDrinkName(BrowseQuery(text: text).searchTerms) ? nil : taste

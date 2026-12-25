@@ -26,6 +26,8 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
   @Property(title: "Style") public var style: String
   @Property(title: "Ingredients") public var ingredients: [String]
   @Property(title: "My Recipe") public var isMine: Bool
+  /// The English names of ingredients shown in another language, for Spotlight's keywords.
+  var otherIngredientNames: [String] = []
   /// The drink's drawing (PNG), only when it's going to Spotlight: Siri asks for every recipe at
   /// once, and drawing them all would keep it waiting.
   var drawing: Data?
@@ -43,7 +45,7 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
     let attributes = defaultAttributeSet
     attributes.alternateNames = aliases
     attributes.contentDescription = summary
-    attributes.keywords = Self.keywords(ingredients: ingredients)
+    attributes.keywords = Self.keywords(ingredients: ingredients + otherIngredientNames)
     attributes.thumbnailData = drawing
     return attributes
   }
@@ -62,10 +64,13 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
   init(_ recipe: Recipe) {
     id = recipe.id
     name = recipe.name
-    aliases = recipe.aliases ?? []
+    // Names in the interface's language too ("Café irlandais"), for Siri and Spotlight.
+    aliases = recipe.searchAliases()
     summary = recipe.shownSummary()
     style = RecipeFormatting.subtitle(recipe)
-    ingredients = recipe.mixIngredients.map(\.name)
+    ingredients = recipe.mixIngredients.map { $0.shownName() }
+    // In French, Spotlight finds "lime" as well as "citron vert".
+    otherIngredientNames = recipe.mixIngredients.map(\.name).filter { !ingredients.contains($0) }
     isMine = recipe.isUserRecipe
   }
 }
@@ -93,7 +98,7 @@ public struct RecipeEntityQuery: EntityStringQuery {
   }
 
   static func entities(matching string: String, in recipes: [Recipe]) -> [RecipeEntity] {
-    SpokenName.rank(recipes, string, names: \.allNames).map(RecipeEntity.init)
+    SpokenName.rank(recipes, string, names: { $0.searchNames() }).map(RecipeEntity.init)
   }
 }
 

@@ -67,7 +67,8 @@ enum EntityFingerprint {
       [[style.rawValue, Locale.current.identifier]]
         + recipes.map {
           [
-            $0.id, $0.allNames.joined(separator: ","), $0.summary, RecipeFormatting.subtitle($0),
+            $0.id, $0.searchNames().joined(separator: ","), $0.summary,
+            RecipeFormatting.subtitle($0),
             $0.mixIngredients.map(\.name).joined(separator: ","), $0.isUserRecipe ? "mine" : "",
           ]
         })

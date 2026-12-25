@@ -84,7 +84,8 @@ final class ModelBottleGuesser: BottleGuesser {
     For each label, say what kind of drink the bottle holds, in generic words a cocktail recipe \
     would use: "London dry gin", "orange liqueur", "sweet vermouth", "aged rum", "bourbon", \
     "aromatic bitters", "tonic water". Answer "unknown" when the text doesn't say or you don't \
-    know the product. Never guess from a single unreadable word.
+    know the product. Never guess from a single unreadable word. Labels may be in French; answer \
+    in English all the same: "Liqueur d'orange" → "orange liqueur", "Rhum vieux" → "aged rum".
     """
 }
 

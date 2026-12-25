@@ -87,4 +87,15 @@ struct RecipeTranslationsTests {
       if case .ingredient(let index, _) = $0 { index } else { nil }
     }.sorted()
   }
+
+  @Test func frenchAliasesAreSearchNames() throws {
+    let recipe = try #require(Self.seeds.first { $0.id == "iba.irish-coffee" })
+    let french = RecipeTranslations(
+      language: "fr",
+      recipes: [recipe.id: .init(revision: recipe.revision, aliases: ["Café irlandais"])],
+      ingredients: [:], notes: [:])
+    #expect(
+      recipe.searchNames(french) == [recipe.name] + (recipe.aliases ?? []) + ["Café irlandais"])
+    #expect(recipe.searchNames(.english) == recipe.allNames)
+  }
 }

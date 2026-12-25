@@ -34,5 +34,9 @@ enum SentenceDetector {
     "can", "could", "should", "would", "want", "make", "made", "have", "got", "like", "love",
     "for", "less", "more", "what", "whats", "what's", "how", "drink", "cocktail", "is", "it",
     "in", "on", "of", "to",
+    // French (#247)
+    "un", "une", "et", "ou", "mais", "pas", "sans", "avec", "qui", "que", "trop", "très", "tres",
+    "quelque", "chose", "je", "j'ai", "veux", "voudrais", "faire", "comme", "pour", "moins",
+    "plus", "au", "aux", "du", "de", "des", "le", "la", "les", "boisson", "est", "peu",
   ]
 }
