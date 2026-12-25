@@ -62,7 +62,7 @@ simulator, or Xcode's DerivedData. Outputs go to `artifacts/` (gitignored).
 | `scripts/site-cocktails` | the website's cocktail pages: exports the built-in recipes to `web/share-worker/src/cocktails.json` (commit it; `SiteCocktailsTests` fails while it's stale). Run after changing a seed recipe | ~1min |
 | `scripts/app-icons` | redraw the Riso (primary, `App/AppIcon.icon`) and Engraved (`App/AppIcon-Engraved.icon`) app icons from the plate renderer; the app switches icon with the art style | ~20s |
 | `scripts/plate-wasm [--install]` | build the website's drink renderer and rasteriser into `web/plate/*.wasm` (needs Rust); `--install` first puts the WebAssembly toolchain in `~/.swift-wasm` | ~25s |
-| `scripts/whats-new [version\|Unreleased]` | print a version's `CHANGELOG.md` section as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
+| `scripts/whats-new [--lang fr] [version\|Unreleased]` | print a version's `CHANGELOG.md` section (`--lang fr`: `CHANGELOG.fr.md`) as plain text for App Store Connect (What's New, TestFlight's What to Test) | |
 | `scripts/testflight [version] [--no-upload]` | Release archive signed for the App Store (API key in `ASC_KEY_ID`/`ASC_ISSUER_ID`/`ASC_KEY_PATH`), upload to TestFlight. CI runs the same script; see Releasing | ~5min |
 
 `--only` takes `Target/Suite` or `Target/Suite/test()`. Swift Testing test ids include the
@@ -194,6 +194,8 @@ specific drink, make it step by step, explore by taste. They live in
   `## <version> (<date>)`, add an empty `## Unreleased` above, and commit; then tag that commit.
   `scripts/testflight` refuses to upload a version without a section and prints its notes for
   TestFlight's What to Test; `scripts/whats-new <version>` prints them for the App Store's What's New.
+- `CHANGELOG.fr.md` is the French What's New, line for line with `CHANGELOG.md`: rename its
+  `## Unreleased` in the same commit; `scripts/whats-new --lang fr <version>` prints it.
 - `git tag v1.x.y && git push origin v1.x.y` sends that commit to TestFlight:
   `.github/workflows/testflight.yml` runs `scripts/testflight 1.x.y` on the `xcode-27` macOS runner.
   The version comes from the tag (1.0.0 is the App Store launch; project.yml's `MARKETING_VERSION`

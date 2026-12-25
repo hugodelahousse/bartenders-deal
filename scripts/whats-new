@@ -2,10 +2,25 @@
 # Print a version's CHANGELOG.md section as plain text for App Store Connect: the App Store's
 # "What's New" and TestFlight's "What to Test". Wrapped bullet lines are joined, markdown is
 # dropped, so the output pastes as is.
-#   scripts/whats-new [version|Unreleased]
+#   scripts/whats-new [--lang fr] [version|Unreleased]
 #
 # version: e.g. 1.0.1 (a leading v is dropped). Default: the newest released version.
-# Exits 1 if CHANGELOG.md has no section for it.
+# --lang fr: the French notes, from CHANGELOG.fr.md (the French localization's What's New).
+# Exits 1 if the changelog has no section for it.
 source "$(dirname "$0")/lib.sh"
 
-changelog_section "$ROOT/CHANGELOG.md" "${1:-}"
+changelog="$ROOT/CHANGELOG.md"; version=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --lang)
+      [ $# -ge 2 ] || die "--lang needs a language, e.g. fr"
+      [ "$2" = en ] || changelog="$ROOT/CHANGELOG.$2.md"
+      [ -f "$changelog" ] || die "no $(basename "$changelog") for --lang $2"
+      shift 2 ;;
+    -*) die "usage: scripts/whats-new [--lang fr] [version|Unreleased]" ;;
+    *) version="$1"; shift ;;
+  esac
+done
+
+changelog_section "$changelog" "$version" ||
+  die "$(basename "$changelog") has no section for ${version:-a released version}"
