@@ -37,8 +37,16 @@ public struct RecipeTranslations: Sendable {
   public static let english = RecipeTranslations(
     language: "en", recipes: [:], ingredients: [:], notes: [:])
 
-  /// The language the app's interface is in (the first of the user's languages the app has).
-  public static let current = load(language: Bundle.main.preferredLocalizations.first ?? "en")
+  /// The language the app's interface is in (the first of the user's languages the app has), or
+  /// the one `rendering` asks for.
+  public static var current: RecipeTranslations { rendering ?? interface }
+
+  private static let interface = load(language: Bundle.main.preferredLocalizations.first ?? "en")
+
+  /// Text rendered for someone else than the app's user, in another language: the website's French
+  /// cocktail pages (`SiteCocktailsTests`) bind it with `$rendering.withValue(_:operation:)`, and
+  /// everything that reads `current` (recipe text, amounts in cl, plurals) follows it.
+  @TaskLocal public static var rendering: RecipeTranslations?
 
   init(
     language: String, recipes: [RecipeID: Entry], ingredients: [String: String],

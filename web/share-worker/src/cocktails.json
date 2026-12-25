@@ -274,6 +274,73 @@
       "campari@amaro/aperitivo",
       "sweet-vermouth@fortified/vermouth"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Rondelle d'orange",
+          "note" : "une demie"
+        },
+        {
+          "name" : "Twist de citron"
+        }
+      ],
+      "glass" : "Verre old fashioned",
+      "ice" : "Glaçons",
+      "ingredients" : [
+        {
+          "amount" : "3 cl",
+          "name" : "Campari",
+          "oz" : "1 oz"
+        },
+        {
+          "amount" : "3 cl",
+          "name" : "Vermouth rouge",
+          "oz" : "1 oz"
+        },
+        {
+          "amount" : "Un filet",
+          "name" : "Eau gazeuse"
+        }
+      ],
+      "method" : "Au verre",
+      "related" : [
+        {
+          "slug" : "negroni-sbagliato",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "negroni",
+          "than" : "plus fort"
+        },
+        {
+          "slug" : "boulevardier",
+          "than" : "plus fort"
+        },
+        {
+          "slug" : "campari-soda",
+          "than" : "plus léger"
+        },
+        {
+          "slug" : "spritz",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "old-pal",
+          "than" : "plus fort"
+        }
+      ],
+      "steps" : [
+        "Remplir de glaçons un verre old fashioned.",
+        "Ajouter 3 cl de Campari et 3 cl de vermouth.",
+        "Compléter d'un filet d'eau gazeuse et remuer doucement.",
+        "Décorer d'une rondelle d'orange et d'un twist de citron."
+      ],
+      "summary" : "Un apéritif italien léger: le Campari amer et le vermouth rouge, allongés d'eau gazeuse.",
+      "words" : [
+        "Amer",
+        "Sucré"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -3367,6 +3434,67 @@
     "bottles" : [
       "white-rum@spirit/rum"
     ],
+    "fr" : {
+      "garnish" : [
+
+      ],
+      "glass" : "Verre à cocktail",
+      "ice" : "Sans glace",
+      "ingredients" : [
+        {
+          "amount" : "6 cl",
+          "name" : "Rhum blanc cubain",
+          "oz" : "2 oz"
+        },
+        {
+          "amount" : "2 cl",
+          "name" : "Jus de citron vert frais",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "2 cuillères de bar",
+          "name" : "Sucre",
+          "note" : "en poudre fine"
+        }
+      ],
+      "method" : "Shaker",
+      "related" : [
+        {
+          "slug" : "canchanchara",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "illegal",
+          "than" : "plus herbacé"
+        },
+        {
+          "slug" : "long-island-iced-tea",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "between-the-sheets",
+          "than" : "plus fort"
+        },
+        {
+          "slug" : "cuba-libre",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "dons-special-daiquiri",
+          "than" : "plus fruité"
+        }
+      ],
+      "steps" : [
+        "Dans le shaker, mélanger 6 cl de rhum, 2 cl de citron vert et 2 cuillères de bar de sucre jusqu'à ce que le sucre fonde.",
+        "Ajouter des glaçons et frapper énergiquement.",
+        "Filtrer dans un verre à cocktail rafraîchi."
+      ],
+      "summary" : "Rhum, citron vert et sucre en équilibre. Le plus simple des sours, et la pierre de touche de tout barman.",
+      "words" : [
+        "Acidulé",
+        "Corsé"
+      ]
+    },
     "garnish" : [
 
     ],
@@ -4842,6 +4970,70 @@
     "bottles" : [
       "gin@spirit/gin"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Rondelle de citron vert"
+        }
+      ],
+      "glass" : "Verre à cocktail",
+      "ice" : "Sans glace",
+      "ingredients" : [
+        {
+          "amount" : "6 cl",
+          "name" : "Gin",
+          "oz" : "2 oz"
+        },
+        {
+          "amount" : "2 cl",
+          "name" : "Jus de citron vert frais",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "1,5 cl",
+          "name" : "Sirop de sucre",
+          "oz" : "½ oz"
+        }
+      ],
+      "method" : "Shaker",
+      "related" : [
+        {
+          "slug" : "pink-lady",
+          "than" : "plus fruité"
+        },
+        {
+          "slug" : "twentieth-century",
+          "than" : "plus herbacé"
+        },
+        {
+          "slug" : "bees-knees",
+          "than" : "plus fruité"
+        },
+        {
+          "slug" : "long-island-iced-tea",
+          "than" : "moins acide"
+        },
+        {
+          "slug" : "london-calling",
+          "than" : "plus sec"
+        },
+        {
+          "slug" : "french-75",
+          "than" : "plus sec"
+        }
+      ],
+      "steps" : [
+        "Verser 6 cl de gin, 2 cl de jus de citron vert et 1,5 cl de sirop de sucre dans un shaker rempli de glaçons.",
+        "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Décorer d'une rondelle de citron vert."
+      ],
+      "summary" : "Gin, citron vert et sucre, frappés bien froids. À l'origine avec du lime cordial ; aujourd'hui avec du citron vert frais et du sirop.",
+      "words" : [
+        "Acidulé",
+        "Sucré"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Lime slice"
@@ -4924,6 +5116,66 @@
     "bottles" : [
       "gin@spirit/gin"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Quartier de citron vert"
+        }
+      ],
+      "glass" : "Highball",
+      "ice" : "Glaçons",
+      "ingredients" : [
+        {
+          "amount" : "5 cl",
+          "name" : "Gin",
+          "oz" : "2 oz"
+        },
+        {
+          "amount" : "15 cl",
+          "name" : "Tonic",
+          "note" : "bien frais",
+          "oz" : "environ 6 oz"
+        }
+      ],
+      "method" : "Au verre",
+      "related" : [
+        {
+          "slug" : "martinez",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "long-island-iced-tea",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "ramos-fizz",
+          "than" : "plus acide"
+        },
+        {
+          "slug" : "gin-gin-mule",
+          "than" : "plus acide"
+        },
+        {
+          "slug" : "negroni",
+          "than" : "plus fort"
+        },
+        {
+          "slug" : "suffering-bastard",
+          "than" : "moins amer"
+        }
+      ],
+      "steps" : [
+        "Remplir un verre highball de glaçons jusqu'en haut.",
+        "Verser 5 cl de gin, puis 15 cl de tonic, lentement, pour qu'il garde ses bulles.",
+        "Remuer une fois, doucement, depuis le fond.",
+        "Presser le quartier de citron vert au-dessus du verre, puis l'y déposer."
+      ],
+      "summary" : "Du gin allongé de tonic bien froid, sur beaucoup de glace. Le long drink à deux ingrédients que l'on commande en premier.",
+      "words" : [
+        "Amer",
+        "Sucré"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Lime wedge"
@@ -8118,6 +8370,69 @@
       "rye@spirit/whiskey",
       "sweet-vermouth@fortified/vermouth"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Cerise à cocktail"
+        }
+      ],
+      "glass" : "Verre à cocktail",
+      "ice" : "Sans glace",
+      "ingredients" : [
+        {
+          "amount" : "5 cl",
+          "name" : "Whiskey de seigle (rye)",
+          "oz" : "1½ oz"
+        },
+        {
+          "amount" : "2 cl",
+          "name" : "Vermouth rouge",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "1 trait",
+          "name" : "Angostura bitters"
+        }
+      ],
+      "method" : "Remué",
+      "related" : [
+        {
+          "slug" : "boulevardier",
+          "than" : "plus amer"
+        },
+        {
+          "slug" : "vieux-carre",
+          "than" : "plus herbacé"
+        },
+        {
+          "slug" : "rob-roy",
+          "than" : "moins herbacé"
+        },
+        {
+          "slug" : "remember-the-maine",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "tipperary",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "old-pal",
+          "than" : "plus sec"
+        }
+      ],
+      "steps" : [
+        "Verser 5 cl de rye, 2 cl de vermouth rouge et 1 trait d'Angostura dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid et légèrement dilué, 20 à 30 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Décorer d'une cerise à cocktail."
+      ],
+      "summary" : "Rye, vermouth rouge et bitters, remués. Le modèle de toute une famille de cocktails au whiskey.",
+      "words" : [
+        "Corsé",
+        "Sucré"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Cocktail cherry"
@@ -8199,6 +8514,70 @@
       "orange-liqueur@liqueur/orange",
       "tequila@spirit/agave"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Bord de sel",
+          "note" : "sur la moitié du bord, facultatif"
+        }
+      ],
+      "glass" : "Verre à cocktail",
+      "ice" : "Sans glace",
+      "ingredients" : [
+        {
+          "amount" : "5 cl",
+          "name" : "Tequila",
+          "note" : "100 % agave",
+          "oz" : "1½ oz"
+        },
+        {
+          "amount" : "2 cl",
+          "name" : "Triple sec",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "1,5 cl",
+          "name" : "Jus de citron vert frais",
+          "oz" : "½ oz"
+        }
+      ],
+      "method" : "Shaker",
+      "related" : [
+        {
+          "slug" : "long-island-iced-tea",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "grand-margarita",
+          "than" : "plus fort"
+        },
+        {
+          "slug" : "kamikaze"
+        },
+        {
+          "slug" : "white-lady"
+        },
+        {
+          "slug" : "spicy-margarita",
+          "than" : "plus herbacé"
+        },
+        {
+          "slug" : "tommys-margarita",
+          "than" : "plus sucré"
+        }
+      ],
+      "steps" : [
+        "Au choix, givrer de sel la moitié du bord d'un verre à cocktail.",
+        "Verser 5 cl de tequila, 2 cl de triple sec et 1,5 cl de jus de citron vert dans un shaker rempli de glaçons.",
+        "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
+        "Filtrer dans le verre rafraîchi."
+      ],
+      "summary" : "Tequila, liqueur d'orange et citron vert, avec ou sans sel. Le cocktail mexicain le plus connu.",
+      "words" : [
+        "Acidulé",
+        "Corsé"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Salt rim",
@@ -8881,6 +9260,81 @@
     "bottles" : [
       "white-rum@spirit/rum"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Brin de menthe"
+        },
+        {
+          "name" : "Rondelle de citron vert"
+        }
+      ],
+      "glass" : "Highball",
+      "ice" : "Glaçons",
+      "ingredients" : [
+        {
+          "amount" : "4,5 cl",
+          "name" : "Rhum blanc cubain",
+          "oz" : "1½ oz"
+        },
+        {
+          "amount" : "2 cl",
+          "name" : "Jus de citron vert frais",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "6 brins",
+          "name" : "Menthe"
+        },
+        {
+          "amount" : "2 c. à c.",
+          "name" : "Sucre",
+          "note" : "de canne blanc"
+        },
+        {
+          "amount" : "Top",
+          "name" : "Eau gazeuse"
+        }
+      ],
+      "method" : "Pilé",
+      "related" : [
+        {
+          "slug" : "old-cuban"
+        },
+        {
+          "slug" : "illegal",
+          "than" : "plus sec"
+        },
+        {
+          "slug" : "cuba-libre",
+          "than" : "moins herbacé"
+        },
+        {
+          "slug" : "missionarys-downfall",
+          "than" : "plus fruité"
+        },
+        {
+          "slug" : "canchanchara",
+          "than" : "moins herbacé"
+        },
+        {
+          "slug" : "daiquiri",
+          "than" : "moins herbacé"
+        }
+      ],
+      "steps" : [
+        "Dans un verre highball, presser légèrement 6 brins de menthe avec 2 c. à c. de sucre et 2 cl de jus de citron vert.",
+        "Ajouter un filet d'eau gazeuse, puis remplir le verre de glaçons.",
+        "Verser 4,5 cl de rhum et compléter d'eau gazeuse.",
+        "Remuer légèrement pour lier le tout.",
+        "Décorer d'un brin de menthe et d'une rondelle de citron vert."
+      ],
+      "summary" : "Rhum, citron vert, sucre et menthe, allongés d'eau gazeuse. Le long drink le plus célèbre de La Havane.",
+      "words" : [
+        "Acidulé",
+        "Herbacé"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Mint sprig"
@@ -9410,6 +9864,71 @@
       "gin@spirit/gin",
       "sweet-vermouth@fortified/vermouth"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Rondelle d'orange",
+          "note" : "une demie"
+        }
+      ],
+      "glass" : "Verre old fashioned",
+      "ice" : "Glaçons",
+      "ingredients" : [
+        {
+          "amount" : "3 cl",
+          "name" : "Gin",
+          "oz" : "1 oz"
+        },
+        {
+          "amount" : "3 cl",
+          "name" : "Campari",
+          "oz" : "1 oz"
+        },
+        {
+          "amount" : "3 cl",
+          "name" : "Vermouth rouge",
+          "oz" : "1 oz"
+        }
+      ],
+      "method" : "Au verre",
+      "related" : [
+        {
+          "slug" : "boulevardier",
+          "than" : "moins amer"
+        },
+        {
+          "slug" : "cardinale",
+          "than" : "plus sec"
+        },
+        {
+          "slug" : "old-pal",
+          "than" : "plus sec"
+        },
+        {
+          "slug" : "americano",
+          "than" : "plus léger"
+        },
+        {
+          "slug" : "negroni-sbagliato",
+          "than" : "plus léger"
+        },
+        {
+          "slug" : "white-negroni",
+          "than" : "moins amer"
+        }
+      ],
+      "steps" : [
+        "Remplir de glaçons un verre old fashioned bien froid.",
+        "Verser 3 cl de gin, 3 cl de Campari et 3 cl de vermouth.",
+        "Remuer doucement.",
+        "Décorer d'une demi-rondelle d'orange."
+      ],
+      "summary" : "Gin, Campari et vermouth rouge à parts égales. Amer, doux et fort: le classique florentin.",
+      "words" : [
+        "Amer",
+        "Corsé"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -9857,6 +10376,77 @@
       "bourbon@spirit/whiskey",
       "rye@spirit/whiskey"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Rondelle d'orange",
+          "note" : "ou un twist"
+        },
+        {
+          "name" : "Cerise à cocktail"
+        }
+      ],
+      "glass" : "Verre old fashioned",
+      "ice" : "Glaçons",
+      "ingredients" : [
+        {
+          "amount" : "4,5 cl",
+          "name" : "Bourbon ou rye",
+          "oz" : "1½ oz"
+        },
+        {
+          "amount" : "1 morceau",
+          "name" : "Sucre"
+        },
+        {
+          "amount" : "Quelques traits",
+          "name" : "Angostura bitters"
+        },
+        {
+          "amount" : "Quelques traits",
+          "name" : "Eau"
+        }
+      ],
+      "method" : "Pilé",
+      "related" : [
+        {
+          "slug" : "boulevardier",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "manhattan",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "rob-roy",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "black-manhattan",
+          "than" : "plus sucré"
+        },
+        {
+          "slug" : "old-pal",
+          "than" : "plus sec"
+        },
+        {
+          "slug" : "godfather",
+          "than" : "plus sucré"
+        }
+      ],
+      "steps" : [
+        "Déposer 1 morceau de sucre dans un verre old fashioned, l'imbiber de quelques traits de bitters et ajouter quelques traits d'eau.",
+        "Piler jusqu'à ce que le sucre fonde.",
+        "Remplir le verre de glaçons et ajouter 4,5 cl de whiskey.",
+        "Remuer doucement.",
+        "Décorer d'une rondelle ou d'un twist d'orange et d'une cerise à cocktail."
+      ],
+      "summary" : "Alcool, sucre, bitters et eau: la définition originelle du cocktail, ici au whiskey américain.",
+      "words" : [
+        "Corsé",
+        "Amer"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Orange slice",
@@ -13502,6 +14092,69 @@
       "aperol@amaro/aperitivo",
       "sparkling-wine@wine/sparkling"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Rondelle d'orange"
+        }
+      ],
+      "glass" : "Verre à vin",
+      "ice" : "Glaçons",
+      "ingredients" : [
+        {
+          "amount" : "9 cl",
+          "name" : "Prosecco",
+          "oz" : "3 oz"
+        },
+        {
+          "amount" : "6 cl",
+          "name" : "Aperol",
+          "oz" : "2 oz"
+        },
+        {
+          "amount" : "Un filet",
+          "name" : "Eau gazeuse"
+        }
+      ],
+      "method" : "Au verre",
+      "related" : [
+        {
+          "slug" : "negroni-sbagliato"
+        },
+        {
+          "slug" : "americano",
+          "than" : "plus amer"
+        },
+        {
+          "slug" : "division-bell",
+          "than" : "plus acide"
+        },
+        {
+          "slug" : "campari-soda",
+          "than" : "plus amer"
+        },
+        {
+          "slug" : "paper-plane",
+          "than" : "plus acide"
+        },
+        {
+          "slug" : "naked-and-famous",
+          "than" : "plus acide"
+        }
+      ],
+      "steps" : [
+        "Remplir de glaçons un verre à vin.",
+        "Ajouter 9 cl de prosecco, 6 cl d'Aperol et un filet d'eau gazeuse.",
+        "Remuer doucement.",
+        "Le Campari, le Cynar ou le Select peuvent remplacer l'Aperol.",
+        "Décorer d'une rondelle d'orange."
+      ],
+      "summary" : "Prosecco, Aperol et eau gazeuse sur glace. L'apéritif vénitien.",
+      "words" : [
+        "Amer",
+        "Sucré"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Orange slice"
@@ -15389,6 +16042,79 @@
     "bottles" : [
       "bourbon@spirit/whiskey"
     ],
+    "fr" : {
+      "garnish" : [
+        {
+          "name" : "Rondelle d'orange",
+          "note" : "une demie"
+        },
+        {
+          "name" : "Cerise à cocktail"
+        }
+      ],
+      "glass" : "Verre à pied",
+      "ice" : "Sans glace",
+      "ingredients" : [
+        {
+          "amount" : "4,5 cl",
+          "name" : "Bourbon",
+          "oz" : "1½ oz"
+        },
+        {
+          "amount" : "2,5 cl",
+          "name" : "Jus de citron frais",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "2 cl",
+          "name" : "Sirop de sucre",
+          "oz" : "¾ oz"
+        },
+        {
+          "amount" : "Quelques gouttes",
+          "name" : "Blanc d'œuf",
+          "note" : "facultatif"
+        }
+      ],
+      "method" : "Shaker",
+      "related" : [
+        {
+          "slug" : "gold-rush"
+        },
+        {
+          "slug" : "new-york-sour",
+          "than" : "plus fruité"
+        },
+        {
+          "slug" : "amaretto-sour",
+          "than" : "plus léger"
+        },
+        {
+          "slug" : "whiskey-smash",
+          "than" : "plus herbacé"
+        },
+        {
+          "slug" : "penicillin",
+          "than" : "plus herbacé"
+        },
+        {
+          "slug" : "brown-derby",
+          "than" : "plus fruité"
+        }
+      ],
+      "steps" : [
+        "Verser 4,5 cl de bourbon, 2,5 cl de jus de citron et 2 cl de sirop de sucre dans un shaker rempli de glaçons.",
+        "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
+        "Filtrer dans un verre cobbler, ou sur glace dans un verre old fashioned pour un service on the rocks.",
+        "Avec du blanc d'œuf, frapper un peu plus longtemps pour le faire mousser.",
+        "Décorer d'une rondelle d'orange et d'une cerise à cocktail."
+      ],
+      "summary" : "Bourbon, citron et sucre, adouci si l'on veut d'un blanc d'œuf. Le premier sour que l'on apprend.",
+      "words" : [
+        "Acidulé",
+        "Sucré"
+      ]
+    },
     "garnish" : [
       {
         "name" : "Orange slice",

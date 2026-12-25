@@ -49,6 +49,26 @@ struct SiteCocktailsTests {
     let bottles: [String]
     /// Its place among the app's "Popular drinks".
     let popular: Int?
+    /// The same recipe in French, as the app shows it in French. Only for a recipe translated at
+    /// its current revision (`recipes.fr.json`); the site's French pages show only these.
+    var fr: Translated?
+  }
+
+  /// A recipe's text in another language: what the site's pages in that language show.
+  struct Translated: Encodable {
+    let summary: String
+    /// Names people use for it in that language.
+    let aliases: [String]?
+    let method: String
+    let glass: String
+    let ice: String
+    let words: [String]
+    /// Amounts in that language's unit and numbers: "4,5 cl" in French.
+    let ingredients: [Cocktail.Pour]
+    let garnish: [Cocktail.Pour]
+    /// With each ingredient's measure, as the app's steps read: "Verser 3 cl de gin…".
+    let steps: [String]
+    let related: [Cocktail.Related]
   }
 
   static var root: URL {
@@ -61,19 +81,36 @@ struct SiteCocktailsTests {
   static func slug(_ id: RecipeID) -> String { String(id.split(separator: ".").last ?? "") }
 
   static func pour(
-    _ ingredient: RecipeIngredient, ml: RecipeQuantities, oz: RecipeQuantities
+    _ ingredient: RecipeIngredient, ml: RecipeQuantities, oz: RecipeQuantities,
+    translations: RecipeTranslations = .english
   ) -> Cocktail.Pour {
     let metric = ml[ingredient], ounces = oz[ingredient]
+    let english = translations.language == "en"
+    let about = { (guide: String) in
+      english
+        ? "about \(guide)"
+        : String(localized: "About \(guide)", bundle: .recipeWords).lowercasedFirst
+    }
+    let optional =
+      english ? "optional" : String(localized: "Optional", bundle: .recipeWords).lowercasedFirst
     // A long mixer has a volume in ml and is a top-up in ounces: say how much either way.
-    let inOunces = ounces.topUpGuide.map { "about \($0)" } ?? ounces.text
-    let notes = [ingredient.note, ingredient.isOptional ? "optional" : nil].compactMap { $0 }
+    let inOunces = ounces.topUpGuide.map(about) ?? ounces.text
+    let notes = [ingredient.shownNote(translations), ingredient.isOptional ? optional : nil]
+      .compactMap { $0 }
     return Cocktail.Pour(
-      name: ingredient.name, amount: metric.text.isEmpty ? nil : metric.text,
+      name: ingredient.shownName(translations), amount: metric.text.isEmpty ? nil : metric.text,
       oz: inOunces == metric.text || inOunces.isEmpty ? nil : inOunces,
       note: notes.isEmpty ? nil : notes.joined(separator: ", "))
   }
 
+  /// A drink like another, and how it differs.
+  struct Similar {
+    let id: RecipeID
+    let difference: (axis: TasteAxis, direction: TasteDirection)?
+  }
+
   static func cocktails() throws -> [Cocktail] {
+    let french = RecipeTranslations.load(language: "fr")
     let recipes = try BundledSeed.allCases.flatMap { try SeedCatalog.bundled($0).recipes }
     let tastes = DrinkTaste.tastes(of: recipes)
     let kinship = DrinkKinship(recipes: recipes)
@@ -83,10 +120,9 @@ struct SiteCocktailsTests {
       // As the app answers "like a Negroni".
       let related = TasteQuery(anchor: recipe.id)
         .rank(tastes, kinship: kinship.kinships(to: recipe.id), limit: 6)
-        .map { id -> Cocktail.Related in
-          let difference = tastes[recipe.id].flatMap { tastes[id]?.difference(from: $0) }
-          return .init(
-            slug: slug(id), than: difference.map { $0.axis.comparison($0.direction) })
+        .map { id in
+          Similar(
+            id: id, difference: tastes[recipe.id].flatMap { tastes[id]?.difference(from: $0) })
         }
       var taste: [String: Int] = [:]
       for profile in RecipeTaste.Profile.allCases {
@@ -104,9 +140,42 @@ struct SiteCocktailsTests {
         taste: taste, words: tastes[recipe.id]?.headline().map(\.title) ?? [],
         ingredients: recipe.mixIngredients.map { pour($0, ml: ml, oz: oz) },
         garnish: recipe.garnishes.map { pour($0, ml: ml, oz: oz) },
-        steps: recipe.plainTextSteps, related: related,
+        steps: recipe.plainTextSteps,
+        related: related.map {
+          .init(slug: slug($0.id), than: $0.difference.map { $0.axis.comparison($0.direction) })
+        },
         bottles: kinship.bottles(of: recipe.id),
-        popular: Explore.starterIDs.firstIndex(of: recipe.id))
+        popular: Explore.starterIDs.firstIndex(of: recipe.id),
+        fr: translated(recipe, into: french, tastes: tastes, related: related))
+    }
+  }
+
+  /// `recipe` as the app shows it in `translations`' language, or `nil` when it isn't translated
+  /// (at its current revision, summary and every step).
+  static func translated(
+    _ recipe: Recipe, into translations: RecipeTranslations, tastes: [RecipeID: Taste],
+    related: [Similar]
+  ) -> Translated? {
+    guard let entry = translations.entry(for: recipe), entry.summary != nil,
+      entry.steps?.count == recipe.steps.count
+    else { return nil }
+    return RecipeTranslations.$rendering.withValue(translations) {
+      let ml = RecipeQuantities(recipe, volumeUnit: .ml)
+      let oz = RecipeQuantities(recipe, volumeUnit: .oz)
+      let pour = { pour($0, ml: ml, oz: oz, translations: translations) }
+      return Translated(
+        summary: recipe.shownSummary(translations), aliases: entry.aliases,
+        method: RecipeFormatting.participle(recipe.technique),
+        glass: recipe.glass == .wine
+          ? RecipeDetailText.glass(.wine) : RecipeFormatting.name(recipe.glass),
+        ice: RecipeDetailText.ice(recipe.ice),
+        words: tastes[recipe.id]?.headline().map(\.displayName) ?? [],
+        ingredients: recipe.mixIngredients.map(pour), garnish: recipe.garnishes.map(pour),
+        steps: StepText.parts(recipe, quantities: ml).map(StepText.plain),
+        related: related.map {
+          .init(
+            slug: slug($0.id), than: $0.difference.map { $0.axis.displayComparison($0.direction) })
+        })
     }
   }
 
@@ -170,6 +239,20 @@ struct SiteCocktailsTests {
     "like a negroni but with mezcal",
   ]
 
+  /// The French pages' text is the app's French, whatever the Mac's language.
+  @Test func translatedRecipesHaveTheirFrench() throws {
+    let negroni = try #require(Self.cocktails().first { $0.id == "iba.negroni" })
+    let fr = try #require(negroni.fr)
+    #expect(fr.method == "Au verre")
+    #expect(fr.ingredients.first?.amount == "3 cl")
+    #expect(fr.ingredients.first?.name == "Gin")
+    #expect(fr.steps[1].contains("3 cl de\u{00A0}gin"))
+    #expect(negroni.method == "Built")
+    #expect(negroni.ingredients.first?.amount == "30 ml")
+    let untranslated = try #require(Self.cocktails().first { $0.id == "common.air-mail" })
+    #expect(untranslated.fr == nil)
+  }
+
   private func check(_ value: some Encodable, in path: String) throws {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -183,4 +266,9 @@ struct SiteCocktailsTests {
       (try? Data(contentsOf: file)) == data,
       "\(path) is stale: run scripts/site-cocktails and commit it")
   }
+}
+
+extension String {
+  /// "Environ 4 oz" → "environ 4 oz", to follow an amount.
+  fileprivate var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
 }

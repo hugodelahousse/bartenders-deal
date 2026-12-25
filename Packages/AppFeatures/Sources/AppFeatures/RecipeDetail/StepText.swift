@@ -49,6 +49,7 @@ enum StepText {
             return .ingredient(
               String(
                 localized: "\(label) (about \(guide))",
+                bundle: .recipeWords,
                 comment: "Ingredient in a method step, with a guide amount: soda (about 6 oz)"),
               pour: nil)
           }
