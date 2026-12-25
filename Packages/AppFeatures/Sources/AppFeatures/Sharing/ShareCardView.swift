@@ -106,7 +106,7 @@ struct ShareCardView: View {
 
   private var title: String {
     switch subject {
-    case .recipe(let recipe): recipe.name
+    case .recipe(let recipe): recipe.shownName()
     case .book(let title, _): title
     }
   }

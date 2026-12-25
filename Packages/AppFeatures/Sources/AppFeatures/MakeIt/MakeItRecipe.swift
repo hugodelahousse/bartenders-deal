@@ -116,7 +116,7 @@ extension MakeItActivityAttributes {
     let quantities = RecipeQuantities(recipe, servings: servings, volumeUnit: volumeUnit)
     let parts = StepText.parts(recipe, quantities: quantities)
     self.init(
-      recipeID: recipe.id, name: recipe.name,
+      recipeID: recipe.id, name: recipe.shownName(),
       steps: zip(recipe.steps, parts).map { step, parts in
         MakeItActivityStep(
           recipe: recipe, step: step, parts: parts, quantities: quantities)

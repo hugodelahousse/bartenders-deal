@@ -252,7 +252,7 @@ struct ShoppingListView: View {
   /// bar), else "No substitute needed in Spritz", else "Gets 4 drinks closer", else "In 6 drinks".
   private func reason(for key: IngredientKey) -> String? {
     let improvements = model.improvements(adding: [key])
-    let names = Self.newlyMakeable(improvements).map(\.after.recipe.name)
+    let names = Self.newlyMakeable(improvements).map { $0.after.recipe.shownName() }
     if !names.isEmpty {
       return String(
         localized: "For \(Self.shortList(names))",
@@ -261,7 +261,8 @@ struct ShoppingListView: View {
     let upgraded = improvements.filter { $0.after.canMake && !$0.before.canMake }
     if !upgraded.isEmpty {
       return String(
-        localized: "No substitute needed in \(Self.shortList(upgraded.map(\.after.recipe.name)))",
+        localized:
+          "No substitute needed in \(Self.shortList(upgraded.map { $0.after.recipe.shownName() }))",
         comment: "Shopping list row: drinks that no longer need a stand-in")
     }
     if !improvements.isEmpty {

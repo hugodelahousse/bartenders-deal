@@ -103,14 +103,14 @@ struct SharePreviewText: Codable, Hashable {
         Section(heading: "Method", lines: recipe.shownPlainTextSteps(), numbered: true))
     }
     return SharePreviewText(
-      title: recipe.name, subtitle: RecipeDetailText.eyebrow(recipe),
+      title: recipe.shownName(), subtitle: RecipeDetailText.eyebrow(recipe),
       description: recipe.shownSummary(), sections: sections)
   }
 
   static func book(title: String, recipes: [Recipe], volumeUnit: VolumeUnit) -> SharePreviewText {
     SharePreviewText(
       title: title, subtitle: ShareText.count(recipes.count),
-      description: ShareText.nameList(recipes.map(\.name)),
+      description: ShareText.nameList(recipes.map { $0.shownName() }),
       sections: [
         Section(
           heading: String(localized: "Recipes", comment: "Shared Favorites page: list of drinks"),

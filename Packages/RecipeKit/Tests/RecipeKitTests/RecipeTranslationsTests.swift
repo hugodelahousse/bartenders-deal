@@ -98,4 +98,14 @@ struct RecipeTranslationsTests {
       recipe.searchNames(french) == [recipe.name] + (recipe.aliases ?? []) + ["Café irlandais"])
     #expect(recipe.searchNames(.english) == recipe.allNames)
   }
+
+  /// A drink French calls something else shows under that name, and its own still finds it.
+  @Test func frenchNameIsShownAndEnglishStillFound() throws {
+    let recipe = try #require(Self.seeds.first { $0.id == "common.white-negroni" })
+    #expect(recipe.shownName(Self.french) == "Negroni blanc")
+    #expect(recipe.searchNames(Self.french).prefix(2) == ["Negroni blanc", "White Negroni"])
+    #expect(recipe.shownName(.english) == "White Negroni")
+    let negroni = try #require(Self.seeds.first { $0.id == "iba.negroni" })
+    #expect(negroni.searchNames(Self.french).filter { $0 == "Negroni" }.count == 1)
+  }
 }

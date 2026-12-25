@@ -14,7 +14,7 @@ struct RecipeListRow<Accessory: View>: View {
       artwork.accessibilityHidden(true)
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
         HStack(alignment: .center, spacing: Theme.Space.xs) {
-          Text(recipe.name)
+          Text(recipe.shownName())
             .textStyle(.cardTitle)
             .foregroundStyle(.textPrimary)
           if isFavorite { FavoriteGlyph() }

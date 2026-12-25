@@ -14,7 +14,7 @@ enum RecipeActivity {
   static let recipeKey = "recipe"
 
   static func describe(_ activity: NSUserActivity, recipe: Recipe) {
-    activity.title = recipe.name
+    activity.title = recipe.shownName()
     activity.userInfo = [recipeKey: recipe.id]
     activity.requiredUserInfoKeys = [recipeKey]
     activity.targetContentIdentifier = recipe.id

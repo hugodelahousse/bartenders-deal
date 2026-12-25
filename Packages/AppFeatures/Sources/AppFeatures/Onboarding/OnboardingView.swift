@@ -359,7 +359,7 @@ struct OnboardingTaste: View {
               .foregroundStyle(on ? Color.accent : Color.textTertiary)
               .contentTransition(.symbolEffect(.replace))
           }
-        Text(recipe.name)
+        Text(recipe.shownName())
           .textStyle(.meta)
           .foregroundStyle(on ? Color.textPrimary : Color.textSecondary)
           .lineLimit(1)
@@ -372,7 +372,7 @@ struct OnboardingTaste: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(recipe.name)
+    .accessibilityLabel(recipe.shownName())
     .accessibilityValue(model.words(recipe.id))
     .accessibilityAddTraits(on ? .isSelected : [])
     .accessibilityHint("Adds it to your favorites")

@@ -84,7 +84,7 @@ struct HowToSnippet: View {
           SnippetThumbnail(recipe: recipe)
           VStack(alignment: .leading, spacing: Theme.Space.xs) {
             Text(eyebrow).textStyle(.eyebrow).foregroundStyle(.accent)
-            Text(recipe.name).textStyle(.title2).foregroundStyle(.textPrimary)
+            Text(recipe.shownName()).textStyle(.title2).foregroundStyle(.textPrimary)
           }
         }
         VStack(spacing: 0) {
@@ -126,7 +126,7 @@ private struct SnippetRecipeRow: View {
     HStack(spacing: Theme.Space.m) {
       SnippetThumbnail(recipe: recipe, size: 40)
       VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-        Text(recipe.name).textStyle(.ingredient).foregroundStyle(.textPrimary)
+        Text(recipe.shownName()).textStyle(.ingredient).foregroundStyle(.textPrimary)
         Text(detail).textStyle(.meta).foregroundStyle(.textSecondary)
       }
       Spacer(minLength: 0)

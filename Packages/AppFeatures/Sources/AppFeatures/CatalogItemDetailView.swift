@@ -308,7 +308,7 @@ struct CatalogItemDetailView: View {
 
   private func card(_ drink: (recipe: Recipe, meta: String?), id: String) -> some View {
     CardNavigationLink(value: drink.recipe, namespace: cardNamespace) {
-      RecipeCard(drink.recipe.name, artwork: .recipe(drink.recipe), meta: drink.meta)
+      RecipeCard(drink.recipe.shownName(), artwork: .recipe(drink.recipe), meta: drink.meta)
         .cardZoomSource(drink.recipe.id, in: cardNamespace)
     }
     .buttonStyle(.plain)

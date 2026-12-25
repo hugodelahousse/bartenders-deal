@@ -852,6 +852,9 @@ test("a translated drink's French page is the app's French", async () => {
   }
   const negroni = await (await visit("/fr/cocktails/negroni")).text();
   assert.match(negroni, /<span class="amount ml">3 <small>cl<\/small><\/span> <span class="amount oz">1 <small>oz<\/small><\/span>/);
+  // A drink French calls something else goes by that name there, and by its own in English.
+  assert.ok((await (await visit("/fr/cocktails/white-negroni")).text()).includes("<h1>Negroni blanc</h1>"));
+  assert.ok((await (await visit("/cocktails/white-negroni")).text()).includes("<h1>White Negroni</h1>"));
 });
 
 

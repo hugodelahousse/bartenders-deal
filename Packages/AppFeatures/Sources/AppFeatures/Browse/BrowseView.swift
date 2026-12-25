@@ -87,7 +87,7 @@ final class BrowseModel {
   func shownName(_ item: BrowseItem) -> String {
     let terms = readings ?? query.searchTerms.map { [$0] }
     guard tasteQuery == nil, case .alias(let alias) = item.match(terms) else {
-      return item.recipe.name
+      return item.recipe.shownName()
     }
     return alias
   }

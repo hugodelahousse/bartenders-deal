@@ -115,7 +115,7 @@ public struct RecipeDetailView: View {
     }
     .onChange(of: servings) { _, servings in pane?.servings[recipe.id] = servings }
     .sensoryFeedback(.selection, trigger: volumeUnit)
-    .navigationTitle(recipe.name)
+    .navigationTitle(recipe.shownName())
     .recipeActivity(recipe)
     .navigationDestination(item: $selectedIngredientItem) { catalogContext?.detail(for: $0) }
     .navigationBarTitleDisplayMode(.inline)
@@ -154,7 +154,7 @@ public struct RecipeDetailView: View {
         switch layout {
         case .phone:
           RecipeHeader(
-            recipe.name, artwork: .recipeHero(recipe),
+            recipe.shownName(), artwork: .recipeHero(recipe),
             alsoCalled: recipe.aliases.map(AliasText.line), description: recipe.shownSummary())
         case .broadsheet(let size):
           RecipeMasthead(
@@ -216,7 +216,7 @@ public struct RecipeDetailView: View {
 
   @ToolbarContentBuilder private func toolbar(isFavorite: Bool) -> some ToolbarContent {
     ToolbarItem(placement: .principal) {
-      Text(recipe.name)
+      Text(recipe.shownName())
         .textStyle(.label)
         .foregroundStyle(.textPrimary)
         .opacity(showsTitle ? 1 : 0)
@@ -320,7 +320,7 @@ public struct RecipeDetailView: View {
           .environment(\.catalogRecipeContext, catalogContext)
       }
       .confirmationDialog(
-        "Delete “\(recipe.name)”?", isPresented: $confirmsDelete, titleVisibility: .visible
+        "Delete “\(recipe.shownName())”?", isPresented: $confirmsDelete, titleVisibility: .visible
       ) {
         Button("Delete Recipe", role: .destructive) {
           try? library?.delete(recipe.id)

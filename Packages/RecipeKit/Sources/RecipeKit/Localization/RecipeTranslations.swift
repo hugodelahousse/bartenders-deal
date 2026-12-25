@@ -12,6 +12,9 @@ public struct RecipeTranslations: Sendable {
   public struct Entry: Codable, Hashable, Sendable {
     /// The English recipe's `revision` this translates.
     public var revision: Int
+    /// The drink's name in this language, only where people there call it something else
+    /// ("Negroni blanc" for the White Negroni). The English name stays searchable.
+    public var name: String?
     public var summary: String?
     /// One per English step, with the same `{index:label}` tags (labels translated).
     public var steps: [String]?
@@ -98,6 +101,11 @@ public struct RecipeTranslations: Sendable {
 }
 
 extension Recipe {
+  /// The name to show: the one used in the interface's language, when it has its own.
+  public func shownName(_ translations: RecipeTranslations = .current) -> String {
+    translations.entry(for: self)?.name ?? name
+  }
+
   /// The summary to show, in the interface's language when translated.
   public func shownSummary(_ translations: RecipeTranslations = .current) -> String {
     translations.entry(for: self)?.summary ?? summary
@@ -126,9 +134,11 @@ extension Recipe {
     (aliases ?? []) + (translations.entry(for: self)?.aliases ?? [])
   }
 
-  /// Every name to find the drink by: its own, then `searchAliases`.
+  /// Every name to find the drink by: the one shown, its own when that differs, then
+  /// `searchAliases`.
   public func searchNames(_ translations: RecipeTranslations = .current) -> [String] {
-    [name] + searchAliases(translations)
+    let shown = shownName(translations)
+    return [shown] + (shown == name ? [] : [name]) + searchAliases(translations)
   }
 }
 

@@ -56,6 +56,8 @@ struct SiteCocktailsTests {
 
   /// A recipe's text in another language: what the site's pages in that language show.
   struct Translated: Encodable {
+    /// Its name in that language, only when people there call it something else.
+    let name: String?
     let summary: String
     /// Names people use for it in that language.
     let aliases: [String]?
@@ -164,7 +166,7 @@ struct SiteCocktailsTests {
       let oz = RecipeQuantities(recipe, volumeUnit: .oz)
       let pour = { pour($0, ml: ml, oz: oz, translations: translations) }
       return Translated(
-        summary: recipe.shownSummary(translations), aliases: entry.aliases,
+        name: entry.name, summary: recipe.shownSummary(translations), aliases: entry.aliases,
         method: RecipeFormatting.participle(recipe.technique),
         glass: recipe.glass == .wine
           ? RecipeDetailText.glass(.wine) : RecipeFormatting.name(recipe.glass),

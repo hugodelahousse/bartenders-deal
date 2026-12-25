@@ -43,6 +43,8 @@ export interface Cocktail {
 /** A recipe's text in another language. Amounts there are in its unit ("4,5 cl"), and its steps
  * carry their measures. */
 export interface Translated {
+  /** Its name in that language, only when people there call it something else ("Negroni blanc"). */
+  name?: string;
   summary: string;
   /** Names people use for it in that language. */
   aliases?: string[];
@@ -62,9 +64,10 @@ export const isIn = (drink: Cocktail, lang: Lang) => lang === "en" || drink.fr !
 /** A drink as its page in `lang` shows it: the French text over the English, when there is one. */
 export function shown(drink: Cocktail, lang: Lang): Cocktail {
   if (lang === "en" || !drink.fr) return drink;
-  const { aliases, ...french } = drink.fr;
-  const names = [...(drink.aliases ?? []), ...(aliases ?? [])];
-  return { ...drink, ...french, aliases: names.length ? names : undefined };
+  const { aliases, name, ...french } = drink.fr;
+  // Its English name stays one to find it by.
+  const names = [...(name ? [drink.name] : []), ...(drink.aliases ?? []), ...(aliases ?? [])];
+  return { ...drink, ...french, name: name ?? drink.name, aliases: names.length ? names : undefined };
 }
 
 /** A drink's page: in `lang` when it's there, otherwise in English. */

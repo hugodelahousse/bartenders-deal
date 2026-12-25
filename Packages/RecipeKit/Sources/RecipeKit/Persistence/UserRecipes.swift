@@ -101,7 +101,7 @@ public enum StoredRecipes {
     }
     // The order SwiftData's name sort gave before the stores were split.
     return recipes.sorted {
-      switch $0.name.localizedStandardCompare($1.name) {
+      switch $0.shownName().localizedStandardCompare($1.shownName()) {
       case .orderedAscending: true
       case .orderedDescending: false
       case .orderedSame: $0.id < $1.id

@@ -69,7 +69,7 @@ struct Explore {
       var drinks: [(recipe: Recipe, appeal: Double)] = []
       for match in group.matches { drinks.append((match.recipe, appeal(match.recipe))) }
       drinks.sort { a, b in
-        a.appeal != b.appeal ? a.appeal > b.appeal : a.recipe.name < b.recipe.name
+        a.appeal != b.appeal ? a.appeal > b.appeal : a.recipe.shownName() < b.recipe.shownName()
       }
       let score = drinks.reduce(0.0) { $0 + $1.appeal }
       guard score >= TasteProfile.minimumAffinity else { continue }
@@ -188,7 +188,7 @@ struct ExploreSections: View {
               .foregroundStyle(isLoved ? Color.accent : Color.textSecondary)
               .contentTransition(.symbolEffect(.replace))
           }
-        Text(recipe.name)
+        Text(recipe.shownName())
           .textStyle(.meta)
           .foregroundStyle(isLoved ? Color.textPrimary : Color.textSecondary)
           .lineLimit(2)
@@ -198,7 +198,7 @@ struct ExploreSections: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(recipe.name)
+    .accessibilityLabel(recipe.shownName())
     .accessibilityValue(
       isLoved ? String(localized: "Favorite", comment: "VoiceOver value of a favorite drink") : ""
     )
@@ -219,9 +219,11 @@ struct ExploreSections: View {
         HStack(spacing: Theme.Space.cardGap) {
           ForEach(explore.youdLike) { recipe in
             CardNavigationLink(value: recipe, namespace: cardNamespace) {
-              RecipeCard(recipe.name, artwork: .recipe(recipe), meta: explore.words(recipe.id))
-                .frame(width: 168)
-                .cardZoomSource(recipe.id, in: cardNamespace)
+              RecipeCard(
+                recipe.shownName(), artwork: .recipe(recipe), meta: explore.words(recipe.id)
+              )
+              .frame(width: 168)
+              .cardZoomSource(recipe.id, in: cardNamespace)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("explore.like.\(recipe.id)")

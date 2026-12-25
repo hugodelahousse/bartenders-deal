@@ -220,7 +220,8 @@ struct RecipePoster: View {
         .contentShape(.rect)
         .contextMenu { ArtStylePicker() }
       RecipeTitleBlock(
-        name: recipe.name, style: .recipeTitle, alsoCalled: alsoCalled, description: description
+        name: recipe.shownName(), style: .recipeTitle, alsoCalled: alsoCalled,
+        description: description
       )
       // The words keep their room; the drink takes what's left.
       .layoutPriority(1)
@@ -247,7 +248,8 @@ struct RecipeMasthead: View {
   var body: some View {
     HStack(spacing: Theme.Space.l) {
       RecipeTitleBlock(
-        name: recipe.name, style: .displayLarge, alsoCalled: alsoCalled, description: description)
+        name: recipe.shownName(), style: .displayLarge, alsoCalled: alsoCalled,
+        description: description)
       ArtworkView(.recipeCentered(recipe))
         .aspectRatio(3 / 4, contentMode: .fit)
         // The plate leaves room around its glass: let that run past the header, so the glass

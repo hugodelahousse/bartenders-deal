@@ -96,11 +96,11 @@ extension SiriAnswers {
 
     /// What Siri says.
     var dialog: String {
-      let names = canMake.prefix(Self.spokenCount).map(\.name)
+      let names = canMake.prefix(Self.spokenCount).map { $0.shownName() }
       let subs = withSubstitutes.count
       switch canMake.count {
       case 0 where subs > 0:
-        let near = SiriAnswers.list(withSubstitutes.prefix(Self.spokenCount).map(\.name))
+        let near = SiriAnswers.list(withSubstitutes.prefix(Self.spokenCount).map { $0.shownName() })
         return String(
           localized: """
             Nothing exactly as written at \(barName), but with substitutes you can make \
@@ -114,7 +114,7 @@ extension SiriAnswers {
       case 0:
         let near = missingOne.prefix(Self.spokenCount).map {
           String(
-            localized: "\($0.recipe.name) needs \($0.missing)",
+            localized: "\($0.recipe.shownName()) needs \($0.missing)",
             comment: "Siri: a drink and the one ingredient it lacks, e.g. Negroni needs Campari")
         }
         let count = missingOne.count
@@ -160,7 +160,7 @@ extension SiriAnswers {
     let quantities = RecipeQuantities(recipe, volumeUnit: volumeUnit)
     let lines = recipe.mixIngredients.map { spokenLine($0, quantity: quantities[$0]) }
     let ingredients = String(
-      localized: "For \(withArticle(recipe.name)), you need \(list(lines)).",
+      localized: "For \(withArticle(recipe.shownName())), you need \(list(lines)).",
       comment: "Siri: a drink's ingredients, e.g. For a Negroni, you need 30 ml Gin, …")
     let method = RecipeFormatting.participle(recipe.technique)
     let glass = withArticle(RecipeFormatting.name(recipe.glass).lowercased())

@@ -128,7 +128,8 @@ public struct BrowseQuery: Hashable, Sendable {
 struct BrowseItem: Identifiable, Sendable {
   let recipe: Recipe
   private let foldedName: String
-  /// `Recipe.searchAliases`: its own, then those used in the interface's language.
+  /// `Recipe.searchNames` after the name shown: its English name when it shows another, its
+  /// aliases, then those used in the interface's language.
   private let aliases: [String]
   private let foldedAliases: [String]
   private let foldedIngredients: [String]
@@ -145,8 +146,8 @@ struct BrowseItem: Identifiable, Sendable {
   init(_ recipe: Recipe, translations: RecipeTranslations) {
     self.recipe = recipe
     self.translations = translations
-    foldedName = Self.searchKey(recipe.name)
-    aliases = recipe.searchAliases(translations)
+    foldedName = Self.searchKey(recipe.shownName(translations))
+    aliases = Array(recipe.searchNames(translations).dropFirst())
     foldedAliases = aliases.map(Self.searchKey)
     var ingredients = recipe.ingredients.map { Self.searchKey($0.name) }
     for ingredient in recipe.ingredients {

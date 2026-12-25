@@ -63,9 +63,9 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
 
   init(_ recipe: Recipe) {
     id = recipe.id
-    name = recipe.name
+    name = recipe.shownName()
     // Names in the interface's language too ("Café irlandais"), for Siri and Spotlight.
-    aliases = recipe.searchAliases()
+    aliases = Array(recipe.searchNames().dropFirst())
     summary = recipe.shownSummary()
     style = RecipeFormatting.subtitle(recipe)
     ingredients = recipe.mixIngredients.map { $0.shownName() }

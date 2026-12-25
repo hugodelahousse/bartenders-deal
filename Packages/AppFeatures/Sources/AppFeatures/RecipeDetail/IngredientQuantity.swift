@@ -266,7 +266,7 @@ enum RecipeDetailText {
     func line(_ ingredient: RecipeIngredient) -> String {
       "• " + quantities[ingredient].line(for: ingredient.shownName())
     }
-    var lines = [recipe.name + (servings > 1 ? " (×\(servings))" : ""), ""]
+    var lines = [recipe.shownName() + (servings > 1 ? " (×\(servings))" : ""), ""]
     lines += recipe.mixIngredients.map(line)
     if !recipe.garnishes.isEmpty {
       lines +=

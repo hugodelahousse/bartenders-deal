@@ -384,7 +384,7 @@ struct RecipesView: View {
     let name = model.name(key)
     let isExpanded = expanded.contains(key)
     let onList = shoppingList?.contains(key) ?? false
-    let drinkNames = matches.map(\.recipe.name).joined(separator: ", ")
+    let drinkNames = matches.map { $0.recipe.shownName() }.joined(separator: ", ")
     return HStack(spacing: Theme.Space.m) {
       Button {
         withAnimation(motion) {
@@ -485,14 +485,14 @@ struct RecipesView: View {
     return [StarterKit.startingOut, .homeBar].map { kit in
       let drinks = model.index.results(for: kit.keys).canMake.map(\.recipe).sorted { a, b in
         let (ka, kb) = (known[a.id] ?? .max, known[b.id] ?? .max)
-        return ka != kb ? ka < kb : a.name < b.name
+        return ka != kb ? ka < kb : a.shownName() < b.shownName()
       }
       return KitOffer(kit: kit, drinks: drinks)
     }
   }
 
   private func kitRow(_ offer: KitOffer) -> some View {
-    let names = offer.drinks.map(\.name)
+    let names = offer.drinks.map { $0.shownName() }
     let bottles = offer.kit.keys.map(model.name).sorted()
     return Button {
       withAnimation(motion) {

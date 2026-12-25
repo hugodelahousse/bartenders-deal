@@ -276,7 +276,7 @@ struct MakeItView: View {
         ) { dismiss() }
         .accessibilityIdentifier("makeit.leave")
         VStack(alignment: .leading, spacing: 1) {
-          Text(recipe.name).textStyle(.label).foregroundStyle(.textPrimary).lineLimit(1)
+          Text(recipe.shownName()).textStyle(.label).foregroundStyle(.textPrimary).lineLimit(1)
           Text(
             isGathering
               ? String(localized: "Before you start", comment: "Make it: checklist before step 1")
@@ -451,7 +451,7 @@ struct MakeItView: View {
   private func verdict(isLarge: Bool = false) -> some View {
     VStack(spacing: Theme.Space.xl) {
       VStack(spacing: Theme.Space.s) {
-        Text(recipe.name).textStyle(isLarge ? .displayLarge : .display).foregroundStyle(
+        Text(recipe.shownName()).textStyle(isLarge ? .displayLarge : .display).foregroundStyle(
           .textPrimary
         )
         .multilineTextAlignment(.center)

@@ -17,7 +17,7 @@ public struct BookPageView: View {
   public var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-        Text(recipe.name)
+        Text(recipe.shownName())
           .textStyle(.display)
           .foregroundStyle(.textPrimary)
           .multilineTextAlignment(.center)
