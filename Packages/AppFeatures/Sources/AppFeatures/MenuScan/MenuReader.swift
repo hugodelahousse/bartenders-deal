@@ -131,20 +131,30 @@ enum MenuReader {
           "dry", "sweet", "blanc", "white", "red", "fresh", "simple", "orange", "lime", "lemon",
         ]
         let noun = next.prefix(while: \.isLetter)
+        // French puts the adjective after ("citron vert", "vermouth rouge") and joins with "de"
+        // ("sirop de / sucre").
+        let frenchNouns = ["citron", "rhum", "vermouth", "vin", "the", "sirop", "jus", "liqueur"]
+        let frenchAdjectives = [
+          "vert", "verte", "blanc", "blanche", "rouge", "sec", "ambre", "vieux", "noir", "brun",
+        ]
         let compound =
           modifiers.contains(String(last))
           && ["vermouth", "wine", "juice", "syrup", "liqueur", "brandy", "rum", "bitters"].contains(
             String(noun))
+          || frenchNouns.contains(String(last)) && frenchAdjectives.contains(String(noun))
+          || ["de", "d", "du", "au", "aux", "a"].contains(String(last))
         list += compound ? " " : ","
       }
       list += next
     }
-    return list.replacingOccurrences(of: " and ", with: ",")
-      .replacingOccurrences(of: #"(?<!\d)/|/(?!\d)"#, with: ",", options: .regularExpression)
-      .components(separatedBy: CharacterSet(charactersIn: ",;•|·&"))
-      .map { $0.trimmingCharacters(in: .alphanumerics.inverted) }
-      .filter { $0.contains(where: \.isLetter) }
-      .map(correct)
+    return list.replacingOccurrences(of: " and ", with: ",").replacingOccurrences(
+      of: " et ", with: ","
+    )
+    .replacingOccurrences(of: #"(?<!\d)/|/(?!\d)"#, with: ",", options: .regularExpression)
+    .components(separatedBy: CharacterSet(charactersIn: ",;•|·&"))
+    .map { $0.trimmingCharacters(in: .alphanumerics.inverted) }
+    .filter { $0.contains(where: \.isLetter) }
+    .map(correct)
   }
 
   /// Guide Vision with common bar words, then repair only unambiguous, similar-length
@@ -157,6 +167,12 @@ enum MenuReader {
     "coconut", "banana", "berry", "cucumber", "citrus", "vanilla", "cinnamon", "cilantro",
     "ginger", "chocolate", "eggwhite", "coffee", "matcha", "mint", "basil", "tonic",
     "soda", "cider", "champagne", "prosecco", "juice", "cream", "sugar", "lavender",
+    // French menus (#247), folded like the lines they correct
+    "rhum", "liqueur", "sirop", "citron", "pamplemousse", "ananas", "fraise", "framboise",
+    "menthe", "basilic", "gingembre", "concombre", "vanille", "cannelle", "miel", "sucre",
+    "cafe", "chocolat", "coco", "peche", "poire", "pomme", "cassis", "sureau", "violette",
+    "romarin", "thym", "limonade", "gazeuse", "rouge", "creme", "passion", "cidre", "absinthe",
+    "pastis", "chartreuse", "armagnac", "calvados", "amaretto", "orgeat", "agrumes", "rhubarbe",
   ]
 
   private static func correct(_ phrase: String) -> String {

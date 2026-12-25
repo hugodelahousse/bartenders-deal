@@ -18,6 +18,11 @@ enum LabelReader {
     request.usesLanguageCorrection = !vocabulary.isEmpty
     request.customWords = vocabulary
     request.minimumTextHeightFraction = 0.008
+    // French menus and labels too (#247): "Liqueur d'orange", "citron vert, sirop de sucre".
+    let french = Locale.Language(identifier: "fr-FR"),
+      english = Locale.Language(identifier: "en-US")
+    let interfaceIsFrench = Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true
+    request.recognitionLanguages = interfaceIsFrench ? [french, english] : [english, french]
     let observations = try await request.perform(on: cgImage)
     return observations.compactMap { observation in
       guard let text = observation.topCandidates(1).first?.string else { return nil }

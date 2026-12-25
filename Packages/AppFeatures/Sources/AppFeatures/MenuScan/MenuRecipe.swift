@@ -31,6 +31,7 @@ enum MenuRecipe {
   }
 
   private static func part(_ text: String) -> Part {
+    let text = english(text) ?? text
     guard text.contains(where: \.isNumber) else { return classify(text) }
     let line = LineAmount(text)
     if case .measured(let value, let high, let unit) = line.amount, !line.name.isEmpty {
@@ -40,6 +41,47 @@ enum MenuRecipe {
     }
     return classify(text)
   }
+
+  /// A French menu's flavor in the English the rest reads (#247): "citron vert" → "lime",
+  /// "sirop de gingembre" → "ginger syrup", "rhum ambré" → "dark rum". `nil` when it isn't French.
+  static func english(_ text: String) -> String? {
+    let key = IngredientMatcher.words(text).joined(separator: " ")
+    if let word = frenchWords[key] { return word }
+    let shapes: [(String, String)] = [
+      ("sirop de ", " syrup"), ("sirop d ", " syrup"), ("jus de ", " juice"), ("jus d ", " juice"),
+      ("liqueur de ", " liqueur"), ("liqueur d ", " liqueur"), ("puree de ", " puree"),
+      ("puree d ", " puree"), ("the ", " tea"), ("infusion de ", " tea"),
+    ]
+    for (prefix, suffix) in shapes where key.hasPrefix(prefix) {
+      let rest = String(key.dropFirst(prefix.count))
+      guard !rest.isEmpty else { continue }
+      return (frenchWords[rest] ?? rest) + suffix
+    }
+    return nil
+  }
+
+  private static let frenchWords: [String: String] = [
+    "citron vert": "lime", "citron": "lemon", "agrumes": "citrus", "menthe": "mint",
+    "basilic": "basil", "coriandre": "cilantro", "concombre": "cucumber", "sel": "salt",
+    "cannelle": "cinnamon", "muscade": "nutmeg", "noix de muscade": "nutmeg", "poivre": "pepper",
+    "piment": "chipotle", "vanille": "vanilla", "sucre": "sugar", "eau gazeuse": "soda",
+    "eau petillante": "soda", "cidre": "cider", "ananas": "pineapple", "pamplemousse": "grapefruit",
+    "canneberge": "cranberry", "pomme": "apple", "mandarine": "mandarin", "carotte": "carrot",
+    "coco": "coconut", "noix de coco": "coconut", "banane": "banana", "chocolat": "chocolate",
+    "miel": "honey", "gingembre": "ginger", "rhubarbe": "rhubarb", "fruits rouges": "berry",
+    "baies": "berry", "fraise": "strawberry", "framboise": "raspberry", "peche": "peach",
+    "poire": "pear", "cassis": "blackcurrant", "sureau": "elderflower",
+    "fleur de sureau":
+      "elderflower", "blanc d oeuf": "egg white", "blanc oeuf": "egg white", "oeuf": "egg white",
+    "rhum": "rum", "rhum blanc": "white rum", "rhum ambre": "dark rum", "rhum vieux": "aged rum",
+    "vermouth rouge": "sweet vermouth", "vermouth sec": "dry vermouth",
+    "vermouth blanc":
+      "blanc vermouth", "vin blanc": "white wine", "vin rouge": "red wine", "cafe": "coffee",
+    "expresso": "espresso", "the": "tea", "lait": "milk", "creme": "cream", "biere": "beer",
+    "vin effervescent": "sparkling wine", "mousseux": "sparkling wine", "whisky": "whisky",
+    "eau de vie": "brandy", "amer": "bitter", "bitter": "bitter", "creme de coco": "coconut",
+    "lait de coco": "coconut milk", "cafe froid": "cold brew coffee",
+  ]
 
   private static func classify(_ text: String) -> Part {
     switch text {
