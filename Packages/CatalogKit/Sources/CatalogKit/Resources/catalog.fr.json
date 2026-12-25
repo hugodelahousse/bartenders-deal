@@ -1,0 +1,804 @@
+{
+  "language": "fr",
+  "categories": {
+    "spirit": "Spiritueux",
+    "liqueur": "Liqueurs",
+    "bitters": "Bitters",
+    "amaro": "Amers et apéritifs",
+    "fortified": "Vermouths et vins fortifiés",
+    "wine": "Vins, effervescents et bières",
+    "syrup": "Sirops et cordials",
+    "juice": "Jus et purées",
+    "mixer": "Softs",
+    "dairy": "Produits laitiers et œufs",
+    "produce": "Fruits, herbes et légumes",
+    "pantry": "Épicerie"
+  },
+  "categorySummaries": {
+    "spirit": "Les spiritueux de base, distillés.",
+    "liqueur": "Spiritueux sucrés, parfumés aux fruits, aux plantes, aux fruits secs ou aux épices.",
+    "bitters": "Amers aromatiques concentrés, dosés au trait.",
+    "amaro": "Liqueurs amères et douces, à boire seules ou comme pilier d'un cocktail.",
+    "fortified": "Vins aromatisés et fortifiés: vermouth, quinquina, xérès, porto.",
+    "wine": "Vins tranquilles et effervescents, et bière.",
+    "syrup": "Les sucrants du bar.",
+    "juice": "Jus pressés minute et purées de fruits.",
+    "mixer": "Sodas et eau pour allonger.",
+    "dairy": "Crème, lait, beurre, crème de coco et œufs.",
+    "produce": "Fruits, herbes et légumes, à piler ou pour décorer.",
+    "pantry": "Sucre, sel, épices, café, sauces et garnitures en bocal."
+  },
+  "subcategories": {
+    "spirit/vodka": "Vodka",
+    "spirit/gin": "Gin",
+    "spirit/rum": "Rhum",
+    "spirit/agricole": "Rhum agricole et cachaça",
+    "spirit/agave": "Tequila et mezcal",
+    "spirit/whiskey": "Whisky",
+    "spirit/brandy": "Brandy",
+    "spirit/pomace": "Pisco et grappa",
+    "spirit/anise": "Absinthe et anisés",
+    "liqueur/orange": "Orange",
+    "liqueur/fruit": "Fruits",
+    "liqueur/herbal": "Plantes",
+    "liqueur/nut": "Fruits secs et café",
+    "liqueur/creme": "Crèmes",
+    "liqueur/spice": "Épicées",
+    "bitters/aromatic": "Aromatiques",
+    "bitters/orange": "Orange",
+    "bitters/anise": "Anis",
+    "amaro/aperitivo": "Apéritifs",
+    "amaro/amaro": "Amari",
+    "amaro/fernet": "Fernet",
+    "fortified/vermouth": "Vermouth",
+    "fortified/aromatized": "Vins aromatisés",
+    "fortified/sherry": "Xérès",
+    "fortified/port": "Porto",
+    "wine/sparkling": "Effervescents",
+    "wine/still": "Vins tranquilles",
+    "wine/beer": "Bière",
+    "syrup/sugar": "Sirops de sucre",
+    "syrup/flavored": "Sirops parfumés",
+    "syrup/cordial": "Cordials",
+    "juice/citrus": "Agrumes",
+    "juice/fruit": "Fruits",
+    "juice/vegetable": "Légumes",
+    "mixer/soda": "Sodas",
+    "mixer/water": "Eau",
+    "dairy/cream": "Crème",
+    "dairy/milk": "Lait et beurre",
+    "dairy/egg": "Œuf",
+    "produce/citrus": "Agrumes",
+    "produce/fruit": "Fruits",
+    "produce/herb": "Herbes",
+    "produce/vegetable": "Légumes",
+    "pantry/sugar": "Sucre et miel",
+    "pantry/salt": "Sel",
+    "pantry/spice": "Épices",
+    "pantry/coffee": "Café",
+    "pantry/sauce": "Sauces",
+    "pantry/extract": "Extraits",
+    "pantry/garnish": "Garnitures en bocal"
+  },
+  "items": {
+    "cat.absinthe": {
+      "name": "Absinthe",
+      "summary": "Spiritueux fort d'absinthe, d'anis et de fenouil."
+    },
+    "cat.agave-nectar": {
+      "name": "Sirop d'agave",
+      "summary": "Sirop d'agave doux, l'allié de la tequila."
+    },
+    "cat.aguardiente": {
+      "name": "Aguardiente de caña",
+      "summary": "Jeune eau-de-vie de canne cubaine, l'ancêtre du rhum cubain."
+    },
+    "cat.allspice-dram": {
+      "name": "Allspice dram",
+      "summary": "Liqueur de rhum jamaïcain au piment de la Jamaïque."
+    },
+    "cat.amaretto": {
+      "name": "Amaretto",
+      "summary": "Liqueur douce-amère d'amande et de noyau d'abricot."
+    },
+    "cat.amaro-nonino": {
+      "name": "Amaro Nonino",
+      "summary": "Amaro à base de grappa: orange, caramel et plantes alpines."
+    },
+    "cat.aperol": {
+      "name": "Aperol",
+      "summary": "Apéritif de Padoue, plus léger, à l'orange douce."
+    },
+    "cat.apple-liqueur": {
+      "name": "Liqueur de pomme verte",
+      "summary": "Schnaps de pomme vert vif, sucré et acidulé."
+    },
+    "cat.apricot-liqueur": {
+      "name": "Liqueur d'abricot",
+      "summary": "Liqueur d'abricot, vendue sous le nom d'apricot brandy."
+    },
+    "cat.averna": {
+      "name": "Averna",
+      "summary": "Amaro sicilien doux-amer: caramel, orange et réglisse."
+    },
+    "cat.basil": {
+      "name": "Basilic",
+      "summary": "Feuilles de basilic frais."
+    },
+    "cat.beer.lager": {
+      "name": "Bière blonde",
+      "summary": "Bière blonde de fermentation basse, vive et pâle. Les mexicaines sont légères et sèches."
+    },
+    "cat.benedictine": {
+      "name": "Bénédictine",
+      "summary": "Liqueur de plantes à base de cognac, miel et épices."
+    },
+    "cat.berries": {
+      "name": "Fruits rouges",
+      "summary": "Mûres et framboises."
+    },
+    "cat.bitters.amargo": {
+      "name": "Amargo bitters",
+      "summary": "Bitters aromatiques péruviens, faits pour le Pisco Sour."
+    },
+    "cat.bitters.aromatic": {
+      "name": "Bitters aromatiques",
+      "summary": "Bitters à la gentiane et aux épices, le trait classique.",
+      "lookFor": "Une bouteille dure des années."
+    },
+    "cat.bitters.orange": {
+      "name": "Orange bitters",
+      "summary": "Écorce d'orange amère et épices."
+    },
+    "cat.bitters.peychauds": {
+      "name": "Peychaud's bitters",
+      "summary": "Bitters de La Nouvelle-Orléans, rouge vif, à dominante anisée."
+    },
+    "cat.blue-curacao": {
+      "name": "Curaçao bleu",
+      "summary": "Curaçao orange teint en bleu vif: goût d'orange, couleur dans le verre."
+    },
+    "cat.butter": {
+      "name": "Beurre",
+      "summary": "Beurre doux."
+    },
+    "cat.cachaca": {
+      "name": "Cachaça",
+      "summary": "L'eau-de-vie de canne du Brésil, la base de la Caipirinha."
+    },
+    "cat.calvados": {
+      "name": "Calvados",
+      "summary": "Eau-de-vie de pomme de Normandie."
+    },
+    "cat.campari": {
+      "name": "Campari",
+      "summary": "Bitter apéritif milanais rouge rubis: orange, rhubarbe et quinine."
+    },
+    "cat.celery": {
+      "name": "Céleri",
+      "summary": "Branches de céleri, pour le Bloody Mary."
+    },
+    "cat.champagne": {
+      "name": "Champagne",
+      "summary": "Vin effervescent brut de Champagne."
+    },
+    "cat.chartreuse.green": {
+      "name": "Chartreuse verte",
+      "summary": "Liqueur des Chartreux, 130 plantes, intense et mentholée."
+    },
+    "cat.chartreuse.yellow": {
+      "name": "Chartreuse jaune",
+      "summary": "La sœur plus douce et miellée de la Chartreuse verte."
+    },
+    "cat.cherry-liqueur": {
+      "name": "Liqueur de cerise",
+      "summary": "Liqueur de cerise rouge, riche."
+    },
+    "cat.chili": {
+      "name": "Piment rouge",
+      "summary": "Piment rouge frais."
+    },
+    "cat.cocktail-cherries": {
+      "name": "Cerises à cocktail",
+      "summary": "Cerises noires confites au sirop."
+    },
+    "cat.cocktail-onions": {
+      "name": "Oignons à cocktail",
+      "summary": "Petits oignons grelots au vinaigre: la garniture du Gibson."
+    },
+    "cat.coconut-cream": {
+      "name": "Crème de coco",
+      "summary": "Crème de coco sucrée."
+    },
+    "cat.coffee": {
+      "name": "Café",
+      "summary": "Espresso, café chaud et grains entiers."
+    },
+    "cat.coffee-liqueur": {
+      "name": "Liqueur de café",
+      "summary": "Liqueur sucrée de café torréfié."
+    },
+    "cat.cognac": {
+      "name": "Cognac",
+      "summary": "Eau-de-vie de raisin de Cognac, vieillie en fût de chêne français.",
+      "lookFor": "VS ou VSOP pour les cocktails."
+    },
+    "cat.cola": {
+      "name": "Cola",
+      "summary": "Soda au cola."
+    },
+    "cat.cordial.chamomile": {
+      "name": "Sirop de camomille",
+      "summary": "Infusion de camomille sucrée en sirop."
+    },
+    "cat.cordial.elderflower": {
+      "name": "Sirop de fleur de sureau",
+      "summary": "Sirop floral de fleur de sureau."
+    },
+    "cat.cream": {
+      "name": "Crème liquide",
+      "summary": "Crème liquide entière, fraîche."
+    },
+    "cat.creme-de-cacao": {
+      "name": "Crème de cacao",
+      "summary": "Liqueur de chocolat, blanche (incolore) ou brune."
+    },
+    "cat.creme-de-cassis": {
+      "name": "Crème de cassis",
+      "summary": "Liqueur de cassis de Bourgogne."
+    },
+    "cat.creme-de-menthe": {
+      "name": "Crème de menthe",
+      "summary": "Liqueur de menthe poivrée, verte ou blanche (incolore).",
+      "lookFor": "Verte pour un Grasshopper, blanche pour un Stinger."
+    },
+    "cat.creme-de-mure": {
+      "name": "Crème de mûre",
+      "summary": "Liqueur de mûre."
+    },
+    "cat.creme-de-violette": {
+      "name": "Crème de violette",
+      "summary": "Liqueur de fleur de violette, la couleur de l'Aviation."
+    },
+    "cat.cucumber": {
+      "name": "Concombre",
+      "summary": "Concombre frais, en tranches pour les long drinks."
+    },
+    "cat.curacao": {
+      "name": "Curaçao orange",
+      "summary": "Liqueur d'orange, souvent à base de brandy et vieillie en fût.",
+      "lookFor": "À base de brandy, plus riche qu'un triple sec."
+    },
+    "cat.cynar": {
+      "name": "Cynar",
+      "summary": "Amaro à la feuille d'artichaut, terreux et doux-amer."
+    },
+    "cat.donns-mix": {
+      "name": "Donn's mix",
+      "summary": "Jus de pamplemousse et sirop de cannelle, 2:1, signé Donn Beach."
+    },
+    "cat.drambuie": {
+      "name": "Drambuie",
+      "summary": "Liqueur de scotch au miel de bruyère et aux plantes."
+    },
+    "cat.egg": {
+      "name": "Œuf",
+      "summary": "Œufs frais: le blanc pour la mousse, le jaune pour les flips."
+    },
+    "cat.falernum": {
+      "name": "Falernum",
+      "summary": "Liqueur caribéenne au citron vert, gingembre, girofle et amande."
+    },
+    "cat.fernet": {
+      "name": "Fernet-Branca",
+      "summary": "Fernet milanais intensément amer et mentholé."
+    },
+    "cat.galliano": {
+      "name": "Galliano",
+      "summary": "Liqueur italienne dorée à la vanille, à l'anis et aux plantes."
+    },
+    "cat.gin.london-dry": {
+      "name": "London dry gin",
+      "summary": "Gin marqué par le genièvre, sans aucun ajout après distillation.",
+      "lookFor": "Le genièvre d'abord, embouteillé entre 40 et 47 %."
+    },
+    "cat.gin.old-tom": {
+      "name": "Old Tom gin",
+      "summary": "Gin du XIXe siècle, plus rond et légèrement sucré.",
+      "lookFor": "Légèrement sucré, plus rond qu'un London dry."
+    },
+    "cat.ginger": {
+      "name": "Gingembre",
+      "summary": "Racine de gingembre frais, confit pour décorer."
+    },
+    "cat.ginger-ale": {
+      "name": "Ginger ale",
+      "summary": "Soda au gingembre doux et sec."
+    },
+    "cat.ginger-beer": {
+      "name": "Ginger beer",
+      "summary": "Soda épicé, au gingembre bien marqué."
+    },
+    "cat.grapefruit": {
+      "name": "Pamplemousse",
+      "summary": "Pamplemousse frais, pour les quartiers et les zestes."
+    },
+    "cat.grapefruit-soda": {
+      "name": "Soda au pamplemousse rose",
+      "summary": "Soda au pamplemousse, pour allonger la Paloma."
+    },
+    "cat.grapes": {
+      "name": "Raisins blancs",
+      "summary": "Raisins blancs sucrés."
+    },
+    "cat.grappa": {
+      "name": "Grappa",
+      "summary": "Eau-de-vie italienne distillée à partir de marc de raisin."
+    },
+    "cat.grenadine": {
+      "name": "Sirop de grenadine",
+      "summary": "Sirop de grenade, rouge profond."
+    },
+    "cat.hazelnut-liqueur": {
+      "name": "Liqueur de noisette",
+      "summary": "Liqueur de noisette grillée."
+    },
+    "cat.honey": {
+      "name": "Miel",
+      "summary": "Miel cru."
+    },
+    "cat.hot-sauce": {
+      "name": "Sauce piquante",
+      "summary": "Sauce au piment rouge et au vinaigre."
+    },
+    "cat.irish-cream": {
+      "name": "Crème de whiskey irlandais",
+      "summary": "Liqueur douce et crémeuse: whiskey irlandais, crème et cacao."
+    },
+    "cat.juice.cranberry": {
+      "name": "Jus de cranberry",
+      "summary": "Jus de cranberry acidulé."
+    },
+    "cat.juice.grapefruit": {
+      "name": "Jus de pamplemousse",
+      "summary": "Jus de pamplemousse frais, blanc ou rose."
+    },
+    "cat.juice.lemon": {
+      "name": "Jus de citron",
+      "summary": "Jus de citron pressé minute."
+    },
+    "cat.juice.lime": {
+      "name": "Jus de citron vert",
+      "summary": "Jus de citron vert pressé minute."
+    },
+    "cat.juice.orange": {
+      "name": "Jus d'orange",
+      "summary": "Jus d'orange pressé minute."
+    },
+    "cat.juice.pineapple": {
+      "name": "Jus d'ananas",
+      "summary": "Jus d'ananas frais ou pressé."
+    },
+    "cat.juice.sugar-cane": {
+      "name": "Jus de canne",
+      "summary": "Jus de canne pressé minute."
+    },
+    "cat.juice.tomato": {
+      "name": "Jus de tomate",
+      "summary": "Jus de tomate épais."
+    },
+    "cat.lemon": {
+      "name": "Citron",
+      "summary": "Pour les zestes, twists, rondelles et quartiers."
+    },
+    "cat.lemon-lime-soda": {
+      "name": "Limonade",
+      "summary": "Soda citron-citron vert sucré et incolore, la lemonade des Anglais."
+    },
+    "cat.lillet-blanc": {
+      "name": "Lillet blanc",
+      "summary": "Apéritif à base de vin de Bordeaux, orange et quinquina."
+    },
+    "cat.lime": {
+      "name": "Citron vert",
+      "summary": "Pour les quartiers, rondelles et zestes."
+    },
+    "cat.limoncello": {
+      "name": "Limoncello",
+      "summary": "Liqueur de zestes de citron du sud de l'Italie: douce, solaire et intense.",
+      "lookFor": "Se garde au congélateur."
+    },
+    "cat.maraschino": {
+      "name": "Liqueur de marasquin",
+      "summary": "Liqueur sèche et incolore, distillée de cerises marasques.",
+      "lookFor": "Incolore et funky, rien à voir avec le sirop d'un bocal de cerises."
+    },
+    "cat.marmalade": {
+      "name": "Marmelade d'orange",
+      "summary": "Confiture d'orange amère aux écorces effilées."
+    },
+    "cat.mezcal": {
+      "name": "Mezcal",
+      "summary": "Eau-de-vie d'agave cuit dans des fours en terre, fumée.",
+      "lookFor": "L'espadín, c'est le choix du quotidien."
+    },
+    "cat.milk": {
+      "name": "Lait",
+      "summary": "Lait entier."
+    },
+    "cat.mint": {
+      "name": "Menthe",
+      "summary": "Menthe verte fraîche, à piler ou en brins."
+    },
+    "cat.olives": {
+      "name": "Olives vertes",
+      "summary": "Olives vertes en saumure. La saumure va dans un Dirty Martini."
+    },
+    "cat.orange": {
+      "name": "Orange",
+      "summary": "Pour les zestes, twists, rondelles et tranches."
+    },
+    "cat.orange-flower-water": {
+      "name": "Eau de fleur d'oranger",
+      "summary": "Eau distillée de fleurs d'oranger, dosée à la goutte."
+    },
+    "cat.orgeat": {
+      "name": "Sirop d'orgeat",
+      "summary": "Sirop d'amande à l'eau de fleur d'oranger."
+    },
+    "cat.passion-fruit": {
+      "name": "Fruit de la passion",
+      "summary": "Fruits de la passion entiers."
+    },
+    "cat.passion-fruit-liqueur": {
+      "name": "Liqueur de fruit de la passion",
+      "summary": "Liqueur tropicale de fruit de la passion."
+    },
+    "cat.pastis": {
+      "name": "Pastis",
+      "summary": "Apéritif anisé français."
+    },
+    "cat.peach-liqueur": {
+      "name": "Liqueur de pêche",
+      "summary": "Liqueur ou schnaps de pêche, sucré."
+    },
+    "cat.pimms": {
+      "name": "Pimm's No. 1",
+      "summary": "Fruit cup anglais à base de gin, épices et orange amère, allongé de limonade."
+    },
+    "cat.pineapple": {
+      "name": "Ananas",
+      "summary": "Ananas frais, en morceaux, bâtonnets et quartiers."
+    },
+    "cat.pisco": {
+      "name": "Pisco",
+      "summary": "Eau-de-vie de raisin non vieillie, du Pérou et du Chili."
+    },
+    "cat.port.tawny": {
+      "name": "Porto tawny",
+      "summary": "Porto vieilli en fût: fruits secs, noix et caramel."
+    },
+    "cat.prosecco": {
+      "name": "Prosecco",
+      "summary": "Vin effervescent italien, frais et fruité."
+    },
+    "cat.puree.passion-fruit": {
+      "name": "Purée de fruit de la passion",
+      "summary": "Pulpe de fruit de la passion, épépinée."
+    },
+    "cat.puree.white-peach": {
+      "name": "Purée de pêche blanche",
+      "summary": "Pêches blanches mûres en purée: la base du Bellini."
+    },
+    "cat.raspberry-liqueur": {
+      "name": "Liqueur de framboise",
+      "summary": "Liqueur de framboise noire ou rouge."
+    },
+    "cat.rhum-agricole": {
+      "name": "Rhum agricole",
+      "summary": "Rhum distillé de jus de canne frais, herbacé et vif.",
+      "lookFor": "Herbacé, issu de jus de canne frais. Un blanc pour le Ti' Punch."
+    },
+    "cat.rum.aged": {
+      "name": "Rhum vieux",
+      "summary": "Rhum vieilli des années en fût de chêne: fruits secs, caramel au beurre et épices."
+    },
+    "cat.rum.dark": {
+      "name": "Rhum ambré",
+      "summary": "Rhum riche, brun profond, chargé en mélasse.",
+      "lookFor": "Riche, chargé en mélasse."
+    },
+    "cat.rum.gold": {
+      "name": "Rhum doré",
+      "summary": "Rhum légèrement vieilli, notes douces de vanille et de caramel."
+    },
+    "cat.rum.overproof": {
+      "name": "Rhum blanc overproof",
+      "summary": "Rhum jamaïcain non vieilli, très fort et funky."
+    },
+    "cat.rum.white": {
+      "name": "Rhum blanc",
+      "summary": "Rhum léger, peu vieilli, filtré pour être limpide.",
+      "lookFor": "Léger et sec, pour le Daiquiri et le Mojito."
+    },
+    "cat.salt": {
+      "name": "Sel",
+      "summary": "Sel fin et fleur de sel, pour givrer ou une pincée."
+    },
+    "cat.sherry": {
+      "name": "Xérès",
+      "summary": "Vin fortifié de Jerez: amontillado ou palo cortado aux notes de noix.",
+      "lookFor": "Sec: fino ou amontillado, pas de cream sherry."
+    },
+    "cat.sloe-gin": {
+      "name": "Sloe gin",
+      "summary": "Gin macéré de prunelles et sucré: prune acidulée, pointe d'amande."
+    },
+    "cat.soda-water": {
+      "name": "Eau gazeuse",
+      "summary": "Eau gazéifiée."
+    },
+    "cat.spices": {
+      "name": "Épices",
+      "summary": "Noix de muscade entière, clous de girofle, poivre noir et sel de céleri."
+    },
+    "cat.sugar": {
+      "name": "Sucre",
+      "summary": "Sucre blanc, en poudre, glace et de canne, et givrage au sucre."
+    },
+    "cat.suze": {
+      "name": "Suze",
+      "summary": "Apéritif français à la gentiane: jaune vif, terreux et amer."
+    },
+    "cat.syrup.demerara": {
+      "name": "Sirop de demerara",
+      "summary": "Sirop riche de sucre roux demerara."
+    },
+    "cat.syrup.honey": {
+      "name": "Sirop de miel",
+      "summary": "Miel détendu à l'eau chaude."
+    },
+    "cat.syrup.passion-fruit": {
+      "name": "Sirop de fruit de la passion",
+      "summary": "Sirop de fruit de la passion, acidulé et sucré."
+    },
+    "cat.syrup.raspberry": {
+      "name": "Sirop de framboise",
+      "summary": "Sirop de framboises fraîches."
+    },
+    "cat.syrup.simple": {
+      "name": "Sirop de sucre",
+      "summary": "Sucre dissous dans l'eau, 1:1."
+    },
+    "cat.tequila": {
+      "name": "Tequila blanco",
+      "summary": "Tequila non vieillie, 100 % agave bleu.",
+      "lookFor": "« 100 % agave » sur l'étiquette."
+    },
+    "cat.tonic-water": {
+      "name": "Tonic",
+      "summary": "Eau gazeuse amère, à la quinine."
+    },
+    "cat.triple-sec": {
+      "name": "Triple sec",
+      "summary": "Liqueur d'orange incolore, d'écorces douces et amères.",
+      "lookFor": "Autour de 40 %: plus sec et plus vif que les premiers prix."
+    },
+    "cat.vanilla-extract": {
+      "name": "Extrait de vanille",
+      "summary": "Extrait de vanille pure."
+    },
+    "cat.vermouth.dry": {
+      "name": "Vermouth sec",
+      "summary": "Vermouth pâle, sec et herbacé, dans le style français.",
+      "lookFor": "Pâle et vif. Au réfrigérateur une fois ouvert."
+    },
+    "cat.vermouth.sweet": {
+      "name": "Vermouth rouge",
+      "summary": "Vermouth rouge, épicé et doux-amer, dans le style de Turin.",
+      "lookFor": "Riche et vanillé pour un Manhattan. Au réfrigérateur une fois ouvert."
+    },
+    "cat.vodka": {
+      "name": "Vodka",
+      "summary": "Alcool neutre de grain ou de pomme de terre, filtré net.",
+      "lookFor": "Nette et neutre. Plus chère, elle gagne en rondeur, pas en saveur."
+    },
+    "cat.vodka.citrus": {
+      "name": "Vodka citron",
+      "summary": "Vodka infusée au zeste de citron et d'autres agrumes."
+    },
+    "cat.vodka.vanilla": {
+      "name": "Vodka vanille",
+      "summary": "Vodka aromatisée à la vanille."
+    },
+    "cat.water": {
+      "name": "Eau",
+      "summary": "Eau plate, fraîche ou chaude."
+    },
+    "cat.whiskey.bourbon": {
+      "name": "Bourbon",
+      "summary": "Whiskey américain à base de maïs, vieilli en fût de chêne neuf brûlé.",
+      "lookFor": "À 45 % ou plus, il tient tête dans les cocktails remués."
+    },
+    "cat.whiskey.irish": {
+      "name": "Whiskey irlandais",
+      "summary": "Whiskey irlandais tout en rondeur, distillé trois fois."
+    },
+    "cat.whiskey.rye": {
+      "name": "Rye",
+      "summary": "Whiskey américain épicé, à forte part de seigle.",
+      "lookFor": "Une bouteille épicée à 50 % tient tête au vermouth."
+    },
+    "cat.whisky.islay": {
+      "name": "Single malt d'Islay",
+      "summary": "Single malt tourbé d'Islay: fumée, iode et embruns.",
+      "lookFor": "Fumé et puissant: un peu suffit."
+    },
+    "cat.whisky.scotch": {
+      "name": "Blended Scotch",
+      "summary": "Whiskies de malt et de grain écossais, assemblés."
+    },
+    "cat.wine.red": {
+      "name": "Vin rouge",
+      "summary": "Vin rouge sec et fruité."
+    },
+    "cat.wine.white": {
+      "name": "Vin blanc sec",
+      "summary": "Vin blanc sec et vif, sans boisé."
+    },
+    "cat.worcestershire": {
+      "name": "Sauce Worcestershire",
+      "summary": "Sauce fermentée à l'anchois et au tamarin."
+    }
+  },
+  "ingredients": {
+    "absinthe": "Absinthe",
+    "agave": "Sirop d'agave",
+    "allspice-dram": "Allspice dram",
+    "amaretto": "Amaretto",
+    "amaro-nonino": "Amaro Nonino",
+    "amontillado": "Xérès amontillado",
+    "angostura": "Angostura bitters",
+    "aperol": "Aperol",
+    "apricot-brandy": "Liqueur d'abricot",
+    "averna": "Averna",
+    "basil": "Basilic",
+    "benedictine": "Bénédictine",
+    "berries": "Fruits rouges",
+    "black-pepper": "Poivre noir",
+    "blue-curacao": "Curaçao bleu",
+    "bourbon": "Bourbon",
+    "butter": "Beurre",
+    "cachaca": "Cachaça",
+    "calvados": "Calvados",
+    "campari": "Campari",
+    "celery": "Céleri",
+    "celery-salt": "Sel de céleri",
+    "chamomile-cordial": "Sirop de camomille",
+    "cherries": "Cerises à cocktail",
+    "cherry-liqueur": "Liqueur de cerise",
+    "chili": "Piments",
+    "cinnamon": "Cannelle",
+    "citrus-vodka": "Vodka citron",
+    "cloves": "Clous de girofle",
+    "cocktail-onions": "Oignons à cocktail",
+    "coconut-cream": "Crème de coco",
+    "coffee": "Café",
+    "coffee-liqueur": "Liqueur de café",
+    "cognac": "Cognac et brandy",
+    "cola": "Cola",
+    "cranberry-juice": "Jus de cranberry",
+    "cream": "Crème liquide",
+    "creme-de-cacao": "Crème de cacao",
+    "creme-de-cassis": "Crème de cassis",
+    "creme-de-menthe": "Crème de menthe",
+    "creme-de-mure": "Crème de mûre",
+    "creme-de-violette": "Crème de violette",
+    "cucumber": "Concombres",
+    "cynar": "Cynar",
+    "dark-rum": "Rhum ambré et vieux",
+    "demerara-syrup": "Sirop de demerara",
+    "donns-mix": "Donn's mix",
+    "drambuie": "Drambuie",
+    "dry-vermouth": "Vermouth sec",
+    "eggs": "Œufs",
+    "elderflower-cordial": "Sirop de fleur de sureau",
+    "falernum": "Falernum",
+    "fernet-branca": "Fernet-Branca",
+    "fino": "Xérès fino",
+    "frangelico": "Frangelico",
+    "galliano": "Galliano",
+    "gin": "Gin",
+    "ginger": "Gingembre",
+    "ginger-ale": "Ginger ale",
+    "ginger-beer": "Ginger beer",
+    "grapefruit": "Pamplemousses",
+    "grapefruit-juice": "Jus de pamplemousse",
+    "grapefruit-soda": "Soda au pamplemousse",
+    "grapes": "Raisins",
+    "grappa": "Grappa",
+    "green-chartreuse": "Chartreuse verte",
+    "grenadine": "Sirop de grenadine",
+    "honey": "Miel",
+    "honey-syrup": "Sirop de miel",
+    "irish-cream": "Crème de whiskey irlandais",
+    "irish-whiskey": "Whiskey irlandais",
+    "islay-whisky": "Single malt d'Islay",
+    "lager": "Bière blonde",
+    "lemon": "Citrons",
+    "lemon-juice": "Jus de citron",
+    "lemon-lime-soda": "Limonade",
+    "lillet-blanc": "Lillet blanc",
+    "lime": "Citrons verts",
+    "lime-juice": "Jus de citron vert",
+    "limoncello": "Limoncello",
+    "maraschino": "Liqueur de marasquin",
+    "mezcal": "Mezcal",
+    "milk": "Lait",
+    "mint": "Menthe",
+    "nutmeg": "Noix de muscade",
+    "old-tom-gin": "Old Tom gin",
+    "olives": "Olives",
+    "orange": "Oranges",
+    "orange-bitters": "Orange bitters",
+    "orange-flower-water": "Eau de fleur d'oranger",
+    "orange-juice": "Jus d'orange",
+    "orange-liqueur": "Liqueur d'orange",
+    "orange-marmalade": "Marmelade d'orange",
+    "orgeat": "Sirop d'orgeat",
+    "palo-cortado": "Xérès palo cortado",
+    "passion-fruit": "Fruits de la passion",
+    "passion-fruit-liqueur": "Liqueur de fruit de la passion",
+    "passion-fruit-syrup": "Sirop de fruit de la passion",
+    "peach-liqueur": "Liqueur de pêche",
+    "peychauds": "Peychaud's bitters",
+    "pimms": "Pimm's No. 1",
+    "pineapple": "Ananas",
+    "pineapple-juice": "Jus d'ananas",
+    "pisco": "Pisco",
+    "raspberry-liqueur": "Liqueur de framboise",
+    "raspberry-syrup": "Sirop de framboise",
+    "red-wine": "Vin rouge",
+    "rhum-agricole": "Rhum agricole",
+    "rum": "Rhum",
+    "rye": "Rye",
+    "salt": "Sel",
+    "scotch": "Scotch whisky",
+    "simple-syrup": "Sirop de sucre",
+    "sloe-gin": "Sloe gin",
+    "soda-water": "Eau gazeuse",
+    "sour-apple-liqueur": "Liqueur de pomme verte",
+    "sparkling-wine": "Champagne et vin effervescent",
+    "star-anise": "Anis étoilé",
+    "sugar": "Sucre",
+    "sugar-cane-juice": "Jus de canne",
+    "suze": "Suze",
+    "sweet-vermouth": "Vermouth rouge",
+    "tabasco": "Sauce piquante",
+    "tawny-port": "Porto tawny",
+    "tequila": "Tequila",
+    "tomato-juice": "Jus de tomate",
+    "tonic-water": "Tonic",
+    "vanilla-extract": "Extrait de vanille",
+    "vanilla-sugar": "Sucre vanillé",
+    "vanilla-vodka": "Vodka vanille",
+    "vodka": "Vodka",
+    "water": "Eau",
+    "white-peach-puree": "Purée de pêche blanche",
+    "white-rum": "Rhum blanc",
+    "white-wine": "Vin blanc sec",
+    "worcestershire": "Sauce Worcestershire",
+    "yellow-chartreuse": "Chartreuse jaune"
+  },
+  "shelves": {
+    "spirits": "Spiritueux",
+    "liqueurs": "Liqueurs",
+    "vermouthAndWine": "Vermouths et vins",
+    "bitters": "Bitters",
+    "syrups": "Sirops et sucre",
+    "juiceAndFresh": "Jus et produits frais",
+    "mixers": "Softs",
+    "dairyAndEgg": "Produits laitiers et œufs",
+    "other": "Autres"
+  }
+}

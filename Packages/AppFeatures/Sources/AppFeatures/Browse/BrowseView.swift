@@ -228,7 +228,7 @@ final class BrowseModel {
           let note = Self.tasteNote(taste, anchor: anchor, shifts: tasteQuery.shifts)
           return note.map { (item.id, $0) }
         }
-        let words = taste.headline().map(\.title)
+        let words = taste.headline().map(\.displayName)
         return words.isEmpty ? nil : (item.id, words.joined(separator: " · "))
       })
     return results
@@ -268,12 +268,12 @@ final class BrowseModel {
   static func tasteNote(
     _ taste: Taste, anchor: Taste, shifts: [TasteAxis: TasteDirection], threshold: Double = 0.15
   ) -> String? {
-    var words = TasteAxis.allCases.compactMap { axis in shifts[axis].map(axis.comparison) }
+    var words = TasteAxis.allCases.compactMap { axis in shifts[axis].map(axis.displayComparison) }
     let other = TasteAxis.allCases.filter { shifts[$0] == nil }
       .map { ($0, taste[$0] - anchor[$0]) }
       .max { abs($0.1) < abs($1.1) }
     if let (axis, delta) = other, abs(delta) >= threshold {
-      words.append(axis.comparison(delta < 0 ? .less : .more))
+      words.append(axis.displayComparison(delta < 0 ? .less : .more))
     }
     guard let first = words.first else { return nil }
     return ([first.prefix(1).uppercased() + first.dropFirst()] + words.dropFirst())
@@ -341,7 +341,8 @@ struct BrowseView: View {
   init(
     recipes: [Recipe], query: BrowseQuery = .init(), book: RecipeBook? = nil,
     path: [Recipe] = [], interpreter: any SearchInterpreter = NoSearchInterpreter(),
-    title: String = "Library", usesTabSearch: Bool = false,
+    title: String = String(localized: "Library", comment: "Title of the screen of every drink"),
+    usesTabSearch: Bool = false,
     availability: ((RecipeID) -> String?)? = nil, explore: ExploreSource? = nil
   ) {
     self.recipes = recipes
@@ -399,7 +400,9 @@ struct BrowseView: View {
     if usesTabSearch {
       content.searchable(
         text: $model.query.text,
-        prompt: explore == nil ? "Search drinks or ingredients" : "Like a Negroni, but lighter…")
+        prompt: explore == nil
+          ? String(localized: "Search drinks or ingredients")
+          : String(localized: "Like a Negroni, but lighter…", comment: "Search tab's field prompt"))
     } else {
       content
     }
@@ -437,7 +440,7 @@ private struct BrowseContent: View {
             explore: explore.explore(favorites: model.favoriteIDs), favorites: model.book
           )
           .padding(.top, Theme.Space.m)
-          SectionHeader("All drinks")
+          SectionHeader(String(localized: "All drinks", comment: "Section on the Search tab"))
             .padding(.horizontal, Theme.Space.gutter + Theme.Space.xs)
             .padding(.top, Theme.Space.section)
             .padding(.bottom, Theme.Space.m)
@@ -450,18 +453,20 @@ private struct BrowseContent: View {
         .padding(.horizontal, Theme.Space.gutter)
         if model.results.isEmpty && !model.isInterpreting && model.query.isOnlyFavorites {
           EmptyState(
-            "No favorites yet",
-            message: "Tap the heart on a drink you love. Your favorites show here and in Recipes.",
-            actionTitle: "Show all drinks"
+            String(localized: "No favorites yet"),
+            message: String(
+              localized:
+                "Tap the heart on a drink you love. Your favorites show here and in Recipes."),
+            actionTitle: String(localized: "Show all drinks")
           ) {
             withAnimation(motion) { model.query.favoritesOnly = false }
           }
           .padding(.top, Theme.Space.section)
         } else if model.results.isEmpty && !model.isInterpreting {
           EmptyState(
-            "Nothing on the menu",
+            String(localized: "Nothing on the menu", comment: "Title when a search finds nothing"),
             message: noResultsMessage,
-            actionTitle: "Clear search and filters"
+            actionTitle: String(localized: "Clear search and filters")
           ) {
             withAnimation(motion) { model.query = .init() }
           }
@@ -538,7 +543,10 @@ private struct BrowseContent: View {
           .allowsHitTesting(false)
       }
     }
-    .accessibilityValue(isFavorite ? "Favorite" : "")
+    .accessibilityValue(
+      isFavorite
+        ? String(localized: "Favorite", comment: "VoiceOver value of a favorite drink") : ""
+    )
     .modifier(
       FavoriteMenu(isEnabled: model.book != nil, isFavorite: isFavorite) {
         withAnimation(motion) { model.toggleFavorite(item.id) }
@@ -551,7 +559,8 @@ private struct BrowseContent: View {
   private var controls: some View {
     VStack(alignment: .leading, spacing: Theme.Space.m) {
       if showsSearchField {
-        SearchField(text: $model.query.text, prompt: "Search drinks or ingredients")
+        SearchField(
+          text: $model.query.text, prompt: String(localized: "Search drinks or ingredients"))
       }
       if let interpretation = model.query.interpretation {
         InterpretedChips(interpretation: interpretation) { chip in
@@ -563,7 +572,9 @@ private struct BrowseContent: View {
       ChipRow {
         if model.book != nil {
           TagChip(
-            "Favorites \(model.favoriteIDs.count)",
+            String(
+              localized: "Favorites \(model.favoriteIDs.count)",
+              comment: "Filter chip on Browse: favorites only, with how many there are"),
             systemImage: model.query.favoritesOnly ? "heart.fill" : "heart",
             isSelected: model.query.favoritesOnly
           ) {
@@ -574,10 +585,15 @@ private struct BrowseContent: View {
           .accessibilityIdentifier("browse.favorites")
         }
         if model.hasMine {
-          TagChip("Mine", systemImage: "person.fill", isSelected: model.query.onlyMine) {
+          TagChip(
+            String(localized: "Mine", comment: "Filter chip on Browse: only the user's recipes"),
+            systemImage: "person.fill", isSelected: model.query.onlyMine
+          ) {
             withAnimation(motion) { model.query.onlyMine.toggle() }
           }
-          .accessibilityLabel("Mine")
+          .accessibilityLabel(
+            Text("Mine", comment: "Filter chip on Browse: only the user's recipes")
+          )
           .accessibilityHint("Shows only recipes you wrote or remixed")
         }
         ForEach(BrowseFacet.allCases) { facet in
@@ -642,19 +658,23 @@ private struct BrowseContent: View {
     let total = model.items.count
     // "1 of 187 drinks": the noun goes with the last number.
     return model.query.isEmpty
-      ? (count == 1 ? "1 drink" : "\(count) drinks")
-      : "\(count) of \(total) \(total == 1 ? "drink" : "drinks")"
+      ? String(localized: "\(count) drinks", comment: "Result count on Browse")
+      : String(
+        localized: "\(count) of \(total) drinks",
+        comment: "Result count on Browse: results of all drinks; the noun agrees with the total")
   }
 
   private var noResultsMessage: String {
     let text = model.query.text.trimmingCharacters(in: .whitespaces)
     if model.query.interpretation != nil {
-      return "No drinks fit all of that. Remove a filter or search as keywords."
+      return String(localized: "No drinks fit all of that. Remove a filter or search as keywords.")
     }
     switch (text.isEmpty, model.query.hasFilters) {
-    case (false, false): return "No drinks match “\(text)”. Try another spelling."
-    case (false, true): return "No drinks match “\(text)” with these filters. Try fewer filters."
-    default: return "No drinks match these filters. Try fewer filters."
+    case (false, false):
+      return String(localized: "No drinks match “\(text)”. Try another spelling.")
+    case (false, true):
+      return String(localized: "No drinks match “\(text)” with these filters. Try fewer filters.")
+    default: return String(localized: "No drinks match these filters. Try fewer filters.")
     }
   }
 
@@ -727,7 +747,12 @@ private struct FacetChip: View {
     let selected = query.selection(facet)
     MenuChip(title(selected), isSelected: !selected.isEmpty) {
       if !selected.isEmpty {
-        Button("Any \(facet.title.lowercased())", systemImage: "xmark") {
+        Button(
+          String(
+            localized: "Any \(facet.title.lowercased())",
+            comment: "Filter menu row that clears the facet, e.g. Any spirit"),
+          systemImage: "xmark"
+        ) {
           withAnimation(animation) { query.clear(facet) }
         }
         Divider()
@@ -742,14 +767,20 @@ private struct FacetChip: View {
       }
     }
     .accessibilityLabel(facet.title)
-    .accessibilityValue(selected.isEmpty ? "Any" : selected.map(\.title).joined(separator: ", "))
+    .accessibilityValue(
+      selected.isEmpty
+        ? String(localized: "Any", comment: "VoiceOver value of a filter chip with no selection")
+        : selected.map(\.title).joined(separator: ", "))
   }
 
   private func title(_ selected: [BrowseFilterValue]) -> String {
     switch selected.count {
     case 0: facet.title
     case 1: selected[0].title
-    default: "\(selected[0].title) +\(selected.count - 1)"
+    default:
+      String(
+        localized: "\(selected[0].title) +\(selected.count - 1)",
+        comment: "Filter chip with several values: the first and how many more, e.g. Gin +1")
     }
   }
 }

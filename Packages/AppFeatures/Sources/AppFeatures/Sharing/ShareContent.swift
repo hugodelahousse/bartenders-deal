@@ -86,19 +86,25 @@ struct SharePreviewText: Codable, Hashable {
       let quantity = quantities[ingredient]
       let name =
         quantity.topUpGuide == nil
-        ? quantity.line(for: ingredient.name) : "Top up with \(ingredient.name)"
+        ? quantity.line(for: ingredient.shownName())
+        : String(
+          localized: "Top up with \(ingredient.shownName())",
+          comment: "Shared recipe's ingredient line: poured to fill the glass")
       return RecipeDetailText.note(ingredient, quantity: quantity).map { "\(name) (\($0))" } ?? name
     }
+    // These three headings stay English, whatever the app's language: the share service finds the
+    // Ingredients section by its heading (web/share-worker: drawings.ts, page.ts, seo.ts).
     var sections = [Section(heading: "Ingredients", lines: recipe.mixIngredients.map(line))]
     if !recipe.garnishes.isEmpty {
       sections.append(Section(heading: "Garnish", lines: recipe.garnishes.map(line)))
     }
     if !recipe.steps.isEmpty {
-      sections.append(Section(heading: "Method", lines: recipe.plainTextSteps, numbered: true))
+      sections.append(
+        Section(heading: "Method", lines: recipe.shownPlainTextSteps(), numbered: true))
     }
     return SharePreviewText(
       title: recipe.name, subtitle: RecipeDetailText.eyebrow(recipe),
-      description: recipe.summary, sections: sections)
+      description: recipe.shownSummary(), sections: sections)
   }
 
   static func book(title: String, recipes: [Recipe], volumeUnit: VolumeUnit) -> SharePreviewText {
@@ -107,7 +113,7 @@ struct SharePreviewText: Codable, Hashable {
       description: ShareText.nameList(recipes.map(\.name)),
       sections: [
         Section(
-          heading: "Recipes",
+          heading: String(localized: "Recipes", comment: "Shared Favorites page: list of drinks"),
           lines: recipes.map { "\($0.name) · \(RecipeFormatting.participle($0.technique))" })
       ],
       recipes: recipes.map { .recipe($0, volumeUnit: volumeUnit) })
@@ -118,20 +124,28 @@ struct SharePreviewText: Codable, Hashable {
 enum ShareText {
   /// "Hugo's Favorites", or "Favorite Cocktails" without a name.
   static func bookTitle(by name: String?) -> String {
-    guard let name = SharePayload.displayName(name) else { return "Favorite Cocktails" }
-    return "\(name)’s Favorites"
+    guard let name = SharePayload.displayName(name) else {
+      return String(localized: "Favorite Cocktails", comment: "Title of shared Favorites")
+    }
+    return String(localized: "\(name)’s Favorites", comment: "Title of someone's shared Favorites")
   }
 
   /// "Shared by Hugo", or "Shared with you".
   static func sharedBy(_ name: String?) -> String {
-    SharePayload.displayName(name).map { "Shared by \($0)" } ?? "Shared with you"
+    SharePayload.displayName(name).map { String(localized: "Shared by \($0)") }
+      ?? String(localized: "Shared with you")
   }
 
-  static func count(_ count: Int) -> String { "\(count) \(count == 1 ? "cocktail" : "cocktails")" }
+  static func count(_ count: Int) -> String {
+    String(localized: "\(count) cocktails", comment: "How many drinks shared Favorites hold")
+  }
 
   /// "Negroni, Mojito, Mai Tai and 4 more"
   static func nameList(_ names: [String], limit: Int = 5) -> String {
     guard names.count > limit else { return names.formatted(.list(type: .and)) }
-    return names.prefix(limit).joined(separator: ", ") + " and \(names.count - limit) more"
+    let head = names.prefix(limit).joined(separator: ", ")
+    return String(
+      localized: "\(head) and \(names.count - limit) more",
+      comment: "Drinks in shared Favorites: the first few names, then how many others")
   }
 }

@@ -131,34 +131,43 @@ public struct ChipRow<Content: View>: View {
 public struct ServingsStepper: View {
   @Binding var count: Int
   let range: ClosedRange<Int>
-  let unit: (Int) -> String
+  /// The count with its noun, one localized string ("2 drinks").
+  let text: (Int) -> String
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   public init(
     count: Binding<Int>, in range: ClosedRange<Int> = 1...12,
-    unit: @escaping (Int) -> String = { $0 == 1 ? "drink" : "drinks" }
+    text: @escaping (Int) -> String = {
+      String(localized: "\($0) drinks", comment: "Servings stepper on a recipe: how many to make")
+    }
   ) {
     _count = count
     self.range = range
-    self.unit = unit
+    self.text = text
   }
 
   public var body: some View {
     HStack(spacing: 0) {
-      stepButton("minus", label: "Fewer", enabled: count > range.lowerBound) { count -= 1 }
-      Text("\(count) \(unit(count))")
+      stepButton(
+        "minus", label: String(localized: "Fewer", comment: "Servings stepper: one drink less"),
+        enabled: count > range.lowerBound
+      ) { count -= 1 }
+      Text(text(count))
         .textStyle(.label)
         .monospacedDigit()
         .contentTransition(.numericText(value: Double(count)))
         .padding(.horizontal, Theme.Space.xs)
-      stepButton("plus", label: "More", enabled: count < range.upperBound) { count += 1 }
+      stepButton(
+        "plus", label: String(localized: "More", comment: "Servings stepper: one drink more"),
+        enabled: count < range.upperBound
+      ) { count += 1 }
     }
     .padding(.horizontal, Theme.Space.xs)
     .frame(minHeight: Theme.Size.control)
     .glassControl()
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("Servings")
-    .accessibilityValue("\(count) \(unit(count))")
+    .accessibilityValue(text(count))
     .accessibilityAdjustableAction { direction in
       switch direction {
       case .increment: if count < range.upperBound { count += 1 }
@@ -238,7 +247,9 @@ public struct SearchField: View {
   let prompt: String
   @FocusState private var focused: Bool
 
-  public init(text: Binding<String>, prompt: String = "Search drinks, spirits, moods") {
+  public init(
+    text: Binding<String>, prompt: String = String(localized: "Search drinks, spirits, moods")
+  ) {
     _text = text
     self.prompt = prompt
   }

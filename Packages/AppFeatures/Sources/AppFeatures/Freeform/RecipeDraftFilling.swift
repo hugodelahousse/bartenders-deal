@@ -16,22 +16,29 @@ extension RecipeDraft {
   ) async throws -> RecipeDraft {
     if case .unavailable(let reason) = parser.availability {
       return .freeformFallback(
-        text: text, reason: "\(reason) Your text is in the description.", id: id)
+        text: text,
+        reason: String(
+          localized: "\(reason) Your text is in the description.",
+          comment: "Editor notice; the placeholder is why Apple Intelligence can't run"),
+        id: id)
     }
     do {
       return RecipeDraft(parsed: try await parser.parse(text), id: id)
     } catch RecipeDraftParser.ParseError.nothingFound {
       guard fallbackWhenNothingFound else { throw RecipeDraftParser.ParseError.nothingFound }
       return .freeformFallback(
-        text: text, reason: "Couldn't find a recipe in that, so it's in the description.", id: id)
+        text: text,
+        reason: String(localized: "Couldn't find a recipe in that, so it's in the description."),
+        id: id)
     } catch {
       // The model failed (guardrails, context size): fill in what the plain reader can.
       let rough = parser.parseWithoutModel(text)
       var draft =
         rough.ingredients.isEmpty
         ? RecipeDraft.freeformFallback(text: text, id: id) : RecipeDraft(parsed: rough, id: id)
-      draft.notice =
-        "Apple Intelligence couldn't read this, so it was filled in roughly. Check every field."
+      draft.notice = String(
+        localized:
+          "Apple Intelligence couldn't read this, so it was filled in roughly. Check every field.")
       return draft
     }
   }

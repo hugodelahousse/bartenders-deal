@@ -39,7 +39,7 @@ struct ShareImportView: View {
       ProgressView("Opening link…")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     case .failed(let message):
-      EmptyState("Can't Open This Link", message: message)
+      EmptyState(String(localized: "Can't Open This Link"), message: message)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     case .ready(let plan), .imported(let plan, _):
       ScrollView {
@@ -68,19 +68,23 @@ struct ShareImportView: View {
       RecipeHeader(
         recipe.name, artwork: .recipe(recipe),
         eyebrow: ShareText.sharedBy(model.payload?.sharedBy),
-        description: recipe.summary.isEmpty ? nil : recipe.summary)
+        description: recipe.summary.isEmpty ? nil : recipe.shownSummary())
       status(item)
         .padding(.horizontal, Theme.Space.textInset)
         .padding(.top, Theme.Space.l)
       VStack(alignment: .leading, spacing: 0) {
-        SectionHeader("Ingredients", eyebrow: RecipeDetailText.eyebrow(recipe))
-          .padding(.bottom, Theme.Space.xs)
+        SectionHeader(
+          String(localized: "Ingredients", comment: "Section of a recipe: what goes in it"),
+          eyebrow: RecipeDetailText.eyebrow(recipe)
+        )
+        .padding(.bottom, Theme.Space.xs)
         ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { index, ingredient in
           let quantity = quantities[ingredient]
           IngredientRow(
-            ingredient.name, quantity: quantity.quantity, unit: quantity.unit,
+            ingredient.shownName(), quantity: quantity.quantity, unit: quantity.unit,
             note: ingredient.isGarnish
-              ? "Garnish" : RecipeDetailText.note(ingredient, quantity: quantity),
+              ? String(localized: "Garnish", comment: "Note on an ingredient row: it's the garnish")
+              : RecipeDetailText.note(ingredient, quantity: quantity),
             showsDivider: index < recipe.ingredients.count - 1)
         }
       }
@@ -117,11 +121,21 @@ struct ShareImportView: View {
   }
 
   private func bookSummary(_ plan: ShareImportPlan) -> String {
-    if isImported { return "\(ShareText.count(plan.items.count)) · Added to Favorites" }
+    if isImported {
+      return String(
+        localized: "\(ShareText.count(plan.items.count)) · Added to Favorites",
+        comment: "Shared Favorites after adding them: how many drinks, then what happened")
+    }
     let parts = [
       ShareText.count(plan.items.count),
-      plan.newCount > 0 ? "\(plan.newCount) new to you" : nil,
-      plan.updateCount > 0 ? "\(plan.updateCount) updated" : nil,
+      plan.newCount > 0
+        ? String(
+          localized: "\(plan.newCount) new to you",
+          comment: "Shared Favorites: how many drinks aren't in your library") : nil,
+      plan.updateCount > 0
+        ? String(
+          localized: "\(plan.updateCount) updated",
+          comment: "Shared Favorites: how many drinks are newer than your copy") : nil,
     ]
     return parts.compactMap { $0 }.joined(separator: " · ")
   }
@@ -162,9 +176,22 @@ struct ShareImportView: View {
   @ViewBuilder private func badge(_ status: ShareImportPlan.Status) -> some View {
     let (text, isNew): (String, Bool) =
       switch status {
-      case .new: (isImported ? "Added" : "New", true)
-      case .update: (isImported ? "Updated" : "Update", true)
-      case .inLibrary: ("In library", false)
+      case .new:
+        (
+          isImported
+            ? String(localized: "Added", comment: "Badge on a shared drink: it was just added")
+            : String(localized: "New", comment: "Badge on a shared drink: not in your library"),
+          true
+        )
+      case .update:
+        (
+          isImported
+            ? String(localized: "Updated", comment: "Badge on a shared drink: now up to date")
+            : String(localized: "Update", comment: "Badge on a shared drink: newer than your copy"),
+          true
+        )
+      case .inLibrary:
+        (String(localized: "In library", comment: "Badge on a shared drink you have"), false)
       }
     Text(text)
       .textStyle(.meta)
@@ -176,11 +203,14 @@ struct ShareImportView: View {
   @ViewBuilder private func status(_ item: ShareImportPlan.Item) -> some View {
     let message: String? =
       switch (item.status, isImported) {
-      case (.new, true): "Added to My Recipes."
-      case (.update, true): "Your copy is up to date."
-      case (.update, false): "You added this before. The shared version is newer."
+      case (.new, true): String(localized: "Added to My Recipes.")
+      case (.update, true): String(localized: "Your copy is up to date.")
+      case (.update, false):
+        String(localized: "You added this before. The shared version is newer.")
       case (.inLibrary(let id), _):
-        UserRecipes.isUserRecipe(id) ? "Already in your recipes." : "Already in your library."
+        UserRecipes.isUserRecipe(id)
+          ? String(localized: "Already in your recipes.")
+          : String(localized: "Already in your library.")
       case (.new, false): nil
       }
     if let message {
@@ -223,10 +253,13 @@ struct ShareImportView: View {
               false
             }
           }
-        Button(alreadyFavorites ? "Already in Favorites" : "Add to Favorites") { importNow() }
-          .buttonStyle(.primaryAction)
-          .disabled(alreadyFavorites)
-          .accessibilityIdentifier("import.add")
+        Button(
+          alreadyFavorites
+            ? String(localized: "Already in Favorites") : String(localized: "Add to Favorites")
+        ) { importNow() }
+        .buttonStyle(.primaryAction)
+        .disabled(alreadyFavorites)
+        .accessibilityIdentifier("import.add")
       }
     }
     .padding(.horizontal, Theme.Space.gutter)

@@ -270,13 +270,17 @@ struct MakeItView: View {
   private func topBar(_ session: MakeItSession) -> some View {
     VStack(spacing: Theme.Space.m) {
       HStack(spacing: Theme.Space.m) {
-        GlassIconButton("Leave", systemImage: "chevron.down") { dismiss() }
-          .accessibilityIdentifier("makeit.leave")
+        GlassIconButton(
+          String(localized: "Leave", comment: "Make it: close the screen"),
+          systemImage: "chevron.down"
+        ) { dismiss() }
+        .accessibilityIdentifier("makeit.leave")
         VStack(alignment: .leading, spacing: 1) {
           Text(recipe.name).textStyle(.label).foregroundStyle(.textPrimary).lineLimit(1)
           Text(
             isGathering
-              ? "Before you start" : "Step \(session.completedSteps + 1) of \(session.stepCount)"
+              ? String(localized: "Before you start", comment: "Make it: checklist before step 1")
+              : String(localized: "Step \(session.completedSteps + 1) of \(session.stepCount)")
           )
           .textStyle(.meta).foregroundStyle(.textSecondary)
           .contentTransition(.numericText())
@@ -314,14 +318,14 @@ struct MakeItView: View {
     Menu {
       Picker("Servings", selection: $servings) {
         ForEach(1...8, id: \.self) { count in
-          Text(count == 1 ? "1 drink" : "\(count) drinks").tag(count)
+          Text("\(count) drinks").tag(count)
         }
       }
       Picker("Units", selection: $volumeUnit) {
-        ForEach(VolumeUnit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        ForEach(VolumeUnit.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
       }
     } label: {
-      Text("\(servings == 1 ? "1 drink" : "\(servings) drinks") · \(volumeUnit.rawValue)")
+      Text("\(servings) drinks · \(volumeUnit.title)", comment: "Make it: servings · ml/oz")
         .textStyle(.label)
         .foregroundStyle(.textPrimary)
         .contentTransition(.numericText())
@@ -332,7 +336,9 @@ struct MakeItView: View {
         .glassControl()
     }
     .accessibilityLabel("Servings and units")
-    .accessibilityValue("\(servings) \(servings == 1 ? "drink" : "drinks"), \(volumeUnit.rawValue)")
+    .accessibilityValue(
+      Text("\(servings) drinks, \(volumeUnit.title)", comment: "Servings, then ml/oz")
+    )
     .accessibilityIdentifier("makeit.servings")
   }
 
@@ -378,8 +384,14 @@ struct MakeItView: View {
         Text(RecipeDetailText.ice(recipe.ice))
           .textStyle(.meta).foregroundStyle(.textSecondary)
       }
-      group("Pour", recipe.mixIngredients, quantities)
-      if !recipe.garnishes.isEmpty { group("Garnish", recipe.garnishes, quantities) }
+      group(
+        String(localized: "Pour", comment: "Make it checklist heading over the ingredients"),
+        recipe.mixIngredients, quantities)
+      if !recipe.garnishes.isEmpty {
+        group(
+          String(localized: "Garnish", comment: "Make it checklist heading over the garnishes"),
+          recipe.garnishes, quantities)
+      }
     }
     .padding(.horizontal, Theme.Space.textInset)
     .padding(.top, Theme.Space.xxl)
@@ -396,7 +408,7 @@ struct MakeItView: View {
       ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
         let q = quantities[ingredient]
         IngredientRow(
-          ingredient.name, quantity: q.quantity, unit: q.unit,
+          ingredient.shownName(), quantity: q.quantity, unit: q.unit,
           note: RecipeDetailText.note(ingredient, quantity: q),
           showsDivider: index < ingredients.count - 1)
       }
@@ -531,7 +543,9 @@ struct MakeItView: View {
   private func bottomBar(_ session: MakeItSession) -> some View {
     HStack(spacing: Theme.Space.m) {
       if !isGathering && !session.isFinished {
-        GlassIconButton("Previous step", systemImage: "chevron.backward", size: 58) {
+        GlassIconButton(
+          String(localized: "Previous step"), systemImage: "chevron.backward", size: 58
+        ) {
           withAnimation(animation) {
             if session.completedSteps == 0 { isGathering = true } else { center.back() }
           }
@@ -565,9 +579,11 @@ struct MakeItView: View {
   }
 
   private func primaryTitle(_ session: MakeItSession) -> String {
-    if session.isFinished { return "Done" }
-    if isGathering { return "Start" }
-    return session.completedSteps == session.stepCount - 1 ? "Finish" : "Next"
+    if session.isFinished { return String(localized: "Done", comment: "Make it: drink made") }
+    if isGathering { return String(localized: "Start", comment: "Make it: go to step 1") }
+    return session.completedSteps == session.stepCount - 1
+      ? String(localized: "Finish", comment: "Make it: after the last step")
+      : String(localized: "Next", comment: "Make it: go to the next step")
   }
 
   private func primaryIcon(_ session: MakeItSession) -> String {
@@ -716,7 +732,8 @@ struct MakeItStep: View {
         let ingredient = recipe.ingredients[i]
         let q = quantities[ingredient]
         IngredientRow(
-          ingredient.name, quantity: q.quantity, unit: q.unit, showsDivider: n < pours.count - 1)
+          ingredient.shownName(), quantity: q.quantity, unit: q.unit,
+          showsDivider: n < pours.count - 1)
       }
     }
   }
@@ -768,7 +785,9 @@ struct StepTimer: View {
         end = end == nil ? .now.addingTimeInterval(TimeInterval(seconds)) : nil
       } label: {
         Label(
-          remaining.map { $0 == 0 ? "Done" : "\($0) s" } ?? "\(seconds) s timer",
+          remaining.map {
+            $0 == 0 ? String(localized: "Done", comment: "Step timer: the time is up") : "\($0) s"
+          } ?? String(localized: "\(seconds) s timer", comment: "Step timer button, in seconds"),
           systemImage: remaining == 0 ? "checkmark" : "timer"
         )
         .monospacedDigit()

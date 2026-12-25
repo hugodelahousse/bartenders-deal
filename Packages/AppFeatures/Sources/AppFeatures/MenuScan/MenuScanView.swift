@@ -95,12 +95,13 @@ struct MenuScanButton<Label: View>: View {
         let result = try await MenuReader.scan(image)
         guard !Task.isCancelled else { return }
         if result.drinks.isEmpty {
-          problem = "Try a closer photo that includes drink names and ingredients."
+          problem = String(
+            localized: "Try a closer photo that includes drink names and ingredients.")
         } else {
           onScan(result.drinks.map { MenuScanEntry($0, photo: result.photo) })
         }
       } catch {
-        if !Task.isCancelled { problem = "Choose another photo or try again." }
+        if !Task.isCancelled { problem = String(localized: "Choose another photo or try again.") }
       }
     }
   }
@@ -117,7 +118,9 @@ struct MenuScanView: View {
   var body: some View {
     List {
       VStack(alignment: .leading, spacing: Theme.Space.xs) {
-        SectionHeader("Drinks", detail: "\(entries.count)")
+        SectionHeader(
+          String(localized: "Drinks", comment: "Scan Menu: header over the drinks found"),
+          detail: "\(entries.count)")
         Text("Choose a drink to review its estimated recipe.")
           .textStyle(.meta).foregroundStyle(.textSecondary)
       }

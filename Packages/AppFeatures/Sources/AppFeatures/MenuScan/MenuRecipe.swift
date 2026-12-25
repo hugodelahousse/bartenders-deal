@@ -238,6 +238,8 @@ extension RecipeDraft {
     menuDrink: MenuDrink, id: RecipeID = UserRecipes.newID(), volumeUnit: VolumeUnit = .preferred
   ) {
     self.init(parsed: MenuRecipe.recipe(for: menuDrink, volumeUnit: volumeUnit), id: id)
-    notice = "Estimated from the menu. Check the ingredients, amounts and method before saving."
+    notice = String(
+      localized:
+        "Estimated from the menu. Check the ingredients, amounts and method before saving.")
   }
 }

@@ -28,15 +28,24 @@ final class RecipeURLImporter {
 
     var errorDescription: String? {
       switch self {
-      case .notALink: "That doesn't look like a link to a web page."
+      case .notALink: String(localized: "That doesn't look like a link to a web page.")
       case .blocked(let host):
-        "\(host) doesn't let apps read its pages. Copy the recipe's text from the page and paste it here instead."
-      case .unreachable: "Couldn't open that page. Check the link and your connection."
-      case .notAPage: "That link isn't a web page."
+        String(
+          localized:
+            "\(host) doesn't let apps read its pages. Copy the recipe's text from the page and paste it here instead.",
+          comment: "Link import error; the placeholder is the site, e.g. punchdrink.com")
+      case .unreachable:
+        String(localized: "Couldn't open that page. Check the link and your connection.")
+      case .notAPage: String(localized: "That link isn't a web page.")
       case .tooLarge:
-        "That page is too big to read. Copy the recipe's text and paste it here instead."
+        String(
+          localized:
+            "That page is too big to read. Copy the recipe's text and paste it here instead.")
       case .noRecipe(let host):
-        "Couldn't find a recipe on that \(host) page. Copy the ingredients and method from it and paste them here instead."
+        String(
+          localized:
+            "Couldn't find a recipe on that \(host) page. Copy the ingredients and method from it and paste them here instead.",
+          comment: "Link import error; the placeholder is the site, e.g. punchdrink.com")
       }
     }
   }

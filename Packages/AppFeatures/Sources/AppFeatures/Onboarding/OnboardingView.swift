@@ -87,7 +87,9 @@ struct OnboardingWelcome: View {
           Spacer(minLength: Theme.Space.xl)
           VStack(alignment: .leading, spacing: 0) {
             words
-            OnboardingFooter(title: "Stock my bar", id: "onboarding.start", action: start)
+            OnboardingFooter(
+              title: String(localized: "Stock my bar", comment: "Onboarding welcome button"),
+              id: "onboarding.start", action: start)
           }
           .frame(maxWidth: spread == .single ? .infinity : Theme.Size.readableWidth)
           if spread != .single { Spacer(minLength: Theme.Space.xl) }
@@ -149,7 +151,8 @@ struct OnboardingBar: View {
 
   var body: some View {
     OnboardingPage(
-      step: 0, back: back, skip: next, count: model.canMake, action: "Next",
+      step: 0, back: back, skip: next, count: model.canMake,
+      action: String(localized: "Next", comment: "Onboarding button: to the next step"),
       actionID: "onboarding.next", perform: next
     ) { isSplit in
       Text("Your shelf")
@@ -210,7 +213,7 @@ struct OnboardingBar: View {
       Button {
         withAnimation(motion(Theme.Motion.snappy)) { model.toggle(kit) }
       } label: {
-        Label(kit.name, systemImage: on ? "checkmark" : "plus")
+        Label(kit.title, systemImage: on ? "checkmark" : "plus")
           .textStyle(.label)
           .foregroundStyle(on ? Color.onSelection : Color.textPrimary)
           .lineLimit(1)
@@ -221,7 +224,7 @@ struct OnboardingBar: View {
           .glassControl()
       }
       .buttonStyle(.plain)
-      .accessibilityLabel(kit.name)
+      .accessibilityLabel(kit.title)
       .accessibilityHint(kit.keys.map(model.bar.name).sorted().joined(separator: ", "))
       .accessibilityAddTraits(on ? .isSelected : [])
       .accessibilityIdentifier("onboarding.kit.\(kit.name)")
@@ -299,7 +302,9 @@ struct OnboardingTaste: View {
 
   var body: some View {
     OnboardingPage(
-      step: 1, back: back, skip: done, action: "Show me drinks", actionID: "onboarding.finish",
+      step: 1, back: back, skip: done,
+      action: String(localized: "Show me drinks", comment: "Onboarding's last button"),
+      actionID: "onboarding.finish",
       perform: done
     ) { _ in
       VStack(alignment: .leading, spacing: Theme.Space.s) {
@@ -458,7 +463,8 @@ private struct OnboardingHeader: View {
   var body: some View {
     HStack(spacing: Theme.Space.m) {
       if let back {
-        GlassIconButton("Back", systemImage: "chevron.left", size: 36, action: back)
+        GlassIconButton(
+          String(localized: "Back"), systemImage: "chevron.left", size: 36, action: back)
       }
       if let step { StepDots(step: step, count: 2) }
       Spacer()
@@ -500,12 +506,17 @@ struct MakeCount: View {
         .monospacedDigit()
         .foregroundStyle(.accent)
         .contentTransition(.numericText(value: Double(count)))
-      Text(count == 1 ? "drink you can make" : "drinks you can make")
-        .textStyle(.eyebrow)
-        .foregroundStyle(.textSecondary)
+      // The number is drawn on its own, so the words can't share one string with it.
+      Text(
+        count == 1
+          ? String(localized: "drink you can make", comment: "After a big number: one drink")
+          : String(localized: "drinks you can make", comment: "After a big number: drinks")
+      )
+      .textStyle(.eyebrow)
+      .foregroundStyle(.textSecondary)
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel("You can make \(count) \(count == 1 ? "drink" : "drinks")")
+    .accessibilityLabel("You can make \(count) drinks")
   }
 }
 

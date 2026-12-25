@@ -5,6 +5,26 @@ extension RecipeDraft {
   /// Parts of the form a fill left alone because the user had already filled them in.
   enum KeptPart: String, CaseIterable {
     case name, method, glass, ice, ingredients, garnish, steps
+
+    /// How the notice names it, lowercase mid-sentence.
+    var title: String {
+      switch self {
+      case .name:
+        String(localized: "name", comment: "Editor notice: a part of the form kept as typed")
+      case .method:
+        String(localized: "method", comment: "Editor notice: a part of the form kept as typed")
+      case .glass:
+        String(localized: "glass", comment: "Editor notice: a part of the form kept as typed")
+      case .ice:
+        String(localized: "ice", comment: "Editor notice: a part of the form kept as typed")
+      case .ingredients:
+        String(localized: "ingredients", comment: "Editor notice: a part of the form kept as typed")
+      case .garnish:
+        String(localized: "garnish", comment: "Editor notice: a part of the form kept as typed")
+      case .steps:
+        String(localized: "steps", comment: "Editor notice: a part of the form kept as typed")
+      }
+    }
   }
 
   /// Fills the empty parts of a new recipe from free text (the editor's "describe it" sheet),
@@ -73,12 +93,14 @@ extension RecipeDraft {
         kept.insert(.steps)
       }
     }
+    // Comma-separated, no "and": a list of form parts, not a sentence.
+    let parts = KeptPart.allCases.filter(kept.contains).map(\.title).joined(separator: ", ")
     notice =
       kept.isEmpty
       ? nil
-      : "Kept what you'd already filled in: "
-        + KeptPart.allCases.filter(kept.contains).map(\.rawValue).joined(separator: ", ")
-        + ". The rest is from your text."
+      : String(
+        localized: "Kept what you'd already filled in: \(parts). The rest is from your text.",
+        comment: "Editor notice; the placeholder lists form parts, e.g. \"name, glass, ice\"")
     return kept
   }
 

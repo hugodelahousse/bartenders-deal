@@ -54,7 +54,7 @@ struct BarScanView: View {
     case .review:
       if model.result.findings.isEmpty { nothingFound } else { review }
     case .failed(let message):
-      retry("Couldn't read the photo", message: message)
+      retry(String(localized: "Couldn't read the photo"), message: message)
     }
   }
 
@@ -64,10 +64,13 @@ struct BarScanView: View {
     ScrollView {
       VStack(spacing: Theme.Space.xxl) {
         EmptyState(
-          "Photograph your shelf",
-          message:
-            "Line the bottles up with their labels facing you. They're read on this device and "
-            + "matched to the catalog; you choose what goes into \(model.barName).")
+          String(localized: "Photograph your shelf"),
+          message: String(
+            localized: """
+              Line the bottles up with their labels facing you. They're read on this device and \
+              matched to the catalog; you choose what goes into \(model.barName).
+              """,
+            comment: "Scan Your Bar intro; the placeholder is the bar's name"))
         VStack(spacing: Theme.Space.m) {
           if model.isCameraAvailable {
             Button {
@@ -119,7 +122,7 @@ struct BarScanView: View {
           photo(height: 110)
             .frame(width: 110)
           VStack(alignment: .leading, spacing: Theme.Space.xs) {
-            Text("\(count) \(count == 1 ? "bottle" : "bottles") found")
+            Text("\(count) bottles found", comment: "Scan Your Bar: bottles read in the photo")
               .textStyle(.title2)
               .foregroundStyle(.textPrimary)
               .accessibilityAddTraits(.isHeader)
@@ -166,9 +169,15 @@ struct BarScanView: View {
         model.addSelected()
         dismiss()
       } label: {
-        Text(adding == 0 ? "Nothing to Add" : "Add \(adding) to \(model.barName)")
-          .frame(maxWidth: .infinity)
-          .contentTransition(.numericText())
+        Text(
+          adding == 0
+            ? String(localized: "Nothing to Add")
+            : String(
+              localized: "Add \(adding) to \(model.barName)",
+              comment: "Scan Your Bar button: add this many bottles to the named bar")
+        )
+        .frame(maxWidth: .infinity)
+        .contentTransition(.numericText())
       }
       .buttonStyle(.primaryAction)
       .disabled(adding == 0)
@@ -180,12 +189,16 @@ struct BarScanView: View {
 
   private var nothingFound: some View {
     retry(
-      "No bottles recognized",
-      message:
-        model.result.unrecognized.isEmpty
-        ? "No label text in that photo. Get closer, with the labels facing the camera."
-        : "Read \(model.result.unrecognized.map { "“\($0.text)”" }.joined(separator: ", ")), "
-          + "but none of it matches the catalog. Try a closer photo, or add bottles from Ingredients."
+      String(localized: "No bottles recognized"),
+      message: model.result.unrecognized.isEmpty
+        ? String(
+          localized: "No label text in that photo. Get closer, with the labels facing the camera.")
+        : String(
+          localized: """
+            Read \(model.result.unrecognized.map { "“\($0.text)”" }.joined(separator: ", ")), \
+            but none of it matches the catalog. Try a closer photo, or add bottles from Ingredients.
+            """,
+          comment: "Scan Your Bar; the placeholder is the quoted label text that was read")
     )
   }
 
@@ -255,7 +268,7 @@ private struct FindingRow: View {
     .listRowBackground(Color.dsSurface)
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(isSelected && !isInBar ? .isSelected : [])
-    .accessibilityHint(isInBar ? "Already in \(barName)" : "")
+    .accessibilityHint(isInBar ? String(localized: "Already in \(barName)") : "")
     .accessibilityIdentifier("scan.row.\(finding.item.id)")
   }
 }

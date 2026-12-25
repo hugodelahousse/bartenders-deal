@@ -19,7 +19,8 @@ public struct Catalog: Codable, Sendable {
     guard let url = Bundle.module.url(forResource: "catalog", withExtension: "json") else {
       throw LoadError.missingResource
     }
-    return try decode(Data(contentsOf: url))
+    let catalog = try decode(Data(contentsOf: url))
+    return CatalogTranslations.current?.translated(catalog) ?? catalog
   }
 
   public static func decode(_ data: Data) throws -> Catalog {

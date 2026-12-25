@@ -160,7 +160,8 @@ struct CatalogItemDetailView: View {
 
   private var brandsSection: some View {
     VStack(alignment: .leading, spacing: Theme.Space.s) {
-      SectionHeader("Common Brands")
+      SectionHeader(
+        String(localized: "Common Brands", comment: "Ingredient page section: usual bottlings"))
       if let lookFor = item.lookFor {
         Text(lookFor)
           .textStyle(.body)
@@ -178,7 +179,9 @@ struct CatalogItemDetailView: View {
 
   // MARK: Relationships
 
-  static let usedInTitle = "Used In"
+  static var usedInTitle: String {
+    String(localized: "Used In", comment: "Ingredient page section: drinks that use it")
+  }
 
   /// The item at the current bar: whether you own it (a toggle), then drinks as cards. Owned, the
   /// drinks the bar makes with it; not owned, the drinks adding it would unlock. Then every other
@@ -202,21 +205,31 @@ struct CatalogItemDetailView: View {
     let summary: String
     if owned || madeFrom != nil {
       let makeable = matches.filter(\.canMakeWithSubstitutes)
-      drinks = makeable.map { ($0.recipe, $0.canMake ? nil : "With a substitute") }
-      let you =
-        madeFrom.map { "You can make it from your \(names($0.from)). " } ?? ""
-      summary =
-        you
-        + (makeable.isEmpty
-          ? "Nothing you can make uses it yet."
-          : "You can make \(makeable.count == 1 ? "1 drink" : "\(makeable.count) drinks") with it.")
+      drinks = makeable.map {
+        (
+          $0.recipe,
+          $0.canMake
+            ? nil
+            : String(
+              localized: "With a substitute", comment: "Under a drink card: made with a stand-in")
+        )
+      }
+      let you = madeFrom.map {
+        String(
+          localized: "You can make it from your \(names($0.from)).",
+          comment: "Ingredient page: it's made from what you own; a list of ingredients")
+      }
+      let uses =
+        makeable.isEmpty
+        ? String(localized: "Nothing you can make uses it yet.")
+        : String(localized: "You can make \(makeable.count) drinks with it.")
+      summary = you.map { "\($0) \(uses)" } ?? uses
     } else {
       let all = index.improvements(adding: Set(keys), to: bar.ingredients)
       // Drinks it makes possible or better; the rest only get closer.
       let improvements = all.filter(\.after.canMakeWithSubstitutes)
       drinks = improvements.map {
-        let detail = Self.unlockDetail($0)
-        return ($0.after.recipe, detail == "Can make" ? nil : detail)
+        ($0.after.recipe, Self.unlockDetail($0))
       }
       summary = Self.unlockSummary(improvements, closer: all.count - improvements.count)
     }
@@ -227,7 +240,8 @@ struct CatalogItemDetailView: View {
     // A Group, so the two sections space like the page's others.
     return Group {
       VStack(alignment: .leading, spacing: Theme.Space.s) {
-        SectionHeader("At \(bar.title)")
+        SectionHeader(
+          String(localized: "At \(bar.title)", comment: "Ingredient page section: the current bar"))
         ownedToggle(owned, bars: bars)
         if !owned, madeFrom == nil, let shoppingList { shoppingToggle(shoppingList) }
         Text(summary)
@@ -242,8 +256,12 @@ struct CatalogItemDetailView: View {
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("catalog.bar")
       self.drinks(
-        drinks.isEmpty ? Self.usedInTitle : "Also \(Self.usedInTitle)", rest, id: "catalog.recipe",
-        asGrid: asGrid)
+        drinks.isEmpty
+          ? Self.usedInTitle
+          : String(
+            localized: "Also Used In",
+            comment: "Ingredient page section: other drinks that use it, after the bar's"),
+        rest, id: "catalog.recipe", asGrid: asGrid)
     }
   }
 
@@ -306,8 +324,12 @@ struct CatalogItemDetailView: View {
       withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
         edits.perform(
           owned
-            ? "Took \(item.name) out of \(bars.current.title)"
-            : "Added \(item.name) to \(bars.current.title)"
+            ? String(
+              localized: "Took \(item.name) out of \(bars.current.title)",
+              comment: "Undo toast: an ingredient, then a bar")
+            : String(
+              localized: "Added \(item.name) to \(bars.current.title)",
+              comment: "Undo toast: an ingredient, then a bar")
         ) {
           if owned {
             bars.currentIngredients.subtract(keys)
@@ -318,9 +340,13 @@ struct CatalogItemDetailView: View {
       }
     } label: {
       HStack(spacing: Theme.Space.m) {
-        Text(owned ? "In your bar" : "Not in your bar")
-          .textStyle(.label)
-          .foregroundStyle(Color.textPrimary)
+        Text(
+          owned
+            ? String(localized: "In your bar", comment: "Ingredient page toggle: owned")
+            : String(localized: "Not in your bar", comment: "Ingredient page toggle: not owned")
+        )
+        .textStyle(.label)
+        .foregroundStyle(Color.textPrimary)
         Spacer(minLength: Theme.Space.xs)
         OwnedMark(isOwned: owned)
       }
@@ -330,7 +356,12 @@ struct CatalogItemDetailView: View {
     .buttonStyle(.plain)
     .sensoryFeedback(.selection, trigger: owned)
     .accessibilityLabel(item.name)
-    .accessibilityValue(owned ? "Owned" : "Not owned")
+    .accessibilityValue(
+      owned
+        ? String(localized: "Owned", comment: "VoiceOver value: the ingredient is in the bar")
+        : String(
+          localized: "Not owned", comment: "VoiceOver value: the ingredient isn't in the bar")
+    )
     .accessibilityAddTraits(.isToggle)
     .accessibilityIdentifier("catalog.owned")
   }
@@ -349,16 +380,22 @@ struct CatalogItemDetailView: View {
     return Button {
       withAnimation(Theme.Motion.resolve(Theme.Motion.standard, reduceMotion: reduceMotion)) {
         edits.perform(
-          listed ? "Removed \(item.name) from your list" : "Added \(item.name) to your list"
+          listed
+            ? String(localized: "Removed \(item.name) from your list", comment: "Undo toast")
+            : String(localized: "Added \(item.name) to your list", comment: "Undo toast")
         ) {
           if listed { list.remove(keys) } else { keys.forEach(list.add) }
         }
       }
     } label: {
       HStack(spacing: Theme.Space.m) {
-        Text(listed ? "On your shopping list" : "Add to shopping list")
-          .textStyle(.label)
-          .foregroundStyle(Color.textPrimary)
+        Text(
+          listed
+            ? String(localized: "On your shopping list")
+            : String(localized: "Add to shopping list")
+        )
+        .textStyle(.label)
+        .foregroundStyle(Color.textPrimary)
         Spacer(minLength: Theme.Space.xs)
         Image(systemName: listed ? "cart.fill" : "cart.badge.plus")
           .font(.title3)
@@ -372,7 +409,11 @@ struct CatalogItemDetailView: View {
     .buttonStyle(.plain)
     .sensoryFeedback(.selection, trigger: listed)
     .accessibilityLabel("On your shopping list")
-    .accessibilityValue(listed ? "Yes" : "No")
+    .accessibilityValue(
+      listed
+        ? String(localized: "Yes", comment: "VoiceOver value: on the shopping list")
+        : String(localized: "No", comment: "VoiceOver value: not on the shopping list")
+    )
     .accessibilityAddTraits(.isToggle)
     .accessibilityIdentifier("catalog.shop")
   }
@@ -383,35 +424,76 @@ struct CatalogItemDetailView: View {
     let new = improvements.filter { !$0.before.canMakeWithSubstitutes }
     let better = improvements.count - new.count
     let subs = new.count { !$0.after.canMake }
-    var parts: [String] = []
+    // Whole sentences, each count in a phrase of its own: other languages order them differently.
+    var made: String?
     if !new.isEmpty {
-      let drinks = new.count == 1 ? "1 more drink" : "\(new.count) more drinks"
-      let with =
-        subs == 0 ? "" : subs == new.count ? " with substitutes" : " (\(subs) with substitutes)"
-      parts.append("lets you make \(drinks)\(with)")
+      let drinks = String(
+        localized: "\(new.count) more drinks",
+        comment: "Ingredient page: how many new drinks adding it makes possible")
+      made =
+        subs == 0
+        ? drinks
+        : subs == new.count
+          ? String(
+            localized: "\(drinks) with substitutes",
+            comment: "Ingredient page: the new drinks, all with stand-ins")
+          : String(
+            localized: "\(drinks) (\(subs) with substitutes)",
+            comment: "Ingredient page: the new drinks, then how many need stand-ins")
     }
-    if better > 0 {
-      parts.append(
-        "means \(better == 1 ? "1 drink no longer needs" : "\(better) drinks no longer need")"
-          + " a substitute")
-    }
-    let closerText =
-      closer == 0 ? "" : " \(closer == 1 ? "1 more gets" : "\(closer) more get") closer."
-    guard !parts.isEmpty else {
+    let upgraded =
+      better > 0
+      ? String(
+        localized: "\(better) drinks no longer need a substitute",
+        comment: "Ingredient page: drinks adding it upgrades")
+      : nil
+    let sentence: String
+    switch (made, upgraded) {
+    case (let made?, let upgraded?):
+      sentence = String(
+        localized: "Adding it lets you make \(made) and means \(upgraded).",
+        comment: "Ingredient page: the new drinks, then the upgraded ones")
+    case (let made?, nil):
+      sentence = String(
+        localized: "Adding it lets you make \(made).", comment: "Ingredient page: the new drinks")
+    case (nil, let upgraded?):
+      sentence = String(
+        localized: "Adding it means \(upgraded).", comment: "Ingredient page: the upgraded drinks")
+    case (nil, nil):
       return closer == 0
-        ? "Adding it wouldn't change what you can make."
-        : "No new drinks yet, but \(closer == 1 ? "1 gets" : "\(closer) get") closer."
+        ? String(localized: "Adding it wouldn't change what you can make.")
+        : String(
+          localized: "No new drinks yet, but \(closer) get closer.",
+          comment: "Ingredient page: how many drinks adding it brings closer")
     }
-    return "Adding it \(parts.joined(separator: " and ")).\(closerText)"
+    guard closer > 0 else { return sentence }
+    let closerText = String(
+      localized: "\(closer) more get closer.",
+      comment: "Ingredient page, after what adding it makes: how many others get closer")
+    return "\(sentence) \(closerText)"
   }
 
-  /// "Can make", "Can make with a substitute", "No substitute needed", "One ingredient away".
-  static func unlockDetail(_ improvement: BarIndex.Improvement) -> String {
+  /// "Can make with a substitute", "No substitute needed", "One ingredient away"; `nil` for a
+  /// drink adding it makes as written (the card needs no line).
+  static func unlockDetail(_ improvement: BarIndex.Improvement) -> String? {
     let upgraded = improvement.before.canMakeWithSubstitutes
     return switch improvement.after.tier {
-    case .makeable: upgraded ? "No substitute needed" : "Can make"
-    case .substitutes: upgraded ? "A better substitute" : "Can make with a substitute"
-    case .missing(let n): n == 1 ? "One ingredient away" : "\(n) ingredients away"
+    case .makeable:
+      upgraded
+        ? String(
+          localized: "No substitute needed", comment: "Under a drink card: no stand-in now")
+        : nil
+    case .substitutes:
+      upgraded
+        ? String(
+          localized: "A better substitute", comment: "Under a drink card: a closer stand-in now")
+        : String(
+          localized: "Can make with a substitute",
+          comment: "Search result: the current bar makes it with a stand-in")
+    case .missing(let n):
+      n == 1
+        ? String(localized: "One ingredient away", comment: "Under a drink card")
+        : String(localized: "\(n) ingredients away", comment: "Under a drink card")
     }
   }
 

@@ -46,7 +46,7 @@ final class ShareImportModel {
     do {
       plan(try await client.payload(id: shareID))
     } catch is URLError {
-      phase = .failed("Check your connection, then open the link again.")
+      phase = .failed(String(localized: "Check your connection, then open the link again."))
     } catch {
       Self.log.error("Opening share \(shareID) failed: \(error)")
       phase = .failed(error.localizedDescription)
@@ -77,7 +77,8 @@ final class ShareImportModel {
       phase = .imported(plan, localIDs: localIDs)
     } catch {
       Self.log.error("Importing a share failed: \(error)")
-      phase = .failed("Couldn't save the recipes. \(error.localizedDescription)")
+      phase = .failed(
+        String(localized: "Couldn't save the recipes. \(error.localizedDescription)"))
     }
   }
 

@@ -41,6 +41,10 @@ public enum IngredientShelf: String, Codable, CaseIterable, Identifiable, Sendab
   public var id: Self { self }
 
   public var title: String {
+    CatalogTranslations.current?.shelf(self) ?? englishTitle
+  }
+
+  var englishTitle: String {
     switch self {
     case .spirits: "Spirits"
     case .liqueurs: "Liqueurs"
@@ -174,7 +178,8 @@ public struct IngredientVocabulary: Sendable {
     guard let url = Bundle.module.url(forResource: "ingredients", withExtension: "json") else {
       throw LoadError.missingResource
     }
-    return try decode(Data(contentsOf: url))
+    let file = try JSONDecoder().decode(File.self, from: Data(contentsOf: url))
+    return try IngredientVocabulary(CatalogTranslations.current?.translated(file) ?? file)
   }
 
   public static func decode(_ data: Data) throws -> IngredientVocabulary {

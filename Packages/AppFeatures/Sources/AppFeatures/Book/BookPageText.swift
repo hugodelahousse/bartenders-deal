@@ -10,7 +10,7 @@ struct BookPageText {
   let ingredients: [String]
 
   init(_ recipe: Recipe) {
-    steps = recipe.steps.map { step in
+    steps = recipe.shownSteps().map { step in
       recipe.stepSegments(step).map { segment in
         switch segment {
         case .text(let text): Run(text: text, glows: false)
@@ -20,7 +20,7 @@ struct BookPageText {
     }
     ingredients = recipe.ingredients.map { ingredient in
       let amount = IngredientQuantity(ingredient, servings: 1, volumeUnit: .ml)
-      return [amount.quantity, amount.unit, ingredient.name].compactMap { $0 }
+      return [amount.quantity, amount.unit, ingredient.shownName()].compactMap { $0 }
         .filter { !$0.isEmpty }
         .joined(separator: " ")
     }

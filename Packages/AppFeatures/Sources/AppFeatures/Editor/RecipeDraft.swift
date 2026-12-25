@@ -98,13 +98,13 @@ struct RecipeDraft: Equatable {
     self.mode = mode
     base = recipe
     name = recipe.name
-    summary = recipe.summary
+    summary = recipe.shownSummary()
     technique = recipe.technique
     glass = recipe.glass
     ice = recipe.ice
     ingredients = recipe.mixIngredients.map(Line.init)
     garnishes = recipe.garnishes.map(Line.init)
-    steps = recipe.plainTextSteps.map { Step(text: $0) }
+    steps = recipe.shownPlainTextSteps().map { Step(text: $0) }
     taste = recipe.taste
     sourceURL = recipe.sourceURL
   }
@@ -259,12 +259,18 @@ enum LineUnit: Hashable, Identifiable {
     switch self {
     case .measure(let unit): RecipeFormatting.unitName(unit, plural: true)
     case .approximate(.few, let unit?):
-      "a few \(RecipeFormatting.unitName(unit, plural: true))"
-    case .approximate(.few, nil): "a few"
-    case .approximate(.splash, _): "a splash"
-    case .approximate(.topUp, _): "top up"
-    case .approximate(.toTaste, _): "to taste"
-    case .none: "no amount"
+      String(
+        localized: "a few \(RecipeFormatting.unitName(unit, plural: true))",
+        comment: "Editor unit menu; the placeholder is a plural unit, e.g. \"a few dashes\"")
+    case .approximate(.few, nil):
+      String(localized: "a few", comment: "Editor unit menu: an approximate amount")
+    case .approximate(.splash, _):
+      String(localized: "a splash", comment: "Editor unit menu: an approximate amount")
+    case .approximate(.topUp, _):
+      String(localized: "top up", comment: "Editor unit menu: fill the glass with this mixer")
+    case .approximate(.toTaste, _):
+      String(localized: "to taste", comment: "Editor unit menu: an approximate amount")
+    case .none: String(localized: "no amount", comment: "Editor unit menu: a line without amount")
     }
   }
 
@@ -311,7 +317,9 @@ extension RecipeDraft.Line {
     let shown = quantities[ingredient]
     // 5 and 10 ml read as teaspoons in ounces.
     let units: [MeasureUnit] = [.ml, .oz, .teaspoon]
-    let text = shown.quantity.replacingOccurrences(of: ",", with: "")
+    let text = shown.quantity
+      .replacingOccurrences(of: amountLocale.groupingSeparator ?? ",", with: "")
+      .replacingOccurrences(of: amountLocale.decimalSeparator ?? ".", with: ".")
     guard
       let shownUnit = units.first(where: {
         IngredientQuantity.unitName($0, plural: false) == shown.unit
@@ -374,7 +382,7 @@ enum QuantityText {
         if number(marked) == value { return marked }
       }
       // No thousands separator: it would read back as a decimal point.
-      return RecipeFormatting.number(value).replacingOccurrences(of: ",", with: "")
+      return RecipeFormatting.plainNumber(value).replacingOccurrences(of: ",", with: "")
     }
     let value = text(measure.value)
     return measure.upTo.map { "\(value)–\(text($0))" } ?? value

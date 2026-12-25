@@ -2,6 +2,7 @@
 # or the App/ file list changes. Feature code lives in Packages/, not here.
 name: BartendersDeal
 options:
+  developmentLanguage: en
   bundleIdPrefix: com.hugodelahousse
   deploymentTarget:
     iOS: "26.0"
@@ -93,7 +94,8 @@ targets:
   MakeItWidget:
     type: app-extension
     platform: iOS
-    sources: [App/MakeItWidget]
+    # The Live Activity's words come from the app's String Catalog (the widget's own bundle).
+    sources: [App/MakeItWidget, App/Localizable.xcstrings]
     dependencies:
       - package: MakeItKit
     settings:

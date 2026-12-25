@@ -50,7 +50,12 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
 
   static func keywords(ingredients: [String]) -> [String] {
     var seen = Set<String>()
-    return (["cocktail", "drink", "recipe"] + ingredients.map { $0.lowercased() })
+    let words = [
+      String(localized: "cocktail", comment: "Spotlight search keyword"),
+      String(localized: "drink", comment: "Spotlight search keyword"),
+      String(localized: "recipe", comment: "Spotlight search keyword"),
+    ]
+    return (words + ingredients.map { $0.lowercased() })
       .filter { seen.insert($0).inserted }
   }
 
@@ -58,7 +63,7 @@ public struct RecipeEntity: AppEntity, IndexedEntity {
     id = recipe.id
     name = recipe.name
     aliases = recipe.aliases ?? []
-    summary = recipe.summary
+    summary = recipe.shownSummary()
     style = RecipeFormatting.subtitle(recipe)
     ingredients = recipe.mixIngredients.map(\.name)
     isMine = recipe.isUserRecipe

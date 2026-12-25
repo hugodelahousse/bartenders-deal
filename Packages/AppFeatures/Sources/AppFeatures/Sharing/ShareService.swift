@@ -46,8 +46,11 @@ enum ShareClientError: LocalizedError {
 
   var errorDescription: String? {
     switch self {
-    case .notFound: "This link doesn't exist or was removed."
-    case .server(let status): "The share service answered \(status)."
+    case .notFound: String(localized: "This link doesn't exist or was removed.")
+    case .server(let status):
+      String(
+        localized: "The share service answered \(status).",
+        comment: "Error opening a shared link; the number is an HTTP status code")
     }
   }
 }
@@ -95,8 +98,10 @@ extension ShareError: @retroactive LocalizedError {
   public var errorDescription: String? {
     switch self {
     case .newerVersion:
-      "This was shared from a newer version of Last Word. Update the app to open it."
-    case .unreadable, .invalid, .tooLarge: "This link doesn't contain a recipe the app can read."
+      String(
+        localized: "This was shared from a newer version of Last Word. Update the app to open it.")
+    case .unreadable, .invalid, .tooLarge:
+      String(localized: "This link doesn't contain a recipe the app can read.")
     }
   }
 }

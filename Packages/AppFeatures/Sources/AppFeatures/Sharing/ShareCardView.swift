@@ -99,7 +99,9 @@ struct ShareCardView: View {
   private var footer: String {
     let app = "LAST WORD"
     guard let name = SharePayload.displayName(sharedBy) else { return app }
-    return "SHARED BY \(name.uppercased()) · \(app)"
+    return String(
+      localized: "SHARED BY \(name.uppercased()) · \(app)",
+      comment: "Footer of a shared recipe's preview image: who shared it, then the app's name")
   }
 
   private var title: String {
@@ -137,7 +139,9 @@ struct ShareCardView: View {
     // A book's title ("Sam's Favorites") often takes two lines: leave room for the footer.
     let limit = if case .book = subject { 4 } else { 5 }
     guard all.count > limit else { return all }
-    return Array(all.prefix(limit - 1)) + [Line(lead: "", text: "+ \(all.count - limit + 1) more")]
+    let more = String(
+      localized: "+ \(all.count - limit + 1) more", comment: "Last line of a list: how many others")
+    return Array(all.prefix(limit - 1)) + [Line(lead: "", text: more)]
   }
 }
 

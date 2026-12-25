@@ -70,6 +70,9 @@ public struct PlateSpec: Codable, Hashable, Sendable {
   /// Footer lines: "Stirred", "Gin · Campari · Sweet vermouth".
   public var method: String
   public var notes: String
+  /// The glass's name on the card, in place of the geometry's English label (the app sets it in
+  /// French).
+  public var glassLabel: String? = nil
   /// Riso only: the key ink for the glass and title.
   public var ink: PlateColor?
 

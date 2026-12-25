@@ -38,8 +38,10 @@ struct DescribeRecipeSheet: View {
       ScrollView {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
           Text(
-            "Write it the way you'd scribble it, dictate it, or paste a link to a recipe. "
-              + "It fills the fields you haven't."
+            """
+            Write it the way you'd scribble it, dictate it, or paste a link to a recipe. \
+            It fills the fields you haven't.
+            """
           )
           .textStyle(.meta)
           .foregroundStyle(.textSecondary)
@@ -60,8 +62,11 @@ struct DescribeRecipeSheet: View {
             HStack(spacing: Theme.Space.s) {
               ProgressView()
               Text(
-                link.map { "Reading \(RecipeURLImporter.displayHost($0))…" }
-                  ?? "Reading your recipe…")
+                link.map {
+                  String(
+                    localized: "Reading \(RecipeURLImporter.displayHost($0))…",
+                    comment: "Status while importing a recipe page; the placeholder is the site")
+                } ?? String(localized: "Reading your recipe…"))
             }
             .textStyle(.meta)
             .foregroundStyle(.textSecondary)
@@ -81,9 +86,14 @@ struct DescribeRecipeSheet: View {
           }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(link == nil ? "Fill In" : "Import", action: read)
-            .disabled(trimmed.isEmpty || isReading)
-            .accessibilityIdentifier("describe.fill")
+          Button(
+            link == nil
+              ? String(localized: "Fill In", comment: "Describe It sheet: fill the form from text")
+              : String(localized: "Import", comment: "Describe It sheet: import a pasted link"),
+            action: read
+          )
+          .disabled(trimmed.isEmpty || isReading)
+          .accessibilityIdentifier("describe.fill")
         }
       }
     }
@@ -173,7 +183,8 @@ struct DescribeRecipeSheet: View {
         problem = error.errorDescription
       } catch {
         guard !Task.isCancelled else { return }
-        problem = "Couldn't find any ingredients in that. Try listing them with their amounts."
+        problem = String(
+          localized: "Couldn't find any ingredients in that. Try listing them with their amounts.")
       }
     }
   }

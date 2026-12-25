@@ -51,7 +51,9 @@ public struct IngredientRow: View {
         Text(name)
           .textStyle(.ingredient)
           .foregroundStyle(isMissing ? Color.textSecondary : Color.textPrimary)
-        if let status = status ?? (isMissing ? Status("Not in your bar") : nil) {
+        if let status = status
+          ?? (isMissing ? Status(String(localized: "Not in your bar")) : nil)
+        {
           let lead = note.map { Text("\($0) · ") } ?? Text("")
           let symbol =
             status.symbol.map { Text("\(Text.inlineSymbol($0, accent: true)) ") } ?? Text("")

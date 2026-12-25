@@ -128,9 +128,11 @@ struct RecipesView: View {
             .accessibilityAction { tapTitle() }
             .accessibilityIdentifier("recipes.title")
           if library != nil, !putsNewInBar {
-            GlassIconButton("New recipe", systemImage: "plus") { creatingRecipe = true }
-              .keyboardShortcut("n")
-              .accessibilityIdentifier("recipes.new")
+            GlassIconButton(String(localized: "New recipe"), systemImage: "plus") {
+              creatingRecipe = true
+            }
+            .keyboardShortcut("n")
+            .accessibilityIdentifier("recipes.new")
           }
         }
         BarLine(model: model)
@@ -169,6 +171,22 @@ struct RecipesView: View {
 
     var id: Self { self }
 
+    /// The chip's label.
+    var title: String {
+      switch self {
+      case .any: String(localized: "Any", comment: "Mood chip on Recipes: no filter")
+      case .favorites:
+        String(localized: "Favorites", comment: "Mood chip on Recipes: favorite drinks")
+      case .bitter: String(localized: "Bitter", comment: "Mood chip on Recipes: bitter drinks")
+      case .sour: String(localized: "Sour", comment: "Mood chip on Recipes: sour drinks")
+      case .fruity: String(localized: "Fruity", comment: "Mood chip on Recipes: fruity drinks")
+      case .light: String(localized: "Light", comment: "Mood chip on Recipes: low-alcohol drinks")
+      case .strong: String(localized: "Strong", comment: "Mood chip on Recipes: boozy drinks")
+      case .quick:
+        String(localized: "Quick", comment: "Mood chip on Recipes: drinks made in two minutes")
+      }
+    }
+
     func admits(_ recipe: Recipe, taste: Taste?, favorites: Set<RecipeID> = []) -> Bool {
       switch self {
       case .any: true
@@ -192,7 +210,7 @@ struct RecipesView: View {
           if mood == .favorites {
             if book != nil {
               TagChip(
-                mood.rawValue, systemImage: self.mood == mood ? "heart.fill" : "heart",
+                mood.title, systemImage: self.mood == mood ? "heart.fill" : "heart",
                 isSelected: self.mood == mood
               ) {
                 withAnimation(motion) { self.mood = self.mood == mood ? .any : mood }
@@ -200,7 +218,7 @@ struct RecipesView: View {
               .accessibilityIdentifier("recipes.mood.favorites")
             }
           } else {
-            TagChip(mood.rawValue, isSelected: self.mood == mood) {
+            TagChip(mood.title, isSelected: self.mood == mood) {
               withAnimation(motion) { self.mood = self.mood == mood ? .any : mood }
             }
             .accessibilityIdentifier("recipes.mood.\(mood.rawValue.lowercased())")
@@ -243,8 +261,11 @@ struct RecipesView: View {
       }
       ForEach(matches) { match in row(match) }
     } header: {
-      SectionHeader("Can make", detail: matches.isEmpty ? nil : "\(matches.count)")
-        .pageListSectionHeader()
+      SectionHeader(
+        String(localized: "Can make", comment: "Recipes section: drinks the bar makes"),
+        detail: matches.isEmpty ? nil : "\(matches.count)"
+      )
+      .pageListSectionHeader()
     }
   }
 
@@ -252,13 +273,32 @@ struct RecipesView: View {
   private func emptyMakeable(barIsEmpty: Bool) -> String {
     if mood == .favorites {
       if favoriteIDs.isEmpty {
-        return "No favorites yet. Swipe right on a drink, or tap ♥ on its page."
+        return String(
+          localized: "No favorites yet. Swipe right on a drink, or tap ♥ on its page.")
       }
-      if barIsEmpty { return "Add what you own in Ingredients to see which you can make." }
-      return "None of your favorites on hand. Here's what they need."
+      if barIsEmpty {
+        return String(localized: "Add what you own in Ingredients to see which you can make.")
+      }
+      return String(localized: "None of your favorites on hand. Here's what they need.")
     }
-    if barIsEmpty { return "Nothing yet. Add what you own in Ingredients." }
-    return "Nothing \(mood.rawValue.lowercased()) on hand."
+    if barIsEmpty { return String(localized: "Nothing yet. Add what you own in Ingredients.") }
+    // One sentence per mood: the adjective agrees differently in other languages.
+    return switch mood {
+    case .any, .favorites:
+      String(localized: "Nothing any on hand.", comment: "Recipes, Can make: nothing in the bar")
+    case .bitter:
+      String(localized: "Nothing bitter on hand.", comment: "Recipes, Can make, Bitter mood: empty")
+    case .sour:
+      String(localized: "Nothing sour on hand.", comment: "Recipes, Can make, Sour mood: empty")
+    case .fruity:
+      String(localized: "Nothing fruity on hand.", comment: "Recipes, Can make, Fruity mood: empty")
+    case .light:
+      String(localized: "Nothing light on hand.", comment: "Recipes, Can make, Light mood: empty")
+    case .strong:
+      String(localized: "Nothing strong on hand.", comment: "Recipes, Can make, Strong mood: empty")
+    case .quick:
+      String(localized: "Nothing quick on hand.", comment: "Recipes, Can make, Quick mood: empty")
+    }
   }
 
   /// Under Favorites only: favorites two or more bottles away, so every favorite has a place.
@@ -269,7 +309,13 @@ struct RecipesView: View {
         Section {
           ForEach(matches) { match in row(match) }
         } header: {
-          SectionHeader("Missing more", detail: "\(matches.count)").pageListSectionHeader()
+          SectionHeader(
+            String(
+              localized: "Missing more",
+              comment: "Recipes section under Favorites: two or more bottles away"),
+            detail: "\(matches.count)"
+          )
+          .pageListSectionHeader()
         }
       }
     }
@@ -282,7 +328,13 @@ struct RecipesView: View {
       Section {
         ForEach(matches) { match in row(match) }
       } header: {
-        SectionHeader("With substitutes", detail: "\(matches.count)").pageListSectionHeader()
+        SectionHeader(
+          String(
+            localized: "With substitutes",
+            comment: "Recipes section: drinks the bar makes with stand-ins"),
+          detail: "\(matches.count)"
+        )
+        .pageListSectionHeader()
       }
     }
   }
@@ -300,7 +352,12 @@ struct RecipesView: View {
           }
         }
       } header: {
-        SectionHeader("One ingredient away").pageListSectionHeader()
+        SectionHeader(
+          String(
+            localized: "One ingredient away",
+            comment: "Ingredients shelf: buys that each unlock a drink")
+        )
+        .pageListSectionHeader()
       }
     }
   }
@@ -327,6 +384,7 @@ struct RecipesView: View {
     let name = model.name(key)
     let isExpanded = expanded.contains(key)
     let onList = shoppingList?.contains(key) ?? false
+    let drinkNames = matches.map(\.recipe.name).joined(separator: ", ")
     return HStack(spacing: Theme.Space.m) {
       Button {
         withAnimation(motion) {
@@ -336,7 +394,7 @@ struct RecipesView: View {
         HStack(spacing: Theme.Space.m) {
           VStack(alignment: .leading, spacing: Theme.Space.xxs) {
             Text(name).textStyle(.ingredient).foregroundStyle(.textPrimary)
-            Text(matches.map(\.recipe.name).joined(separator: ", "))
+            Text(drinkNames)
               .textStyle(.meta)
               .foregroundStyle(.textSecondary)
               .lineLimit(isExpanded ? nil : 1)
@@ -352,18 +410,29 @@ struct RecipesView: View {
       // A styled button in a list row takes only its own taps; the cart keeps its own.
       .buttonStyle(.plain)
       .accessibilityLabel(
-        "\(name): makes \(matches.count) more \(matches.count == 1 ? "drink" : "drinks"), \(matches.map(\.recipe.name).joined(separator: ", "))"
+        Text(
+          "\(name): makes \(matches.count) more drinks, \(drinkNames)",
+          comment: "VoiceOver: an ingredient, how many drinks it unlocks, their names")
       )
-      .accessibilityHint(isExpanded ? "Hides the drinks" : "Shows the drinks")
+      .accessibilityHint(
+        isExpanded
+          ? String(localized: "Hides the drinks", comment: "VoiceOver hint on a One away row")
+          : String(localized: "Shows the drinks", comment: "VoiceOver hint on a One away row")
+      )
       .accessibilityIdentifier("recipes.unlock.\(key.rawValue)")
       if let shoppingList {
         GlassIconButton(
-          onList ? "Remove \(name) from the shopping list" : "Add \(name) to the shopping list",
+          onList
+            ? String(localized: "Remove \(name) from the shopping list")
+            : String(localized: "Add \(name) to the shopping list"),
           systemImage: onList ? "cart.fill" : "cart.badge.plus", size: 36
         ) {
           withAnimation(motion) {
-            edits.perform(onList ? "Removed \(name) from your list" : "Added \(name) to your list")
-            {
+            edits.perform(
+              onList
+                ? String(localized: "Removed \(name) from your list", comment: "Undo toast")
+                : String(localized: "Added \(name) to your list", comment: "Undo toast")
+            ) {
               shoppingList.toggle(key)
             }
           }
@@ -396,7 +465,10 @@ struct RecipesView: View {
           .accessibilityIdentifier("recipes.pick-bottles")
       }
     } header: {
-      SectionHeader("Start your bar").pageListSectionHeader()
+      SectionHeader(
+        String(localized: "Start your bar", comment: "Recipes section for an empty bar")
+      )
+      .pageListSectionHeader()
     }
   }
 
@@ -424,18 +496,25 @@ struct RecipesView: View {
     let bottles = offer.kit.keys.map(model.name).sorted()
     return Button {
       withAnimation(motion) {
-        edits.perform("Added \(offer.kit.name) to \(model.bars.current.name)") {
+        edits.perform(
+          String(
+            localized: "Added \(offer.kit.title) to \(model.bars.current.name)",
+            comment: "Undo toast: a starter kit, then a bar")
+        ) {
           model.bar.formUnion(offer.kit.keys)
         }
       }
     } label: {
       HStack(spacing: Theme.Space.m) {
         VStack(alignment: .leading, spacing: Theme.Space.xxs) {
-          Text(offer.kit.name).textStyle(.ingredient).foregroundStyle(.textPrimary)
-          Text("\(bottles.count) bottles · \(Self.makes(names))")
-            .textStyle(.meta)
-            .foregroundStyle(.textSecondary)
-            .lineLimit(2)
+          Text(offer.kit.title).textStyle(.ingredient).foregroundStyle(.textPrimary)
+          Text(
+            "\(bottles.count) bottles · \(Self.makes(names))",
+            comment: "Starter kit row: how many bottles, then the drinks it makes"
+          )
+          .textStyle(.meta)
+          .foregroundStyle(.textSecondary)
+          .lineLimit(2)
         }
         Spacer(minLength: Theme.Space.s)
         Text("+\(names.count)")
@@ -452,8 +531,16 @@ struct RecipesView: View {
     }
     .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
-    .accessibilityLabel("\(offer.kit.name): makes \(names.count) drinks, \(Self.makes(names))")
-    .accessibilityHint("Adds \(bottles.joined(separator: ", ")) to your bar")
+    .accessibilityLabel(
+      Text(
+        "\(offer.kit.title): makes \(names.count) drinks, \(Self.makes(names))",
+        comment: "VoiceOver: a starter kit, how many drinks it makes, their names")
+    )
+    .accessibilityHint(
+      Text(
+        "Adds \(bottles.joined(separator: ", ")) to your bar",
+        comment: "VoiceOver: the bottles in a starter kit, comma-separated")
+    )
     .accessibilityIdentifier("recipes.kit.\(offer.kit.id)")
     .pageListRow()
   }
@@ -462,8 +549,14 @@ struct RecipesView: View {
   static func makes(_ names: [String]) -> String {
     switch names.count {
     case 0: return ""
-    case 1, 2: return "Makes " + ListFormatter.localizedString(byJoining: names)
-    default: return "Makes \(names[0]), \(names[1]) and \(names.count - 2) more"
+    case 1, 2:
+      return String(
+        localized: "Makes \(ListFormatter.localizedString(byJoining: names))",
+        comment: "The drinks a starter kit makes: one or two names")
+    default:
+      return String(
+        localized: "Makes \(names[0]), \(names[1]) and \(names.count - 2) more",
+        comment: "The drinks a starter kit makes: two names, then how many others")
     }
   }
 
@@ -479,7 +572,10 @@ struct RecipesView: View {
       Section {
         ForEach(matches) { match in row(match, needs: true) }
       } header: {
-        SectionHeader("Popular drinks").pageListSectionHeader()
+        SectionHeader(
+          String(localized: "Popular drinks", comment: "Recipes section: well-known drinks")
+        )
+        .pageListSectionHeader()
       }
     }
   }
@@ -504,7 +600,9 @@ struct RecipesView: View {
     .swipeActions(edge: .leading) {
       if let book {
         Button(
-          isFavorite ? "Unfavorite" : "Favorite",
+          isFavorite
+            ? String(localized: "Unfavorite", comment: "Swipe action: remove from favorites")
+            : String(localized: "Favorite", comment: "Swipe action: add to favorites"),
           systemImage: isFavorite ? "heart.slash" : "heart"
         ) {
           withAnimation(motion) { book.toggle(match.id) }
@@ -518,7 +616,9 @@ struct RecipesView: View {
   /// "Needs: Gin, Campari, Sweet vermouth": what a drink takes, for an empty bar (worded like
   /// "Missing:").
   static func needs(_ match: BarMatch) -> (text: Text, spoken: String) {
-    let text = "Needs: " + match.missing.map(\.name).joined(separator: ", ")
+    let text = String(
+      localized: "Needs: \(match.missing.map(\.name).joined(separator: ", "))",
+      comment: "Under a drink: the ingredients it takes, comma-separated")
     return (Text(text), text)
   }
 
@@ -530,15 +630,21 @@ struct RecipesView: View {
       let swaps = CoverageText.swaps(in: match)
       if let text = CoverageText.swapsText(swaps) { return (text, CoverageText.spokenSwaps(swaps)) }
     case .missing where showsMissing:
-      let text = "Missing: \(match.missing.map(\.name).joined(separator: ", "))"
+      let text = String(
+        localized: "Missing: \(match.missing.map(\.name).joined(separator: ", "))",
+        comment: "Search result, recipe status: what the bar lacks, comma-separated")
       return (Text(text), text)
     default:
       break
     }
     let recipe = match.recipe
-    let taste = model.tastes[recipe.id]?.headline().map(\.title) ?? []
+    let taste = model.tastes[recipe.id]?.headline().map(\.displayName) ?? []
     let text =
-      ([RecipeFormatting.participle(recipe.technique), "\(Effort.minutes(recipe)) min"] + taste)
+      ([
+        RecipeFormatting.participle(recipe.technique),
+        String(
+          localized: "\(Effort.minutes(recipe)) min", comment: "Minutes it takes to make a drink"),
+      ] + taste)
       .joined(separator: " · ")
     return (Text(text), text)
   }

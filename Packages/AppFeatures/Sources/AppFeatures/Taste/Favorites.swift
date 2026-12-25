@@ -7,7 +7,8 @@ import SwiftUI
 /// (long-press), and "Again" after making one adds it.
 enum Favorites {
   static func title(isFavorite: Bool) -> String {
-    isFavorite ? "Remove from Favorites" : "Add to Favorites"
+    isFavorite
+      ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites")
   }
 
   static func systemImage(isFavorite: Bool) -> String {

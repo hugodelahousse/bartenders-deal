@@ -9,10 +9,8 @@ struct RemixLineage: View {
     NavigationLink(value: parent) {
       HStack(spacing: Theme.Space.s) {
         Image(systemName: "arrow.triangle.branch").foregroundStyle(.accent)
-        HStack(spacing: 0) {
-          Text("Remix of ").foregroundStyle(.textSecondary)
-          Text(parent.name).foregroundStyle(.textPrimary)
-        }
+        Text("Remix of \(Text(parent.name).foregroundStyle(.textPrimary))")
+          .foregroundStyle(.textSecondary)
         Image(systemName: "chevron.right").imageScale(.small).foregroundStyle(.textTertiary)
       }
       .textStyle(.label)
@@ -33,7 +31,8 @@ struct RemixList: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       SectionHeader(
-        "Remixes", eyebrow: "\(remixes.count) \(remixes.count == 1 ? "remix" : "remixes")"
+        String(localized: "Remixes", comment: "Recipe page section: drinks remixed from this one"),
+        eyebrow: String(localized: "\(remixes.count) remixes")
       )
       .padding(.bottom, Theme.Space.xs)
       ForEach(Array(remixes.enumerated()), id: \.element.id) { index, remix in
@@ -73,10 +72,8 @@ struct SharedByLine: View {
   var body: some View {
     HStack(spacing: Theme.Space.s) {
       Image(systemName: "person.crop.circle").foregroundStyle(.accent)
-      HStack(spacing: 0) {
-        Text("From ").foregroundStyle(.textSecondary)
-        Text(name).foregroundStyle(.textPrimary)
-      }
+      Text("From \(Text(name).foregroundStyle(.textPrimary))", comment: "Who shared the recipe")
+        .foregroundStyle(.textSecondary)
     }
     .textStyle(.label)
     .padding(.vertical, Theme.Space.s)

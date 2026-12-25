@@ -27,7 +27,15 @@ struct WhatCanIMakeSnippet: View {
           more(answer.withSubstitutes.count)
         } else if !answer.missingOne.isEmpty {
           Text("One ingredient away").textStyle(.cardTitle).foregroundStyle(.textPrimary)
-          rows(answer.missingOne.prefix(Self.shown).map { ($0.recipe, "Needs \($0.missing)") })
+          rows(
+            answer.missingOne.prefix(Self.shown).map {
+              (
+                $0.recipe,
+                String(
+                  localized: "Needs \($0.missing)",
+                  comment: "Siri snippet row: the one ingredient a drink lacks")
+              )
+            })
           more(answer.missingOne.count)
         } else {
           Text("Nothing to make yet").textStyle(.cardTitle).foregroundStyle(.textPrimary)
@@ -41,7 +49,9 @@ struct WhatCanIMakeSnippet: View {
 
   private var eyebrow: String {
     let count = answer.canMake.count
-    return "\(barTitle) · \(count == 1 ? "1 drink" : "\(count) drinks")"
+    return String(
+      localized: "\(barTitle) · \(count) drinks",
+      comment: "Siri snippet eyebrow: the bar, then how many drinks it makes")
   }
 
   private func rows(_ items: [(Recipe, String)]) -> some View {
@@ -83,8 +93,12 @@ struct HowToSnippet: View {
           ForEach(Array(lines.enumerated()), id: \.offset) { index, ingredient in
             let q = quantities[ingredient]
             IngredientRow(
-              ingredient.name, quantity: q.quantity, unit: q.unit,
-              note: q.topUpGuide.map { "About \($0)" },
+              ingredient.shownName(), quantity: q.quantity, unit: q.unit,
+              note: q.topUpGuide.map {
+                String(
+                  localized: "About \($0)",
+                  comment: "Note on an ingredient poured to fill the glass: roughly how much")
+              },
               showsDivider: index < lines.count - 1)
           }
         }

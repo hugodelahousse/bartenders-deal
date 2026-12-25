@@ -277,10 +277,7 @@ struct RecipeEditorView: View {
     } else if !draft.uncertain.isEmpty || (draft.mode == .new && draft.sourceURL != nil) {
       Section {
         Label {
-          let origin = draft.sourceURL.map(RecipeURLImporter.displayHost) ?? "your text"
-          Text(
-            "Filled in from \(origin). Check \(draft.uncertain.isEmpty ? "it" : "the highlighted fields") before saving."
-          )
+          Text(reviewReminder)
         } icon: {
           Image(systemName: draft.sourceURL == nil ? "sparkles" : "link").foregroundStyle(.accent)
         }
@@ -291,6 +288,24 @@ struct RecipeEditorView: View {
     }
   }
 
+  /// "Filled in from punchdrink.com. Check the highlighted fields before saving."
+  private var reviewReminder: String {
+    let checksAll = draft.uncertain.isEmpty
+    guard let url = draft.sourceURL else {
+      return checksAll
+        ? String(localized: "Filled in from your text. Check it before saving.")
+        : String(localized: "Filled in from your text. Check the highlighted fields before saving.")
+    }
+    let host = RecipeURLImporter.displayHost(url)
+    return checksAll
+      ? String(
+        localized: "Filled in from \(host). Check it before saving.",
+        comment: "Editor notice after importing a recipe page; the placeholder is the site's name")
+      : String(
+        localized: "Filled in from \(host). Check the highlighted fields before saving.",
+        comment: "Editor notice after importing a recipe page; the placeholder is the site's name")
+  }
+
   /// Text the parser couldn't place, saved as a note so nothing is lost.
   @ViewBuilder private var leftoversSection: some View {
     if let note = draft.pendingNote {
@@ -299,7 +314,10 @@ struct RecipeEditorView: View {
           "Note", text: Binding(get: { note }, set: { draft.pendingNote = $0 }),
           axis: .vertical)
       } header: {
-        Text(draft.sourceURL == nil ? "From your text" : "From the page")
+        Text(
+          draft.sourceURL == nil
+            ? String(localized: "From your text", comment: "Editor section header: leftover text")
+            : String(localized: "From the page", comment: "Editor section header: leftover text"))
       } footer: {
         Text("Didn't fit a field. Saved as a note with the recipe; clear it to drop it.")
       }
@@ -308,9 +326,9 @@ struct RecipeEditorView: View {
 
   private var title: String {
     switch draft.mode {
-    case .new: "New Recipe"
-    case .remix: "Remix"
-    case .edit: "Edit Recipe"
+    case .new: String(localized: "New Recipe")
+    case .remix: String(localized: "Remix", comment: "Editor title when remixing a recipe (noun)")
+    case .edit: String(localized: "Edit Recipe")
     }
   }
 
@@ -336,10 +354,14 @@ struct RecipeEditorView: View {
       VStack(spacing: Theme.Space.l) {
         ArtworkView(.recipeCentered(recipe))
           .frame(width: 160, height: 186)
-        Text(recipe.name.isEmpty ? "Your drink" : recipe.name)
-          .textStyle(.display)
-          .foregroundStyle(recipe.name.isEmpty ? Color.textTertiary : Color.textPrimary)
-          .multilineTextAlignment(.center)
+        Text(
+          recipe.name.isEmpty
+            ? String(localized: "Your drink", comment: "Editor preview of a drink with no name yet")
+            : recipe.name
+        )
+        .textStyle(.display)
+        .foregroundStyle(recipe.name.isEmpty ? Color.textTertiary : Color.textPrimary)
+        .multilineTextAlignment(.center)
       }
       .frame(maxWidth: .infinity)
       .padding(.vertical, Theme.Space.xl)
@@ -352,7 +374,8 @@ struct RecipeEditorView: View {
   private var drinkSection: some View {
     Section("Drink") {
       DrinkPicker(
-        "Method", value: RecipeFormatting.participle(draft.technique),
+        String(localized: "Method", comment: "Editor picker: shake, stir, build…"),
+        value: RecipeFormatting.participle(draft.technique),
         selection: servingBinding(\.technique, field: .technique)
       ) {
         ForEach(Technique.allCases, id: \.self) {
@@ -361,14 +384,16 @@ struct RecipeEditorView: View {
       }
       .reviewHighlight(draft.uncertain.contains(.technique))
       DrinkPicker(
-        "Glass", value: RecipeDetailText.glass(draft.glass),
+        String(localized: "Glass", comment: "Editor picker: the drink's glass"),
+        value: RecipeDetailText.glass(draft.glass),
         selection: servingBinding(\.glass, field: .glass)
       ) {
         ForEach(Glass.allCases, id: \.self) { Text(RecipeDetailText.glass($0)).tag($0) }
       }
       .reviewHighlight(draft.uncertain.contains(.glass))
       DrinkPicker(
-        "Ice", value: RecipeDetailText.ice(draft.ice), selection: servingBinding(\.ice, field: .ice)
+        String(localized: "Ice", comment: "Editor picker: the drink's ice"),
+        value: RecipeDetailText.ice(draft.ice), selection: servingBinding(\.ice, field: .ice)
       ) {
         ForEach(Ice.allCases, id: \.self) { Text(RecipeDetailText.ice($0)).tag($0) }
       }
@@ -582,7 +607,10 @@ private struct IngredientLineRow: View {
             .foregroundStyle(.accent)
             .frame(width: isLarge ? 120 : 52)
             .focused(focus, equals: .quantity(line.id))
-            .accessibilityLabel("Quantity of \(line.name.isEmpty ? "ingredient" : line.name)")
+            .accessibilityLabel(
+              line.name.isEmpty
+                ? String(localized: "Quantity of ingredient")
+                : String(localized: "Quantity of \(line.name)"))
         }
         Menu {
           Picker("Unit", selection: $line.unit) {
@@ -602,7 +630,7 @@ private struct IngredientLineRow: View {
       }
       Button(action: pickName) {
         HStack {
-          Text(line.name.isEmpty ? "Choose ingredient" : line.name)
+          Text(line.name.isEmpty ? String(localized: "Choose ingredient") : line.name)
             .foregroundStyle(line.name.isEmpty ? Color.textTertiary : Color.textPrimary)
             .lineLimit(2)
           Spacer(minLength: 0)
