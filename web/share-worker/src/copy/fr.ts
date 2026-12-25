@@ -157,7 +157,7 @@ iCloud relève des conditions d'Apple${nb}; vous pouvez le désactiver pour Last
 votre nom › iCloud.</p>
 
 <h2>Liens de partage</h2>
-<p>Quand vous touchez Partager, l'app envoie ce que vous partagez à notre service de partage, pour
+<p>Quand vous appuyez sur Partager, l'app envoie ce que vous partagez à notre service de partage, pour
 que toute personne à qui vous envoyez le lien puisse l'ouvrir:</p>
 <ul>
 <li>la recette, ou vos favoris avec leurs recettes (nom, ingrédients, méthode, description, goût${nb};

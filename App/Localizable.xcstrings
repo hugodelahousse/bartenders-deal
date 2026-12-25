@@ -1292,7 +1292,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une première idée d'après votre bar. Touchez les cocktails que vous aimez pour l'affiner."
+            "value" : "Une première idée d'après votre bar. Sélectionnez les cocktails que vous aimez pour l'affiner."
           }
         }
       }
@@ -1302,7 +1302,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimé d'après les ingrédients. Touchez pour ajuster."
+            "value" : "Estimé d'après les ingrédients. Appuyez pour ajuster."
           }
         }
       }
@@ -3110,7 +3110,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque bar a ses propres ingrédients. Touchez-en un pour en changer ; Ingrédients modifie le bar actuel."
+            "value" : "Chaque bar a ses propres ingrédients. Sélectionnez-en un pour en changer ; Ingrédients modifie le bar actuel."
           }
         }
       }
@@ -3739,7 +3739,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez ♥ sur quelques-uns: ce seront vos premiers favoris."
+            "value" : "Ajoutez-en quelques-uns avec ♥: ce seront vos premiers favoris."
           }
         }
       }
@@ -4810,7 +4810,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore de favoris. Balayez un cocktail vers la droite, ou touchez ♥ sur sa page."
+            "value" : "Pas encore de favoris. Balayez un cocktail vers la droite, ou appuyez sur ♥ sur sa page."
           }
         }
       }
@@ -6764,7 +6764,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez quelques cocktails que vous aimez, et nous apprendrons vos goûts."
+            "value" : "Sélectionnez quelques cocktails que vous aimez, et nous apprendrons vos goûts."
           }
         }
       }
@@ -6774,7 +6774,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez les cocktails que vous aimez déjà"
+            "value" : "Sélectionnez les cocktails que vous aimez déjà"
           }
         }
       }
@@ -6784,7 +6784,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez le chariot d'un cocktail incomplet, et la bouteille arrive ici."
+            "value" : "Appuyez sur le chariot d'un cocktail incomplet, et la bouteille arrive ici."
           }
         }
       }
@@ -6794,7 +6794,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez le cœur d'un cocktail que vous aimez. Vos favoris s'affichent ici et dans Recettes."
+            "value" : "Appuyez sur le cœur d'un cocktail que vous aimez. Vos favoris s'affichent ici et dans Recettes."
           }
         }
       }
@@ -6804,7 +6804,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez pour ajuster l'intensité"
+            "value" : "Appuyez pour ajuster l'intensité"
           }
         }
       }

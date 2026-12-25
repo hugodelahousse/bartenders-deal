@@ -48,7 +48,7 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `bb3869` | Works | Convient | [CoverageText](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift#L165)<br>*How good a substitute is: workable* |  |
 | `7502c5` | In a pinch | À défaut | [CoverageText](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/CoverageText.swift#L167)<br>*How good a substitute is: last resort* |  |
 | `7ef6f2` | Quick | Rapide | [RecipesView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift#L186)<br>*Mood chip on Recipes: drinks made in two minutes* |  |
-| `e2797b` | No favorites yet. Swipe right on a drink, or tap ♥ on its page. | Pas encore de favoris. Balayez un cocktail vers la droite, ou touchez ♥ sur sa page. | [RecipesView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift#L277) |  |
+| `e2797b` | No favorites yet. Swipe right on a drink, or tap ♥ on its page. | Pas encore de favoris. Balayez un cocktail vers la droite, ou appuyez sur ♥ sur sa page. | [RecipesView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift#L277) |  |
 | `440c16` | Add what you own in Ingredients to see which you can make. | Ajoutez ce que vous avez dans Ingrédients pour voir ce que vous pouvez faire. | [RecipesView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift#L280) |  |
 | `454201` | None of your favorites on hand. Here's what they need. | Aucun de vos favoris n'est faisable. Voici ce qu'il leur manque. | [RecipesView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift#L282) |  |
 | `51c6c1` | Nothing yet. Add what you own in Ingredients. | Rien pour l'instant. Ajoutez ce que vous avez dans Ingrédients. | [RecipesView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/RecipesView.swift#L284) |  |
@@ -321,7 +321,7 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `262fbe` | Like a Negroni, but lighter… | Comme un Negroni, mais plus léger… | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L405)<br>*Search tab's field prompt* |  |
 | `ee164e` | All drinks | Tous les cocktails | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L443)<br>*Section on the Search tab* |  |
 | `95bc68` | No favorites yet | Pas encore de favoris | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L456) |  |
-| `ac39ab` | Tap the heart on a drink you love. Your favorites show here and in Recipes. | Touchez le cœur d'un cocktail que vous aimez. Vos favoris s'affichent ici et dans Recettes. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L459) |  |
+| `ac39ab` | Tap the heart on a drink you love. Your favorites show here and in Recipes. | Appuyez sur le cœur d'un cocktail que vous aimez. Vos favoris s'affichent ici et dans Recettes. | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L459) |  |
 | `8ca43a` | Show all drinks | Afficher tous les cocktails | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L460) |  |
 | `ff892b` | Nothing on the menu | Rien à la carte | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L467)<br>*Title when a search finds nothing* |  |
 | `d00892` | Clear search and filters | Effacer la recherche et les filtres | [BrowseView](../../Packages/AppFeatures/Sources/AppFeatures/Browse/BrowseView.swift#L469) |  |
@@ -366,9 +366,9 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `9be462` | more herbal | plus herbacé | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L169)<br>*Taste comparison with another drink* |  |
 | `a1645f` | less fruity | moins fruité | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L171)<br>*Taste comparison with another drink* |  |
 | `9f97cd` | fruitier | plus fruité | [DrinkTaste](../../Packages/AppFeatures/Sources/AppFeatures/Taste/DrinkTaste.swift#L173)<br>*Taste comparison with another drink* |  |
-| `91fea7` | Tap a few drinks you love and we'll learn what you like. | Touchez quelques cocktails que vous aimez, et nous apprendrons vos goûts. | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L148) |  |
-| `c1bab8` | A first guess from your bar. Tap drinks you love to sharpen it. | Une première idée d'après votre bar. Touchez les cocktails que vous aimez pour l'affiner. | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L149) |  |
-| `7deff0` | Tap drinks you already love | Touchez les cocktails que vous aimez déjà | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L163) |  |
+| `91fea7` | Tap a few drinks you love and we'll learn what you like. | Sélectionnez quelques cocktails que vous aimez, et nous apprendrons vos goûts. | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L148) |  |
+| `c1bab8` | A first guess from your bar. Tap drinks you love to sharpen it. | Une première idée d'après votre bar. Sélectionnez les cocktails que vous aimez pour l'affiner. | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L149) |  |
+| `7deff0` | Tap drinks you already love | Sélectionnez les cocktails que vous aimez déjà | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L163) |  |
 | `386753` | You'd like | Pour vous | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L215)<br>*Section on Explore: drinks suggested for you* |  |
 | `f5a51d` | Unlocks %@ | De quoi faire %@ | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L300)<br>*Under a bottle to buy: the drinks it lets you make* |  |
 | `947409` | Unlocks %@, %@ and %lld more | De quoi faire %@, %@ et %lld de plus | [Explore](../../Packages/AppFeatures/Sources/AppFeatures/Taste/Explore.swift#L304)<br>*Under a bottle to buy: two drinks it lets you make, then how many others* |  |
@@ -454,7 +454,7 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `c8b1e4` | Add %@ to bar | Ajouter %@ au bar | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L229)<br>*VoiceOver: button on a row* |  |
 | `cda74f` | Opens its page | Ouvre sa page | [MyBarView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/MyBarView.swift#L311), [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L174) +1 |  |
 | `b8a650` | Nothing to buy | Rien à acheter | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L24)<br>*Empty shopping list* |  |
-| `39af3b` | Tap the cart on a drink that's missing something, and the bottle lands here. | Touchez le chariot d'un cocktail incomplet, et la bouteille arrive ici. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L27) |  |
+| `39af3b` | Tap the cart on a drink that's missing something, and the bottle lands here. | Appuyez sur le chariot d'un cocktail incomplet, et la bouteille arrive ici. | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L27) |  |
 | `83bf17` | To buy | À acheter | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L35)<br>*Shopping list section: not yet ticked* |  |
 | `636da9` | In the basket | Dans le panier | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L38)<br>*Shopping list section: ticked* |  |
 | `8a37d5` | Clear the shopping list? | Vider la liste de courses ? | [ShoppingListView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/ShoppingListView.swift#L50) |  |
@@ -507,7 +507,7 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `5e68ad` | %@ copy | %@ (copie) | [BarStore](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarStore.swift#L132), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L136)<br>*Default name of a duplicated bar* |  |
 | `6293b7` | Rename bar | Renommer le bar | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L31)<br>*Title of the alert that renames a bar* |  |
 | `ffa46d` | Duplicate bar | Dupliquer le bar | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L33)<br>*Title of the alert that copies a bar* |  |
-| `969b36` | Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar. | Chaque bar a ses propres ingrédients. Touchez-en un pour en changer ; Ingrédients modifie le bar actuel. | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L48) |  |
+| `969b36` | Each bar keeps its own ingredients. Tap one to switch; Ingredients edits the current bar. | Chaque bar a ses propres ingrédients. Sélectionnez-en un pour en changer ; Ingrédients modifie le bar actuel. | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L48) |  |
 | `ad5fb3` | Bars | Bars | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L56) |  |
 | `c245e7` | Emoji (optional) | Emoji (facultatif) | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L74) |  |
 | `dcf1f8.one` | %lld ingredient | %lld ingrédient | [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L84), [BarsView](../../Packages/AppFeatures/Sources/AppFeatures/MyBar/BarsView.swift#L238) +1<br>*How many ingredients a bar holds* |  |
@@ -545,7 +545,7 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `2a2f6b` | More bottles | Plus de bouteilles | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L174) |  |
 | `1cc607` | Show me drinks | Voir les cocktails | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L306)<br>*Onboarding's last button* |  |
 | `3ed794` | Drinks you love | Les cocktails que vous aimez | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L311) |  |
-| `9fe7c3` | Heart a few. They start your favorites. | Touchez ♥ sur quelques-uns: ce seront vos premiers favoris. | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L340) |  |
+| `9fe7c3` | Heart a few. They start your favorites. | Ajoutez-en quelques-uns avec ♥: ce seront vos premiers favoris. | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L340) |  |
 | `b52b36` | Back | Retour | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L467) |  |
 | `3da474` | Skip | Passer | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L471) |  |
 | `378214` | drink you can make | cocktail faisable | [OnboardingView](../../Packages/AppFeatures/Sources/AppFeatures/Onboarding/OnboardingView.swift#L512)<br>*After a big number: one drink* |  |
@@ -622,9 +622,9 @@ Every string the app shows, English next to French, by screen, most-seen first. 
 | `9eb472` | Choose ingredient | Choisir un ingrédient | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L633) |  |
 | `737da6` | Choose from your bar's ingredients or type any name | Choisissez parmi les ingrédients de votre bar ou saisissez un nom | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L644) |  |
 | `d4cabd` | Filled in automatically; check it | Rempli automatiquement ; à vérifier | [RecipeEditorView](../../Packages/AppFeatures/Sources/AppFeatures/Editor/RecipeEditorView.swift#L681) |  |
-| `c3c665` | A guess from the ingredients. Tap to adjust. | Estimé d'après les ingrédients. Touchez pour ajuster. | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L56) |  |
+| `c3c665` | A guess from the ingredients. Tap to adjust. | Estimé d'après les ingrédients. Appuyez pour ajuster. | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L56) |  |
 | `b9fefb` | Looks right | C'est bon | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L60) |  |
-| `5342c2` | Tap to change how much | Touchez pour ajuster l'intensité | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L115) |  |
+| `5342c2` | Tap to change how much | Appuyez pour ajuster l'intensité | [TasteInput](../../Packages/AppFeatures/Sources/AppFeatures/Editor/TasteInput.swift#L115) |  |
 | `a5d426` | %@ Your text is in the description. | %@ Votre texte est dans la description. | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L21)<br>*Editor notice; the placeholder is why Apple Intelligence can't run* |  |
 | `b361f9` | Couldn't find a recipe in that, so it's in the description. | Aucune recette trouvée, le texte est donc dans la description. | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L31) |  |
 | `f09bc1` | Apple Intelligence couldn't read this, so it was filled in roughly. Check every field. | Apple Intelligence n'a pas pu lire ce texte, il a donc été rempli approximativement. Vérifiez chaque champ. | [RecipeDraftFilling](../../Packages/AppFeatures/Sources/AppFeatures/Freeform/RecipeDraftFilling.swift#L41) |  |
