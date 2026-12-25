@@ -35,6 +35,15 @@ struct RecipeTranslationsTests {
 
   /// Same number of steps, and the same ingredient tags in each, so make mode, its quantities and
   /// the Live Activity line up with the English.
+  /// Every built-in drink reads in French: a seed whose revision moves needs its French again.
+  @Test func everySeedIsTranslated() {
+    let missing = Self.seeds.filter {
+      guard let entry = Self.french.recipes[$0.id] else { return true }
+      return entry.revision != $0.revision || entry.summary == nil || entry.steps == nil
+    }
+    #expect(missing.map(\.id) == [])
+  }
+
   @Test func stepsKeepTheirTags() {
     for recipe in Self.seeds {
       guard let steps = Self.french.recipes[recipe.id]?.steps else { continue }

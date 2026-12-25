@@ -294,6 +294,16 @@
     "whole": "entières"
   },
   "recipes": {
+    "common.air-mail": {
+      "revision": 4,
+      "summary": "Rhum, citron vert et miel frappés, puis complétés au champagne. Un cousin du French 75, au rhum.",
+      "steps": [
+        "Verser {0:le rhum}, {1:le jus de citron vert} et {2:le sirop de miel} dans un shaker rempli de glaçons.",
+        "Frapper brièvement pour refroidir.",
+        "Filtrer dans une flûte rafraîchie et compléter avec {3:le champagne}.",
+        "Ajouter, si vous le souhaitez, un ruban de {4:zeste de citron vert}."
+      ]
+    },
     "common.amaretto-sour": {
       "revision": 4,
       "summary": "Liqueur d'amande et citron, avec un peu de bourbon pour tempérer le sucre et du blanc d'œuf pour une mousse soyeuse.",
@@ -303,6 +313,33 @@
         "Remplir le shaker de glaçons et frapper de nouveau énergiquement jusqu'à ce que ce soit bien froid.",
         "Filtrer sur des glaçons neufs dans un verre old fashioned.",
         "Décorer d'un {5:twist de citron} et d'une {6:cerise}."
+      ]
+    },
+    "common.appletini": {
+      "revision": 2,
+      "summary": "Vodka et liqueur de pomme verte, frappées d'un vert éclatant. La star sucrée et acidulée des cartes de martinis des années 1990.",
+      "steps": [
+        "Frapper {0:la vodka}, {1:la liqueur de pomme verte} et {2:le jus de citron} avec des glaçons jusqu'à ce que ce soit très froid.",
+        "Filtrer dans un verre à martini rafraîchi."
+      ]
+    },
+    "common.azalea": {
+      "revision": 1,
+      "summary": "Vodka, ananas et citron, avec un filet de grenadine qui descend à travers le verre. Le cocktail rose et printanier de la semaine du golf d'Augusta.",
+      "steps": [
+        "Frapper {0:la vodka}, {1:le jus d'ananas}, {2:le jus de citron} et {3:le sirop de sucre} avec des glaçons.",
+        "Filtrer sur des glaçons neufs dans un verre highball.",
+        "Verser {4:le sirop de grenadine} en filet sur le dessus pour qu'il tombe au fond, et décorer d'une {5:rondelle de citron}."
+      ]
+    },
+    "common.bamboo": {
+      "revision": 5,
+      "summary": "Xérès sec et vermouth sec, avec deux bitters. Peu alcoolisé, aux notes de fruits secs, aromatique.",
+      "steps": [
+        "Verser {0:le xérès}, {1:le vermouth sec}, {2:l'Angostura} et {3:l'orange bitters} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, environ 20 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Exprimer {4:le zeste de citron} au-dessus du verre."
       ]
     },
     "common.bay-breeze": {
@@ -315,6 +352,25 @@
         "Décorer d'un {3:quartier de citron vert}."
       ]
     },
+    "common.bijou": {
+      "revision": 1,
+      "summary": "Gin, vermouth rouge et Chartreuse verte à parts égales: un classique herbacé aux couleurs de bijou, des années 1890.",
+      "steps": [
+        "Remuer {0:le gin}, {1:le vermouth rouge}, {2:la Chartreuse verte} et {3:l'orange bitters} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans une coupe rafraîchie.",
+        "Exprimer un {4:twist de citron} au-dessus du verre et décorer d'une {5:cerise à cocktail}."
+      ]
+    },
+    "common.black-manhattan": {
+      "revision": 4,
+      "summary": "Un Manhattan où l'Averna, doux-amer, remplace le vermouth. Plus sombre, plus riche et plus amer.",
+      "steps": [
+        "Verser {0:le rye}, {1:l'Averna}, {2:l'Angostura} et {3:l'orange bitters} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Décorer d'une {4:cerise}."
+      ]
+    },
     "common.blood-and-sand": {
       "revision": 4,
       "summary": "Scotch, liqueur de cerise, vermouth rouge et jus d'orange à parts égales. Son nom vient d'un film de tauromachie de 1922.",
@@ -325,6 +381,25 @@
         "Exprimer les huiles du {4:zeste d'orange} au-dessus du verre."
       ]
     },
+    "common.blue-hawaiian": {
+      "revision": 1,
+      "summary": "Rhum, curaçao bleu, ananas et coco: une Piña Colada bleu Pacifique.",
+      "steps": [
+        "Verser {0:le rhum blanc}, {1:le curaçao bleu}, {2:le jus d'ananas} et {3:la crème de coco} dans un shaker avec des glaçons.",
+        "Frapper énergiquement jusqu'à ce que ce soit mousseux.",
+        "Filtrer sur de la glace pilée dans un verre hurricane.",
+        "Décorer d'un {4:quartier d'ananas} et d'une {5:cerise à cocktail}."
+      ]
+    },
+    "common.blue-lagoon": {
+      "revision": 1,
+      "summary": "Vodka, curaçao bleu et citron, complétés de limonade. Bleu électrique, sucré et acidulé.",
+      "steps": [
+        "Remplir de glaçons un verre highball.",
+        "Ajouter {0:la vodka}, {1:le curaçao bleu} et {2:le jus de citron}, puis compléter avec {3:la limonade}.",
+        "Remuer doucement et décorer d'une {4:rondelle de citron} et d'une {5:cerise à cocktail}."
+      ]
+    },
     "common.breakfast-martini": {
       "revision": 4,
       "summary": "Gin, liqueur d'orange, citron et une cuillerée de marmelade. Doux-amer, comme une tartine de marmelade dans un verre.",
@@ -332,8 +407,16 @@
         "Dans le shaker, délayer {3:la marmelade d'orange} dans {0:le gin} en remuant.",
         "Ajouter {1:le triple sec} et {2:le jus de citron}, puis remplir le shaker de glaçons.",
         "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
-        "Filtrer finement dans un verre à cocktail rafraîchi.",
+        "Double filtrer dans un verre à cocktail rafraîchi.",
         "Exprimer les huiles du {4:zeste d'orange} au-dessus du verre."
+      ]
+    },
+    "common.bronx": {
+      "revision": 1,
+      "summary": "Un Perfect Martini frappé avec du jus d'orange frais, baptisé du nom du quartier new-yorkais.",
+      "steps": [
+        "Frapper {0:le gin}, {1:le vermouth rouge}, {2:le vermouth sec} et {3:le jus d'orange} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans une coupe rafraîchie et décorer d'un {4:twist d'orange}."
       ]
     },
     "common.brown-derby": {
@@ -366,6 +449,92 @@
         "Presser le {2:quartier de citron vert} au-dessus du verre, puis l'y déposer."
       ]
     },
+    "common.chilcano": {
+      "revision": 2,
+      "summary": "Pisco, citron vert et ginger ale, avec quelques traits de bitters. L'autre cocktail national du Pérou, et le plus facile.",
+      "steps": [
+        "Remplir de glaçons un verre highball.",
+        "Ajouter {0:le pisco}, {1:le jus de citron vert} et {2:le sirop de sucre}, puis compléter avec {3:le ginger ale}.",
+        "Remuer doucement, ajouter {4:les bitters} sur le dessus et décorer d'un {5:quartier de citron vert}."
+      ]
+    },
+    "common.death-in-the-afternoon": {
+      "revision": 2,
+      "summary": "De l'absinthe complétée au champagne jusqu'à ce qu'elle se trouble. La recette d'Hemingway lui-même: anisée, sèche et plus forte qu'il n'y paraît.",
+      "steps": [
+        "Verser {0:l'absinthe} dans une flûte rafraîchie.",
+        "Compléter lentement avec {1:le champagne}, jusqu'à ce que le cocktail devienne laiteux."
+      ]
+    },
+    "common.dirty-martini": {
+      "revision": 4,
+      "summary": "Un Dry Martini troublé de saumure d'olive. Salin et savoureux, avec des olives pour finir.",
+      "steps": [
+        "Verser {0:le gin}, {1:le vermouth sec} et {2:la saumure d'olive} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Décorer d'{3:olives} sur une pique."
+      ]
+    },
+    "common.division-bell": {
+      "revision": 1,
+      "summary": "Le cousin fumé du Last Word, signé Phil Ward: mezcal, Aperol, marasquin et citron vert.",
+      "steps": [
+        "Frapper {0:le mezcal}, {1:l'Aperol}, {2:le marasquin} et {3:le jus de citron vert} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Double filtrer dans une coupe rafraîchie et décorer d'un {4:twist de pamplemousse}."
+      ]
+    },
+    "common.eggnog": {
+      "revision": 2,
+      "summary": "Bourbon et rhum ambré frappés avec jaune d'œuf, lait, crème et sucre, sous la noix de muscade fraîche. Le classique de Noël, préparé au verre.",
+      "steps": [
+        "Frapper {2:le jaune d'œuf} et {3:le sirop de sucre} sans glaçons quelques secondes, jusqu'à ce que le mélange blanchisse.",
+        "Ajouter {0:le bourbon}, {1:le rhum}, {4:le lait} et {5:la crème}, remplir de glaçons et frapper énergiquement.",
+        "Filtrer dans un verre rafraîchi.",
+        "Râper de la {6:noix de muscade} fraîche sur le dessus."
+      ],
+      "aliases": [
+        "Lait de poule"
+      ]
+    },
+    "common.el-diablo": {
+      "revision": 4,
+      "summary": "Tequila, crème de cassis et citron vert, allongés de ginger beer. Fruité, épicé et d'un violet profond.",
+      "steps": [
+        "Verser {0:la tequila}, {1:la crème de cassis} et {2:le jus de citron vert} dans un shaker rempli de glaçons.",
+        "Frapper brièvement pour refroidir.",
+        "Filtrer sur des glaçons neufs dans un verre highball et compléter avec {3:la ginger beer}.",
+        "Décorer d'un {4:quartier de citron vert}."
+      ]
+    },
+    "common.el-presidente": {
+      "revision": 4,
+      "summary": "Rhum, vermouth sec, curaçao orange et une touche de grenadine. Élégant et légèrement fruité, né à La Havane dans les années 1920.",
+      "steps": [
+        "Verser {0:le rhum}, {1:le vermouth}, {2:le curaçao} et {3:le sirop de grenadine} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Exprimer {4:le zeste d'orange} au-dessus du verre."
+      ]
+    },
+    "common.fuzzy-navel": {
+      "revision": 1,
+      "summary": "Liqueur de pêche et jus d'orange sur glace: doux, sucré et facile.",
+      "steps": [
+        "Remplir de glaçons un verre highball.",
+        "Verser {0:la liqueur de pêche}, puis {1:le jus d'orange}, et remuer.",
+        "Décorer d'une {2:rondelle d'orange}."
+      ]
+    },
+    "common.gibson": {
+      "revision": 2,
+      "summary": "Un Dry Martini garni d'oignons au vinaigre plutôt que d'une olive ou d'un twist, pour une note salée et piquante.",
+      "steps": [
+        "Remuer {0:le gin} et {1:le vermouth sec} avec beaucoup de glaçons jusqu'à ce que ce soit bien froid, environ 30 secondes.",
+        "Filtrer dans un verre à martini rafraîchi.",
+        "Décorer d'{2:oignons à cocktail} sur une pique."
+      ]
+    },
     "common.gimlet": {
       "revision": 4,
       "summary": "Gin, citron vert et sucre, frappés bien froids. À l'origine avec du lime cordial ; aujourd'hui avec du citron vert frais et du sirop.",
@@ -386,6 +555,16 @@
         "Presser le {2:quartier de citron vert} au-dessus du verre, puis l'y déposer."
       ]
     },
+    "common.gin-gin-mule": {
+      "revision": 1,
+      "summary": "Le croisement d'Audrey Saunders entre un Mojito et un Moscow Mule: gin, citron vert, menthe et un trait de ginger beer.",
+      "steps": [
+        "Dans un shaker, presser délicatement {3:les feuilles de menthe} avec {2:le sirop de sucre} et {1:le jus de citron vert}.",
+        "Ajouter {0:le gin}, remplir de glaçons et frapper.",
+        "Filtrer sur des glaçons neufs dans un verre highball et compléter avec {4:la ginger beer}.",
+        "Décorer d'un {5:brin de menthe} et d'un {6:quartier de citron vert}."
+      ]
+    },
     "common.gin-rickey": {
       "revision": 4,
       "summary": "Gin, citron vert et eau gazeuse, sans aucun sucre. Très sec et tranchant, fait pour les jours de chaleur.",
@@ -394,6 +573,15 @@
         "Presser {1:le jus de citron vert} dans le verre et ajouter {0:le gin}.",
         "Compléter avec {2:l'eau gazeuse} et remuer doucement.",
         "Déposer dans le verre la {3:moitié de citron vert} pressée."
+      ]
+    },
+    "common.godfather": {
+      "revision": 2,
+      "summary": "Du scotch adouci de liqueur d'amande, servi sur glace. Deux bouteilles, rien de compliqué.",
+      "steps": [
+        "Déposer un gros glaçon dans un verre old fashioned.",
+        "Verser {0:le scotch} et {1:l'amaretto}.",
+        "Remuer quelques secondes pour refroidir et mélanger."
       ]
     },
     "common.gold-rush": {
@@ -426,6 +614,44 @@
         "Décorer d'une {3:rondelle d'orange} et d'une {4:cerise}."
       ]
     },
+    "common.hot-buttered-rum": {
+      "revision": 1,
+      "summary": "Rhum ambré, beurre, sucre brun et épices chaudes dans de l'eau chaude. Riche, réconfortant, idéal au coin du feu.",
+      "steps": [
+        "Rincer un mug résistant à la chaleur avec {3:l'eau} bouillante pour le chauffer, puis la jeter.",
+        "Mettre {1:le beurre}, {2:le sirop de demerara}, {5:les clous de girofle} et {4:le bâton de cannelle} dans le mug.",
+        "Verser {0:le rhum} et l'{3:eau} chaude, puis remuer jusqu'à ce que tout fonde ensemble.",
+        "Râper un peu de {6:noix de muscade} sur le dessus."
+      ]
+    },
+    "common.hot-toddy": {
+      "revision": 4,
+      "summary": "Whisky, miel et citron dans de l'eau chaude. De quoi se réchauffer l'hiver, et un remède contre le rhume.",
+      "steps": [
+        "Réchauffer un verre ou un mug résistant à la chaleur avec de l'eau chaude, puis la jeter.",
+        "Ajouter {1:le miel} et {2:le jus de citron}, puis {3:l'eau chaude}, et remuer jusqu'à ce que le miel se dissolve.",
+        "Incorporer {0:le whisky} en remuant.",
+        "Décorer d'une {4:rondelle de citron}, piquée si vous le souhaitez de quelques {5:clous de girofle}."
+      ]
+    },
+    "common.hotel-nacional": {
+      "revision": 1,
+      "summary": "Rhum, ananas, abricot et citron vert, baptisé du nom du grand hôtel de La Havane.",
+      "steps": [
+        "Frapper {0:le rhum blanc}, {1:le jus d'ananas}, {2:la liqueur d'abricot}, {3:le jus de citron vert} et {4:le sirop de sucre} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans une coupe rafraîchie et décorer d'une {5:rondelle de citron vert}."
+      ]
+    },
+    "common.hugo-spritz": {
+      "revision": 4,
+      "summary": "Prosecco, fleur de sureau, menthe et un filet d'eau gazeuse. Un spritz léger et floral venu des Alpes.",
+      "steps": [
+        "Claquer {3:les feuilles de menthe} entre les paumes et les déposer dans un grand verre à vin avec {1:le sirop de fleur de sureau}.",
+        "Remplir le verre de glaçons.",
+        "Verser {0:le prosecco} et {2:l'eau gazeuse}.",
+        "Remuer une fois, doucement, et ajouter une {4:rondelle de citron vert}."
+      ]
+    },
     "common.hurricane": {
       "revision": 5,
       "summary": "Rhum blanc et rhum ambré, avec fruit de la passion, agrumes et une touche de grenadine. Le grand cocktail fruité et festif de La Nouvelle-Orléans.",
@@ -434,6 +660,14 @@
         "Remplir le shaker de glaçons et frapper jusqu'à ce que ce soit bien froid.",
         "Filtrer dans un verre hurricane rempli de glaçons neufs.",
         "Décorer d'une {6:rondelle d'orange} et d'une {7:cerise}."
+      ]
+    },
+    "common.industry-sour": {
+      "revision": 1,
+      "summary": "Fernet et Chartreuse verte à parts égales, relevés de citron vert: la poignée de main des barmen, devenue cocktail.",
+      "steps": [
+        "Frapper {0:le Fernet}, {1:la Chartreuse verte}, {2:le jus de citron vert} et {3:le sirop de sucre} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans une coupe rafraîchie."
       ]
     },
     "common.jack-rose": {
@@ -456,6 +690,43 @@
         "Décorer d'un {3:quartier de citron vert}."
       ]
     },
+    "common.kentucky-mule": {
+      "revision": 2,
+      "summary": "Le Moscow Mule au bourbon: gingembre épicé et citron vert, avec une chaleureuse note de vanille.",
+      "steps": [
+        "Remplir de glace pilée un mug en cuivre.",
+        "Ajouter {0:le bourbon} et {1:le jus de citron vert}, puis compléter avec {2:la ginger beer}.",
+        "Remuer doucement et décorer d'un {3:quartier de citron vert} et d'un {4:brin de menthe}."
+      ]
+    },
+    "common.kir-royale": {
+      "revision": 2,
+      "summary": "Crème de cassis complétée au champagne. La version festive du Kir.",
+      "steps": [
+        "Verser {0:la crème de cassis} dans une flûte rafraîchie.",
+        "Compléter lentement avec {1:le champagne}, en inclinant le verre pour qu'il ne déborde pas."
+      ],
+      "aliases": [
+        "Kir royal"
+      ]
+    },
+    "common.limoncello-spritz": {
+      "revision": 1,
+      "summary": "Limoncello complété de prosecco et d'eau gazeuse sur glace, avec un brin de menthe. Le spritz ensoleillé de la côte amalfitaine.",
+      "steps": [
+        "Remplir de glaçons un grand verre à vin.",
+        "Verser {0:le limoncello}, puis {1:le prosecco} et {2:l'eau gazeuse}.",
+        "Remuer une fois, doucement, et décorer d'une {3:rondelle de citron} et d'un {4:brin de menthe}."
+      ]
+    },
+    "common.london-calling": {
+      "revision": 1,
+      "summary": "Le classique londonien moderne de Chris Jepson: gin, xérès fino, citron et orange bitters. Sec, vif, aux notes de fruits secs.",
+      "steps": [
+        "Frapper {0:le gin}, {1:le xérès fino}, {2:le jus de citron}, {3:le sirop de sucre} et {4:l'orange bitters} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Double filtrer dans une coupe rafraîchie et décorer d'un {5:twist de pamplemousse}."
+      ]
+    },
     "common.madras": {
       "revision": 4,
       "summary": "Vodka, jus de cranberry et jus d'orange: aigre-doux, entre rubis et orange.",
@@ -464,6 +735,130 @@
         "Verser {0:la vodka} et {1:le jus de cranberry}.",
         "Verser {2:le jus d'orange} par-dessus et remuer légèrement.",
         "Décorer d'un {3:quartier de citron vert}."
+      ]
+    },
+    "common.mezcal-mule": {
+      "revision": 1,
+      "summary": "Un Moscow Mule au mezcal fumé, avec du citron vert et une touche d'agave, rafraîchi au concombre.",
+      "steps": [
+        "Remplir de glace pilée un mug en cuivre.",
+        "Ajouter {0:le mezcal}, {1:le jus de citron vert} et {2:le sirop d'agave}, puis compléter avec {3:la ginger beer}.",
+        "Remuer doucement et décorer d'une {4:tranche de concombre}."
+      ]
+    },
+    "common.michelada": {
+      "revision": 5,
+      "summary": "Bière blonde mexicaine, citron vert, sauce piquante et sauce Worcestershire, dans un verre au bord salé. Épicée, relevée et désaltérante.",
+      "steps": [
+        "Humecter le bord d'un verre haut avec {5:le citron vert} et le tremper dans {4:le sel}.",
+        "Ajouter {1:le jus de citron vert}, {2:la sauce piquante} et {3:la sauce Worcestershire}, puis quelques glaçons.",
+        "Compléter lentement avec {0:la bière} bien froide, en remuant doucement pendant que vous versez.",
+        "Décorer d'un {5:quartier de citron vert}, et rajouter de la bière au fil de la dégustation."
+      ]
+    },
+    "common.mudslide": {
+      "revision": 1,
+      "summary": "Vodka, liqueur de café et crème de whiskey irlandais à parts égales, sur glace: un café glacé à la crème, bien alcoolisé.",
+      "steps": [
+        "Verser {0:la vodka}, {1:la liqueur de café} et {2:la crème de whiskey irlandais} dans un shaker avec des glaçons.",
+        "Frapper jusqu'à ce que ce soit bien froid et mousseux.",
+        "Filtrer sur des glaçons neufs dans un verre old fashioned."
+      ]
+    },
+    "common.mulled-wine": {
+      "revision": 2,
+      "summary": "Vin rouge chauffé avec de l'orange, du sucre et des épices entières, relevé d'un trait de brandy. Le classique des marchés de Noël.",
+      "steps": [
+        "Mettre {0:le vin rouge}, {2:le sucre}, {3:les rondelles d'orange}, {4:les clous de girofle}, {5:le bâton de cannelle} et {6:l'anis étoilé} dans une petite casserole.",
+        "Chauffer doucement une dizaine de minutes, en remuant de temps en temps. Ne pas laisser bouillir.",
+        "Retirer du feu et incorporer {1:le brandy}.",
+        "Verser dans un verre ou un mug résistant à la chaleur, avec les épices."
+      ]
+    },
+    "common.negroni-sbagliato": {
+      "revision": 5,
+      "summary": "Un Negroni où le vin effervescent remplace le gin. « Sbagliato » veut dire « raté »: une heureuse erreur milanaise.",
+      "steps": [
+        "Remplir de glaçons un verre old fashioned.",
+        "Ajouter {0:le Campari} et {1:le vermouth rouge}, puis remuer brièvement.",
+        "Compléter avec {2:le prosecco} et remuer une fois, doucement.",
+        "Décorer d'une {3:rondelle d'orange}."
+      ]
+    },
+    "common.oaxaca-old-fashioned": {
+      "revision": 5,
+      "summary": "Tequila reposado et un peu de mezcal, sucrés à l'agave et remués avec des bitters. Fumé et rond.",
+      "steps": [
+        "Verser {0:la tequila}, {1:le mezcal}, {2:le sirop d'agave} et {3:les bitters} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer sur un gros glaçon dans un verre old fashioned.",
+        "Exprimer {4:le zeste d'orange} au-dessus du verre, en le flambant si vous le souhaitez, puis l'y déposer."
+      ]
+    },
+    "common.old-pal": {
+      "revision": 4,
+      "summary": "Rye, Campari et vermouth sec à parts égales. Un parent plus sec et plus épicé du Boulevardier.",
+      "steps": [
+        "Verser {0:le rye}, {1:le Campari} et {2:le vermouth sec} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Exprimer {3:le zeste de citron} au-dessus du verre."
+      ]
+    },
+    "common.painkiller": {
+      "revision": 3,
+      "summary": "Navy rum, ananas, orange et crème de coco sous un voile de noix de muscade. Originaire des îles Vierges britanniques.",
+      "steps": [
+        "Verser {0:le rhum}, {1:le jus d'ananas}, {2:le jus d'orange} et {3:la crème de coco} dans un shaker rempli de glaçons.",
+        "Frapper énergiquement jusqu'à ce que ce soit bien froid et mousseux.",
+        "Verser sur de la glace pilée dans un mug tiki ou un verre haut.",
+        "Râper de la {4:noix de muscade} fraîche sur le dessus et ajouter un {5:quartier d'ananas}."
+      ]
+    },
+    "common.pegu-club": {
+      "revision": 1,
+      "summary": "Gin, curaçao orange et citron vert, avec deux bitters. Le cocktail maison d'un club d'officiers de Rangoun, dans les années 1920.",
+      "steps": [
+        "Frapper {0:le gin}, {1:le curaçao orange}, {2:le jus de citron vert}, {3:l'Angostura} et {4:l'orange bitters} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Double filtrer dans une coupe rafraîchie et décorer d'un {5:twist de citron vert}."
+      ]
+    },
+    "common.pimms-cup": {
+      "revision": 4,
+      "summary": "Pimm's No. 1 et limonade, garnis de concombre, de fruits et de menthe. Le cocktail des garden-parties de l'été anglais.",
+      "steps": [
+        "Remplir de glaçons un verre highball en y intercalant {2:le concombre}, {3:les fraises} et {4:la rondelle d'orange}.",
+        "Verser {0:le Pimm's} et compléter avec {1:la limonade}.",
+        "Remuer doucement.",
+        "Ajouter un {5:brin de menthe}."
+      ]
+    },
+    "common.pink-lady": {
+      "revision": 1,
+      "summary": "Gin et calvados, avec citron, grenadine et blanc d'œuf: rose pâle, soyeux et acidulé.",
+      "steps": [
+        "Frapper {0:le gin}, {1:le calvados}, {2:le jus de citron}, {3:le sirop de grenadine} et {4:le blanc d'œuf} sans glaçons pour faire mousser.",
+        "Ajouter des glaçons et frapper de nouveau jusqu'à ce que ce soit bien froid.",
+        "Double filtrer dans une coupe rafraîchie et décorer d'une {5:cerise à cocktail}."
+      ]
+    },
+    "common.presbyterian": {
+      "revision": 1,
+      "summary": "Du scotch allongé moitié ginger ale, moitié eau gazeuse: plus sec et plus léger qu'un whisky-ginger.",
+      "steps": [
+        "Remplir de glaçons un verre highball et ajouter {0:le scotch}.",
+        "Compléter avec {1:le ginger ale} et {2:l'eau gazeuse}, puis remuer une fois.",
+        "Exprimer un {3:twist de citron} au-dessus du verre, puis l'y déposer."
+      ]
+    },
+    "common.queens-park-swizzle": {
+      "revision": 1,
+      "summary": "Rhum demerara, citron vert, sucre et menthe, swizzlés sur glace pilée et couronnés d'une bande rouge de bitters.",
+      "steps": [
+        "Dans un verre highball, presser légèrement {3:les feuilles de menthe} avec {2:le sirop de demerara} et {1:le jus de citron vert}.",
+        "Ajouter {0:le rhum} et remplir le verre de glace pilée.",
+        "Faire tourner un bâton swizzle (ou une cuillère de bar) entre les paumes jusqu'à ce que le verre se couvre de givre, puis compléter de glace pilée.",
+        "Verser délicatement {4:les bitters} en surface et décorer d'un {5:brin de menthe}."
       ]
     },
     "common.ranch-water": {
@@ -476,6 +871,26 @@
         "Décorer d'un {3:quartier de citron vert}."
       ]
     },
+    "common.rob-roy": {
+      "revision": 4,
+      "summary": "Un Manhattan au scotch. Rond, légèrement sucré, avec une pointe de malt.",
+      "steps": [
+        "Verser {0:le scotch}, {1:le vermouth rouge} et {2:les bitters} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer dans un verre à cocktail rafraîchi.",
+        "Décorer d'une {3:cerise}."
+      ]
+    },
+    "common.rum-punch": {
+      "revision": 1,
+      "summary": "Deux rhums, ananas, orange, citron vert et grenadine sous un voile de noix de muscade. L'acide, le sucré, le fort et le doux des Caraïbes réunis dans un verre.",
+      "steps": [
+        "Verser {0:le rhum ambré}, {1:le rhum blanc}, {2:le jus d'ananas}, {3:le jus d'orange}, {4:le jus de citron vert}, {5:le sirop de grenadine} et {6:les bitters} dans un shaker avec des glaçons.",
+        "Frapper jusqu'à ce que ce soit bien froid.",
+        "Filtrer sur des glaçons neufs dans un verre haut.",
+        "Râper de la {7:noix de muscade} sur le dessus et décorer d'une {8:rondelle d'orange} et d'une {9:cerise à cocktail}."
+      ]
+    },
     "common.salty-dog": {
       "revision": 2,
       "summary": "Un Greyhound au bord givré de sel, qui adoucit l'amertume du pamplemousse.",
@@ -486,6 +901,35 @@
         "Remuer doucement, sans éclabousser le bord."
       ]
     },
+    "common.sangria": {
+      "revision": 1,
+      "summary": "Vin rouge, brandy et orange, macérés avec des fruits en tranches sur glace. Le punch festif et sans façon de l'Espagne, préparé au verre.",
+      "steps": [
+        "Dans un grand verre à vin, mélanger {4:le sucre} avec {1:le brandy}, {2:le triple sec} et {3:le jus d'orange} jusqu'à ce qu'il se dissolve.",
+        "Ajouter {5:les rondelles d'orange} et {6:la rondelle de citron}, puis verser {0:le vin rouge}.",
+        "Remplir de glaçons et remuer. Laisser reposer quelques minutes si possible, pour que les fruits parfument le vin.",
+        "Compléter d'un filet d'{7:eau gazeuse} pour une version plus légère."
+      ]
+    },
+    "common.saturn": {
+      "revision": 1,
+      "summary": "Le tiki au gin de J. « Popo » Galsini, en 1967: fruit de la passion, citron, falernum et orgeat. Vif, amandé et tropical.",
+      "steps": [
+        "Verser {0:le gin}, {1:le jus de citron}, {2:le sirop de fruit de la passion}, {3:le falernum} et {4:l'orgeat} dans un shaker avec de la glace pilée.",
+        "Frapper brièvement, puis verser le tout dans un mug tiki et compléter de glace pilée.",
+        "Décorer d'un {5:twist de citron} et d'une {6:cerise à cocktail}."
+      ]
+    },
+    "common.scorpion": {
+      "revision": 2,
+      "summary": "Rhum et brandy avec orange, citron et orgeat sur glace pilée. Un punch tiki servi d'habitude au bol ; ici, pour un verre.",
+      "steps": [
+        "Verser {0:le rhum blanc}, {1:le brandy}, {2:le jus d'orange}, {3:le jus de citron} et {4:l'orgeat} dans un shaker avec des glaçons.",
+        "Frapper jusqu'à ce que ce soit bien froid.",
+        "Filtrer sur de la glace pilée dans un mug tiki.",
+        "Décorer d'une {5:rondelle d'orange} et d'un {6:brin de menthe}."
+      ]
+    },
     "common.screwdriver": {
       "revision": 5,
       "summary": "Vodka et jus d'orange sur glace. Un jus fraîchement pressé fait toute la différence.",
@@ -494,6 +938,73 @@
         "Verser {0:la vodka} et compléter avec {1:le jus d'orange}.",
         "Remuer pour mélanger.",
         "Décorer d'une {2:rondelle d'orange}."
+      ]
+    },
+    "common.sloe-gin-fizz": {
+      "revision": 1,
+      "summary": "Sloe gin, citron et sucre, allongés d'eau gazeuse: des notes de prune, acidulé et rouge rubis.",
+      "steps": [
+        "Frapper énergiquement {0:le sloe gin}, {1:le jus de citron} et {2:le sirop de sucre} avec des glaçons.",
+        "Filtrer sur des glaçons neufs dans un verre highball.",
+        "Compléter avec {3:l'eau gazeuse} et décorer d'une {4:rondelle de citron}."
+      ]
+    },
+    "common.spicy-margarita": {
+      "revision": 2,
+      "summary": "Tequila, citron vert et agave frappés avec du jalapeño frais. Une Margarita façon Tommy's, au piquant vert et progressif.",
+      "steps": [
+        "Au choix, passer {5:le quartier de citron vert} sur la moitié du bord d'un verre old fashioned et le tremper dans {4:le sel}.",
+        "Presser délicatement {3:les rondelles de jalapeño} au fond d'un shaker.",
+        "Ajouter {0:la tequila}, {1:le jus de citron vert} et {2:le sirop d'agave}, remplir de glaçons et frapper énergiquement.",
+        "Double filtrer sur des glaçons neufs dans le verre et décorer avec le {5:quartier de citron vert}."
+      ]
+    },
+    "common.strawberry-daiquiri": {
+      "revision": 1,
+      "summary": "Un Daiquiri mixé avec des fraises mûres et de la glace: la version glacée et fruitée que tout le monde commande en vacances.",
+      "steps": [
+        "Verser {0:le rhum blanc}, {1:les fraises}, {2:le jus de citron vert} et {3:le sirop de sucre} dans un blender avec un verre de glace pilée.",
+        "Mixer jusqu'à obtenir une texture lisse et épaisse.",
+        "Verser dans un verre rafraîchi et décorer d'une {4:rondelle de citron vert}."
+      ]
+    },
+    "common.ti-punch": {
+      "revision": 1,
+      "summary": "Rhum agricole, un disque de citron vert et un peu de sirop de canne, remués dans le verre. L'apéritif de tous les jours en Martinique, que chacun dose à son goût.",
+      "steps": [
+        "Presser {2:le citron vert} au-dessus d'un petit verre old fashioned, puis l'y déposer.",
+        "Ajouter {1:le sirop de sucre} et remuer pour en napper le verre.",
+        "Verser {0:le rhum agricole} et remuer. Ajouter un glaçon si vous le souhaitez."
+      ],
+      "aliases": [
+        "Ti-punch"
+      ]
+    },
+    "common.tom-collins": {
+      "revision": 1,
+      "summary": "Old Tom gin, citron et sucre, complétés d'eau gazeuse. Le long drink acidulé et sucré qui a donné son nom au verre Collins.",
+      "steps": [
+        "Frapper {0:l'Old Tom gin}, {1:le jus de citron} et {2:le sirop de sucre} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans un verre highball rempli de glaçons neufs.",
+        "Compléter avec {3:l'eau gazeuse} et remuer une fois.",
+        "Décorer d'une {4:rondelle de citron} et d'une {5:cerise à cocktail}."
+      ]
+    },
+    "common.twentieth-century": {
+      "revision": 2,
+      "summary": "Gin, Lillet, crème de cacao blanche et citron: un sour vif avec un soupçon de chocolat, baptisé du nom d'un train de luxe.",
+      "steps": [
+        "Frapper {0:le gin}, {1:le Lillet blanc}, {2:la crème de cacao} et {3:le jus de citron} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans une coupe rafraîchie et décorer d'un {4:twist de citron}."
+      ]
+    },
+    "common.vodka-martini": {
+      "revision": 2,
+      "summary": "Une vodka glacée et un soupçon de vermouth sec: plus net et plus doux que l'original au gin.",
+      "steps": [
+        "Remuer {0:la vodka} et {1:le vermouth sec} avec beaucoup de glaçons jusqu'à ce que ce soit bien froid, environ 30 secondes.",
+        "Filtrer dans un verre à martini rafraîchi.",
+        "Exprimer un {2:twist de citron} au-dessus du verre, ou décorer d'une {3:olive verte}."
       ]
     },
     "common.vodka-soda": {
@@ -516,6 +1027,14 @@
         "Presser le {2:quartier de citron vert} au-dessus du verre, puis l'y déposer."
       ]
     },
+    "common.ward-eight": {
+      "revision": 2,
+      "summary": "Rye, citron, orange et grenadine: le whiskey sour de Boston, en 1898, baptisé du nom d'une circonscription électorale.",
+      "steps": [
+        "Frapper {0:le rye}, {1:le jus de citron}, {2:le jus d'orange} et {3:le sirop de grenadine} avec des glaçons jusqu'à ce que ce soit bien froid.",
+        "Filtrer dans une coupe rafraîchie et décorer d'une {4:cerise à cocktail}."
+      ]
+    },
     "common.whiskey-ginger": {
       "revision": 5,
       "summary": "Whiskey et ginger ale avec un quartier de citron vert. Facile, doux et légèrement épicé.",
@@ -533,7 +1052,7 @@
         "Dans un shaker, piler {1:les quartiers de citron} avec {2:le sirop de sucre} pour en extraire le jus et les huiles.",
         "Ajouter {3:les feuilles de menthe} et les presser doucement, juste pour les froisser.",
         "Ajouter {0:le bourbon}, remplir de glaçons et frapper énergiquement.",
-        "Filtrer finement dans un verre old fashioned rempli de glace pilée.",
+        "Double filtrer dans un verre old fashioned rempli de glace pilée.",
         "Claquer un {4:brin de menthe} entre les paumes et le glisser à côté de la paille."
       ]
     },
@@ -546,6 +1065,25 @@
         "Ajouter des glaçons neufs, puis verser lentement {1:l'eau gazeuse} le long de la paroi.",
         "Soulever une fois doucement depuis le fond avec la cuillère, sans remuer, pour garder les bulles.",
         "Exprimer le {2:zeste de citron} au-dessus du verre, puis l'y déposer."
+      ]
+    },
+    "common.white-negroni": {
+      "revision": 5,
+      "summary": "Gin, Lillet blanc et Suze, amère de gentiane. Un Negroni pâle et floral, né à Londres en 2001.",
+      "steps": [
+        "Verser {0:le gin}, {1:le Lillet blanc} et {2:la Suze} dans un verre à mélange rempli de glaçons.",
+        "Remuer jusqu'à ce que ce soit bien froid, 20 à 30 secondes.",
+        "Filtrer sur un gros glaçon dans un verre old fashioned.",
+        "Exprimer {3:le zeste de citron} au-dessus du verre."
+      ]
+    },
+    "common.white-russian": {
+      "revision": 3,
+      "summary": "Vodka et liqueur de café, coiffées de crème. Un Black Russian tout en douceur.",
+      "steps": [
+        "Remplir de glaçons un verre old fashioned.",
+        "Ajouter {0:la vodka} et {1:la liqueur de café}.",
+        "Verser délicatement {2:la crème} sur le dessus et l'incorporer, ou la laisser descendre en volutes."
       ]
     },
     "iba.alexander": {
@@ -1205,7 +1743,7 @@
       "steps": [
         "Piler {4:les tranches de gingembre} dans un shaker.",
         "Ajouter {0:le blended Scotch}, {2:le jus de citron} et {3:le sirop de miel}, remplir de glaçons et frapper.",
-        "Filtrer finement sur glace dans un verre old fashioned rafraîchi.",
+        "Double filtrer sur glace dans un verre old fashioned rafraîchi.",
         "Verser délicatement {1:le single malt d'Islay} en surface.",
         "Décorer de {5:gingembre confit}."
       ]
@@ -1226,7 +1764,7 @@
       "steps": [
         "Dans un shaker, écraser délicatement {5:les clous de girofle} dans {2:le sirop de sucre}.",
         "Ajouter {0:le pisco}, {1:le jus d'ananas} et {3:le jus de citron}, remplir de glaçons et frapper énergiquement.",
-        "Filtrer finement dans un grand verre à pied.",
+        "Double filtrer dans un grand verre à pied.",
         "Ajouter {4:le vin blanc} et remuer doucement."
       ]
     },
@@ -1255,7 +1793,7 @@
       "steps": [
         "Verser {0:la vodka vanille}, {1:la liqueur de fruit de la passion}, {2:la purée de fruit de la passion} et {3:le sucre vanillé} dans un shaker rempli de glaçons.",
         "Frapper énergiquement jusqu'à ce que le shaker soit givré, environ 10 secondes.",
-        "Filtrer finement dans un grand verre à cocktail rafraîchi.",
+        "Double filtrer dans un grand verre à cocktail rafraîchi.",
         "Servir {4:le champagne} à part, dans un petit verre.",
         "Décorer de {5:fruit de la passion}."
       ]
@@ -1284,7 +1822,7 @@
       "summary": "Un fizz aérien de La Nouvelle-Orléans, né en 1888, célèbre pour son très long passage au shaker et sa haute mousse.",
       "steps": [
         "Verser {0:le gin}, {1:le jus de citron vert}, {2:le jus de citron}, {3:le sirop de sucre}, {4:la crème}, {5:le blanc d'œuf}, {6:l'eau de fleur d'oranger} et {7:l'extrait de vanille} dans un shaker. Ajouter des glaçons et frapper environ deux minutes.",
-        "Filtrer finement, jeter la glace et reverser le cocktail dans le shaker.",
+        "Double filtrer, jeter la glace et reverser le cocktail dans le shaker.",
         "Frapper à sec (sans glace) une minute de plus pour monter la mousse.",
         "Filtrer dans un verre highball et compléter d'{8:eau gazeuse} pour faire monter la mousse."
       ]
