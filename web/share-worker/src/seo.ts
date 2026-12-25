@@ -3,7 +3,8 @@
 //
 // Canonical URLs always name SITE, whichever host served the page, so the old workers.dev host
 // (kept for links sent before #195) never competes with lastwordbar.app in search results.
-import { cocktailPaths, picture, spiritPagesOf, type Cocktail } from "./catalog.ts";
+import { cocktailPaths, drinkPath, frenchCocktailPaths, picture, spiritPagesOf, type Cocktail } from "./catalog.ts";
+import { copy, localized, type Lang } from "./i18n.ts";
 import type { StoredShare } from "./shares.ts";
 
 /** The site's one canonical origin (`ShareLinks.baseURL` in the app). */
@@ -34,7 +35,8 @@ export function jsonLD(data: unknown): string {
 export function recipeSchema(share: StoredShare, url: string, image: string): object | null {
   if (share.payload.kind !== "recipe") return null;
   const { preview } = share;
-  const lines = (heading: string) => preview.sections.find((s) => s.heading === heading)?.lines ?? [];
+  // Ingredients and garnish are lists, the method is numbered, in whichever language the app wrote.
+  const lines = (numbered: boolean) => preview.sections.filter((s) => (s.numbered === true) === numbered).flatMap((s) => s.lines);
   const sharedBy = typeof share.payload.sharedBy === "string" ? share.payload.sharedBy.trim() : "";
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -44,8 +46,8 @@ export function recipeSchema(share: StoredShare, url: string, image: string): ob
     recipeCategory: "Cocktail",
     keywords: "cocktail, drink recipe",
     recipeYield: "1 drink",
-    recipeIngredient: [...lines("Ingredients"), ...lines("Garnish")],
-    recipeInstructions: lines("Method").map((text) => ({ "@type": "HowToStep", text })),
+    recipeIngredient: lines(false),
+    recipeInstructions: lines(true).map((text) => ({ "@type": "HowToStep", text })),
     datePublished: share.createdAt.slice(0, 10),
     publisher: { "@type": "Organization", name: "Last Word", url: SITE },
   };
@@ -57,8 +59,8 @@ export function recipeSchema(share: StoredShare, url: string, image: string): ob
 
 const publisher = { "@type": "Organization", name: "Last Word", url: SITE };
 
-/** schema.org/Recipe for a built-in cocktail (#216). */
-export function cocktailSchema(cocktail: Cocktail): object {
+/** schema.org/Recipe for a built-in cocktail (#216), as its page in `lang` shows it (`shown`). */
+export function cocktailSchema(cocktail: Cocktail, lang: Lang = "en"): object {
   const { name, aliases, summary, ingredients, garnish, steps, minutes, iba } = cocktail;
   const line = ({ amount, oz, name }: Cocktail["ingredients"][number]) =>
     [amount, oz && `(${oz})`, name].filter(Boolean).join(" ");
@@ -67,14 +69,15 @@ export function cocktailSchema(cocktail: Cocktail): object {
     "@type": "Recipe",
     name,
     ...(aliases ? { alternateName: aliases } : {}),
-    url: `${SITE}/cocktails/${cocktail.slug}`,
+    url: `${SITE}${localized(`/cocktails/${cocktail.slug}`, lang)}`,
+    ...(lang === "en" ? {} : { inLanguage: lang }),
     description: summary,
     image: [SITE + picture(cocktail.slug, "page"), SITE + picture(cocktail.slug, "preview")],
     author: publisher,
     publisher,
     recipeCategory: "Cocktail",
-    keywords: [name, ...(aliases ?? []), ...spiritPagesOf(cocktail).map((s) => s.title), ...cocktail.words].join(", "),
-    recipeYield: "1 drink",
+    keywords: [name, ...(aliases ?? []), ...spiritPagesOf(cocktail, lang).map((s) => s.title), ...cocktail.words].join(", "),
+    recipeYield: copy[lang].cocktails.yield,
     prepTime: `PT${minutes}M`,
     totalTime: `PT${minutes}M`,
     recipeIngredient: [...ingredients, ...garnish].map(line),
@@ -96,7 +99,7 @@ export const breadcrumbSchema = (crumbs: { name: string; path: string }[]) => ({
 });
 
 /** A page that lists drinks. */
-export const collectionSchema = (name: string, description: string, path: string, drinks: Cocktail[]) => ({
+export const collectionSchema = (name: string, description: string, path: string, drinks: Cocktail[], lang: Lang = "en") => ({
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   name,
@@ -105,32 +108,36 @@ export const collectionSchema = (name: string, description: string, path: string
   mainEntity: {
     "@type": "ItemList",
     numberOfItems: drinks.length,
-    itemListElement: drinks.map(({ name, slug }, i) => ({
+    itemListElement: drinks.map(({ name }, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name,
-      url: `${SITE}/cocktails/${slug}`,
+      url: `${SITE}${drinkPath(drinks[i], lang)}`,
     })),
   },
 });
 
 /** The landing page's schema.org/MobileApplication. No price: it isn't set yet (epic #188). */
-export const appSchema = (live: boolean) => ({
+export const appSchema = (live: boolean, lang: Lang = "en") => ({
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   name: "Last Word",
   alternateName: "Last Word: Cocktail Recipes",
-  description:
-    "A cocktail recipe app for your home bar: tick the bottles you own, see which drinks you can make tonight, and make them a step at a time.",
-  url: SITE,
+  description: copy[lang].landing.schemaDescription,
+  ...(lang === "en" ? {} : { inLanguage: lang }),
+  url: lang === "en" ? SITE : `${SITE}${localized("/", lang)}`,
   operatingSystem: "iOS",
   applicationCategory: "Food & Drink",
   image: `${SITE}/landing.jpg`,
   ...(live ? { installUrl: APP_STORE_URL } : {}),
 });
 
-/** Paths in the sitemap: the site's own pages. Share links stay out (they're the sender's). */
+/** Paths in the sitemap: the site's own pages, English first. Share links stay out (they're the
+ * sender's). */
 export const sitemapPaths = ["/", ...cocktailPaths, "/support", "/privacy", "/terms"];
+
+/** The French pages, in the same order: each mirrors the English path after "/fr". */
+export const frenchSitemapPaths = ["/fr/", ...frenchCocktailPaths, "/fr/support", "/fr/privacy", "/fr/terms"];
 
 export const robotsTxt = `User-agent: *
 Disallow: /api/
@@ -139,10 +146,22 @@ Allow: /
 Sitemap: ${SITE}/sitemap.xml
 `;
 
+/** Every page, each with its other language's address when it has one (`hreflang`, both ways). */
 export function sitemapXml(): string {
-  const urls = sitemapPaths.map((path) => `<url><loc>${SITE}${path}</loc></url>`).join("\n");
+  const french = new Set(frenchSitemapPaths);
+  const pair = (en: string) => (french.has(localized(en, "fr")) ? localized(en, "fr") : null);
+  const alternates = (en: string, fr: string) =>
+    [`<xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/>`,
+      `<xhtml:link rel="alternate" hreflang="fr" href="${SITE}${fr}"/>`,
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/>`].join("");
+  const url = (path: string, en: string, fr: string | null) =>
+    `<url><loc>${SITE}${path}</loc>${fr ? alternates(en, fr) : ""}</url>`;
+  const urls = [
+    ...sitemapPaths.map((en) => url(en, en, pair(en))),
+    ...frenchSitemapPaths.map((fr) => url(fr, fr === "/fr/" ? "/" : fr.slice(3), fr)),
+  ].join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>
 `;

@@ -1,7 +1,23 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { bySlug, byTaste, cocktailPaths, cocktails, popular, searchItems, spiritPages } from "../src/catalog.ts";
+import {
+  bySlug,
+  byTaste,
+  cocktailPaths,
+  cocktails,
+  frenchCocktailPaths,
+  frenchCocktails,
+  frenchSpiritMinimum,
+  frenchSpiritPages,
+  popular,
+  searchItems,
+  spiritPages,
+} from "../src/catalog.ts";
+import { en } from "../src/copy/en.ts";
+import { fr } from "../src/copy/fr.ts";
+import { localized, preferredLanguage, unlocalized } from "../src/i18n.ts";
+import { frenchSitemapPaths, sitemapPaths } from "../src/seo.ts";
 import { makeSearch } from "../public/search.js";
 import { version } from "../../plate/pictures.ts";
 import { lineups, useRenderer } from "../src/drawings.ts";
@@ -386,7 +402,7 @@ test("robots.txt and sitemap.xml", async () => {
   const sitemap = await worker.fetch(new Request("https://share.test/sitemap.xml"), env());
   assert.equal(sitemap.headers.get("content-type"), "application/xml; charset=utf-8");
   const locs = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, ["/", ...cocktailPaths, "/support", "/privacy", "/terms"].map((p) => `https://lastwordbar.app${p}`));
+  assert.deepEqual(locs, ["/", ...cocktailPaths, "/support", "/privacy", "/terms", ...frenchSitemapPaths].map((p) => `https://lastwordbar.app${p}`));
   // Every listed page answers.
   for (const loc of locs) {
     const path = new URL(loc).pathname;
@@ -714,4 +730,289 @@ test("a search can be loaded as a link, without scripts, and isn't indexed", asy
   assert.doesNotMatch(await (await visit("/cocktails")).text(), /noindex/);
   const items = (await (await visit("/cocktails/search.json")).json()) as { slug: string }[];
   assert.deepEqual(items.map((i) => i.slug), cocktails.map((c) => c.slug));
+});
+
+// French (#247)
+
+const lang = (html: string) => html.match(/<html lang="([^"]+)">/)?.[1];
+const hreflangs = (html: string) =>
+  Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+
+test("the reader's language comes from Accept-Language", () => {
+  const cases: [string | null, string][] = [
+    [null, "en"],
+    ["", "en"],
+    ["fr", "fr"],
+    ["fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7", "fr"],
+    ["fr-CA", "fr"],
+    ["en-GB,en;q=0.9,fr;q=0.8", "en"],
+    ["de-DE,de;q=0.9,fr;q=0.7,en;q=0.5", "fr"],
+    ["de-DE,de;q=0.9", "en"],
+    ["en;q=0.5, fr;q=0.6", "fr"],
+    ["fr;q=0, en;q=0.1", "en"],
+    ["*", "en"],
+    ["FR-be;q=1.0", "fr"],
+    ["fr;q=abc", "en"],
+  ];
+  for (const [header, expected] of cases) assert.equal(preferredLanguage(header), expected, String(header));
+});
+
+test("French addresses mirror the English ones under /fr", () => {
+  assert.equal(localized("/", "fr"), "/fr/");
+  assert.equal(localized("/cocktails/negroni", "fr"), "/fr/cocktails/negroni");
+  assert.equal(localized("/privacy", "en"), "/privacy");
+  assert.deepEqual(unlocalized("/fr/"), { lang: "fr", path: "/" });
+  assert.deepEqual(unlocalized("/fr/terms"), { lang: "fr", path: "/terms" });
+  assert.deepEqual(unlocalized("/france"), { lang: "en", path: "/france" });
+});
+
+test("the copy has the same keys in English and French", () => {
+  const shape = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(shape)
+      : value && typeof value === "object"
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)]))
+        : typeof value;
+  assert.deepEqual(shape(fr), shape(en));
+});
+
+test("French follows the style: no space before a colon, a no-break one before ? ! ; and inside « »", () => {
+  const texts: string[] = [];
+  const walk = (value: unknown): void => {
+    if (typeof value === "string") texts.push(value);
+    // A function is checked by what it writes: a legal page with its helpers, the rest with names.
+    else if (typeof value === "function") texts.push(value.length === 1 && value.toString().startsWith("(h") ? value({ mail: () => "<a>", date: "20 décembre 2026", developer: "Nom" }) : value("Nom", "Alias"));
+    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+  };
+  walk(fr);
+  for (const text of texts) {
+    assert.doesNotMatch(text, / :/, text);
+    assert.doesNotMatch(text, / [?!;]/, text);
+    assert.doesNotMatch(text, /« | »/, text);
+    assert.doesNotMatch(text, /’/, `ASCII apostrophes: ${text}`);
+  }
+});
+
+test("the French pages answer in French, with canonical and hreflang both ways", async () => {
+  const pages = {
+    "/": /Des cocktails avec votre bar/,
+    "/privacy": /ni compte, ni publicité, ni mesure d&#39;audience, ni pistage|ni compte, ni publicité, ni mesure d'audience, ni pistage/,
+    "/support": /Comment retirer une recette que j'ai partagée \?/,
+    "/terms": /20 décembre 2026/,
+    "/cocktails": /Recettes de cocktails/,
+    "/cocktails/negroni": /Gin, Campari et vermouth rouge/,
+  };
+  for (const [english, marker] of Object.entries(pages)) {
+    const french = localized(english, "fr");
+    const response = await visit(french);
+    assert.equal(response.status, 200, french);
+    const page = await response.text();
+    assert.equal(lang(page), "fr", french);
+    assert.match(page, marker, french);
+    assert.match(page, new RegExp(`<link rel="canonical" href="https://lastwordbar.app${french}">`), french);
+    const alternates = { en: `https://lastwordbar.app${english}`, fr: `https://lastwordbar.app${french}`, "x-default": `https://lastwordbar.app${english}` };
+    assert.deepEqual(hreflangs(page), alternates, french);
+    // The English page points back, and each offers the other in the footer.
+    const englishPage = await (await visit(english)).text();
+    assert.equal(lang(englishPage), "en", english);
+    assert.deepEqual(hreflangs(englishPage), alternates, english);
+    assert.ok(englishPage.includes(`<a href="${french}" hreflang="fr" lang="fr">Français</a>`), english);
+    assert.ok(page.includes(`<a href="${english}" hreflang="en" lang="en">English</a>`), french);
+    // Links stay in French, and nothing English is left in the frame.
+    assert.match(page, /<a class="mark" href="\/fr\/">/);
+    assert.match(page, /href="\/fr\/privacy"/);
+    assert.doesNotMatch(page, /Please drink responsibly|Coming soon|>Privacy<|>Terms</, french);
+    assert.doesNotMatch(page, /undefined|\bnull\b|NaN/, french);
+  }
+  assert.equal((await visit("/fr/privacy/")).status, 200);
+  const bare = await visit("/fr");
+  assert.equal(bare.status, 301);
+  assert.equal(bare.headers.get("location"), "https://share.test/fr/");
+});
+
+test("a translated drink's French page is the app's French", async () => {
+  assert.ok(frenchCocktails.length >= 10);
+  for (const drink of frenchCocktails) {
+    const french = drink.fr!;
+    const page = await (await visit(`/fr/cocktails/${drink.slug}`)).text();
+    for (const text of [french.summary, french.method, french.glass, ...french.steps, ...french.ingredients.map((i) => i.name)]) {
+      assert.ok(page.includes(escape(text)), `${drink.slug}: ${text}`);
+    }
+    assert.ok(page.includes(">cl</label>"), drink.slug);
+    for (const { slug } of french.related) {
+      const other = bySlug.get(slug)!;
+      // Similar drinks lead to their French page, or to the English one, said so.
+      assert.ok(page.includes(other.fr ? `href="/fr/cocktails/${slug}"` : `href="/cocktails/${slug}" hreflang="en"`), slug);
+    }
+    const [recipe] = schemas(page);
+    assert.equal(recipe.inLanguage, "fr");
+    assert.equal(recipe.url, `https://lastwordbar.app/fr/cocktails/${drink.slug}`);
+    assert.deepEqual(recipe.recipeInstructions.map((s: { text: string }) => s.text), french.steps);
+  }
+  const negroni = await (await visit("/fr/cocktails/negroni")).text();
+  assert.match(negroni, /<span class="amount ml">3 <small>cl<\/small><\/span> <span class="amount oz">1 <small>oz<\/small><\/span>/);
+});
+
+test("an untranslated drink has no French page yet, and its English page claims none", async () => {
+  const drink = cocktails.find((c) => !c.fr)!;
+  const response = await visit(`/fr/cocktails/${drink.slug}`);
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get("location"), `https://share.test/cocktails/${drink.slug}`);
+  const page = await (await visit(`/cocktails/${drink.slug}`)).text();
+  assert.deepEqual(hreflangs(page), {});
+  // Its switch leads to the French home instead.
+  assert.ok(page.includes(`<a href="/fr/" hreflang="fr" lang="fr">Français</a>`));
+  // Other names lead to the French address, which then decides.
+  const alias = await visit("/fr/cocktails/aperol-spritz");
+  assert.equal(alias.headers.get("location"), "https://share.test/fr/cocktails/spritz");
+  const missing = await visit("/fr/cocktails/nope");
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /Rien dans ce verre/);
+});
+
+test("French spirit pages wait for enough translated drinks, and list only those", async () => {
+  for (const spirit of spiritPages) {
+    const french = frenchSpiritPages.find((p) => p.slug === spirit.slug);
+    const response = await visit(`/fr/cocktails/${spirit.slug}`);
+    if (!french) {
+      assert.equal(response.status, 302, spirit.slug);
+      assert.deepEqual(hreflangs(await (await visit(`/cocktails/${spirit.slug}`)).text()), {}, spirit.slug);
+      continue;
+    }
+    assert.ok(french.drinks.length >= frenchSpiritMinimum);
+    assert.ok(french.drinks.every((d) => d.fr));
+    const page = await response.text();
+    for (const drink of french.drinks) assert.ok(page.includes(`href="/fr/cocktails/${drink.slug}"`), drink.slug);
+    assert.equal(schemas(page)[0].mainEntity.numberOfItems, french.drinks.length);
+  }
+  const index = await (await visit("/fr/cocktails")).text();
+  for (const drink of frenchCocktails) assert.ok(index.includes(`href="/fr/cocktails/${drink.slug}"`), drink.slug);
+  assert.match(index, /<a href="\/cocktails" hreflang="en">toutes les recettes<\/a>/);
+  // The search is the app's English one: it stays on /cocktails.
+  assert.doesNotMatch(index, /search\.js/);
+});
+
+test("the sitemap pairs each page with its other language", async () => {
+  const xml = await (await visit("/sitemap.xml")).text();
+  assert.match(xml, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  const entries = [...xml.matchAll(/<url><loc>https:\/\/lastwordbar\.app(.*?)<\/loc>(.*?)<\/url>/g)].map((m) => ({
+    path: m[1],
+    alternates: Object.fromEntries([...m[2].matchAll(/hreflang="([^"]+)" href="https:\/\/lastwordbar\.app([^"]+)"/g)].map((a) => [a[1], a[2]])),
+  }));
+  assert.equal(entries.length, sitemapPaths.length + frenchSitemapPaths.length);
+  const byPath = new Map(entries.map((e) => [e.path, e]));
+  for (const french of [...frenchSitemapPaths, ...frenchCocktailPaths]) {
+    const english = unlocalized(french).path;
+    const expected = { en: english, fr: french, "x-default": english };
+    assert.deepEqual(byPath.get(french)?.alternates, expected, french);
+    assert.deepEqual(byPath.get(english)?.alternates, expected, english);
+  }
+  for (const { path, alternates } of entries) {
+    if (!Object.keys(alternates).length) assert.ok(!frenchSitemapPaths.includes(localized(path, "fr")), path);
+    assert.equal((await visit(path)).status, 200, path);
+  }
+});
+
+test("French titles and descriptions are their own too, and pages load nothing from elsewhere", async () => {
+  const seen = new Map<string, string>();
+  for (const path of [...sitemapPaths, ...frenchSitemapPaths]) {
+    const html = await (await visit(path)).text();
+    const description = html.match(/<meta name="description" content="([^"]*)"/)![1];
+    for (const text of [between(html, "title"), description]) {
+      assert.equal(seen.get(text), undefined, `${path} repeats ${seen.get(text)}: ${text}`);
+      seen.set(text, path);
+    }
+  }
+  for (const path of frenchSitemapPaths) {
+    const page = await (await visit(path, env({ APP_STORE: "live" }))).text();
+    assert.doesNotMatch(page, /(src|srcset)="(?!\/)/, path);
+    assert.deepEqual([...page.matchAll(/<script[^>]*src="([^"]+)"/g)], [], path);
+  }
+  assert.match(await (await visit("/fr/", env({ APP_STORE: "live" }))).text(), /alt="Télécharger dans l&#39;App Store"/);
+  assert.match(await (await visit("/fr/")).text(), /Bientôt sur l&#39;App Store/);
+});
+
+/** A share of a built-in recipe, as an app in `language` would upload it. */
+function builtInShare(id: string, language: "en" | "fr", kind: "recipe" | "book" = "recipe") {
+  const drink = cocktails.find((c) => c.id === id)!;
+  const recipe = { ...smoky, id, name: drink.name, source: id.split(".")[0] };
+  const text = {
+    title: drink.name,
+    subtitle: language === "fr" ? "Au verre · Verre old fashioned" : "Built · Rocks glass",
+    description: language === "fr" ? "Texte de l'expéditeur." : "The sender's text.",
+    sections: [
+      { heading: language === "fr" ? "Ingrédients" : "Ingredients", lines: ["30 ml Mezcal"] },
+      { heading: language === "fr" ? "Méthode" : "Method", lines: ["Stir."], numbered: true },
+    ],
+  };
+  const book = kind === "book" ? { book: { title: "Mes favoris", entries: [id] } } : {};
+  const payload = { ...upload().payload, kind, recipes: [recipe], ...book };
+  return upload({ payload, preview: kind === "book" ? { ...text, title: "Mes favoris", recipes: [text] } : text });
+}
+
+const read = async (e: Env, url: string, language?: string) =>
+  worker.fetch(new Request(url, { headers: language ? { "accept-language": language } : {} }), e);
+
+test("a shared built-in drink follows the reader's language", async () => {
+  const e = env();
+  const negroni = bySlug.get("negroni")!;
+  const { url } = await createShare(e, builtInShare("iba.negroni", "en"));
+
+  const french = await read(e, url, "fr-FR,fr;q=0.9,en;q=0.8");
+  assert.equal(french.headers.get("vary"), "Accept-Language");
+  const page = await french.text();
+  assert.equal(lang(page), "fr");
+  assert.ok(page.includes(escape(negroni.fr!.summary)));
+  assert.ok(page.includes(escape(negroni.fr!.steps[1])));
+  assert.match(page, /<span class="amount">3 <small>cl<\/small><\/span> <span class="name">Gin<\/span>/);
+  assert.match(page, /Partagé avec vous/);
+  assert.match(page, /Gardez-la dans Last Word/);
+  assert.doesNotMatch(page, /The sender&#39;s text|Mezcal/);
+  assert.deepEqual(hreflangs(page), {}, "one address for every reader");
+  assert.equal(schemas(page)[0].recipeIngredient[0], "3 cl Gin");
+
+  // An English reader gets the English recipe, even from a French sender's app.
+  const { url: fromFrench } = await createShare(e, builtInShare("iba.negroni", "fr"));
+  for (const language of [undefined, "en-US", "de-DE,de;q=0.9"]) {
+    const response = await read(e, fromFrench, language);
+    assert.equal(response.headers.get("vary"), "Accept-Language");
+    const english = await response.text();
+    assert.equal(lang(english), "en", language);
+    assert.ok(english.includes(escape(negroni.summary)), language);
+    assert.match(english, /<span class="amount">30 <small>ml<\/small><\/span> <span class="name">Gin<\/span>/);
+    assert.doesNotMatch(english, /Texte de l&#39;expéditeur|Ingrédients/);
+  }
+});
+
+test("a shared drink that isn't translated, or a user's own recipe, stays as it is", async () => {
+  const e = env();
+  const untranslated = cocktails.find((c) => !c.fr)!;
+  const { url } = await createShare(e, builtInShare(untranslated.id, "en"));
+  const response = await read(e, url, "fr");
+  assert.equal(response.headers.get("vary"), null);
+  const page = await response.text();
+  assert.equal(lang(page), "en");
+  assert.ok(page.includes(escape(untranslated.summary)));
+
+  // A user's recipe is shown as the sender's app wrote it, whatever the reader reads.
+  const own = await createShare(e);
+  const mine = await read(e, own.url, "fr");
+  assert.equal(mine.headers.get("vary"), null);
+  const html = await mine.text();
+  assert.equal(lang(html), "en");
+  assert.match(html, /Mezcal for gin\./);
+  assert.match(html, /Smoky &lt;Negroni&gt;/);
+});
+
+test("a shared book is in French only when every drink in it is", async () => {
+  const e = env();
+  const { url } = await createShare(e, builtInShare("iba.mojito", "en", "book"));
+  const page = await (await read(e, url, "fr")).text();
+  assert.equal(lang(page), "fr");
+  assert.match(page, /<h1>Mes favoris<\/h1>/);
+  assert.ok(page.includes(escape(bySlug.get("mojito")!.fr!.summary)));
+  assert.match(page, /Gardez-les dans Last Word/);
+  const english = await (await read(e, url, "en")).text();
+  assert.equal(lang(english), "en");
+  assert.ok(english.includes(escape(bySlug.get("mojito")!.summary)));
 });

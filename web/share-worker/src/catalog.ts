@@ -5,6 +5,7 @@ import data from "./cocktails.json" with { type: "json" };
 import { axes } from "../public/search.js";
 import { version } from "../../plate/pictures.ts";
 import type { Pour } from "./recipe.ts";
+import { copy, localized, type Lang } from "./i18n.ts";
 
 export interface Cocktail {
   slug: string;
@@ -34,13 +35,49 @@ export interface Cocktail {
   related: { slug: string; than?: string }[];
   /** Its place among the app's "Popular drinks". */
   popular?: number;
+  /** The recipe as the app shows it in French, when it's translated (#247). Its page is then also
+   * at /fr/cocktails/<slug>. */
+  fr?: Translated;
 }
+
+/** A recipe's text in another language. Amounts there are in its unit ("4,5 cl"), and its steps
+ * carry their measures. */
+export interface Translated {
+  summary: string;
+  /** Names people use for it in that language. */
+  aliases?: string[];
+  method: string;
+  glass: string;
+  ice: string;
+  words: string[];
+  ingredients: Pour[];
+  garnish: Pour[];
+  steps: string[];
+  related: { slug: string; than?: string }[];
+}
+
+/** Whether a drink has its page in a language. */
+export const isIn = (drink: Cocktail, lang: Lang) => lang === "en" || drink.fr !== undefined;
+
+/** A drink as its page in `lang` shows it: the French text over the English, when there is one. */
+export function shown(drink: Cocktail, lang: Lang): Cocktail {
+  if (lang === "en" || !drink.fr) return drink;
+  const { aliases, ...french } = drink.fr;
+  const names = [...(drink.aliases ?? []), ...(aliases ?? [])];
+  return { ...drink, ...french, aliases: names.length ? names : undefined };
+}
+
+/** A drink's page: in `lang` when it's there, otherwise in English. */
+export const drinkPath = (drink: Cocktail, lang: Lang) =>
+  localized(`/cocktails/${drink.slug}`, isIn(drink, lang) ? lang : "en");
 
 const key = (name: string) => name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** By name. */
 export const cocktails = (data as unknown as Cocktail[]).toSorted((a, b) => (key(a.name) < key(b.name) ? -1 : 1));
 export const bySlug = new Map(cocktails.map((c) => [c.slug, c]));
+/** By recipe ID ("iba.negroni"), as share payloads name the built-in recipes. */
+export const byID = new Map(cocktails.map((c) => [c.id, c]));
 export const popular = cocktails
   .filter((c) => c.popular !== undefined)
   .sort((a, b) => a.popular! - b.popular!);
@@ -84,78 +121,43 @@ export interface SpiritPage {
   drinks: Cocktail[];
 }
 
-// A spirit gets a page once there are enough drinks to choose from and something to say about it.
-export const spiritPages: SpiritPage[] = [
-  {
-    slug: "gin",
-    title: "Gin cocktails",
-    short: "Gin",
-    spirits: ["gin"],
-    intro:
-      "Gin brings its own botanicals, so it needs little help: lemon and sugar for a Tom Collins, vermouth for a Martini, Campari for a Negroni. A London dry suits nearly every drink here.",
-    description: "Gin cocktail recipes with exact measures in ml and oz: the Negroni, Dry Martini, Tom Collins, Gimlet and more, sorted by taste.",
-  },
-  {
-    slug: "rum",
-    title: "Rum cocktails",
-    short: "Rum",
-    spirits: ["rum", "rhumAgricole"],
-    intro:
-      "White rum makes a Daiquiri or a Mojito. Aged and dark rums bring the caramel and spice that punches and tiki drinks are built on, sometimes several in one glass. Buy limes either way.",
-    description: "Rum cocktail recipes with exact measures in ml and oz: the Daiquiri, Mojito, Mai Tai, Piña Colada and more, sorted by taste.",
-  },
-  {
-    slug: "whiskey",
-    title: "Whiskey cocktails",
-    short: "Whiskey",
-    spirits: ["whiskey", "scotch"],
-    intro:
-      "Bourbon is the sweeter one, rye is spicier, and Scotch can bring smoke. Between them they make the Old Fashioned, the Manhattan and the Rob Roy. Swap one for another and you get a different drink, often a good one.",
-    description: "Whiskey cocktail recipes with exact measures in ml and oz: the Old Fashioned, Manhattan, Whiskey Sour, Boulevardier and more, sorted by taste.",
-  },
-  {
-    slug: "vodka",
-    title: "Vodka cocktails",
-    short: "Vodka",
-    spirits: ["vodka"],
-    intro:
-      "Vodka stays out of the way, so these taste of what goes with it: lime and ginger in a Moscow Mule, coffee in an Espresso Martini, tomato and spice in a Bloody Mary. Fresh juice matters more than an expensive bottle.",
-    description: "Vodka cocktail recipes with exact measures in ml and oz: the Espresso Martini, Moscow Mule, Cosmopolitan, Bloody Mary and more, sorted by taste.",
-  },
-  {
-    slug: "tequila",
-    title: "Tequila and mezcal cocktails",
-    short: "Tequila and mezcal",
-    spirits: ["tequila", "mezcal"],
-    intro:
-      "Tequila, orange liqueur and lime make a Margarita, and several of these drinks start from there. Mezcal is the smoky relative. Look for 100% agave on the label of either.",
-    description: "Tequila and mezcal cocktail recipes with exact measures in ml and oz: the Margarita, Paloma, Tequila Sunrise, Naked and Famous and more.",
-  },
-  {
-    slug: "brandy",
-    title: "Brandy cocktails",
-    short: "Brandy",
-    spirits: ["brandy", "pisco"],
-    intro:
-      "Cognac is the usual choice, in a Sidecar, an Alexander or a Sazerac. Apple brandy makes a Jack Rose. Pisco, the grape brandy of Peru and Chile, makes the Pisco Sour.",
-    description: "Brandy, Cognac and pisco cocktail recipes with exact measures in ml and oz: the Sidecar, Sazerac, Pisco Sour, Alexander and more, sorted by taste.",
-  },
-  {
-    slug: "wine",
-    title: "Champagne and wine cocktails",
-    short: "Champagne and wine",
-    spirits: ["wine"],
-    intro:
-      "Something sparkling makes the quickest drinks on this site: a Bellini, a Mimosa or a Spritz is poured, not shaken. Sherry, vermouth and port are wines too, and carry a drink without a strong spirit.",
-    description: "Champagne, Prosecco and wine cocktail recipes with exact measures in ml and oz: the Spritz, Mimosa, Bellini, Sangria and more, sorted by taste.",
-  },
-].map((page) => ({ ...page, drinks: cocktails.filter((c) => c.spirits.some((s) => page.spirits.includes(s))) }));
+/** Spirits with a page, and the `BaseSpirit`s each covers. Their words are in copy/<lang>.ts. A
+ * spirit gets a page once there are enough drinks to choose from and something to say about it. */
+const spirits: [slug: string, covers: string[]][] = [
+  ["gin", ["gin"]],
+  ["rum", ["rum", "rhumAgricole"]],
+  ["whiskey", ["whiskey", "scotch"]],
+  ["vodka", ["vodka"]],
+  ["tequila", ["tequila", "mezcal"]],
+  ["brandy", ["brandy", "pisco"]],
+  ["wine", ["wine"]],
+];
+
+const pagesIn = (lang: Lang, drinks: Cocktail[]): SpiritPage[] =>
+  spirits.map(([slug, covers]) => ({
+    slug,
+    spirits: covers,
+    ...copy[lang].cocktails.spirits[slug],
+    drinks: drinks.filter((c) => c.spirits.some((s) => covers.includes(s))),
+  }));
+
+export const spiritPages: SpiritPage[] = pagesIn("en", cocktails);
+
+/** The drinks translated into French, by name. */
+export const frenchCocktails = cocktails.filter((c) => c.fr);
+
+/** A French spirit page lists only translated drinks, so it waits until there are this many. */
+export const frenchSpiritMinimum = 3;
+export const frenchSpiritPages = pagesIn("fr", frenchCocktails).filter((p) => p.drinks.length >= frenchSpiritMinimum);
+
+export const spiritPagesIn = (lang: Lang) => (lang === "en" ? spiritPages : frenchSpiritPages);
 
 export const spiritPage = new Map(spiritPages.map((s) => [s.slug, s]));
+export const frenchSpiritPage = new Map(frenchSpiritPages.map((s) => [s.slug, s]));
 
 /** The spirit pages that list a drink, the one for its main spirit first. */
-export const spiritPagesOf = (cocktail: Cocktail): SpiritPage[] => [
-  ...new Set(cocktail.spirits.flatMap((spirit) => spiritPages.find((page) => page.spirits.includes(spirit)) ?? [])),
+export const spiritPagesOf = (cocktail: Cocktail, lang: Lang = "en"): SpiritPage[] => [
+  ...new Set(cocktail.spirits.flatMap((spirit) => spiritPagesIn(lang).find((page) => page.spirits.includes(spirit)) ?? [])),
 ];
 
 /** Addresses people may guess, that lead to a drink or spirit under another name. */
@@ -190,4 +192,11 @@ export const cocktailPaths = [
   "/cocktails",
   ...spiritPages.map((s) => `/cocktails/${s.slug}`),
   ...cocktails.map((c) => `/cocktails/${c.slug}`),
+];
+
+/** The French pages: those that exist, each the mirror of an English one. */
+export const frenchCocktailPaths = [
+  "/fr/cocktails",
+  ...frenchSpiritPages.map((s) => `/fr/cocktails/${s.slug}`),
+  ...frenchCocktails.map((c) => `/fr/cocktails/${c.slug}`),
 ];

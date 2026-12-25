@@ -11,6 +11,7 @@
 //   GET  /drinks/<version>/<name>.png                their pictures (drawings.ts)
 //   GET  /privacy, /support, /terms                  the service's own pages (legal.ts)
 //   GET  /robots.txt, /sitemap.xml                   for search engines (seo.ts)
+//   GET  /fr/, /fr/cocktails…, /fr/privacy…          the same pages in French (i18n.ts)
 //
 // Images, fonts and icons are static files in public/, which Cloudflare serves before this runs.
 //
@@ -21,6 +22,7 @@
 import { searchItems } from "./catalog.ts";
 import { cocktailRoute } from "./cocktails.ts";
 import { drinkPicture, shareDrawing, unlisted } from "./drawings.ts";
+import { preferredLanguage, unlocalized } from "./i18n.ts";
 import { landingPage } from "./landing.ts";
 import { legalPage, legalPaths } from "./legal.ts";
 import { notFoundPage, sharePage } from "./page.ts";
@@ -89,9 +91,16 @@ export default {
     match = path.match(/^\/r\/([^/]+)\/?$/);
     if (match && (method === "GET" || method === "HEAD")) {
       const share = await load(env, match[1]);
-      if (!share) return notFoundPage("share", live);
-      return new Response(sharePage(share, match[1], env.APP_SCHEME, live), {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600", ...unlisted },
+      if (!share) return notFoundPage("share", live, preferredLanguage(request.headers.get("accept-language")));
+      const page = sharePage(share, match[1], env.APP_SCHEME, live, preferredLanguage(request.headers.get("accept-language")));
+      return new Response(page.html, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "public, max-age=3600",
+          ...unlisted,
+          // A built-in drink is shown in the reader's language.
+          ...(page.followsReader ? { vary: "Accept-Language" } : {}),
+        },
       });
     }
 
@@ -106,23 +115,26 @@ export default {
       return json(searchItems, 200, { "cache-control": "public, max-age=300" });
     }
 
-    if (/^\/cocktails(\/|$)/.test(path) && (method === "GET" || method === "HEAD")) {
-      const route = cocktailRoute(path, live, url.searchParams.get("q") ?? "");
-      if (!route) return notFoundPage("page", live);
-      if ("redirect" in route) return Response.redirect(`${url.origin}${route.redirect}`, 301);
+    if (path === "/fr") return Response.redirect(`${url.origin}/fr/${url.search}`, 301);
+    const { lang, path: english } = unlocalized(path);
+
+    if (/^\/cocktails(\/|$)/.test(english) && (method === "GET" || method === "HEAD")) {
+      const route = cocktailRoute(english, live, url.searchParams.get("q") ?? "", lang);
+      if (!route) return notFoundPage("page", live, lang);
+      if ("redirect" in route) return Response.redirect(`${url.origin}${route.redirect}`, route.status ?? 301);
       return new Response(method === "HEAD" ? null : route.html, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" },
       });
     }
 
-    const page = legalPaths[path.replace(/\/$/, "")];
-    if ((page || path === "/") && (method === "GET" || method === "HEAD")) {
-      const html = page ? legalPage(page, live) : landingPage(live);
+    const page = legalPaths[english.replace(/\/$/, "")];
+    if ((page || english === "/") && (method === "GET" || method === "HEAD")) {
+      const html = page ? legalPage(page, live, lang) : landingPage(live, lang);
       return new Response(method === "HEAD" ? null : html, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" },
       });
     }
-    if (method === "GET" && !path.startsWith("/api/")) return notFoundPage("page", live);
+    if (method === "GET" && !path.startsWith("/api/")) return notFoundPage("page", live, lang);
     return json({ error: "not found" }, 404);
   },
 } satisfies ExportedHandler<Env>;

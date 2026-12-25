@@ -5,6 +5,7 @@
 // Only the cocktail pages have scripts (search, ml or oz, and the drawing that grows from a list into its page),
 // also ours, and every page works without them. Links and images are relative, so the
 // pages work on any host that serves the Worker.
+import { copy, langs, localized, type Lang } from "./i18n.ts";
 import { APP_STORE_URL, SITE, smartAppBanner } from "./seo.ts";
 
 const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -76,13 +77,21 @@ a:hover { text-decoration: underline; }
 
 /** The one way pages offer the app. Until it's released (`APP_STORE` in wrangler.jsonc) that's
  * plain text: the App Store address doesn't exist yet. */
-export function getTheApp(live: boolean): string {
+export function getTheApp(live: boolean, lang: Lang = "en"): string {
+  const { badgeAlt, soon } = copy[lang].layout;
   return live
-    ? `<a class="badge" href="${APP_STORE_URL}"><img src="/app-store-badge.svg" width="156" height="52" alt="Download on the App Store"></a>`
-    : `<p class="soon">Coming soon to the App Store</p>`;
+    ? `<a class="badge" href="${APP_STORE_URL}"><img src="/app-store-badge.svg" width="156" height="52" alt="${escape(badgeAlt)}"></a>`
+    : `<p class="soon">${escape(soon)}</p>`;
 }
 
 export interface Page {
+  /** The page's language; English if not said. */
+  lang?: Lang;
+  /** The same page in each language it exists in, by path: `hreflang` links and the language
+   * switch. A page in one language only has none, and its switch leads to the other's home. */
+  alternates?: Partial<Record<Lang, string>>;
+  /** No language switch: a share page has one address, and its language follows the reader. */
+  noSwitch?: boolean;
   title: string;
   /** The search description. */
   description: string;
@@ -111,18 +120,32 @@ export function render(page: Page, live: boolean): string {
   const image = social.image;
   const title = escape(social.title ?? page.title);
   const description = escape(social.description ?? page.description);
+  const lang = page.lang ?? "en";
+  const words = copy[lang].layout;
+  const alternates = page.alternates ?? {};
+  const hreflang =
+    alternates.en && alternates.fr
+      ? [...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${alternates[l]}">`),
+          `<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.en}">`].join("\n")
+      : null;
+  const other = langs.find((l) => l !== lang)!;
+  const switchTo = page.noSwitch
+    ? ""
+    : `<a href="${alternates[other] ?? localized("/", other)}" hreflang="${other}" lang="${other}">${copy[other].name}</a>`;
+  const nav = words.footer;
   const head = [
     `<title>${escape(page.title)}</title>`,
     `<meta name="description" content="${escape(page.description)}">`,
     page.noindex && `<meta name="robots" content="noindex">`,
     url && `<link rel="canonical" href="${url}">`,
+    hreflang,
     page.banner && live && smartAppBanner(page.banner.appArgument),
     `<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">`,
     `<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
     `<link rel="preload" href="/fonts/BigShouldersDisplay-800-latin.woff2" as="font" type="font/woff2" crossorigin>`,
     `<meta name="theme-color" content="#000000">`,
-    url && `<meta property="og:site_name" content="Last Word">
+    url && `<meta property="og:site_name" content="Last Word">${lang === "en" ? "" : `\n<meta property="og:locale" content="${copy[lang].locale.replace("-", "_")}">`}
 <meta property="og:type" content="${social.type ?? "website"}">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${title}">
@@ -141,18 +164,18 @@ export function render(page: Page, live: boolean): string {
     `<style>${styles}${page.styles ?? ""}</style>`,
   ].filter(Boolean);
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${head.join("\n")}
 </head>
 <body>
-<header class="wrap top"><a class="mark" href="/">Last Word</a>${page.action ?? ""}</header>
+<header class="wrap top"><a class="mark" href="${localized("/", lang)}">Last Word</a>${page.action ?? ""}</header>
 ${page.body}
 <footer class="wrap"><div class="foot">
-<nav aria-label="Last Word"><a href="/cocktails">Cocktails</a><a href="/">About the app</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
-<p>Please drink responsibly.</p>
+<nav aria-label="${escape(words.footerLabel)}"><a href="${localized("/cocktails", lang)}">${nav.cocktails}</a><a href="${localized("/", lang)}">${nav.about}</a><a href="${localized("/support", lang)}">${nav.support}</a><a href="${localized("/privacy", lang)}">${nav.privacy}</a><a href="${localized("/terms", lang)}">${nav.terms}</a>${switchTo}</nav>
+<p>${escape(words.responsibly)}</p>
 </div></footer>
 </body>
 </html>`;

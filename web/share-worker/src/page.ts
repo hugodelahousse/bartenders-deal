@@ -1,6 +1,12 @@
 // The pages behind share links (#215): a recipe, someone's favorites, and links that lead nowhere.
 // Whoever opens one was sent a drink, probably on a phone and without the app: the page is the
 // recipe, laid out like the app's own, and only then says how to get it into Last Word.
+//
+// A built-in drink is shown in the reader's language (Accept-Language), from cocktails.json, as its
+// page on the site would show it: in French when it's translated, otherwise in English, whatever
+// language the sender's app was in. A user's own recipe stays as the sender's app wrote it (#247).
+import { byID, shown, type Cocktail } from "./catalog.ts";
+import { copy, type Lang } from "./i18n.ts";
 import { escape, getTheApp, render } from "./layout.ts";
 import { sharePicture } from "./drawings.ts";
 import { ingredientNames, methodHTML, pourHTML, recipeStyles, splitPour } from "./recipe.ts";
@@ -64,15 +70,47 @@ function sectionHTML(section: Section, names: string[], tag: "h2" | "h3"): strin
   return `<section><${tag}>${escape(section.heading)}</${tag}>${list}</section>`;
 }
 
-const sectionsHTML = (text: RecipeText, recipe: unknown, tag: "h2" | "h3") =>
+/** A built-in recipe, if a payload recipe is one: payloads name them by their recipe ID. */
+export function builtIn(recipe: unknown): Cocktail | undefined {
+  const id = (recipe as { id?: unknown } | null)?.id;
+  return typeof id === "string" ? byID.get(id) : undefined;
+}
+
+/** A built-in drink as share text in `lang`, laid out like the app's preview. */
+function builtInText(drink: Cocktail, lang: Lang): RecipeText & { names: string[] } {
+  const { name, method, glass, summary, ingredients, garnish, steps } = shown(drink, lang);
+  const words = copy[lang].share;
+  const line = ({ amount, name, note }: Cocktail["ingredients"][number]) =>
+    `${amount ? `${amount} ` : ""}${name}${note ? ` (${note})` : ""}`;
+  return {
+    title: name,
+    subtitle: `${method} · ${glass}`,
+    description: summary,
+    sections: [
+      { heading: words.ingredients, lines: ingredients.map(line) },
+      { heading: words.garnish, lines: garnish.map(line) },
+      { heading: words.method, lines: steps, numbered: true },
+    ],
+    names: [...ingredients, ...garnish].map((i) => i.name),
+  };
+}
+
+/** A recipe's text as this page shows it: a built-in drink's in the page's language, anything else as
+ * the sender's app wrote it. */
+function textOf(text: RecipeText, recipe: unknown, lang: Lang): RecipeText & { names: string[] } {
+  const drink = builtIn(recipe);
+  return drink ? builtInText(drink, lang) : { ...text, names: ingredientNames(recipe) };
+}
+
+const sectionsHTML = (text: RecipeText & { names: string[] }, tag: "h2" | "h3") =>
   text.sections
     .filter((s) => s.lines.length > 0)
-    .map((s) => sectionHTML(s, ingredientNames(recipe), tag))
+    .map((s) => sectionHTML(s, text.names, tag))
     .join("\n");
 
 /** A book's drinks, each opening to its recipe. Shares made before the app sent the recipes' text
  * (#215) only have a list of names. */
-function drinksHTML({ preview, payload }: StoredShare): string {
+function drinksHTML({ preview, payload }: StoredShare, lang: Lang): string {
   if (!preview.recipes?.length) {
     const lines = preview.sections.flatMap((s) => s.lines).map((line) => {
       const [name, ...rest] = line.split(" · ");
@@ -81,12 +119,12 @@ function drinksHTML({ preview, payload }: StoredShare): string {
     return `<ul class="names drinks">${lines.join("")}</ul>`;
   }
   const byName = (name: string) => payload.recipes.find((r) => (r as { name?: unknown } | null)?.name === name);
-  const items = preview.recipes.map(
+  const items = preview.recipes.map((sent) => textOf(sent, byName(sent.title), lang)).map(
     (text) => `<details${preview.recipes?.length === 1 ? " open" : ""}>
 <summary><h2>${escape(text.title)}</h2><span class="mono">${escape(text.subtitle.split(" · ")[0])}</span></summary>
 <div class="recipe">${text.description ? `<p>${escape(text.description)}</p>` : ""}
 <p class="mono">${escape(text.subtitle)}</p>
-${sectionsHTML(text, byName(text.title), "h3")}</div>
+${sectionsHTML(text, "h3")}</div>
 </details>`,
   );
   return `<div class="drinks">${items.join("\n")}</div>`;
@@ -95,28 +133,44 @@ ${sectionsHTML(text, byName(text.title), "h3")}</div>
 /** The page behind a share link: the recipe (or book) as something to make a drink from, link
  * previews (Open Graph), and schema.org/Recipe for recipe managers. Search engines are asked not to
  * list it: it's the sender's link and can carry their name. URLs in the head name the canonical
- * site, whichever host served the page. */
-export function sharePage(share: StoredShare, id: string, appScheme: string, live: boolean): string {
-  const { preview, payload } = share;
+ * site, whichever host served the page.
+ *
+ * `reader` is the reader's language. The page is in French when they read French and every recipe
+ * in it is a built-in one translated into French; otherwise in English. `followsReader` says the
+ * page would differ for another reader (`Vary: Accept-Language`). */
+export function sharePage(
+  share: StoredShare,
+  id: string,
+  appScheme: string,
+  live: boolean,
+  reader: Lang = "en",
+): { html: string; lang: Lang; followsReader: boolean } {
+  const { payload } = share;
+  const drinks = payload.recipes.map(builtIn);
+  const translated = drinks.length > 0 && drinks.every((d) => d?.fr);
+  const lang: Lang = reader === "fr" && translated ? "fr" : "en";
+  const words = copy[lang].share;
+  const isRecipe = payload.kind === "recipe";
+  // A recipe share shows its one recipe; a book keeps the sender's title and subtitle.
+  const recipeText = isRecipe ? textOf(share.preview, payload.recipes[0], lang) : null;
+  const preview = recipeText ? { ...share.preview, ...recipeText } : share.preview;
   const url = `${SITE}/r/${id}`;
   const card = SITE + sharePicture(id, "card");
-  const isRecipe = payload.kind === "recipe";
   const socialDescription = preview.description || preview.subtitle;
-  const ingredients = preview.sections.find((s) => s.heading === "Ingredients")?.lines ?? [];
+  const ingredients = preview.sections.find((s) => !s.numbered)?.lines ?? [];
   const description = clip(
     isRecipe && ingredients.length > 0
-      ? `${preview.description ? `${preview.description} ` : ""}How to make it: ${ingredients.join(", ")}.`
+      ? `${preview.description ? `${preview.description} ` : ""}${words.howToMakeIt(ingredients.join(", "))}`
       : socialDescription,
   );
-  const schema = recipeSchema(share, url, card);
+  const schema = recipeSchema({ ...share, preview }, url, card);
   const sharedBy = typeof payload.sharedBy === "string" ? payload.sharedBy.trim() : "";
   const appLink = `${escape(appScheme)}://r/${id}`;
-  const what = isRecipe ? "this recipe" : "these recipes";
 
   const body = `<main class="wrap">
 <article class="share${isRecipe ? "" : " book"}">
 <div class="drink">
-<p class="from mono">${sharedBy ? `Shared by ${escape(sharedBy)}` : "Shared with you"}</p>
+<p class="from mono">${sharedBy ? escape(words.sharedBy(sharedBy)) : words.sharedWithYou}</p>
 <div class="art">${isRecipe
   ? `<img src="${sharePicture(id, "drink")}" alt="" width="800" height="800">`
   : `<img src="${sharePicture(id, "drinks")}" alt="" width="1000" height="400">`}</div>
@@ -125,20 +179,21 @@ ${isRecipe && preview.description ? `<p class="description">${escape(preview.des
 <p class="mono">${escape(preview.subtitle)}</p>
 </div>
 <div class="sheet">
-${isRecipe ? sectionsHTML(preview, payload.recipes[0], "h2") : drinksHTML(share)}
+${recipeText ? sectionsHTML(recipeText, "h2") : drinksHTML(share, lang)}
 <aside class="keep">
-<h2>Keep ${isRecipe ? "it" : "them"} in Last Word</h2>
-<p>Last Word is an iPhone app that shows which drinks your own bottles make, then walks you through
-them a step at a time. <a href="/">See what it does</a></p>
-${getTheApp(live)}
-<p class="have">Have the app? <a href="${appLink}">Open ${what} in Last Word</a> to save ${isRecipe ? "it" : "them"}.</p>
+<h2>${escape(words.keep(isRecipe))}</h2>
+<p>${words.pitch}</p>
+${getTheApp(live, lang)}
+<p class="have">${words.have(appLink, isRecipe)}</p>
 </aside>
 </div>
 </article>
 </main>`;
-  return render(
+  const html = render(
     {
-      title: `${preview.title} · ${isRecipe ? "Cocktail recipe · " : ""}Last Word`,
+      lang,
+      noSwitch: true,
+      title: words.pageTitle(preview.title, isRecipe),
       description,
       path: `/r/${id}`,
       social: {
@@ -151,28 +206,27 @@ ${getTheApp(live)}
       banner: { appArgument: url },
       schema: schema ? jsonLD(schema) : undefined,
       styles,
-      action: `<a class="pill" href="${appLink}">Open in app</a>`,
+      action: `<a class="pill" href="${appLink}">${escape(words.openInApp)}</a>`,
       body,
     },
     live,
   );
+  return { html, lang, followsReader: drinks.some((d) => d?.fr) };
 }
 
-/** A page for an address with nothing behind it. */
-export function notFoundPage(kind: "share" | "page", live: boolean): Response {
-  const [title, message] =
-    kind === "share"
-      ? [
-          "Nothing in this glass",
-          "This link doesn’t lead to a recipe. It may have been removed, or part of the address got lost on the way. Ask whoever sent it for a new link.",
-        ]
-      : ["Nothing in this glass", "There’s no page at this address. If you were after a drink, it may be in the list."];
+/** A page for an address with nothing behind it, in the language of the address (or the reader's,
+ * for a share link). */
+export function notFoundPage(kind: "share" | "page", live: boolean, lang: Lang = "en"): Response {
+  const words = copy[lang].notFound;
+  const title = words.title;
+  const message = kind === "share" ? words.share : words.page;
+  const home = lang === "en" ? "/" : "/fr/";
   const body = `<main class="wrap nowhere">
 <img class="glass" src="/empty.webp" width="622" height="560" alt="">
-<h1>${title}</h1>
-<p>${message}</p>
-<p>${kind === "share" ? "" : `<a href="/cocktails">All cocktails</a><br>`}<a href="/">See what Last Word does</a></p>
+<h1>${escape(title)}</h1>
+<p>${escape(message)}</p>
+<p>${kind === "share" ? "" : `<a href="${lang === "en" ? "/cocktails" : "/fr/cocktails"}">${escape(words.allCocktails)}</a><br>`}<a href="${home}">${escape(words.whatItDoes)}</a></p>
 </main>`;
-  const html = render({ title: "Not found · Last Word", description: message, noindex: true, styles, body }, live);
+  const html = render({ lang, title: words.pageTitle, description: message, noindex: true, styles, body }, live);
   return new Response(html, { status: 404, headers: { "content-type": "text/html; charset=utf-8" } });
 }
