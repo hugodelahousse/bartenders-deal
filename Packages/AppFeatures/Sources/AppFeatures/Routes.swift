@@ -1,4 +1,5 @@
 import CatalogKit
+import RecipeKit
 import SwiftUI
 
 #if DEBUG || AUTOMATION
@@ -615,9 +616,14 @@ extension SearchInterpretation {
 }
 
 extension BrowseQuery {
-  /// `browse/interpreted`: a sentence the model read as Gin · Bitter · Stirred.
-  static let browseInterpreted = BrowseQuery(
-    text: "something bitter and stirred with gin", interpretation: .ginBitterStirred)
+  /// `browse/interpreted`: a sentence the model read as Gin · Bitter · Stirred, typed in the
+  /// interface's language.
+  static var browseInterpreted: BrowseQuery {
+    let text =
+      RecipeTranslations.current.language == "fr"
+      ? "un cocktail amer et remué au gin" : "something bitter and stirred with gin"
+    return BrowseQuery(text: text, interpretation: .ginBitterStirred)
+  }
 }
 
 extension UserDefaults {
