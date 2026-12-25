@@ -18,6 +18,7 @@ https://bartenders-deal-share.delaho-h.workers.dev, keeps answering for links se
 | `GET /` | The landing page (`src/landing.ts`, #215): the app in the order of its user journeys, with the App Store screenshots. Its copy follows `docs/store/app-store.md`. |
 | `GET /cocktails`, `/cocktails/<spirit>`, `/cocktails/<drink>` | The built-in cocktails (`src/cocktails.ts`, #216): a list of all with a search, a page per spirit, a page per drink. Other names redirect (`/cocktails/aperol-spritz` → `spritz`). |
 | `GET /privacy`, `/support`, `/terms` | Privacy policy, support and terms (`src/legal.ts`, #183). The App Store listing and the app's About link here. The support address is `SUPPORT_EMAIL` there (`support@lastwordbar.app`). |
+| `GET /fr/`, `/fr/cocktails…`, `/fr/privacy`, `/fr/support`, `/fr/terms` | The same pages in French (#247), at the English path after `/fr`. See "In French" below. |
 | Anything in `public/` | Images, fonts and icons, served by Cloudflare before the Worker runs (`assets` in `wrangler.jsonc`, cache headers in `public/_headers`). |
 
 - Every page is static HTML from `src/layout.ts`: the app's riso look, no trackers, and
@@ -66,6 +67,23 @@ shares are never in it.
   `morph` in `src/cocktails.ts`). Off with reduced motion; browsers without them just open the page.
 - Spirit pages have a hand-written intro (`spiritPages` in `src/catalog.ts`). Add one only when there
   are enough drinks and something to say.
+
+## In French
+- The copy is in `src/copy/en.ts` and `src/copy/fr.ts`, key for key in the same order (a test checks
+  they match), so the two diff side by side. French follows `docs/l10n/fr-style.md` (a test checks
+  the typography). Policy and terms dates come from `POLICY_DAY` in `src/legal.ts`.
+- Every French page has a canonical URL, `hreflang` links to both languages (and `x-default`, the
+  English one), and a language switch in the footer. The sitemap lists both, each with its pair.
+- Cocktail pages: `scripts/site-cocktails` exports a `fr` block for each recipe translated at its
+  current revision (`recipes.fr.json`): summary, steps with their measures, ingredient lines in cl,
+  method, glass, ice and taste words, as the app shows them in French. Only those drinks have a
+  French page; `/fr/cocktails/<other>` sends you to the English one (302) until its translation lands
+  and the export is rerun. A French spirit page waits for `frenchSpiritMinimum` translated drinks.
+  `/fr/cocktails` lists the translated drinks and links to the rest; the search stays English.
+- Share links have one address, so a built-in drink (the payload names it by recipe ID) is shown in
+  the reader's language (`Accept-Language`, with `Vary`), from `cocktails.json`: French when it's
+  translated, English otherwise, whatever language the sender's app was in. A book is French only
+  when every drink in it is. A user's own recipe stays as the sender's app wrote it.
 
 ## Pictures of drinks
 The Worker draws them on request (`src/drawings.ts`) from the recipe, with the app's own renderer
