@@ -486,7 +486,8 @@ func risoDrawing(
       .group(
         [
           .text("Nº " + spec.number, P2(22, 30), PlateStyle()),
-          .text(g.label.uppercased(), P2(w - 22, 30), PlateStyle(anchor: .end)),
+          .text(
+            (spec.glassLabel ?? g.label).uppercased(), P2(w - 22, 30), PlateStyle(anchor: .end)),
           .text(
             spec.method.uppercased(), P2(w - 22, 42), PlateStyle(fillOpacity: 0.75, anchor: .end)),
         ],

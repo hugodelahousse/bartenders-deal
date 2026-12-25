@@ -24,12 +24,27 @@ enum RecipePlates {
   /// reference sheets; the user's own recipes have no number.
   static func spec(_ recipe: Recipe) -> PlateSpec {
     if let hit = specs.withLock({ $0[recipe] }) { return hit }
-    let spec = PlateSpec(recipe: recipe, number: seedNumbers[recipe.id])
+    let spec = translated(PlateSpec(recipe: recipe, number: seedNumbers[recipe.id]), of: recipe)
     specs.withLock {
       // More than any library scrolls through (browse/stress has 1000).
       if $0.count > 4096 { $0.removeAll() }
       $0[recipe] = spec
     }
+    return spec
+  }
+
+  /// The card's footer in the interface's language: CocktailPlates writes it in English (the
+  /// website draws the same plates), so French replaces the method, glass and ingredients.
+  static func translated(_ spec: PlateSpec, of recipe: Recipe) -> PlateSpec {
+    let translations = RecipeTranslations.current
+    guard translations.language != "en" else { return spec }
+    var spec = spec
+    spec.method = RecipeFormatting.participle(recipe.technique)
+    spec.glassLabel = RecipeFormatting.name(recipe.glass)
+    spec.notes = recipe.ingredients.filter { !$0.isGarnish }.prefix(3).map {
+      let name = $0.shownName(translations)
+      return name.prefix(1).uppercased() + name.dropFirst()
+    }.joined(separator: " · ")
     return spec
   }
 

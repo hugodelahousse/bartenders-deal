@@ -60,7 +60,8 @@ func engravedDrawing(
         .group(
           [
             .text("Nº " + spec.number, P2(26, 34), PlateStyle()),
-            .text(g.label.uppercased(), P2(w - 26, 34), PlateStyle(anchor: .end)),
+            .text(
+              (spec.glassLabel ?? g.label).uppercased(), P2(w - 26, 34), PlateStyle(anchor: .end)),
           ],
           PlateStyle(fill: .color(ink), face: .mono, fontSize: 6.6, letterSpacing: 1.4)))
     }
