@@ -33,8 +33,10 @@ public struct PreparationInstruction: Sendable {
     let raw = instruction.lowercased().replacingOccurrences(of: "’", with: "'")
     var tokens: [String] = []
     var skip = false
-    for part in raw.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" }) {
-      let word = Self.forms[String(part)] ?? String(part)
+    let parts = raw.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" })
+    // French steps (#247) become the English words with the same roles.
+    for part in PreparationFrench.englishWords(parts.map { String($0) }) {
+      let word = Self.forms[part] ?? part
       // Scope a negative to its target. "Don't shake, stir instead" and
       // "shake without ice" must retain the affirmative action.
       switch word {
