@@ -15,3 +15,5 @@ How to keep it:
 - Last Word parle français: l'app, ses recettes et ses ingrédients suivent la langue de votre
   iPhone, avec les doses en centilitres. La recherche trouve cocktails et ingrédients par leur nom
   français ou anglais.
+- Les recettes que vous tapez, scannez sur une carte ou importez d'une page peuvent être en
+  français.

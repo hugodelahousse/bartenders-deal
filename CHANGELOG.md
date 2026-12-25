@@ -17,6 +17,7 @@ How to keep it (AGENTS.md, Releasing):
 
 - Last Word speaks French: the app, its recipes and ingredients follow your iPhone's language, with
   amounts in centilitres. Search finds drinks and ingredients by their French or English names.
+- Recipes you type, scan from a menu or import from a page can be written in French.
 
 ## 1.1.0 (2026-12-22)
 
